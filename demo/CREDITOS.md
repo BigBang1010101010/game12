@@ -8,6 +8,7 @@
 | Animaciones | [Universal Animation Library Standard](https://opengameart.org/content/universal-animation-library), de Quaternius | CC0 |
 | Ambiente de viento y aves | [Birds and Wind](https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth) | CC0 |
 | Otros sonidos | Generados con `tools/sonidos.py` | Propios del proyecto |
+| Tipografía Goudy Bookletter 1911 | [Barry Schwartz](https://github.com/theleagueof/goudy-bookletter-1911) | Dominio público |
 | Bicicleta | Quaternius, ver `assets/environment/CREDITS.txt` | CC0 |
 
 La universidad, sus edificios interiores y sus personajes son ficticios.

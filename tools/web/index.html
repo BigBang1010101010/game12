@@ -35,7 +35,7 @@ button[hidden]{display:none}
 <script>
 {
 // El juego llega en partes comprimidas (PARTES las llena tools/empaquetar_web.sh)
-const PARTES = /*PARTES*/{motor:['motor.bin'],juego:['juego_0.bin'],bytes:1}/*FIN*/;
+const PARTES = /*PARTES*/{motor:['motor.zip'],juego:['juego_0.zip'],bytes:1}/*FIN*/;
 const $ = s => document.querySelector(s), estado = $('#estado'), barra = $('#barra i');
 let bajado = 0;
 const falla = e => { estado.textContent = 'No se pudo cargar: ' + (e && e.message || e) + '. Recarga la página para intentarlo otra vez.'; console.error(e); };
@@ -46,13 +46,20 @@ async function parte(n) {
     const p = Math.min(1, bajado / PARTES.bytes); barra.style.width = (p * 100).toFixed(1) + '%'; estado.textContent = 'Descargando el campus… ' + Math.round(p * 100) + '%'; }
   return new Blob(t);
 }
-const abre = b => new Response(b.stream().pipeThrough(new DecompressionStream('gzip')));
+// cada .zip trae un solo archivo: se salta su encabezado y se descomprime
+async function abre(b) {
+  const h = new DataView(await b.slice(0, 30).arrayBuffer());
+  if (h.getUint32(0, true) !== 0x04034b50) throw new Error('una parte llegó dañada');
+  const de = 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  return new Response(b.slice(de, de + h.getUint32(18, true)).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+}
+const junta = async l => new Blob(await Promise.all(l.map(abre))).arrayBuffer();
 async function carga() {
   const faltan = Engine.getMissingFeatures({ threads: false });
   if (faltan.length) throw new Error('este navegador no tiene ' + faltan.join(', '));
   const [m, j] = await Promise.all([Promise.all(PARTES.motor.map(parte)), Promise.all(PARTES.juego.map(parte))]);
   estado.textContent = 'Abriendo la reja…';
-  const wasm = await abre(new Blob(m)).arrayBuffer(), pck = await abre(new Blob(j)).arrayBuffer();
+  const wasm = await junta(m), pck = await junta(j);
   // el motor pide index.wasm por su cuenta: se le entrega el que ya se bajo
   const red = window.fetch.bind(window);
   window.fetch = (u, o) => String(u && u.url || u).endsWith('index.wasm') ? Promise.resolve(new Response(wasm, { headers: { 'Content-Type': 'application/wasm' } })) : red(u, o);
