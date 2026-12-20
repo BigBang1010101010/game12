@@ -17,7 +17,7 @@ config/name="game12"
 ; agrega una seleccion de personaje, se encadena antes o despues de esta
 ; cambiando una linea aqui y el escena_juego de location_select.
 run/main_scene="res://scenes/ui/location_select.tscn"
-config/features=PackedStringArray("4.3", "Mobile")
+config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [input]
@@ -142,5 +142,8 @@ GiftShopScreen="*res://scripts/ui/gift_shop_screen.gd"
 
 [rendering]
 
-renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/size=2048
+anti_aliasing/quality/msaa_3d=1

@@ -1,0 +1,336 @@
+extends Node3D
+class_name Mundo
+## Campus exterior: carga la geometria generada por tools/campus.py, le pone
+## materiales, colision, arboles, faroles, cielo y la luz de cada hora del dia.
+
+const TEX := "res://demo/texturas/"
+var datos: Dictionary
+var puntos: Dictionary
+var mats := {}
+var sol: DirectionalLight3D
+var amb: WorldEnvironment
+var cielo: ProceduralSkyMaterial
+var luces_farol: Array[OmniLight3D] = []
+var hora := -1.0
+var calidad := 1
+
+static func leer_json(ruta: String):
+	var f := FileAccess.open(ruta, FileAccess.READ)
+	if f == null:
+		push_error("No se pudo abrir " + ruta)
+		return null
+	return JSON.parse_string(f.get_as_text())
+
+## El ciclo de dia del juego anterior tambien busca la luz de la escena;
+## aqui la hora la decide la historia, asi que se apaga.
+static func apagar_sistemas_viejos(arbol: SceneTree) -> void:
+	var r := arbol.root
+	var d := r.get_node_or_null("DayNightCycle")
+	if d:
+		d.set_process(false)
+		if arbol.node_added.is_connected(d._on_node_added):
+			arbol.node_added.disconnect(d._on_node_added)
+		d._light = null
+		d._environment = null
+	for n in ["HUD", "PlayerStats", "SleepController", "ActivitiesScreen", "GiftShopScreen", "InventoryUI", "InteractionUI", "AdmissionsLab"]:
+		var x := r.get_node_or_null(n)
+		if x:
+			x.process_mode = Node.PROCESS_MODE_DISABLED
+			x.set_process_unhandled_input(false)
+			x.set_process_input(false)
+			if x is CanvasLayer:
+				x.visible = false
+
+func _ready() -> void:
+	apagar_sistemas_viejos(get_tree())
+	datos = leer_json("res://demo/datos/campus.json")
+	puntos = datos.puntos
+	_materiales()
+	var campus: Node3D = load("res://demo/modelos/campus.glb").instantiate()
+	add_child(campus)
+	_vestir(campus)
+	_colision()
+	_arboles()
+	_objetos()
+	_luz()
+	poner_hora(8.6)
+
+func punto(n: String, y := 0.0) -> Vector3:
+	var p = puntos[n]
+	return Vector3(p[0], y, p[1])
+
+func _tex(n: String) -> Texture2D:
+	return load(TEX + n + ".png")
+
+func _std(n: String, rug := 0.95) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	if n != "":
+		m.albedo_texture = _tex(n)
+	m.vertex_color_use_as_albedo = true
+	m.roughness = rug
+	m.metallic_specular = 0.25
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+func _materiales() -> void:
+	for n in ["pasto", "adoquin", "grava", "asfalto", "losa", "pizarra", "corteza", "tela", "roble"]:
+		mats[n] = _std(n)
+	mats.pizarra.roughness = 0.7
+	mats.liso = _std("", 0.85)
+	mats.liso.vertex_color_is_srgb = true
+	var f := ShaderMaterial.new()
+	f.shader = load("res://demo/codigo/fachada.gdshader")
+	f.set_shader_parameter("color", _tex("fachadas"))
+	f.set_shader_parameter("luz", _tex("fachadas_luz"))
+	f.set_shader_parameter("relieve", _tex("fachadas_normal"))
+	mats.fachadas = f
+	var r := _std("reja")
+	r.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	r.alpha_scissor_threshold = 0.4
+	mats.reja = r
+	var h := ShaderMaterial.new()
+	h.shader = load("res://demo/codigo/hojas.gdshader")
+	h.set_shader_parameter("hojas", _tex("hojas"))
+	mats.hojas = h
+	var l := StandardMaterial3D.new()
+	l.albedo_color = Color(1, 0.93, 0.78)
+	l.emission_enabled = true
+	l.emission = Color(1, 0.78, 0.45)
+	l.emission_energy_multiplier = 0.0
+	mats.luz = l
+
+func _vestir(n: Node) -> void:
+	if n is MeshInstance3D:
+		for i in n.mesh.get_surface_count():
+			var o: Material = n.mesh.surface_get_material(i)
+			if o and mats.has(o.resource_name):
+				n.mesh.surface_set_material(i, mats[o.resource_name])
+		var nom := String(n.name)
+		if nom.begins_with("sc"):
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if nom.begins_with("rc"):
+			n.visibility_range_end = 170.0
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_vestir(c)
+
+func _colision() -> void:
+	var f := FileAccess.open("res://demo/datos/colision.bin", FileAccess.READ)
+	var a := f.get_buffer(f.get_length()).to_float32_array()
+	var v := PackedVector3Array()
+	v.resize(a.size() / 3)
+	for i in v.size():
+		v[i] = Vector3(a[i * 3], a[i * 3 + 1], a[i * 3 + 2])
+	var s := ConcavePolygonShape3D.new()
+	s.backface_collision = true
+	s.set_faces(v)
+	var b := StaticBody3D.new()
+	b.name = "Colision"
+	var c := CollisionShape3D.new()
+	c.shape = s
+	b.add_child(c)
+	var p := CollisionShape3D.new()
+	p.shape = WorldBoundaryShape3D.new()
+	b.add_child(p)
+	add_child(b)
+
+func _mallas(ruta: String) -> Dictionary:
+	var d := {}
+	var e: Node = load(ruta).instantiate()
+	_vestir(e)
+	for c in e.find_children("*", "MeshInstance3D", true, false):
+		d[String(c.name)] = c.mesh
+	e.free()
+	return d
+
+func _grupo(malla: Mesh, ts: Array, desde: float, hasta: float, sombra: bool, extra := []) -> void:
+	if ts.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = not extra.is_empty()
+	mm.use_colors = not extra.is_empty()
+	mm.mesh = malla
+	mm.instance_count = ts.size()
+	# el grupo se centra para que el alcance visual se mida desde ahi
+	var c := Vector3.ZERO
+	for t in ts:
+		c += t.origin
+	c /= ts.size()
+	for i in ts.size():
+		var t: Transform3D = ts[i]
+		t.origin -= c
+		mm.set_instance_transform(i, t)
+		if not extra.is_empty():
+			mm.set_instance_custom_data(i, extra[i])
+			mm.set_instance_color(i, Color.WHITE)
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.position = c
+	n.visibility_range_begin = desde
+	n.visibility_range_end = hasta
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+
+func _arboles() -> void:
+	var m := _mallas("res://demo/modelos/objetos.glb")
+	var g := {}
+	var tronco := StaticBody3D.new()
+	var cil := CylinderShape3D.new()
+	cil.radius = 0.35
+	cil.height = 4.0
+	for a in datos.arboles:
+		var d: float = a[2]
+		var alto: float = clampf(4.5 + d * 0.5, 5.0, 21.0)
+		var anc: float = clampf(0.5 + d * 0.045, 0.6, 1.9)
+		var b := Basis(Vector3.UP, a[4] * TAU).scaled(Vector3(anc, alto / 10.0, anc))
+		var t := Transform3D(b, Vector3(a[0], 0, a[1]))
+		var v: int = int(a[4] * 97) % 3
+		var k := [floori(a[0] / 48.0), floori(a[1] / 48.0), v]
+		if not g.has(k):
+			g[k] = [[], []]
+		g[k][0].append(t)
+		g[k][1].append(Color(float(a[3]) * 0.25, a[4], 0, 0))
+		if Vector2(a[0], a[1]).length() < 480:
+			var c := CollisionShape3D.new()
+			c.shape = cil
+			c.position = Vector3(a[0], 2, a[1])
+			tronco.add_child(c)
+	add_child(tronco)
+	for k in g:
+		_grupo(m["arbol%d" % k[2]], g[k][0], 0.0, 75.0, true, g[k][1])
+		_grupo(m["arbol%d_lejos" % k[2]], g[k][0], 75.0, 420.0, false, g[k][1])
+	var h := {}
+	for a in datos.hojas:
+		var k := [floori(a[0] / 40.0), floori(a[1] / 40.0)]
+		if not h.has(k):
+			h[k] = [[], []]
+		var s := 0.5 + 0.5 * fposmod(a[0] * 7.3, 1.0)
+		h[k][0].append(Transform3D(Basis(Vector3.UP, a[0] * 5.0).scaled(Vector3(s, 1, s)), Vector3(a[0], 0.075 + 0.03 * fposmod(a[1] * 3.1, 1.0), a[1])))
+		h[k][1].append(Color(float(a[2]) * 0.25, 0.5, 1, 0))
+	for k in h:
+		_grupo(m["hoja_suelo"], h[k][0], 0.0, 70.0, false, h[k][1])
+
+func _objetos() -> void:
+	var m := _mallas("res://demo/modelos/objetos.glb")
+	var g := {}
+	var cuerpo := StaticBody3D.new()
+	add_child(cuerpo)
+	for tipo in datos.objetos:
+		for o in datos.objetos[tipo]:
+			var n: String = tipo
+			if tipo == "silla":
+				n += str(int(o[3]))
+			var k := [n, floori(o[0] / 60.0), floori(o[1] / 60.0)]
+			if not g.has(k):
+				g[k] = []
+			g[k].append(Transform3D(Basis(Vector3.UP, o[2]), Vector3(o[0], 0.05, o[1])))
+			if tipo != "silla":
+				var c := CollisionShape3D.new()
+				var s := BoxShape3D.new()
+				s.size = Vector3(0.3, 3, 0.3) if tipo == "farol" else Vector3(1.7, 0.9, 0.6)
+				c.shape = s
+				c.transform = Transform3D(Basis(Vector3.UP, o[2]), Vector3(o[0], s.size.y * 0.5, o[1]))
+				cuerpo.add_child(c)
+	for k in g:
+		_grupo(m[k[0]], g[k], 0.0, 190.0 if k[0] == "farol" else 110.0, k[0] != "farol")
+
+func carpa(i: int, pos: Vector3, giro: float) -> void:
+	var m := _mallas("res://demo/modelos/objetos.glb")
+	var n := MeshInstance3D.new()
+	n.mesh = m["carpa%d" % (i % 2)]
+	n.position = pos
+	n.rotation.y = giro
+	add_child(n)
+
+func _luz() -> void:
+	sol = DirectionalLight3D.new()
+	sol.shadow_enabled = true
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sol.directional_shadow_max_distance = 95.0
+	sol.directional_shadow_split_1 = 0.25
+	sol.shadow_bias = 0.06
+	sol.shadow_normal_bias = 1.6
+	sol.shadow_blur = 1.2
+	add_child(sol)
+	amb = WorldEnvironment.new()
+	var e := Environment.new()
+	cielo = ProceduralSkyMaterial.new()
+	cielo.sun_angle_max = 18.0
+	cielo.sun_curve = 0.08
+	var s := Sky.new()
+	s.sky_material = cielo
+	s.radiance_size = Sky.RADIANCE_SIZE_64
+	e.background_mode = Environment.BG_SKY
+	e.sky = s
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_DEPTH
+	e.fog_depth_begin = 70.0
+	e.fog_depth_end = 520.0
+	e.fog_depth_curve = 1.1
+	e.fog_sky_affect = 0.0
+	amb.environment = e
+	add_child(amb)
+	for i in 5:
+		var o := OmniLight3D.new()
+		o.light_color = Color(1, 0.76, 0.45)
+		o.omni_range = 11.0
+		o.omni_attenuation = 1.3
+		o.light_energy = 0.0
+		o.visible = false
+		add_child(o)
+		luces_farol.append(o)
+
+## Claves de luz: hora, altura y rumbo del sol, color, energia, ambiente,
+## energia ambiente, cielo alto, horizonte, niebla, encendido de ventanas
+const CLAVES := [
+	[6.5, 6.0, 100.0, "ffb27a", 1.1, "8d94ad", 0.55, "5a769c", "e9b691", "d9b59c", 0.5],
+	[8.6, 24.0, 118.0, "ffdcae", 2.0, "a9b4c6", 0.62, "4f7fb5", "d8d8cf", "d3d2c8", 0.0],
+	[12.0, 40.0, 172.0, "fff0d6", 2.1, "b4bfcd", 0.64, "3f74b3", "ccd8de", "cdd5d6", 0.0],
+	[15.5, 24.0, 232.0, "ffd39a", 2.05, "aab1bf", 0.60, "4c7cb0", "e2d6bd", "ddd0b8", 0.0],
+	[17.4, 8.0, 252.0, "ff9d58", 1.7, "9a93a6", 0.56, "50658f", "f0a876", "d8a584", 0.35],
+	[18.6, 3.0, 262.0, "ff8a5c", 0.45, "6f76a0", 0.52, "2c3b66", "b8788a", "6f6684", 0.8],
+	[20.5, 38.0, 150.0, "9db4e8", 0.34, "58689c", 0.50, "0b1226", "27335a", "1c2744", 1.0],
+	[24.0, 45.0, 170.0, "9db4e8", 0.30, "50609a", 0.46, "080e1e", "1e294c", "172038", 1.0]]
+
+func poner_hora(h: float) -> void:
+	hora = h
+	var i := 0
+	while i < CLAVES.size() - 2 and h > CLAVES[i + 1][0]:
+		i += 1
+	var a: Array = CLAVES[i]
+	var b: Array = CLAVES[i + 1]
+	var t := clampf((h - a[0]) / (b[0] - a[0]), 0.0, 1.0)
+	var c := func(k: int) -> Color: return Color(a[k]).lerp(Color(b[k]), t)
+	var f := func(k: int) -> float: return lerpf(a[k], b[k], t)
+	var alt := deg_to_rad(f.call(1))
+	var rum := deg_to_rad(f.call(2))
+	var hacia := Vector3(sin(rum) * cos(alt), sin(alt), -cos(rum) * cos(alt))
+	sol.look_at_from_position(hacia * 100.0, Vector3.ZERO)
+	sol.light_color = c.call(3)
+	sol.light_energy = f.call(4) * 0.74
+	var e := amb.environment
+	e.ambient_light_color = c.call(5)
+	e.ambient_light_energy = f.call(6) * 1.18
+	cielo.sky_top_color = c.call(7)
+	cielo.sky_horizon_color = c.call(8)
+	cielo.ground_horizon_color = c.call(8)
+	cielo.ground_bottom_color = c.call(9)
+	e.fog_light_color = c.call(9)
+	var n: float = f.call(10)
+	mats.fachadas.set_shader_parameter("noche", n)
+	mats.luz.emission_energy_multiplier = n * 2.2
+	for o in luces_farol:
+		o.visible = n > 0.3
+		o.light_energy = n * 2.4
+
+## Solo los faroles mas cercanos al jugador tienen luz real
+func seguir(p: Vector3) -> void:
+	if luces_farol[0].visible == false:
+		return
+	var l: Array = datos.objetos.farol.duplicate()
+	l.sort_custom(func(a, b): return Vector2(a[0] - p.x, a[1] - p.z).length_squared() < Vector2(b[0] - p.x, b[1] - p.z).length_squared())
+	for i in luces_farol.size():
+		luces_farol[i].position = Vector3(l[i][0], 3.6, l[i][1])
