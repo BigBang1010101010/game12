@@ -1,0 +1,16 @@
+{
+ "madres": [
+  {"id": "rosa", "nombre": "Rosa", "edad": 27, "pais": "mexico", "ciudad": "Ciudad Juárez", "raza": [0.4, 0.45, 0.15], "piel": 0.42, "texto": "Cose asientos en una maquiladora. Quería ser maestra; todavía lee los libros de texto de su sobrina, en voz baja, para no perder la costumbre."},
+  {"id": "adaeze", "nombre": "Adaeze", "edad": 29, "pais": "nigeria", "ciudad": "Lagos", "raza": [0, 0.08, 0.92], "piel": 0.9, "texto": "Vende telas en el mercado desde los catorce. Sueña con una tienda que tenga su nombre en la entrada, con letras grandes."},
+  {"id": "priya", "nombre": "Priya", "edad": 31, "pais": "india", "ciudad": "Pune", "raza": [0.25, 0.5, 0.25], "piel": 0.6, "texto": "Enfermera del turno de noche. Quiso estudiar medicina. Dice que algún día lo intentará, cuando haya tiempo."},
+  {"id": "jiyeon", "nombre": "Ji-yeon", "edad": 33, "pais": "corea", "ciudad": "Busan", "raza": [0.95, 0.05, 0], "piel": 0.22, "texto": "Lleva la contabilidad de una pescadería. Toca el piano de su abuela cuando nadie en la casa la oye."},
+  {"id": "mariana", "nombre": "Mariana", "edad": 24, "pais": "colombia", "ciudad": "Medellín", "raza": [0.3, 0.55, 0.15], "piel": 0.4, "texto": "Trabaja de día en una panadería y estudia de noche. Quiere ser la primera de su casa con un título colgado en la pared."},
+  {"id": "sarah", "nombre": "Sarah", "edad": 30, "pais": "eeuu", "ciudad": "Dayton, Ohio", "raza": [0, 1, 0], "piel": 0.12, "texto": "Cajera en un supermercado. Escribe cuentos en libretas que nunca le ha enseñado a nadie."}],
+ "padres": [
+  {"id": "jorge", "nombre": "Jorge", "edad": 30, "pais": "mexico", "ciudad": "Ciudad Juárez", "raza": [0.4, 0.45, 0.15], "piel": 0.48, "texto": "Maneja el camión de personal de una planta. Arregla radios viejos en la mesa de la cocina. Quería ser ingeniero."},
+  {"id": "emeka", "nombre": "Emeka", "edad": 34, "pais": "nigeria", "ciudad": "Enugu", "raza": [0, 0.08, 0.92], "piel": 0.92, "texto": "Mecánico. Revive motores que otros ya tiraron. Un día quiere diseñar uno desde cero."},
+  {"id": "arjun", "nombre": "Arjun", "edad": 32, "pais": "india", "ciudad": "Kochi", "raza": [0.25, 0.5, 0.25], "piel": 0.66, "texto": "Electricista. A la hora de la comida lee sobre cohetes en el teléfono, con la pantalla estrellada."},
+  {"id": "minho", "nombre": "Min-ho", "edad": 35, "pais": "corea", "ciudad": "Seúl", "raza": [0.95, 0.05, 0], "piel": 0.25, "texto": "Repartidor en moto. Quería ser abogado; todavía discute las noticias como si estuviera frente a un juez."},
+  {"id": "ahmed", "nombre": "Ahmed", "edad": 36, "pais": "egipto", "ciudad": "El Cairo", "raza": [0.12, 0.68, 0.2], "piel": 0.5, "texto": "Maestro de primaria. Guarda un telescopio que pagó en doce meses y lo saca a la azotea cuando no hay polvo."},
+  {"id": "lucas", "nombre": "Lucas", "edad": 28, "pais": "brasil", "ciudad": "Salvador", "raza": [0.05, 0.45, 0.5], "piel": 0.7, "texto": "Pescador. Ha visto el mundo solo desde el muelle. Quiere que su hijo lo vea desde otro lado."}]
+}
