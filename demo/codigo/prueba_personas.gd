@@ -1,0 +1,21 @@
+extends Node3D
+func _ready() -> void:
+	Mundo.apagar_sistemas_viejos(get_tree())
+	var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color("c8cdd0"); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("aab4c4"); e.ambient_light_energy = 0.7; e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var w := WorldEnvironment.new(); w.environment = e; add_child(w)
+	var s := DirectionalLight3D.new(); s.light_color = Color("ffe2b8"); s.light_energy = 1.4; s.shadow_enabled = true; s.rotation_degrees = Vector3(-38, 145, 0); s.directional_shadow_max_distance = 30; add_child(s)
+	var p := MeshInstance3D.new(); var m := PlaneMesh.new(); m.size = Vector2(60, 60); p.mesh = m; add_child(p)
+	var cam := Camera3D.new(); add_child(cam); cam.current = true; cam.fov = 35
+	for v in JSON.parse_string(OS.get_environment("VISTAS")):
+		var l: Array = []
+		for i in v[1].size():
+			var q := Persona.nueva(v[1][i][0]); q.position = Vector3((i - (v[1].size() - 1) * 0.5) * -v[3], 0, 0); add_child(q); l.append(q)
+			q.tocar(v[1][i][1], 0.0); q.anim.seek(v[1][i][2], true); q.anim.speed_scale = 0.0; q._parpadeo = 9.0
+			if v[1][i].size() > 3: q.gesto = v[1][i][3]
+			if v[1][i].size() > 4: q.rotation_degrees.y = v[1][i][4]
+		cam.look_at_from_position(Vector3(0, v[2][1], -v[2][0]), Vector3(0, v[2][2], 0))
+		for i in 50: await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("/tmp/cap_%s.jpg" % v[0], 0.92)
+		for q in l: q.queue_free()
+	get_tree().quit()
