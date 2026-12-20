@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wexcombe: el primer día</title>
+<meta name="claude:search" content="Videojuego narrativo en 3D que se juega en el navegador de una computadora. La persona vive su primer día en una universidad ficticia de Massachusetts: camina o anda en bici por el campus en otoño, platica con personajes que recuerdan lo que dice y prueba un puente, una guardia y un juicio simulado. Estilo realista con colores de ladrillo y hojas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#17100e;color:#f4ead8;font:18px/1.5 Georgia,"Iowan Old Style","Times New Roman",serif;overflow:hidden}
+#canvas{display:block;width:100%;height:100%;outline:none;background:#17100e}
+#inicio{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(120% 90% at 50% 110%,#5a1c27 0,#2a1613 45%,#17100e 100%)}
+h1{font-size:clamp(44px,9vw,92px);line-height:1;margin:0;font-weight:400}
+p{margin:0;max-width:56ch;color:#d9c9b0}
+.oro{color:#e6bd72;font-size:24px}
+#barra{width:min(420px,80vw);height:8px;background:#3a2a24;border-radius:9px;overflow:hidden;margin-top:18px}
+#barra i{display:block;height:100%;width:0;background:#d0a350}
+button{font:inherit;font-size:24px;color:#fff;background:#8c1f2f;border:1px solid #d0a350;border-radius:8px;padding:12px 42px;min-height:48px;cursor:pointer;margin-top:10px}
+button:hover{background:#a82a3c}button:focus-visible{outline:3px solid #f4ead8;outline-offset:3px}
+button[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="inicio">
+<h1>Wexcombe</h1>
+<p class="oro">El primer día</p>
+<p>Unos 25 minutos. Se juega en computadora, con teclado y ratón. Mejor con audífonos.</p>
+<p>W A S D para caminar, ratón para mirar, Shift para correr, E para hablar y usar cosas.</p>
+<div id="barra"><i></i></div>
+<p id="estado" role="status">Descargando el campus…</p>
+<button id="va" hidden>Entrar</button>
+</div>
+<script src="index.js"></script>
+<script>
+{
+// El juego llega en partes comprimidas (PARTES las llena tools/empaquetar_web.sh)
+const PARTES = /*PARTES*/{motor:['motor.bin'],juego:['juego_0.bin'],bytes:1}/*FIN*/;
+const $ = s => document.querySelector(s), estado = $('#estado'), barra = $('#barra i');
+let bajado = 0;
+const falla = e => { estado.textContent = 'No se pudo cargar: ' + (e && e.message || e) + '. Recarga la página para intentarlo otra vez.'; console.error(e); };
+async function parte(n) {
+  const r = await fetch(n); if (!r.ok) throw new Error('falta ' + n);
+  const l = r.body.getReader(), t = [];
+  for (;;) { const { done, value } = await l.read(); if (done) break; t.push(value); bajado += value.length;
+    const p = Math.min(1, bajado / PARTES.bytes); barra.style.width = (p * 100).toFixed(1) + '%'; estado.textContent = 'Descargando el campus… ' + Math.round(p * 100) + '%'; }
+  return new Blob(t);
+}
+const abre = b => new Response(b.stream().pipeThrough(new DecompressionStream('gzip')));
+async function carga() {
+  const faltan = Engine.getMissingFeatures({ threads: false });
+  if (faltan.length) throw new Error('este navegador no tiene ' + faltan.join(', '));
+  const [m, j] = await Promise.all([Promise.all(PARTES.motor.map(parte)), Promise.all(PARTES.juego.map(parte))]);
+  estado.textContent = 'Abriendo la reja…';
+  const wasm = await abre(new Blob(m)).arrayBuffer(), pck = await abre(new Blob(j)).arrayBuffer();
+  // el motor pide index.wasm por su cuenta: se le entrega el que ya se bajo
+  const red = window.fetch.bind(window);
+  window.fetch = (u, o) => String(u && u.url || u).endsWith('index.wasm') ? Promise.resolve(new Response(wasm, { headers: { 'Content-Type': 'application/wasm' } })) : red(u, o);
+  const motor = new Engine({ args: ['--main-pack', 'index.pck'], canvasResizePolicy: 2, executable: 'index', focusCanvas: true, gdextensionLibs: [], canvas: $('#canvas'), fileSizes: {} });
+  await motor.init('index');
+  await motor.preloadFile(pck, 'index.pck');
+  estado.textContent = 'Listo.';
+  const b = $('#va'); b.hidden = false; b.focus();
+  b.addEventListener('click', async () => { b.hidden = true; estado.textContent = 'Barriendo las hojas…'; try { await motor.start(); $('#inicio').remove(); $('#canvas').focus(); } catch (e) { falla(e); } }, { once: true });
+}
+carga().catch(falla);
+}
+</script>
+</body>
+</html>
