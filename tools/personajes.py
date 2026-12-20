@@ -16,6 +16,9 @@ L = {
  'theo': (1, CA, .47, .44, .74, 'male_casualsuit05', 'short03', 1), 'walter': (1, CA, .80, .60, .56, 'male_casualsuit01', 'short04', 4), 'grace': (0, CA, .66, .48, .56, 'female_elegantsuit01', 'short01', 4), 'marsh': (0, AF, .68, .54, .58, 'male_casualsuit05', 'short02', 4),
  'amina': (0, AF, .48, .47, .58, 'male_casualsuit03', 'braid01', 1), 'ravi': (1, IN, .48, .47, .58, 'male_elegantsuit01', 'short01', 4), 'camila': (0, LA, .47, .50, .50, 'male_casualsuit05', 'long01', 1), 'jiwoo': (0, AS, .47, .44, .56, 'male_casualsuit02', 'ponytail01', 6),
  'nour': (0, AR, .52, .46, .52, 'male_casualsuit05', 'long01', 4), 'lucia': (0, MX, .47, .47, .48, 'male_casualsuit03', 'ponytail01', 5), 'ines': (0, LA, .47, .46, .52, 'male_casualsuit02', 'ponytail01', 5)}
+# gente de fondo: mallas muy ligeras, sin gestos
+L.update({'g1': (1, CA, .46, .47, .60, 'male_casualsuit05', 'short01', 1), 'g2': (1, AF, .46, .46, .58, 'male_casualsuit02', 'afro01', 5), 'g3': (1, AS, .46, .45, .52, 'male_casualsuit03', 'short02', 6), 'g4': (1, IN, .48, .47, .56, 'male_casualsuit05', 'short04', 4), 'g5': (1, MX, .46, .5, .55, 'male_casualsuit02', 'short01', 5),
+ 'g6': (0, CA, .46, .46, .54, 'male_casualsuit05', 'long01', 1), 'g7': (0, AF, .46, .47, .55, 'male_casualsuit02', 'braid01', 5), 'g8': (0, AS, .46, .44, .48, 'male_casualsuit03', 'ponytail01', 6), 'g9': (0, LA, .47, .48, .50, 'male_casualsuit02', 'long01', 5), 'g10': (0, AR, .47, .47, .50, 'male_casualsuit05', 'ponytail01', 1)})
 f1 = lambda p: sorted(glob.glob(p))[0]; EX = f'{MPD}/targets/expression/units/caucasian/'
 EXPR = dict(sonrisa=[('mouth-corner-puller', .95), ('eye-left-closure', .14), ('eye-right-closure', .14)], triste=[('mouth-depression', .75), ('eyebrows-left-inner-up', .9), ('eyebrows-right-inner-up', .9)], duda=[('eyebrows-left-up', .8), ('mouth-compression', .6)],
             sorpresa=[('eyebrows-left-up', 1), ('eyebrows-right-up', 1), ('mouth-open', .3), ('eye-left-opened-up', .7), ('eye-right-opened-up', .7)], parpadeo=[('eye-left-closure', 1), ('eye-right-closure', 1)], boca=[('mouth-open', .55)])
@@ -126,10 +129,11 @@ def cuadros(R):
             l.append((f, g, p))
         o[n] = l
     return o
-def hornear(r):
+def hornear(r, solo=None):
     R = Rig(r); bpy.context.scene.render.fps = FPS; rl = {b: ((R.R[R.pa[b]].inverted() @ R.R[b]) if R.pa[b] else R.R[b]) for b in R.orden}; r.animation_data_create()
     for pb in r.pose.bones: pb.rotation_mode = 'QUATERNION'
     for nom, fr in cuadros(R).items():
+        if solo and nom not in solo: continue
         a = bpy.data.actions.new(nom); r.animation_data.action = a; ant = {}
         for f, g, p in fr:
             for b in R.orden:
@@ -161,7 +165,7 @@ def aplana(o, ratio, mat, quitar=None, filtro=None):
     me.uv_layers[0].name = 'UVMap'
     return n
 def crear(i, d):
-    g, raza, edad, peso, alto, ropa, pelo, zap = d; md = TS.get_default_macro_info_dict(); md.update(gender=float(g), age=edad, weight=peso, height=alto, muscle=.5 if g else .42); md['race'].update(asian=raza[0], caucasian=raza[1], african=raza[2]); o = HS.create_human(macro_detail_dict=md)
+    lig = i[0] == 'g' and i[1:].isdigit(); g, raza, edad, peso, alto, ropa, pelo, zap = d; md = TS.get_default_macro_info_dict(); md.update(gender=float(g), age=edad, weight=peso, height=alto, muscle=.5 if g else .42); md['race'].update(asian=raza[0], caucasian=raza[1], african=raza[2]); o = HS.create_human(macro_detail_dict=md)
     rd = random.Random(i); 
     for f in rd.sample(VAR, 12): TS.load_target(o, f, weight=rd.uniform(.12, .45), name='v_' + os.path.basename(f)[:40])
     r = HS.add_builtin_rig(o, 'game_engine'); extra = []
@@ -174,7 +178,7 @@ def crear(i, d):
         D = np.zeros(nv * 3)
         for f, w in l: k = TS.load_target(o, EX + f + '.target.gz', weight=0.0, name='ex_' + f) if 'ex_' + f not in o.data.shape_keys.key_blocks else o.data.shape_keys.key_blocks['ex_' + f]; c = np.zeros(nv * 3); k.data.foreach_get('co', c); D += (c - bas) * w
         dl[n] = D.reshape(-1, 3)
-    ro, za, pe, oj, ce = extra; F = [aplana(o, .50, 'piel')]
+    ro, za, pe, oj, ce = extra; F = [aplana(o, .13 if lig else .50, 'piel')]
     # la ropa se separa un poco del cuerpo; los calcetines se quitan para que no atraviesen el pantalon
     for m, k in ((ro, .0035), (pe, 0)):
         if k:
@@ -182,14 +186,15 @@ def crear(i, d):
             for b in (me.shape_keys.key_blocks if me.shape_keys else [None]):
                 vs = b.data if b else me.vertices
                 for v, q in zip(vs, no): v.co += q * (k + (.007 if v.co.z < .30 else 0))
-    nr = len(ro.data.polygons); F.append(aplana(ro, min(1, 2300 / nr), 'ropa')); F.append(aplana(za, .42, 'zapato', filtro=lambda c: c.z > .125)); np_ = len(pe.data.polygons); F.append(aplana(pe, min(1, 1500 / np_), 'pelo')); F.append(aplana(oj, 1, 'ojo')); F.append(aplana(ce, 1, 'ceja'))
+    nr = len(ro.data.polygons); F.append(aplana(ro, min(1, (900 if lig else 2300) / nr), 'ropa')); F.append(aplana(za, .12 if lig else .42, 'zapato', filtro=lambda c: c.z > .125)); np_ = len(pe.data.polygons); F.append(aplana(pe, min(1, (450 if lig else 1500) / np_), 'pelo')); F.append(aplana(oj, .4 if lig else 1, 'ojo')); F.append(aplana(ce, .4 if lig else 1, 'ceja'))
     kd = kdtree.KDTree(nv); [kd.insert(c, j) for j, c in enumerate(tot)]; kd.balance()
     bpy.ops.object.select_all(action='DESELECT'); [x.select_set(True) for x in F]; bpy.context.view_layer.objects.active = F[0]; bpy.ops.object.join(); C = F[0]; C.name = 'Cuerpo'; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    co = np.array([v.co for v in C.data.vertices]); ve = [kd.find_n(c, 3) for c in co]; C.shape_key_add(name='Basis'); mi = np.zeros(len(co), int)
+    co = np.array([v.co for v in C.data.vertices]); ve = [kd.find_n(c, 3) for c in co]; mi = np.zeros(len(co), int)
     for p in C.data.polygons:
         for v in p.vertices: mi[v] = p.material_index
     nm = [m.name for m in C.data.materials]
-    for n, D in dl.items():
+    if not lig: C.shape_key_add(name='Basis')
+    for n, D in ({} if lig else dl).items():
         k = C.shape_key_add(name=n)
         for j, (c, l) in enumerate(zip(co, ve)):
             if c[2] < tot[:, 2].max() * .78 or nm[mi[j]] in ('ropa', 'zapato', 'pelo', 'ojo'): continue
@@ -198,9 +203,9 @@ def crear(i, d):
     for m in [m for m in C.modifiers]: C.modifiers.remove(m)
     C.parent = r; mo = C.modifiers.new('A', 'ARMATURE'); mo.object = r
     for vg in [v for v in C.vertex_groups if v.name not in r.data.bones]: C.vertex_groups.remove(vg)
-    r.name = 'Esqueleto'; hornear(r); tri = sum(len(p.vertices) - 2 for p in C.data.polygons); alto_ = max(c[2] for c in co)
+    r.name = 'Esqueleto'; hornear(r, ('Quieto', 'Caminar', 'Hablar', 'Sentado', 'SentadoHablar') if lig else None); tri = sum(len(p.vertices) - 2 for p in C.data.polygons); alto_ = max(c[2] for c in co)
     bpy.ops.object.select_all(action='DESELECT'); C.select_set(True); r.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=f'{OUT}/{i}.glb', use_selection=True, export_animations=True, export_animation_mode='NLA_TRACKS', export_optimize_animation_size=True, export_force_sampling=False, export_morph=True, export_morph_normal=False, export_image_format='NONE', export_yup=True, export_apply=False, export_skins=True, export_influence_nb=4)
+    bpy.ops.export_scene.gltf(filepath=f'{OUT}/{i}.glb', use_selection=True, export_animations=True, export_animation_mode='NLA_TRACKS', export_optimize_animation_size=True, export_force_sampling=False, export_morph=not lig, export_morph_normal=False, export_image_format='NONE', export_yup=True, export_apply=False, export_skins=True, export_influence_nb=4)
     print('LISTO', i, 'tri', tri, 'alto', round(float(alto_), 2), 'KB', os.path.getsize(f'{OUT}/{i}.glb') // 1024, flush=True)
     bpy.data.objects.remove(C); bpy.data.objects.remove(r); [bpy.data.actions.remove(a) for a in list(bpy.data.actions)]; bpy.ops.outliner.orphans_purge(do_recursive=False)
     for n in ('piel', 'ropa', 'zapato', 'pelo', 'ojo', 'ceja'):

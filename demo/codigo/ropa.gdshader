@@ -7,7 +7,8 @@ uniform vec3 pantalon : source_color = vec3(1.0);
 void fragment() {
 	vec4 c = texture(tela, UV);
 	float g = dot(c.rgb, vec3(0.333));
-	vec3 p = mix(c.rgb, vec3(g) * 1.25, 0.45) * pantalon * 1.5;
+	// solo lo azulado es pantalon; las letras del pecho conservan su crema
+	vec3 p = mix(c.rgb, mix(c.rgb, vec3(g) * 1.25, 0.45) * pantalon * 1.5, smoothstep(0.0, 0.05, c.b - c.r));
 	ALBEDO = mix(p, c.rgb * tinte * 1.7, c.a);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.2;

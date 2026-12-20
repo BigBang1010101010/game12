@@ -265,6 +265,11 @@ func _luz() -> void:
 	e.sky = s
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_white = 2.6
+	e.tonemap_exposure = 1.12
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.06
+	e.adjustment_saturation = 0.96
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_DEPTH
 	e.fog_depth_begin = 70.0

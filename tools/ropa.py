@@ -21,7 +21,7 @@ v = 196 * som * (.9 + .2 * ruido(S, 300, 2)) * (.94 + .12 * ruido(S, 12, 3)); rg
 def arco(txt, esc, gr):
     w = [cv2.getTextSize(c, cv2.FONT_HERSHEY_TRIPLEX, esc, gr)[0][0] + 1 for c in txt]; x = cx - sum(w) / 2
     for c, a in zip(txt, w): cv2.putText(let, c, (int(x), int(cy + ((x + a / 2 - cx) / 130) ** 2 * 12)), cv2.FONT_HERSHEY_TRIPLEX, esc, 255, gr, cv2.LINE_AA); x += a
-arco('WEXCOMBE', 0.92, 4); l = let.astype(np.float32) / 255; rgb = rgb * (1 - l[..., None]) + np.array([196, 222, 236], np.float32) * l[..., None]; guarda('sudadera', rgb, mk * (1 - l), 1024)
+arco('WEXCOMBE', 0.84, 4); l = let.astype(np.float32) / 255; rgb = rgb * (1 - l[..., None]) + np.array([196, 222, 236], np.float32) * l[..., None]; guarda('sudadera', rgb, mk * (1 - l), 1024)
 im = lee('clothes/male_casualsuit05/*diffuse.png').astype(np.float32); c = im[..., :3]; h = cv2.cvtColor(c.astype(np.uint8), cv2.COLOR_BGR2HSV); jean = ((h[..., 0] > 95) & (h[..., 0] < 125) & (h[..., 1] > 35) & (yy > .55 * S) & (xx < .62 * S)); jean = cv2.morphologyEx(jean.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25))) > 0
 gris = c.max(2); verde = (h[..., 1] < 70) & (gris > 22) & (gris < 120) & ~jean; verde = cv2.morphologyEx(verde.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9))); cam = np.zeros((S, S), bool)
 for x0, y0, x1, y1 in ((0, .12, .20, .22), (.57, 0, .70, .31), (.83, .25, .97, .56), (.60, .55, .81, .64)): cam[int(y0 * S):int(y1 * S), int(x0 * S):int(x1 * S)] = True

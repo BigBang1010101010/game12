@@ -353,14 +353,23 @@ def junta(f): return unary_union([r.intersection(BB) for g, p in capa(f) if g.in
 calles = junta('Basemap/Roads/BASEMAP_Roads.geojson'); aceras = junta('Basemap/Sidewalks/BASEMAP_Sidewalks.geojson'); cam = unary_union([junta('Basemap/Private_Walkways/BASEMAP_PrivateWalkways.geojson'), junta('Basemap/Public_Footpaths/BASEMAP_PublicFootpaths.geojson')]); plz = junta('Basemap/Plazas/BASEMAP_Plazas.geojson')
 print('calles', round(calles.area), 'aceras', round(aceras.area), 'caminos', round(cam.area), 'plazas', round(plz.area))
 suelo(box(-520, -430, 600, 560), 0, 'pasto', esc=.11)
-suelo(calles, .02, 'asfalto', esc=.16); suelo(cam.difference(plz), .05, 'grava', (1.0, .97, .92, 1), .2); suelo(aceras, .07, 'adoquin', esc=.36, rot=.23); suelo(plz, .09, 'losa', (.95, .93, .9, 1), .25, rot=-.23)
+suelo(calles, .02, 'asfalto', esc=.16); suelo(cam.difference(plz), .05, 'grava', (1.0, .97, .92, 1), .2); suelo(aceras, .07, 'adoquin', esc=.36, rot=.23); suelo(plz, .09, 'losa', (.60, .575, .54, 1), .25, rot=-.23)
+
+# tipo de piso en celdas de 1 m, para el sonido de los pasos: 0 pasto 1 asfalto 2 grava 3 adoquin 4 losa
+import cv2
+sx, sy, sw, sh = -200, -100, 360, 410; pis = np.zeros((sh, sw), np.uint8)
+for ge, k in ((calles, 1), (cam, 2), (aceras, 3), (plz, 4)):
+    for q in pols(ge):
+        cv2.fillPoly(pis, [np.round((np.array(r.coords)[:, :2] - (sx, sy)) * 16).astype(np.int32) for r in [q.exterior] + list(q.interiors)], k, shift=4)
+open(OUT + '/datos/piso.bin', 'wb').write(pis.tobytes())                                  # fila 0 = z +100 hacia el norte
 
 # ------------------------------------------------------------------ rejas y muros
 tr = 0
 for g, p in capa('Basemap/Fences/BASEMAP_Fences.geojson'):
     for l in (g.geoms if hasattr(g, 'geoms') else [g]):
         if l.geom_type != 'LineString' or not l.intersects(BB) or l.length < 1: continue
-        l = l.simplify(.1); pe = YARD.buffer(6).contains(l.centroid) and YARD.buffer(-14).contains(l.centroid) ; h = .9 if pe else 1.9; pts = list(l.coords)
+        l = l.simplify(.1); pe = YARD.buffer(6).contains(l.centroid) and YARD.buffer(-14).contains(l.centroid) ; h = 1.9; pts = list(l.coords)
+        if pe: continue                                                                  # dentro del patio se camina libre
         for a, b in zip(pts[:-1], pts[1:]):
             L = math.dist(a, b); 
             if L < .2: continue
@@ -471,3 +480,17 @@ def arbol(nom, H, R, copa, n, forma, seed, ramas=5, tam=1.0):
 for i, (R, cp, fo, s) in enumerate(((3.4, .66, .27, 1), (2.7, .60, .34, 2), (3.9, .70, .22, 3))): arbol(f'arbol{i}', 10, R, cp, 54, fo, s, 6, .62); arbol(f'arbol{i}_lejos', 10, R, cp, 13, fo, s + 10, 0, 1.0)
 G.quad(('hoja_suelo', 'hojas'), [(-.5, .0, .5), (.5, .0, .5), (.5, .0, -.5), (-.5, .0, -.5)], [(0, 1), (1, 1), (1, 0), (0, 0)], BL, (0, 1, 0))
 G.glb(f'{OUT}/modelos/objetos.glb')
+
+# ------------------------------------------------------------------ por donde se camina (celdas de 2 m)
+K = 4; nx, ny = 360 * K, 410 * K; obs = np.zeros((ny, nx), np.uint8); px = lambda a: np.round((np.asarray(a, float)[:, :2] - (-200, -100)) * K * 16).astype(np.int32)
+for q in pols(TOD): cv2.fillPoly(obs, [px(q.exterior.coords)] + [px(r.coords) for r in q.interiors], 1, shift=4)
+obs = cv2.erode(obs, np.ones((3, 3), np.uint8)); T = c.reshape(-1, 3, 3).astype(float); hmin, hmax = T[:, :, 1].min(1), T[:, :, 1].max(1); N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+for t in T[(np.abs(N[:, 1]) < .5) & (hmax - hmin > .45) & (hmin < 1.4) & (hmax > .35)]: cv2.polylines(obs, [px(np.c_[t[:, 0], -t[:, 2]])], True, 1, 1, shift=4)
+for a in arb: cv2.circle(obs, tuple(int(v) for v in ((np.array([a[0], -a[1]]) - (-200, -100)) * K)), 2, 1, -1)
+for k, r in (('farol', 1), ('banca', 3)):
+    for a in obj[k]: cv2.circle(obs, tuple(int(v) for v in ((np.array([a[0], -a[1]]) - (-200, -100)) * K)), r, 1, -1)
+obs = cv2.dilate(obs, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))); nav = np.zeros((205, 180), np.uint8)
+for j in range(205):                                                                       # j crece hacia el sur (z)
+    for i in range(180): y = (205 - j) * 2 - 1; s = obs[int((y - .5) * K):int((y + .5) * K), int((i * 2 + .5) * K):int((i * 2 + 1.5) * K)]; nav[j, i] = 1 if not s.any() else 0
+nl, lab = cv2.connectedComponents(nav, connectivity=4); e0 = lab[int((-18 + 310) / 2), int((-145 + 200) / 2)]; nav = (lab == e0).astype(np.uint8); nav.tofile(f'{OUT}/datos/nav.bin'); print('celdas para caminar', int(nav.sum()), 'de', nav.size)
+if len(sys.argv) > 3: cv2.imwrite(sys.argv[3], cv2.resize(nav * 255, None, fx=5, fy=5, interpolation=0))
