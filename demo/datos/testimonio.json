@@ -1,0 +1,29 @@
+{
+ "caso": "El jueves desapareció el trofeo de la vitrina. Lucía cerró la sala esa noche.",
+ "pruebas": [
+  {"id": "bitacora", "n": "Bitácora de la puerta", "t": "Jueves. Cierre con llave: 21:40."},
+  {"id": "luz", "n": "Aviso de mantenimiento", "t": "Jueves, pasillo sin luz de 20:30 a 23:00."},
+  {"id": "foto", "n": "Foto de la vitrina", "t": "Viernes, 8:00. Vitrina cerrada. Vidrio intacto. Falta el trofeo."},
+  {"id": "recibo", "n": "Recibo del grabador", "t": "Jueves, 20:15. Una pieza de metal para grabar. Entregó: L."},
+  {"id": "llaves", "n": "Lista de llaves", "t": "Vitrina: una sola llave. Responsable: Lucía."}],
+ "dichos": [
+  {"t": "Cerré la sala a las nueve, como siempre.",
+   "calma": ["¿A las nueve en punto, o más o menos?", "Más o menos. Me entretuve. Ese día todo se me juntó."], "dura": ["¿Está segura? ¿Siempre dice eso?", "Dije nueve. ¿Qué más quiere?"],
+   "prueba": {"bitacora": ["La puerta se cerró a las 21:40.", "Sí... me tardé. No pensé que importara. Perdón.", "menor"]}},
+  {"t": "Cuando apagué la luz, la vitrina estaba completa.",
+   "calma": ["¿Se asomó a verla esa noche?", "Yo... me acuerdo de la vitrina. Siempre está completa."], "dura": ["¿La vio o no la vio?", "¡La vi! Creo que la vi."],
+   "prueba": {"recibo": ["A las 20:15 el trofeo ya estaba con el grabador. Lo entregó L.", "", "clave_recibo"]}},
+  {"t": "Vi salir a alguien con un abrigo verde.",
+   "calma": ["¿Le vio la cara?", "No. Solo el abrigo. O algo verde."], "dura": ["¿Está acusando a alguien?", "¡No! Yo no dije eso. No dije ningún nombre."], "prueba": {}},
+  {"t": "Lo vi bien. El pasillo estaba iluminado.",
+   "calma": ["¿Qué luz había?", "La del pasillo. La de siempre."], "dura": ["Descríbame esa luz.", "Es una luz. Es un pasillo. No sé."],
+   "prueba": {"luz": ["El pasillo estuvo sin luz de 20:30 a 23:00.", "", "clave_luz"]}},
+  {"t": "Después me fui directo a mi cuarto.",
+   "calma": ["¿Habló con alguien?", "Con mi mamá. Le conté que estaba cansada."], "dura": ["¿Y nadie puede confirmarlo?", "Mi mamá. Puede llamarle, si quiere."], "prueba": {}},
+  {"t": "Nadie más tiene llave de la vitrina.",
+   "calma": ["¿Le pesa ser la única?", "Un poco. Si algo pasa, siempre voy a ser yo."], "dura": ["Entonces solo pudo ser usted.", "...Eso es lo que todos van a decir, ¿verdad?"],
+   "prueba": {"llaves": ["La lista lo confirma: solo usted.", "Sí. Ya lo había dicho yo.", "nada"]}}],
+ "cierres": {
+  "clave_recibo": ["Está bien. Fui yo. Lo llevé a grabar el nombre de la entrenadora. Se jubila.", "Era una sorpresa. Y lo grabaron mal. Dice \"Entrenadroa\". Me dio pena decirlo."],
+  "clave_luz": ["No había luz. Tiene razón. No vi a nadie. Oí pasos y mi cabeza puso el abrigo.", "Tenía miedo de que pensaran que fui yo, porque yo tengo la llave. Y sí: yo lo llevé a grabar."]}
+}

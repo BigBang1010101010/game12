@@ -134,7 +134,7 @@ func _physics_process(dt: float) -> void:
 func _caminar(e: Vector2, dt: float) -> void:
 	var corre := Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_action_pressed("sprint")
 	var d := Vector3(e.x, 0, e.y).rotated(Vector3.UP, yaw)
-	var meta := (CORRE if corre and not dentro else CAMINA * (1.0 if not (corre and dentro) else 1.5)) * e.length()
+	var meta := (CORRE if corre and not dentro else CAMINA * (1.0 if not (corre and dentro) else 1.35)) * e.length()
 	_vel = move_toward(_vel, meta, dt * 14.0)
 	if e.length() > 0.05:
 		cuerpo.rotation.y = lerp_angle(cuerpo.rotation.y, atan2(-d.x, -d.z), clampf(dt * 11.0, 0, 1))

@@ -1,0 +1,95 @@
+# Las tres historias: por que le aceptaron. Solo se cuenta al final del dia.
+
+== reconoce_cohetes
+grace: Nosotros no abrimos primero su solicitud. Abrimos esta.
+@carta_ninos
+voz: Son once. Once cartas. Conoces cada letra.
+yo: Yo no sabía. No me dijeron nada.
+grace: Lo dicen todas: "no le digan". Sabían que era su sueño y que usted no iba a pedirlo.
+grace: En cuatro de ellas "universidad" está escrita con la misma falta de ortografía. Supusimos que compartían lápiz.
+@gesto theo sorpresa
+theo: Espera. Once niños. La final. Casco naranja.
+theo: Fuimos nosotros. Mi club. Teníamos patrocinador, túnel de viento y uniforme. Nos ganaron ustedes.
+* Perdón. {tunel-0.05}
+    theo(sonrisa): ¿Perdón? Fue lo mejor que nos pasó. Uno de ellos me explicó MI error. Tenía diez años.
+* Su cohete era más bonito. {tunel-0.05, sabe.theo.bonito=1}
+    theo(sonrisa): ¡Gracias! Era lo único que tenía.
+marsh: Ya me acordé del video. El despegue se ve movido y alguien se ríe detrás de la cámara.
+marsh: Busqué al maestro en la foto del equipo. No está.
+yo: La foto la tomé yo.
+marsh(sonrisa): Claro.
+lucia: Perdón que me meta. El del casco naranja es mi primo. Duerme con el casco.
+lucia: Antes decía que esas cosas eran para otros niños.
+@espera 1.0
+grace: No entró por un cohete. Entró porque once personas hicieron algo por usted sin pedirle permiso.
+grace: Eso no se puede falsificar. Créame, lo intentan.
+! tunel-0.15, reconocido=1
+
+== reconoce_medicina
+grace: Usted mandó un ensayo correcto. Y grapada atrás, creo que sin querer, venía esta hoja.
+@carta_horas
+voz: Pensaste que la habías perdido.
+grace: Medí mi propia mañana después de leerla. No he vuelto a decir "se me fue el día" igual.
+amina(duda): Esa tabla. Esa tabla es la de mi presentación. 06:10, 06:52. "Buscando material."
+amina(sorpresa): Eras tú. Llevo un año hablando de ti y te tuve toda la tarde enfrente.
+* Solo medí el tiempo. {tunel-0.04}
+    amina: Nadie lo había medido. Todos decían "así es".
+* Estaba muy enojad<o|a>. {verdad+1, tunel-0.06, sabe.amina.enojo=1}
+    amina: Se nota en los números. Están apretados. Y aun así propusiste algo.
+lucia: Mi mamá trabaja en ese piso. En el de los treinta días.
+lucia: Un martes llegó a cenar. Pensé que la habían corrido. Cenamos. Se quedó dormida en la mesa, pero cenamos.
+lucia: Creo que fue por ti.
+@espera 1.2
+voz: Alguien llegó a cenar.
+grace: No le aceptamos por lo que le pasó. A mucha gente le pasan cosas terribles y no nos deben contarlas.
+grace: Le aceptamos por lo que hizo el lunes siguiente.
+! tunel-0.15, reconocido=1
+
+== reconoce_derecho
+grace: Leemos miles de ensayos que empiezan con "siempre quise ayudar". El suyo empezaba distinto.
+@carta_ensayo
+voz: Escribiste esa frase a las tres de la mañana. Ibas a borrarla.
+nour: Espera. Los abogados para jóvenes. El plan de salida. La campaña para revisar los centros.
+nour(sorpresa): Di una clase completa sobre ese modelo. Puse: "fundador desconocido". Estabas en la feria.
+* No quería que fuera sobre mí. {tunel-0.04, sabe.nour.modelo=1}
+    nour: Lo sé. Por eso funciona. Pero alguien tiene que poder llamarte por teléfono.
+* Lo hice porque me quedé callad<o|a> una vez. {verdad+1, dijo_verdad=1, tunel-0.07, sabe.nour.modelo=1}
+    nour: ...Gracias por decirlo. Muchos modelos empiezan así. Ninguno lo pone en la página.
+lucia: Mi hermano tuvo una de sus abogadas. Le tocó a los dieciséis.
+lucia: Salió con una hoja que decía a dónde ir el primer día, el segundo y el tercero. La tiene en el refri.
+lucia: Trabaja. Llega cansado y se queja de todo. Es maravilloso.
+@espera 1.2
+voz: No es Dani. Pero es alguien.
+grace: No le aceptamos porque fuera <bueno|buena>. Usted lo escribió: no empezó por eso.
+grace: Le aceptamos porque no se detuvo cuando dejó de sentirse culpable. O porque nunca dejó. No sé cuál.
+! tunel-0.15, reconocido=1
+
+== cierre_cohetes
+nota: Debajo de la puerta hay un sobre. Matasellos de <lugar>.
+@carta_final
+voz: Esta vez sin ti.
+voz: Funcionó.
+== cierre_medicina
+nota: Abres el cuaderno. La última página sigue pegada por una orilla.
+[!oculto] voz: Hoy no. Pero ya sabes que la vas a leer.
+[!oculto] nota: Arrancas una hoja en blanco y escribes tu primera hora aquí. 08:40. "Crucé la reja."
+== cierre_derecho
+nota: Pones la carta de pie contra la lámpara. Es la primera vez que no la guardas.
+[!oculto] voz: Domingo. Este domingo no, estás lejos. Pero ya tiene día.
+
+== oculto_cohetes
+nota: Dentro del sobre hay algo más. Una tarjeta blanca, sin membrete.
+@carta_tarjeta
+voz: No trae nombre. Buscas la dirección. Es de una fábrica de cohetes. De los de verdad.
+nota: Grace te lo confirmó después: la nota solo hizo que miraran dos veces. Lo que vieron ya estaba ahí.
+== oculto_medicina
+nota: Metes la uña con cuidado. La página se despega sin romperse.
+@carta_ultima
+voz: Ese día te quejaste del café. Ese día no supiste que era ese día.
+voz: Fue un buen turno.
+== oculto_derecho
+@sonido vibra
+nota: Un mensaje. Número que no tenías guardado.
+@carta_dani
+voz: Ya lo sabía. Todo este tiempo.
+voz: Pan. Puedes llevar pan.

@@ -39,6 +39,7 @@ var _tun := 0.0
 var hablante := ""
 var opciones_visibles: Array = []
 var capa_reto: Control
+var firmando := false
 
 func _ready() -> void:
 	layer = 20
@@ -122,9 +123,8 @@ func suena(n: String, db := 0.0, tono := 1.0) -> void:
 		sonido.toca(n, db, tono)
 
 func _sombra(l: Label) -> void:
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
-	l.add_theme_constant_override("shadow_offset_y", 2)
-	l.add_theme_constant_override("shadow_outline_size", 5)
+	l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.035, 0.72))
+	l.add_theme_constant_override("outline_size", 7)
 
 func _hud() -> void:
 	_obj_caja = VBoxContainer.new()
@@ -498,3 +498,46 @@ func menu_pausa(inicio := false) -> Control:
 			pausa(false)
 			volver_inicio.emit(), 20))
 	return f
+
+## Firmar: se mantiene E (o el raton) y el nombre aparece letra por letra
+func firma(t: String) -> void:
+	ocupado = true
+	_panel.visible = false
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", caja(PAPEL, 3, Color("cdbb97"), 1, 46))
+	var v := VBoxContainer.new()
+	p.add_child(v)
+	var l := etiqueta(t, 64, Color("27365c"), true)
+	var f := FontVariation.new()
+	f.base_font = serif
+	f.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.28, 1), Vector2.ZERO)
+	l.add_theme_font_override("font", f)
+	l.custom_minimum_size = Vector2(520, 84)
+	v.add_child(l)
+	var r := ColorRect.new()
+	r.color = Color("2c211c")
+	r.custom_minimum_size = Vector2(520, 2)
+	v.add_child(r)
+	var k := etiqueta("Mantén E para firmar" if t != "Hoy" else "Mantén E para escribir la fecha", 19, Color("8b795f"), true)
+	v.add_child(k)
+	raiz.add_child(p)
+	p.reset_size()
+	p.position = (raiz.size - p.size) * 0.5
+	var a := 0.0
+	l.visible_characters = 0
+	var antes := 0
+	firmando = true
+	await get_tree().process_frame
+	while a < t.length() + 0.5:
+		await get_tree().process_frame
+		if Input.is_physical_key_pressed(KEY_E) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			a += get_process_delta_time() * clampf(t.length() / 1.6, 2.5, 8.0)
+		l.visible_characters = int(a)
+		if int(a) != antes:
+			antes = int(a)
+			suena("letra", -8, 0.7 + randf() * 0.2)
+	firmando = false
+	k.text = " "
+	suena("papel", -10)
+	await get_tree().create_timer(0.9).timeout
+	p.queue_free()

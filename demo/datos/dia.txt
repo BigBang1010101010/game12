@@ -1,0 +1,543 @@
+# Guion del dia. Maximo 140 letras por linea para que quepa en dos renglones.
+
+== maleta_cohetes
+voz: La guardas entre dos suéteres para que no se doble más.
+voz: No es un trofeo. Es del que falló.
+== maleta_medicina
+voz: Conoces la letra mejor que la tuya.
+voz: Nunca has leído la última página. Está pegada.
+== maleta_derecho
+voz: La escribiste hace tres años. La has llevado a todas partes.
+voz: A todas, menos a donde iba.
+
+== reja
+voz: El semestre empezó hace un mes. Tu lugar se confirmó hace nueve días.
+voz: Eres <el primero|la primera> de tu familia en llegar a una universidad. Y llegas tarde.
+
+== walter_1
+walter: Esa reja pesa menos de lo que parece. Casi todos se quedan parados ahí un rato.
+walter: ¿Buscas a alguien o ya eres de aquí?
+* Soy de aquí. Creo. {sabe.walter.creo=1}
+    walter(sonrisa): "Creo" es más de lo que dicen casi todos.
+* Busco la oficina de Admisiones. {sabe.walter.practico=1}
+    walter: Edificio de piedra clara, derecho por el camino. No hay pierde.
+* (No dices nada.) {sabe.walter.callado=1}
+    walter: Está bien. Yo tampoco hablaba mi primera semana. Y de eso hace treinta y un años.
+walter: Yo soy Walter. Barro hojas. En octubre es trabajo de tiempo completo.
+walter: ¿Y tú cómo te llamas?
+* <nombre>. {sabe.walter.nombre=1}
+* <nombre>. Pero nadie lo pronuncia bien. {sabe.walter.nombre=1}
+    walter(sonrisa): Dilo otra vez. Despacio. No tengo prisa, las hojas no se van a ir.
+walter(sonrisa): <nombre>. Listo. Ya hay alguien aquí que te conoce.
+! tunel-0.02
+walter: Anda, <nombre>. La puerta de piedra clara. Y camina por el sol, que aquí se acaba en noviembre.
+
+== walter_otra
+walter: Derecho por el camino, <nombre>. La piedra clara. Yo aquí sigo con las hojas.
+
+== recepcion
+ines: Hola, bienvenid<o|a> a Admisiones. ¿Nombre?
+yo: <nombre>.
+ines: Mmm. Espera. No me aparece en la lista de hoy.
+@espera 1.2
+ines: Ah, no. Sí. Estás en otra hoja. Siéntate, por favor, ahorita te llaman.
+voz: En otra hoja.
+
+== espera_1
+voz: Oyes tu propia sangre. No oyes el reloj, pero lo ves.
+@espera 1.6
+voz: Te eligieron. Lee otra vez el correo: dice "nos da gusto".
+@espera 1.2
+voz: Un error. Tu nombre está en otra hoja porque eres un error.
+@espera 1.6
+voz: ¿Y si te piden algo que no trajiste?
+* Revisar el correo otra vez. {espero=correo}
+    voz: "Nos da gusto informarle." Lo has leído cuarenta veces. Dice lo mismo.
+* Mirar la ventana. {espero=ventana, tunel-0.02}
+    voz: Un árbol rojo. Alguien se ríe afuera y no te llega el sonido.
+* Contar las tablas del piso. {espero=tablas}
+    voz: Veintidós. Vuelves a empezar.
+@espera 1.2
+
+== grace_puerta
+grace: ¿<nombre>? Pase, por favor.
+
+== grace_1
+grace(sonrisa): Grace Lindqvist. Siéntese. Perdón por la espera, quería recibirle yo.
+[espero=tablas] grace: Son veintidós tablas, por cierto. Desde la silla de allá. Todos las cuentan.
+grace: Su lugar se abrió tarde, por eso todo esto va en hojas aparte. Falta una firma.
+grace: Léala con calma. En voz baja, en voz alta, como quiera. Yo espero.
+@carta_admision
+voz: Lo lees frente a ella. Tu nombre está bien escrito. La fecha es la de hoy.
+voz: Es real.
+@tunel 0.0
+@espera 1.6
+voz: Es real. Entonces ahora sí se puede perder.
+@tunel 0.5
+grace: ¿Está bien?
+* Sí. Es que no pensé que fuera de verdad. {sabe.grace.honesto=1, tunel-0.06, verdad+1}
+    grace(sonrisa): Le voy a decir algo: la gente a la que no le importa, firma sin leer.
+* Sí, sí. Todo bien. {sabe.grace.todobien=1}
+    grace: Bien. Si en algún momento deja de estar todo bien, esta puerta abre a las ocho.
+* ¿Seguro que no es un error? {sabe.grace.error=1, tunel-0.03}
+    grace: He cometido errores. Una vez compré un barco. Usted no es uno.
+@firma
+grace: Ya está.
+[historia=cohetes] nota: Guarda la hoja en una carpeta gruesa. Asoma una hoja de cuaderno con letra de niño.
+[historia=medicina] nota: Guarda la hoja en una carpeta. Adentro hay un papel con horas escritas a mano. 06:10. 06:52.
+[historia=derecho] nota: Guarda la hoja en una carpeta. Hay una página con una sola frase subrayada en rojo.
+* ¿Puedo saber por qué me aceptaron? {sabe.grace.pregunto=1}
+    grace: Puede. Pero hoy no me lo crea a mí. Pregúntemelo cuando ya haya pasado un día aquí.
+* Gracias. {sabe.grace.gracias=1}
+    grace: No me dé las gracias a mí. Yo solo abrí un sobre.
+grace: Hoy puede entrar de oyente a las clases que quiera. Las puertas están abiertas toda la semana.
+grace: Y coma algo. Nadie entiende nada con el estómago vacío.
+
+== theo_1
+theo(sonrisa): ¡Hey! ¿<nombre>? Dime que sí, porque ya saludé a tres personas que no eran.
+* Sí. ¿Y tú eres...?
+    theo: Theo. Theo Whitcomb. Tu roommate. El mes pasado dormí junto a una cama vacía, no sabes qué raro.
+* Depende. ¿Debo dinero? {sabe.theo.humor=1, tunel-0.03}
+    theo(sonrisa): ¡Ja! No. Pero me caíste bien. Soy Theo, tu roommate.
+theo: Vermont. Mucha vaca, mucha nieve. ¿Y tú de dónde vienes?
+* De <lugar>. {sabe.theo.pais=1}
+    theo: ¿<lugar>? Okay, quiero saber todo. Pero todo. ¿Qué se desayuna allá?
+* De lejos.
+    theo: Justo. Aquí todos dicen el nombre de su escuela, no de su pueblo. Lejos me gusta más.
+theo: Toma, Walter me dio esto para ti. Dice que esa bici lleva dos semestres sin dueño.
+theo: ¿Y a qué clase te vas a meter? Hoy hay tres que aceptan oyentes.
+> elige_clase_1
+
+== elige_clase_1
+theo: Puentes con la profesora Marsh. Una guardia de práctica con Amina. O un juicio simulado con Ravi.
+* Puentes. {clase1=puente}
+    theo(sorpresa): ¿Con Marsh? Es buenísima. Si algo se rompe, aplaude. En serio.
+* La guardia de práctica. {clase1=turno}
+    theo: Amina corre eso mejor que un hospital. Lleva zapatos cómodos.
+* El juicio. {clase1=testimonio}
+    theo: Ravi va a traer traje. Siempre trae traje. No te asustes.
+theo: Nos vemos en la noche. Si la regadera suena raro, dale un golpe. Es con cariño.
+
+== jiwoo_ayuda
+jiwoo: Se salió la cadena. Está bien. Llego tarde, pero está bien.
+* Déjame ver. {sabe.jiwoo.ayudo=1, ayudo=1, tarde=1, tunel-0.05}
+    nota: Te llenas las manos de grasa. Tardas cuatro minutos que no tenías.
+    jiwoo: Nadie se había parado.
+    jiwoo: Remo a las cinco de la mañana. A esa hora el río está tan callado que da risa. Si un día quieres ver.
+* ¿Le aviso a alguien? {sabe.jiwoo.aviso=1}
+    jiwoo: No. Gracias por preguntar.
+* Suerte. {sabe.jiwoo.siguio=1}
+    jiwoo: Mm.
+
+== marsh_intro
+marsh: Pasa. Si vienes a ver, te vas a aburrir. Si vienes a construir, hay madera.
+[tarde] marsh: Llegas tarde y con grasa en las manos. La grasa te salva.
+marsh: Hay un claro de ocho metros y tres cosas que tienen que cruzar. El presupuesto no alcanza para todo.
+marsh: Construye. Pruébalo. Rómpelo. No hay una respuesta, hay decisiones.
+
+== marsh_fin
+[puente.reintentos>2] marsh(sonrisa): Lo volviste a armar sin que nadie te lo pidiera. Eso no se enseña.
+[puente.cruzo & puente.holgura>35] marsh: Aguanta de sobra. Pagaste por dormir tranquil<o|a>. A veces es lo correcto.
+[puente.cruzo & !puente.holgura>35] marsh: Ligero. Justo. Esa barra del centro está rezando, pero cruza.
+[!puente.cruzo] marsh: No cruzó todo. Pero ya sabes exactamente qué barra fue. Mucha gente se gradúa sin eso.
+marsh: Ahora la pregunta que importa. ¿Qué sacrificaste?
+* Dinero. Preferí que nadie se cayera. {sabe.marsh.sacrificio=dinero, estilo.seguro+1}
+    marsh: Alguien va a reclamarte ese dinero toda la vida. Contéstale lo mismo.
+* Seguridad. Quería ver hasta dónde llegaba. {sabe.marsh.sacrificio=seguridad, estilo.explora+1}
+    marsh(sonrisa): Honesto. En el taller se vale. Allá afuera, primero avisas.
+* Tiempo. Lo habría hecho mejor con más. {sabe.marsh.sacrificio=tiempo, estilo.oficio+1}
+    marsh: Todos. Siempre. Por eso se entrega.
+[historia=cohetes] marsh: Oye. Tus uniones tienen refuerzo doble. Eso lo hace gente que ya vio algo explotar.
+[historia=cohetes] * Algo así. {sabe.marsh.sospecha=1}
+    marsh(duda): Mm. Me recuerdas a un video. Ya me voy a acordar.
+[historia=cohetes] * Una vez. Fue culpa mía. {sabe.marsh.sospecha=1, verdad+1, tunel-0.04}
+    marsh: Bien. Desconfío de los que nunca han roto nada.
+[!historia=cohetes] marsh: Vuelve cuando quieras. La madera sobra. Las preguntas buenas, no tanto.
+
+== amina_intro
+amina: Llegas justo. Seis camas, tres enfermeras y todo va a pasar al mismo tiempo. Es una simulación.
+[pais=nigeria] amina(sonrisa): Espera. ¿Nigeria? You're welcome, my dear. Aquí al menos alguien va a opinar de mi jollof.
+[tarde] amina: Traes grasa en las manos. Lávatelas. No es regaño, es la clase.
+amina: No vas a curar a nadie. Vas a decidir a quién se atiende primero y quién descansa.
+amina: Solo tienes cuatro preguntas en todo el turno. Úsalas bien.
+
+== amina_fin
+[turno.graves>0] amina: Hubo un paciente que esperó de más. No te digo para que te duela. Te digo para que lo veas.
+[!turno.graves] amina(sonrisa): Nadie esperó de más. ¿Sabes cuántos grupos lo logran la primera vez? Pocos.
+[turno.descansos>1] amina: Y las mandaste a descansar. Casi nadie lo hace. Creen que cuidar es aguantar.
+[!turno.descansos>1] amina: Ellas aguantaron. Pero viste la última ronda: cuando están cansadas, se equivocan.
+amina: ¿Qué fue lo más difícil?
+* Que nadie tenía la culpa. {sabe.amina.culpa=1, estilo.cuida+1}
+    amina: Exacto. Si buscas al culpable, no ves el turno.
+* Decidir sin saber todo. {sabe.amina.incierto=1, estilo.explora+1}
+    amina: Bienvenid<o|a>. Eso es todos los días.
+* Dejar a alguien esperando. {sabe.amina.espera=1, estilo.cuida+1}
+    amina: Que nunca te deje de molestar.
+[historia=medicina] amina: Presento un caso sobre esto. Alguien midió con cronómetro los minutos que pierde una enfermera. Anónimo.
+[historia=medicina] * ¿Y sirvió de algo? {sabe.amina.caso=1}
+    amina: En un piso, treinta días. Salieron a su hora. Yo habría querido conocer a esa persona.
+[historia=medicina] * (Aprietas el cuaderno dentro de la mochila.) {sabe.amina.caso=1}
+    amina: ¿Estás bien? Te fuiste un segundo.
+
+== ravi_intro
+ravi: ¿Oyente? Perfecto. Hoy me falta abogad<o|a>. Felicidades, eres abogad<o|a>.
+[pais=india] ravi(sonrisa): ¿India? Yo también. Mi mamá va a preguntar de qué ciudad, qué estudias y si comes.
+[tarde] ravi: Tarde, con grasa y sin corbata. El jurado te va a amar.
+ravi: Desapareció un trofeo. Lucía hace de testigo. Algo de lo que dice no cuadra con las pruebas.
+ravi: Presiona para que aclare. Presenta una prueba cuando la contradiga. Y trátala bien: es persona, no premio.
+
+== ravi_fin
+[testimonio.gano & testimonio.trato>60] ravi(sonrisa): Le encontraste la contradicción y aun así te dio las gracias. Eso no es normal.
+[testimonio.gano & !testimonio.trato>60] ravi: Ganaste. Pero viste su cara. Un jurado también la ve.
+[!testimonio.gano] ravi: Se nos cerró. Pasa. Preguntar es como tocar una puerta: si la golpeas, no abren.
+ravi: ¿Por qué elegiste irte por ahí?
+* Era lo que las pruebas decían. {sabe.ravi.pruebas=1, estilo.oficio+1}
+    ravi: Aburrido y correcto. Mis dos cosas favoritas.
+* Creo que ella no quería mentir. {sabe.ravi.empatia=1, estilo.cuida+1}
+    ravi: Casi nadie quiere. Casi todos tienen miedo.
+* Quería ver qué pasaba. {sabe.ravi.curioso=1, estilo.explora+1}
+    ravi(sonrisa): Peligros<o|a>. Te quiero en mi equipo.
+[historia=derecho] ravi: Nour enseña un caso: una organización que les paga abogado a chavos encerrados. Deberías oírla.
+[historia=derecho] * ¿Quién la fundó? {sabe.ravi.modelo=1}
+    ravi: Esa es la parte rara. En la página no viene ningún nombre.
+[historia=derecho] * (Miras al piso.) {sabe.ravi.modelo=1}
+    ravi: ¿Dije algo?
+
+== otra_vuelta
+nota: Puedes intentarlo otra vez o seguir con tu día. Nadie te está contando.
+* Otra vez. {otra=1}
+* Seguir. {otra=0}
+
+== comedor_elige
+voz: Trescientas personas y todas parecen conocerse.
+voz: Hay lugar junto a Camila, junto a Theo y junto a Ravi.
+
+== camila_mesa
+camila(sonrisa): ¡Siéntate, siéntate! Esta mesa es de los que extrañan el <plato>. Bueno, cada quien el suyo.
+[pais=brasil] camila(sorpresa): ¿Brasil? Para tudo. ¿De qué parte? No, primero come, luego me cuentas.
+camila: Aquí el que llega dice qué comería si estuviera en su casa. Es la única regla.
+* <plato>. {sabe.camila.plato=1, tunel-0.04}
+    camila(sonrisa): <plato>. Anotado. Un domingo tomamos la cocina y lo intentamos. Va a salir horrible. Va a ser perfecto.
+* Lo que fuera, pero con mi familia. {sabe.camila.familia=1, tunel-0.05}
+    camila(triste): Sí. Eso. Yo también.
+! comio=camila, sabe.camila.comio=1
+> como_entraste
+
+== theo_mesa
+theo(sonrisa): ¡Roomie! Te guardé lugar. Y medio sándwich. Bueno, un cuarto de sándwich.
+theo: Todos aquí están en el club de cohetes. No te dejes, hablan de tornillos hasta en los cumpleaños.
+[sabe.theo.pais] theo: Les estaba contando que eres de <lugar>. Solo sé eso. Bueno, y que llegaste.
+* ¿Y ganan algo con los cohetes? {sabe.theo.club=1}
+    theo: Antes sí. Hace dos años nos ganó un grupo de niños. NIÑOS. Todavía no lo superamos.
+* Gracias por guardarme lugar. {sabe.theo.lugar=1, tunel-0.05}
+    theo: Obvio. ¿Para qué es un roommate?
+! comio=theo, sabe.theo.comio=1
+> como_entraste
+
+== ravi_mesa
+ravi: Siéntate. Estamos discutiendo si un hot dog es un sándwich. Llevamos cuatro días.
+nour: Cinco. Y la respuesta es no, por definición legal. Hola, soy Nour. Estudio Derecho.
+[pais=egipto] nour(sonrisa): ¿De Egipto? Ahlan. Por fin alguien que no me pregunta por las pirámides.
+* Es un sándwich. {sabe.ravi.sandwich=1, sabe.nour.hotdog=1, tunel-0.04}
+    ravi(sonrisa): ¡Gracias! Que conste en el acta.
+* ¿Tú estudias Derecho ya? ¿No es posgrado? {sabe.nour.posgrado=1}
+    nour: Sí. Aquí primero haces cuatro años de lo que sea. Yo hice Historia, en una universidad pública.
+    nour: A Derecho y a Medicina se entra después. No hace falta haber estado aquí a los dieciocho.
+! comio=ravi, sabe.ravi.comio=1
+> como_entraste
+
+== como_entraste
+[comio=camila] camila: ¿Y tú cómo entraste? Yo con un proyecto de agua. Casi me desmayo con el correo.
+[comio=theo] theo: ¿Y tú cómo entraste? Yo creo que por el cohete. O por mi abuelo. Prefiero pensar que por el cohete.
+[comio=ravi] ravi: ¿Y tú cómo entraste? Yo con debate. Cuarenta torneos. Mi infancia fue un aeropuerto.
+voz: Todos te miran. Nadie con mala cara. Eso casi lo hace peor.
+* No sé. De verdad no sé. {dijo=nose, verdad+1, tunel-0.06}
+    [comio=camila] camila: ...Eso es lo más honesto que he oído en esta mesa.
+    [comio=theo] theo: ¿En serio? Wow. Okay. Eso es mejor que mi historia.
+    [comio=ravi] nour: La mitad no sabe. Tú lo dijiste.
+* Con una beca de investigación. {dijo=mentira, mintio=1, tunel+0.05}
+    [comio=camila] camila: ¡Qué bien! ¿De qué?
+    [comio=theo] theo: Wow, ¿de qué tema?
+    [comio=ravi] ravi: ¿Sí? ¿De qué área?
+    yo: De... varias cosas.
+    voz: Ya está. Ahora hay que acordarse de eso.
+* (Comes algo para no contestar.) {dijo=silencio}
+    nota: La plática sigue sin ti. No te dejan fuera. Solo te dan espacio.
+* Contar un poco: traigo <tienes>. {dijo=poco, mostro=1, verdad+1, tunel-0.08}
+    > muestra_<historia>
+
+== muestra_cohetes
+yo: Traigo esto. Es de un cohete que hice con unos niños. Es el que no voló.
+[comio=theo] theo(duda): Espera. ¿Cuántos niños?
+[comio=theo] yo: Once.
+[comio=theo] theo(sorpresa): ...Ajá. No, nada. Qué curioso. Once.
+[comio=camila] camila: ¿Y por qué cargas el que falló?
+[comio=camila] yo: Porque del otro ya se acuerdan todos.
+[comio=ravi] ravi: Evidencia A. Está quemada. Me gusta.
+[comio=ravi] nour: Uno no guarda eso por el metal.
+! sabe.<comio>.objeto=1
+== muestra_medicina
+yo: Era de mi mamá. Era enfermera. Anotaba todo.
+[comio=camila] camila(triste): Era.
+[comio=camila] yo: Era.
+[comio=theo] theo: Lo siento. No sé qué se dice. Lo siento.
+[comio=ravi] nour: Tiene bonita letra. Para alguien que escribía de pie.
+nota: Nadie dice nada por un momento. No es un silencio feo.
+! sabe.<comio>.objeto=1
+== muestra_derecho
+yo: Es una carta. Para un amigo. No se la he dado.
+[comio=camila] camila: ¿Y por qué no?
+[comio=theo] theo: ¿Por qué no?
+[comio=ravi] nour: ¿Qué te detiene?
+yo: Porque dice la verdad.
+nota: Guardas el sobre. Alguien te pasa el pan sin preguntar más.
+! sabe.<comio>.objeto=1
+
+== comedor_fin
+[comio=camila] camila: En la tarde hay feria de clubes en la plaza. Pasa por mi mesa. Es la que huele a comida.
+[comio=theo] theo: En la tarde hay feria de clubes en la plaza. ¡Hay donas de sidra!
+[comio=ravi] ravi: En la tarde hay feria de clubes. Voy a fingir que no te quiero reclutar.
+[comio=camila] camila: ¿A qué clase vas ahorita?
+[comio=theo] theo: ¿Y ahorita a qué clase vas?
+[comio=ravi] ravi: ¿Tienes otra clase?
+* [!clase1=puente] Puentes, con Marsh. {clase2=puente}
+* [!clase1=turno] La guardia de práctica, con Amina. {clase2=turno}
+* [!clase1=testimonio] El juicio simulado. {clase2=testimonio}
+! tarde=0
+
+== feria_llega
+nota: Huele a sidra y a masa frita. Cada mesa tiene una manta y alguien que quiere convencerte.
+voz: Todos parecen saber qué quieren.
+
+== feria_juicios
+ravi: ¡Mi abogad<o|a> favorit<o|a>! Bueno, conozco a dos.
+[sabe.ravi.empatia] ravi: Les conté lo que dijiste: que la testigo no quería mentir. Lo escribimos en el pizarrón.
+[sabe.ravi.curioso] ravi: Aquí se vale "a ver qué pasa". Tenemos seguro.
+[sabe.ravi.pruebas] ravi: Alguien que lee las pruebas completas. No sabes lo raro que eres.
+[sabe.ravi.empatia] ! recordaron+1
+[sabe.ravi.curioso] ! recordaron+1
+[sabe.ravi.pruebas] ! recordaron+1
+nour: ¿Te interesa el Derecho? No corras. Aquí es posgrado: primero cuatro años de lo que te guste.
+* ¿Y si uno empieza tarde? {sabe.nour.tarde=1}
+    nour: Yo entré a los veintiséis, desde una universidad pública. Nadie me ha pedido una disculpa todavía.
+* ¿Por qué Derecho? {sabe.nour.porque=1}
+    nour: Porque alguien me explicó una vez un papel que me daba miedo. Quise ser esa persona.
+! interes.derecho+1
+
+== feria_ingenieria
+marsh: Cuidado con la mesa, la armaron los de primero.
+[sabe.marsh.sacrificio=dinero] marsh: <El|La> del puente que no se cae. Les conté a estos lo que contestaste.
+[sabe.marsh.sacrificio=seguridad] marsh: Ah. Quien quiso ver hasta dónde llegaba. Escóndanle los fuegos artificiales.
+[sabe.marsh.sacrificio=tiempo] marsh: ¿Ya tuviste más tiempo? No. Nadie. Bienvenid<o|a> al gremio.
+[sabe.marsh.sacrificio] ! recordaron+1
+[!sabe.marsh.sacrificio] marsh: Construimos cosas y luego las rompemos a propósito. Los martes damos pizza.
+* ¿Se necesita experiencia?
+    marsh: Se necesita volver el martes siguiente.
+* ¿Qué es lo más raro que han roto? {sabe.marsh.raro=1}
+    marsh(sonrisa): Mi récord de puntualidad. Y una catapulta para calabazas.
+! interes.ingenieria+1
+
+== feria_premed
+amina: ¡Agarra ese papel, se vuela!
+* (Corres por los volantes.) {ayudo=1, sabe.amina.volantes=1, tunel-0.05}
+    nota: Alcanzas casi todos. Uno se queda en un árbol. Se ve bien ahí.
+    amina(sonrisa): Doscientas personas en esta plaza. Corriste tú.
+* (Los ves volar.) {sabe.amina.volo=1}
+    amina: Bueno. Publicidad aérea.
+[sabe.amina.culpa] amina: Repetí lo tuyo en la junta: "nadie tenía la culpa". Se quedaron callados un rato.
+[sabe.amina.espera] amina: Sigo pensando en lo que dijiste. Lo de dejar a alguien esperando.
+[sabe.amina.incierto] amina: Tenías razón. Decidir sin saber todo. Lo puse en la primera diapositiva.
+[sabe.amina.culpa] ! recordaron+1
+[sabe.amina.espera] ! recordaron+1
+[sabe.amina.incierto] ! recordaron+1
+amina: Medicina también es posgrado aquí. Puedes estudiar Literatura y ser doctora. Conozco a una.
+! interes.medicina+1
+
+== feria_internacional
+camila(sonrisa): ¡Llegaste! Prueba esto. Y esto. Esto no, esto pica.
+[sabe.camila.plato] camila: Y ya pregunté: para el <plato> hay que ir hasta el otro lado del río. Vamos el sábado.
+[sabe.camila.familia] camila: Me quedé pensando en lo de tu familia. ¿Ya les llamaste hoy?
+[sabe.camila.plato] ! recordaron+1
+[sabe.camila.familia] ! recordaron+1
+camila: Somos de treinta y un países y nadie entiende el metro. Eso une mucho.
+* ¿Cuándo deja de sentirse raro? {verdad+1, tunel-0.05, sabe.camila.raro=1}
+    camila: Como en febrero. Pero en febrero hace tanto frío que ya no te importa.
+* Esto sabe increíble. {sabe.camila.rico=1, tunel-0.03}
+    camila: Es lo único que sé hacer. No le digas a nadie.
+! interes.mundo+1
+
+== feria_remo
+jiwoo: Remo.
+[sabe.jiwoo.ayudo] jiwoo: La cadena aguantó. Llegué tarde. Valió la pena.
+[sabe.jiwoo.ayudo] ! recordaron+1
+[sabe.jiwoo.siguio] jiwoo: Ya arreglé la cadena.
+[pais=corea] jiwoo(sonrisa): Bap meogeosseo? ...Perdón. Hace semanas que no se lo digo a nadie.
+* ¿A qué hora entrenan?
+    jiwoo: Cinco.
+    yo: ¿De la tarde?
+    jiwoo(sonrisa): No.
+* Suena frío.
+    jiwoo: Es horrible. Es lo mejor de mi día.
+
+== feria_dona
+nota: Dona de sidra, tibia, con azúcar y canela. Te quedan los dedos pegajosos.
+nota: Por un minuto no piensas en nada.
+! tunel-0.04, dona=1
+
+== bajon_1
+nota: Te apartas un momento. Detrás de la carpa hablan dos personas. No saben que estás ahí.
+nota: "Este año metieron a varios de la lista de espera. A última hora." "¿Sí? Se nota."
+@tunel 0.8
+@espera 1.0
+voz: No hablan de ti. No te conocen.
+voz: Hablan de ti.
+@sonido vibra
+@correo
+voz: "Inconsistencia." Lo lees parad<o|a>. Lo lees otra vez.
+voz: Claro. Claro que sí. Era cuestión de horas.
+voz: Busca dónde sentarte.
+
+== bajon_2
+voz: Se oye como debajo del agua. Ves las cosas, pero no estás con ellas.
+@espera 1.5
+walter: Esta banca rechina. La otra no, pero esta tiene mejor vista.
+walter: ¿<nombre>, verdad? <El|La> de la reja.
+! recordaron+1
+[sabe.walter.creo] walter: "Creo", me dijiste en la mañana. ¿Ya vamos en "no creo"?
+[sabe.walter.callado] walter: En la mañana no hablaste. Tampoco hace falta ahora.
+[sabe.walter.practico] walter: En la mañana sabías a dónde ibas. Eso se pierde y regresa.
+* Creo que me van a sacar. {verdad+1, dijo_verdad=1, sabe.walter.miedo=1, tunel-0.08}
+    walter: Treinta y un años llevo aquí. He visto a cientos sentarse a decir eso.
+    walter: ¿Sabes a cuántos sacaron por un correo? Yo tampoco. Porque no me acuerdo de ninguno.
+* Estoy cansad<o|a>, nada más. {sabe.walter.cansado=1}
+    walter: Mm. Eso también cuenta. Siéntate lo que quieras.
+* (Le enseñas <tienes>.) {mostro=1, sabe.walter.objeto=1, tunel-0.10, verdad+1}
+    [historia=cohetes] walter: Quemada. Bien quemada. ¿Y volviste a intentarlo?
+    [historia=cohetes] yo: Sí.
+    [historia=cohetes] walter(sonrisa): Entonces no me enseñes la aleta. Enséñame eso.
+    [historia=medicina] walter: "No comí." "Cuarenta minutos buscando material." Mi hermana era enfermera. Tenía un cuaderno igual.
+    [historia=medicina] walter: No leas la última página hoy. O léela hoy. Pero no a solas.
+    [historia=derecho] walter: Sobre cerrado. Pesan más que los abiertos, ¿verdad?
+    [historia=derecho] walter: Yo tengo uno de 1994. Ya no hay a quién dárselo. Tú sí tienes.
+walter: A las ocho la escalinata de la biblioteca se llena. Nadie la organiza. Nomás pasa.
+walter: No tienes que hablar con nadie. Pero está más calientito que esta banca.
+! tunel-0.06
+
+== llamada_inicio
+@sonido vibra
+@espera 1.2
+nota: El teléfono. Es de casa.
+
+== llamada_cohetes
+telefono: ¡Por fin! <comiste>
+* Sí, comí bien.
+* Comí. No sabía a nada. {verdad+1}
+    telefono: El primer día nada sabe a nada. Mañana ya.
+telefono: Hice <plato>. Te serví un plato sin darme cuenta. Se lo comió tu hermano.
+telefono: Los niños preguntan por ti. El del casco naranja vino a ver si ya eras científic<o|a>.
+telefono: Y bueno. ¿Cómo es? Dime la verdad.
+> llamada_decision
+
+== llamada_medicina
+telefono: Soy tu tía. Ya sé que esperabas... Bueno. Soy yo.
+telefono: <comiste>
+* Sí, tía.
+* Todavía espero que conteste ella. {verdad+1, tunel-0.04}
+    telefono: Yo también. Marqué tu número desde su teléfono y me tardé en apretar.
+telefono: Hice <plato>. Me salió salado. A ella le salía igual de salado y nadie le decía.
+telefono: ¿Cómo es allá? Dime la verdad, que a mí no me vas a espantar.
+> llamada_decision
+
+== llamada_derecho
+telefono: ¡Por fin! <comiste>
+* Sí, comí bien.
+* Comí. No sabía a nada. {verdad+1}
+    telefono: El primer día nada sabe a nada. Mañana ya.
+telefono: Hice <plato>. Le llevé un plato a Dani, como los domingos. Hoy no es domingo, pero me dieron ganas.
+telefono: Preguntó por ti. Le dije que ya estabas allá. Se rio. Bonito, se rio.
+telefono: ¿Y tú? ¿Cómo estás? Dime la verdad.
+> llamada_decision
+
+== llamada_decision
+* Está increíble. Todo perfecto. {llamo=perfecto, mintio=1}
+    telefono: Mm. Así contestabas cuando te habían puesto falta.
+    telefono: No me tienes que decir. Nomás no cuelgues todavía.
+    nota: Se quedan en la línea sin hablar. Se oye una cocina. Es tu cocina.
+    ! tunel-0.06
+* Tengo miedo de que se den cuenta. {llamo=miedo, verdad+1, dijo_verdad=1, tunel-0.12}
+    telefono: ¿De qué, <apodo>?
+    yo: De que no soy como ellos.
+    telefono: Pues qué bueno. Si quisieran más de los mismos, ya tenían.
+* Me mandaron un correo. Creo que hay un error. {llamo=correo, verdad+1, dijo_verdad=1, tunel-0.10}
+    telefono: ¿Un error de ellos o tuyo?
+    yo: No sé.
+    telefono: Entonces todavía no es tuyo. No lo cargues antes de tiempo.
+telefono: <frase>
+telefono: Anda, ve con la gente. Aquí seguimos. Aquí siempre seguimos.
+! tunel-0.05
+
+== noche_llega
+[comio=camila] camila(sonrisa): ¡<nombre>! Aquí, aquí. Hay chocolate caliente.
+[comio=theo] theo(sonrisa): ¡Roomie! Aquí. Te guardé lugar. Otra vez.
+[comio=ravi] ravi: Que conste en el acta que sí vino. Siéntate.
+[comio] ! recordaron+1
+[comio=camila & clase1=puente] camila: Les decía que hoy construiste un puente. ¿Es cierto que lo rompiste a propósito?
+[comio=camila & clase1=turno] camila: Les decía que hoy llevaste una guardia entera. Yo me habría sentado a llorar.
+[comio=camila & clase1=testimonio] camila: Les decía que hoy fuiste a juicio. Dime que ganaste. No me digas. Sí, dime.
+[comio=theo & sabe.theo.pais] theo: Estoy aprendiendo a decir "buenas noches" como en <lugar>. Corrígeme luego.
+[dijo=nose] nour: Tú eres quien dijo "no sé cómo entré". Llevo todo el día pensando en eso.
+[dijo=nose] ! recordaron+1
+[dijo=mentira & comio=ravi] ravi: Oye, ¿y la beca de investigación? Nunca nos dijiste de qué.
+[dijo=mentira & comio=camila] camila: Oye, ¿y la beca? Nunca me dijiste de qué era.
+[dijo=mentira & comio=theo] theo: Oye, ¿y la beca? Busqué y no encontré. Seguro busqué mal.
+[dijo=mentira] ! recordaron+1
+[dijo=mentira] * No hay beca. Me dio pena decir que no sé. {verdad+1, dijo_verdad=1, mintio=0, tunel-0.08}
+    nour: Ah. Eso lo hemos hecho todos. Pásale el chocolate.
+[dijo=mentira] * Es complicado. {tunel+0.03}
+    nota: Asienten. Alguien cambia de tema con amabilidad.
+
+== grace_noche
+grace: <nombre>. Le estaba buscando. ¿Recibió un correo del sistema?
+voz: Ahí está.
+* Sí. ¿Me van a sacar? {verdad+1}
+    grace(sorpresa): ¿Sacarle? No. Por Dios, no.
+* (Asientes.)
+    grace: Lo siento. Esos correos los escribe una máquina sin corazón.
+grace: Faltaba la fecha de ingreso en una hoja. Eso era la "inconsistencia". Un cuadrito en blanco.
+grace: ¿Me la pone? La de hoy.
+@firma
+@tunel 0.22
+voz: Escribes la fecha. Te sale chueca. Es la de hoy.
+[sabe.grace.honesto] grace(sonrisa): En la mañana me dijo que no pensó que fuera de verdad. ¿Y ahora?
+[sabe.grace.todobien] grace: En la mañana me dijo "todo bien". ¿Lo volvemos a intentar?
+[sabe.grace.error] grace: En la mañana me preguntó si era un error. Le traje algo.
+[sabe.grace.honesto] ! recordaron+1
+[sabe.grace.todobien] ! recordaron+1
+[sabe.grace.error] ! recordaron+1
+[sabe.grace.pregunto] grace: Y me preguntó por qué. Le dije que esperara un día. Ya pasó el día.
+[!sabe.grace.pregunto] grace: No me preguntó por qué está aquí. Casi nadie se atreve. Se lo digo igual.
+
+== cuarto_entra
+theo: ¿Y? ¿Sobreviviste?
+* Creo que sí. {sabe.theo.sobrevivio=1}
+    theo(sonrisa): "Creo que sí" es el lema de esta universidad. Está en latín en algún lado.
+* Todavía no sé. {verdad+1}
+    theo: Justo. Pregúntame a mí en mayo.
+theo: Oye. Pon tus cosas. Llevo un mes viendo ese escritorio vacío.
+
+== cuarto_theo_muestra
+theo(duda): ¿Qué es eso?
+* Nada. Algo de casa. {callo=1}
+    theo: Okay. Cuando quieras.
+* Te cuento. {mostro=1, verdad+1, sabe.theo.objeto=1}
+    [historia=cohetes] yo: El primer cohete. El que no voló.
+    [historia=medicina] yo: Era de mi mamá.
+    [historia=derecho] yo: Una carta que debo.
+    theo: ...Gracias por contarme.
+
+== dormir
+theo: Buenas noches, <nombre>.
+[sabe.theo.humor] theo: Y no. No debes dinero.
+[sabe.theo.humor] ! recordaron+1
+voz: Mañana hay clase. Te toca volver a entrar.
+voz: Esta vez ya sabes cuánto pesa la reja.

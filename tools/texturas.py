@@ -204,3 +204,10 @@ h = np.hstack([racimo([(208, 148, 46), (222, 170, 62), (190, 120, 36)], 1), raci
 cv2.imwrite(f'{OUT}/hojas.png', np.clip(h, 0, 255))
 im = np.zeros((256, 256, 3), np.float32) + rgb(88, 74, 62); v = cv2.resize(np.random.default_rng(6).random((8, 64)).astype(np.float32), (256, 256), interpolation=cv2.INTER_CUBIC); guarda('corteza', im * (.55 + .8 * v)[..., None])
 print('texturas listas')
+
+# versiones neutras (grises claras) de madera y tela para tenirlas por color en los interiores
+import os as _os
+for _n, _k in (('roble', .7), ('roble_claro', .6), ('piso', .9), ('tela', 1.0)):
+    _d = [a for a in sys.argv[1:] if _os.path.isdir(a)][0] if any(_os.path.isdir(a) for a in sys.argv[1:]) else 'demo/texturas'
+    _x = cv2.imread(f'{_d}/{_n}.png').astype(np.float32).mean(2); _x = _x / _x.mean(); _x = 1 + (_x - 1) * _k * .8
+    cv2.imwrite(f'{_d}/{_n}_n.png', np.clip(_x * 208, 0, 255).astype(np.uint8))

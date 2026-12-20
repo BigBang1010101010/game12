@@ -1,0 +1,12 @@
+[
+ {"nombre": "Ingeniería aeroespacial o mecánica", "pesos": {"puente": 1.0, "explora": 0.6, "ingenieria": 0.5}, "accion": "Busca un club de cohetes o de robótica cerca de ti y ve una sola vez."},
+ {"nombre": "Ingeniería civil y estructuras", "pesos": {"puente": 1.0, "seguro": 0.7, "ingenieria": 0.5}, "accion": "Arma un puente de espagueti que cargue un kilo. En serio. Pésalo."},
+ {"nombre": "Ingeniería industrial y procesos", "pesos": {"puente": 0.5, "turno": 0.6, "oficio": 0.7, "ingenieria": 0.3}, "accion": "Cronometra algo que hagas todos los días y quítale un paso inútil."},
+ {"nombre": "Medicina o enfermería", "pesos": {"turno": 1.0, "cuida": 0.7, "medicina": 0.5}, "accion": "Toma un curso de primeros auxilios. Dura un fin de semana."},
+ {"nombre": "Salud pública y hospitales", "pesos": {"turno": 0.8, "oficio": 0.5, "medicina": 0.4, "mundo": 0.2}, "accion": "Pregúntale a alguien que trabaje en un hospital en qué pierde el tiempo."},
+ {"nombre": "Derecho", "pesos": {"testimonio": 1.0, "oficio": 0.5, "derecho": 0.5}, "accion": "Ve a una audiencia pública. La mayoría están abiertas y casi nadie va."},
+ {"nombre": "Políticas públicas y organizaciones sociales", "pesos": {"testimonio": 0.6, "cuida": 0.7, "derecho": 0.3, "mundo": 0.4}, "accion": "Ofrece dos horas a una organización de tu ciudad y pregunta qué necesitan de verdad."},
+ {"nombre": "Psicología", "pesos": {"cuida": 1.0, "testimonio": 0.4, "turno": 0.4}, "accion": "Escucha a alguien diez minutos sin darle un consejo. Es más difícil de lo que suena."},
+ {"nombre": "Relaciones internacionales", "pesos": {"mundo": 1.1, "testimonio": 0.4, "explora": 0.4}, "accion": "Escríbele a una persona de otro país y pregúntale qué desayunó."},
+ {"nombre": "Periodismo e investigación", "pesos": {"testimonio": 0.7, "explora": 0.8, "derecho": 0.2}, "accion": "Haz cinco preguntas sobre algo de tu calle que todos dan por hecho."}
+]

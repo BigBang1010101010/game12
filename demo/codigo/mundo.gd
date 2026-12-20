@@ -43,6 +43,7 @@ static func apagar_sistemas_viejos(arbol: SceneTree) -> void:
 
 func _ready() -> void:
 	apagar_sistemas_viejos(get_tree())
+	add_to_group("calidad")
 	datos = leer_json("res://demo/datos/campus.json")
 	puntos = datos.puntos
 	_materiales()
@@ -315,6 +316,7 @@ func poner_hora(h: float) -> void:
 	var hacia := Vector3(sin(rum) * cos(alt), sin(alt), -cos(rum) * cos(alt))
 	sol.look_at_from_position(hacia * 100.0, Vector3.ZERO)
 	sol.light_color = c.call(3)
+	sol.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY if h > 18.8 or h < 6.0 else DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 	sol.light_energy = f.call(4) * 0.74
 	var e := amb.environment
 	e.ambient_light_color = c.call(5)
@@ -339,3 +341,46 @@ func seguir(p: Vector3) -> void:
 	l.sort_custom(func(a, b): return Vector2(a[0] - p.x, a[1] - p.z).length_squared() < Vector2(b[0] - p.x, b[1] - p.z).length_squared())
 	for i in luces_farol.size():
 		luces_farol[i].position = Vector3(l[i][0], 3.6, l[i][1])
+
+## Dentro de un edificio el campus se esconde y la luz ambiente es la del cuarto
+func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void:
+	for c in get_children():
+		if c is Node3D and not c is DirectionalLight3D and not c is WorldEnvironment:
+			c.visible = not si
+	var e := amb.environment
+	e.fog_enabled = not si
+	if si:
+		e.ambient_light_color = Color(color)
+		e.ambient_light_energy = energia
+		sol.light_energy *= sol_k
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_BG
+	sol.directional_shadow_max_distance = 45.0 if si else 95.0
+	if not si:
+		poner_hora(hora)
+
+## Un arbol aislado para lo que se ve por las ventanas
+func arbol_de(padre: Node3D, p: Vector3, color: float, s := 1.0) -> void:
+	if not mats.has("_m"):
+		mats["_m"] = _mallas("res://demo/modelos/objetos.glb")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.use_colors = true
+	mm.mesh = mats["_m"]["arbol%d" % (int(color * 10) % 3)]
+	mm.instance_count = 1
+	mm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, color * 9.0).scaled(Vector3.ONE * s), Vector3.ZERO))
+	mm.set_instance_custom_data(0, Color(color, 0.4, 0, 0))
+	mm.set_instance_color(0, Color.WHITE)
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.position = p
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	padre.add_child(n)
+
+func poner_calidad() -> void:
+	var c: int = int(Partida.cfg.calidad)
+	var v := get_viewport()
+	v.scaling_3d_scale = [0.67, 1.0, 1.0][c]
+	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c]
+	sol.shadow_enabled = c > 0
+	RenderingServer.directional_shadow_atlas_set_size(2048 if c < 2 else 4096, true)

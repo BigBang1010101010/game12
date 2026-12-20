@@ -1,0 +1,13 @@
+{
+ "enfermeras": ["Rosa", "Tim", "Ifeoma"],
+ "pacientes": [
+  {"n": "Cama 1", "q": "Grita que le duele la rodilla. Lleva rato así.", "llega": 1, "aguanta": 6, "pide": 1, "r": "Le duele, pero es la misma rodilla de siempre. Puede esperar."},
+  {"n": "Cama 2", "q": "Callado. Dice que no quiere molestar. Está sudando.", "llega": 1, "aguanta": 2, "pide": 2, "r": "No se siente bien desde anoche. No lo había dicho. No debe esperar."},
+  {"n": "Cama 3", "q": "Quiere saber a qué hora es la comida.", "llega": 1, "aguanta": 6, "pide": 1, "r": "Tiene hambre. Solo eso."},
+  {"n": "Cama 4", "q": "Se marea cuando se sienta. Se ríe de eso.", "llega": 1, "aguanta": 3, "pide": 2, "r": "Casi se cae dos veces en la mañana. Hay que verla pronto."},
+  {"n": "Cama 5", "q": "Su hija pregunta por qué nadie ha venido.", "llega": 2, "aguanta": 4, "pide": 1, "r": "Está tranquilo. La que está asustada es la hija."},
+  {"n": "Cama 6", "q": "Dice que ya se siente mejor y quiere irse.", "llega": 2, "aguanta": 2, "pide": 2, "r": "Quiere irse porque no pidió permiso en el trabajo. No está mejor."},
+  {"n": "Cama 7", "q": "Toca el timbre cada cinco minutos.", "llega": 3, "aguanta": 5, "pide": 1, "r": "Está sola. Quiere que alguien se quede un momento."},
+  {"n": "Cama 8", "q": "Acaba de llegar. Nadie ha leído su hoja.", "llega": 4, "aguanta": 2, "pide": 1, "r": "La hoja dice que no puede esperar. Estaba hasta abajo del montón."}
+ ]
+}

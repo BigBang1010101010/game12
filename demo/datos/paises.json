@@ -1,0 +1,10 @@
+{
+ "mexico": {"lugar": "México", "gente": "mexican<o|a>", "apodo": "mi<jo|ja>", "plato": "mole con arroz", "frase": "Échale ganas, mi<jo|ja>.", "comiste": "¿Ya comiste?", "cosa": "un alebrije de madera", "pared": "c98f5a"},
+ "colombia": {"lugar": "Colombia", "gente": "colombian<o|a>", "apodo": "mi <rey|reina>", "plato": "ajiaco", "frase": "Hágale, que usted puede.", "comiste": "¿Ya comió?", "cosa": "una chiva de barro", "pared": "d0b163"},
+ "brasil": {"lugar": "Brasil", "gente": "brasileñ<o|a>", "apodo": "<meu filho|minha filha>", "plato": "feijoada", "frase": "Vai com calma, <meu filho|minha filha>.", "comiste": "Já comeu?", "cosa": "un barquito de madera", "pared": "7fb0a0"},
+ "nigeria": {"lugar": "Nigeria", "gente": "nigerian<o|a>", "apodo": "my dear", "plato": "arroz jollof", "frase": "You are doing well, my dear.", "comiste": "Have you eaten?", "cosa": "un cesto tejido", "pared": "c9a05a"},
+ "india": {"lugar": "India", "gente": "indi<o|a>", "apodo": "beta", "plato": "rajma con arroz", "frase": "Sab theek hoga, beta.", "comiste": "Khana khaya?", "cosa": "un elefante tallado", "pared": "d08a6a"},
+ "corea": {"lugar": "Corea del Sur", "gente": "corean<o|a>", "apodo": "uri <adeul|ttal>", "plato": "kimchi jjigae", "frase": "Gwaenchana, uri <adeul|ttal>.", "comiste": "Bap meogeosseo?", "cosa": "una bolsita bordada", "pared": "cfc6b0"},
+ "egipto": {"lugar": "Egipto", "gente": "egipci<o|a>", "apodo": "<habibi|habibti>", "plato": "koshari", "frase": "Ma tkhafsh. Todo va a salir bien.", "comiste": "<Akalt|Akalti>?", "cosa": "una lámpara de latón calada", "pared": "d9b982"},
+ "eeuu": {"lugar": "Estados Unidos", "gente": "estadounidense", "apodo": "kiddo", "plato": "pastel de carne con puré", "frase": "You've got this, kiddo.", "comiste": "Did you eat?", "cosa": "una camioneta de lata", "pared": "a9b39a"}
+}

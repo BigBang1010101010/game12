@@ -97,8 +97,8 @@ static func _lista(l: Array, ui, dir) -> String:
 		if x.has("c") and x.k != "op" and not Partida.cumple(x.c):
 			continue
 		match x.k:
-			"ef": Partida.efectos(x.t)
-			"ir": return x.t
+			"ef": Partida.efectos(Partida.texto(x.t))
+			"ir": return Partida.texto(x.t)
 			"fin": return "fin"
 			"orden": await dir.orden(x.t)
 			"decir": await ui.decir(x.q, Partida.texto(x.t), x.g)

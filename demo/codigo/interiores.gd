@@ -1,0 +1,380 @@
+extends RefCounted
+class_name Interiores
+## Los interiores de la demo. Son inventados: no copian ninguna sala real.
+## Cada uno devuelve {nodo, marcas}; una marca es [posicion, giro].
+
+static func exterior(o: Obra, m: Mundo, lados: Array, piso := -0.05) -> void:
+	# lo que se alcanza a ver por las ventanas
+	var i := 0
+	for l in lados:
+		var n := MeshInstance3D.new()
+		var pl := PlaneMesh.new()
+		pl.size = Vector2(90, 60)
+		n.mesh = pl
+		n.material_override = m.mats.pasto
+		n.position = Vector3(l.x * 2.0, piso - 0.6, l.z * 2.0)
+		o.raiz.add_child(n)
+		var lat := Vector3(l.z, 0, -l.x).normalized()
+		for k in 5:
+			m.arbol_de(o.raiz, l + lat * (k - 2) * 8.0 + l.normalized() * (3 + (k * 7 % 5) * 2.5) + Vector3(0, piso - 0.6, 0), [0.05, 0.3, 0.55, 0.2, 0.8][(k + i) % 5], 0.85 + 0.1 * (k % 3))
+		i += 1
+
+static func casa(m: Mundo, color: String) -> Dictionary:
+	var o := Obra.new("Casa", 3)
+	var w := 4.2
+	var d := 3.8
+	o.piso(w, d, "piso", Color("8f6a4c"))
+	o.techo(w, d, 2.6, "yeso", Color("d8cfc0"))
+	o.cuarto(w, d, 2.6, [], [], [[1.0, 2.1, 1.0, 2.1, "ventana", 2]], [], "yeso", Color(color), 0.12, Color("7a5a42"))
+	o.cama(Vector3(-1.5, 0, 0.75), 0, Color("7a3b3b"), Color("6f4a32"), 1.9, 0.92)
+	# la maleta abierta sobre la cama
+	o.en(Vector3(-1.45, 0.555, 0.0), 0.12)
+	for s in [[0.0, 0.0], [0.0, 0.0]]:
+		o.caja("tela", Vector3(0, 0, 0), Vector3(0.66, 0.16, 0.44), Color("5b2a30"), false, 2)
+	o.caja("tela", Vector3(0, 0.161, 0), Vector3(0.6, 0.005, 0.38), Color("d8c7a6"), false, 2)
+	o.caja("tela", Vector3(0, 0.15, 0.27), Vector3(0.66, 0.46, 0.1), Color("5b2a30"), false, 2, Basis(Vector3.RIGHT, 0.28))
+	for k in 4:
+		o.caja("tela", Vector3(-0.2 + (k % 2) * 0.3, 0.165, -0.09 + (k / 2) * 0.18), Vector3(0.26, 0.05 + 0.015 * k, 0.16), [Color("8f8a80"), Color("2f3a55"), Color("f0ece2"), Color("4c5a42")][k], false, 2)
+	o.escritorio(Vector3(1.35, 0, 1.45), PI, 1.2, 0.6, Color("7a5238"))
+	o.silla(Vector3(1.3, 0, 0.8), 0.3)
+	o.en(Vector3(1.15, 0.78, 1.5))
+	for k in 3:
+		o.caja("liso", Vector3(0, k * 0.035, 0), Vector3(0.24, 0.033, 0.17), [Color("7a2231"), Color("33415c"), Color("b98a3e")][k])
+	o.lampara_mesa(Vector3(1.7, 0.77, 1.55), 2.6)
+	# repisa: aqui va el objeto del pais
+	o.en(Vector3.ZERO)
+	o.caja("roble", Vector3(2.02, 1.35, -0.3), Vector3(0.22, 0.03, 1.3), Color("6f4a32"))
+	o.en(Vector3(2.02, 1.38, -0.85), -PI / 2)
+	o.libros(Vector3(0, 0, 0), 0.42, 0.22)
+	o.cuadro(Vector3(2.08, 1.75, -0.95), -PI / 2, 0.22, 0.28, 1)
+	o.cuadro(Vector3(2.08, 1.82, -0.5), -PI / 2, 0.3, 0.22, 0)
+	o.puerta(Vector3(1.0, 0, -1.86), 0, 0.85, 2.0, Color("8a6246"))
+	o.alfombra(Vector3(0.1, 0, -0.3), 1.7, 1.2, Color("3b4a63"))
+	o.foco(Vector3(0, 2.1, -0.6), Color("ffca8e"), 0.9, 5.0)
+	return {"nodo": o.fin(), "marcas": {"parado": [Vector3(-0.15, 0.03, -0.2), -2.75], "repisa": [Vector3(2.0, 1.385, 0.05), -PI / 2], "camara": [Vector3(0.9, 1.5, -1.6), 0.0]}}
+
+static func admisiones(m: Mundo) -> Dictionary:
+	var o := Obra.new("Admisiones", 8)
+	# sala de espera 8 x 6 y oficina 5.4 x 6, unidas por una puerta
+	o.en(Vector3.ZERO)
+	var cz := Color("7d563c")
+	o.piso(8, 6, "piso", Color("a87d58"))
+	o.techo(8, 6, 3.5)
+	o.cuarto(8, 6, 3.5, [], [[2.1, 3.2, 0, 2.2]], [[0.9, 2.4, 0.95, 2.85, "ventana", 1], [3.3, 4.8, 0.95, 2.85, "ventana", 1], [5.6, 7.1, 0.95, 2.85, "ventana", 1]], [[2.5, 3.5, 0, 2.2]], "yeso", Color("d9cdb2"), 1.15, cz)
+	o.puerta(Vector3(-4.06, 0, 0), PI / 2, 1.0, 2.15)
+	o.alfombra(Vector3(0.2, 0, 0.9), 4.6, 2.6)
+	for k in 4:
+		o.silla(Vector3(-1.5 + k * 0.85, 0, 2.5), 0)
+	o.sillon(Vector3(-3.2, 0, 1.9), -2.2)
+	o.sillon(Vector3(-3.25, 0, -1.9), -0.9)
+	o.mesa(Vector3(-3.3, 0, 0.95), 0, 0.5, 0.5, 0.5)
+	o.escritorio(Vector3(0.6, 0, -1.75), PI, 2.2, 0.8)
+	o.silla(Vector3(0.6, 0, -2.45), PI)
+	o.lampara_mesa(Vector3(1.4, 0.77, -1.75), 0.8)
+	o.en(Vector3(0.1, 0.77, -1.75))
+	o.caja("liso", Vector3(0, 0, 0), Vector3(0.3, 0.02, 0.22), Color("f4efe2"))
+	o.caja("liso", Vector3(0.02, 0.02, 0.01), Vector3(0.3, 0.015, 0.22), Color("e3d9c2"))
+	o.cil("laton", Vector3(-0.42, 0, 0.1), 0.05, 0.035, 0.05, Color("d0a350"))
+	o.librero(Vector3(-1.3, 0, -2.8), PI, 1.5, 2.3)
+	o.cuadro(Vector3(0.6, 1.75, -2.98), 0, 1.5, 0.85, 0)
+	o.cuadro(Vector3(2.5, 1.7, -2.98), 0, 0.62, 0.8, 1)
+	o.cuadro(Vector3(-2.9, 1.75, -2.98), 0, 0.62, 0.8, 1)
+	o.reloj(Vector3(3.95, 2.65, -0.35), -PI / 2, 8, 52, 0.24)
+	o.lampara_techo(Vector3(0, 2.9, 0), 0.26, 0.6, 1.3, 8)
+	# oficina
+	o.en(Vector3(6.95, 0, 0))
+	o.piso(5.4, 6, "piso", Color("a87d58"))
+	o.techo(5.4, 6, 3.5)
+	o.muro(Vector2(-2.7, 3), Vector2(2.7, 3), 3.5, [[0.9, 2.3, 0.95, 2.85, "ventana", 1], [3.1, 4.5, 0.95, 2.85, "ventana", 1]], "yeso", Color("b9c0ae"), 1.15, "roble", cz)
+	o.muro(Vector2(2.7, -3), Vector2(-2.7, -3), 3.5, [], "yeso", Color("b9c0ae"), 1.15, "roble", cz)
+	o.muro(Vector2(2.7, 3), Vector2(2.7, -3), 3.5, [], "yeso", Color("b9c0ae"), 1.15, "roble", cz)
+	o.muro(Vector2(-2.7, -3), Vector2(-2.7, 3), 3.5, [[2.8, 3.9, 0, 2.2]], "yeso", Color("b9c0ae"), 1.15, "roble", cz, 0.02)
+	var b := 6.95
+	o.alfombra(Vector3(b, 0, 0.2), 3.6, 3.2, Color("2f4a3a"))
+	o.escritorio(Vector3(b + 0.55, 0, 0.1), PI / 2, 1.8, 0.85)
+	o.sillon(Vector3(b - 0.75, 0, 0.35), -PI / 2 - 0.1, Color("6d4a2e"))
+	o.sillon(Vector3(b - 0.8, 0, -0.95), -PI / 2 - 0.35, Color("6d4a2e"))
+	o.silla(Vector3(b + 1.35, 0, 0.1), PI / 2)
+	o.librero(Vector3(b + 2.5, 0, 1.6), PI / 2, 1.5, 2.4)
+	o.librero(Vector3(b + 2.5, 0, -0.1), PI / 2, 1.5, 2.4)
+	o.librero(Vector3(b + 2.5, 0, -1.8), PI / 2, 1.5, 2.4)
+	o.cuadro(Vector3(b - 0.4, 1.7, -2.98), 0, 1.3, 0.8, 0)
+	for k in 3:
+		o.cuadro(Vector3(b + 0.85 + k * 0.55, 1.9 - 0.0 * k, -2.98), 0, 0.36, 0.46, 2)
+	o.lampara_mesa(Vector3(b + 0.5, 0.77, 0.85), 0.35)
+	o.en(Vector3(b + 0.35, 0.77, 0.05), PI / 2)
+	o.caja("tela", Vector3(0, 0, 0), Vector3(0.46, 0.012, 0.32), Color("5b2a30"), false, 2)
+	o.caja("liso", Vector3(0, 0.012, 0), Vector3(0.22, 0.004, 0.29), Color("fbf6ea"))
+	o.caja("liso", Vector3(-0.55, 0, 0.02), Vector3(0.26, 0.07, 0.34), Color("c9a777"))
+	o.cil("laton", Vector3(0.42, 0, -0.1), 0.04, 0.045, 0.1, Color("8d6a30"))
+	o.lampara_techo(Vector3(b, 2.9, 0), 0.24, 0.6, 1.2, 7)
+	exterior(o, m, [Vector3(2, 0, 16), Vector3(12, 0, 17)])
+	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(-3.4, 0.05, 0.0), -PI / 2], "recepcion": [Vector3(0.6, 0.05, -2.42), PI], "ante_recepcion": [Vector3(0.6, 0.05, -0.75), 0.0], "espera": [Vector3(0.2, 0.05, 2.46), 0.0], "puerta_grace": [Vector3(4.1, 0.05, 0.4), -PI / 2], "grace": [Vector3(b + 1.32, 0.05, 0.1), PI / 2], "grace_puerta": [Vector3(3.5, 0.05, 0.3), PI / 2], "visita": [Vector3(b - 0.72, 0.05, 0.33), -PI / 2 - 0.1], "cam_espera": [Vector3(-1.9, 1.35, 0.6), 0.0]}}
+
+static func comedor(m: Mundo) -> Dictionary:
+	var o := Obra.new("Comedor", 5)
+	var w := 13.0
+	var d := 30.0
+	var h := 8.0
+	var v := []
+	for k in 6:
+		v.append([2.6 + k * 4.6, 4.2 + k * 4.6, 2.9, 6.4, "ventana"])
+	o.piso(w, d, "losa", Color("9a8d7c"), 0.5)
+	o.techo(w, d, h, "roble", Color("5b3e2b"))
+	o.cuarto(w, d, h, [], v, [[5.2, 7.8, 3.2, 6.8, "ventana"]], v, "yeso", Color("cbb794"), 2.4, Color("6b452e"))
+	# armaduras del techo
+	for k in 7:
+		var z := -d / 2 + 2.2 + k * 4.27
+		o.en(Vector3(0, 0, z))
+		o.caja("roble", Vector3(0, 6.3, 0), Vector3(w, 0.28, 0.28), Color("4a3020"))
+		o.caja("roble", Vector3(0, 6.5, 0), Vector3(0.24, 1.6, 0.24), Color("4a3020"))
+		for s in [-1, 1]:
+			o.caja("roble", Vector3(s * 6.4, 4.2, 0), Vector3(0.2, 2.5, 0.2), Color("4a3020"), false, 0.8, Basis(Vector3.BACK, s * 0.5))
+			o.caja("roble", Vector3(s * 3.4, 6.5, 0), Vector3(0.2, 1.7, 0.2), Color("4a3020"), false, 0.8, Basis(Vector3.BACK, s * 0.5))
+	# mesas largas
+	var asientos := []
+	for f in 3:
+		for k in 4:
+			var p := Vector3((f - 1) * 3.7, 0, -10.2 + k * 5.6)
+			o.mesa(p, 0, 1.1, 4.4, 0.76, Color("8a5f40"))
+			for s in [-1, 1]:
+				for q in 5:
+					var sp := p + Vector3(s * 0.86, 0, -1.75 + q * 0.88)
+					o.silla(sp, s * PI / 2, Color("5b3b28"), Color("4a3226"))
+					asientos.append([sp + Vector3(0, 0.05, 0), s * PI / 2, f, k, s, q])
+			for q in 3:
+				o.en(p + Vector3(0, 0.76, -1.4 + q * 1.4))
+				if q == 1:
+					o.cil("laton", Vector3.ZERO, 0.07, 0.05, 0.02, Color("b88a3f"))
+					o.cil("laton", Vector3(0, 0.02, 0), 0.01, 0.01, 0.22, Color("b88a3f"), 6)
+					o.cil("luz", Vector3(0, 0.2, 0), 0.1, 0.06, 0.12, Color("ffdf9f"), 12)
+				else:
+					for s in [-1, 1]:
+						o.cil("liso", Vector3(s * 0.3, 0, 0.1 * s), 0.09, 0.14, 0.02, Color("f4f0e6"), 16)
+						o.cil("liso", Vector3(s * 0.3, 0.015, 0.1 * s), 0.08, 0.07, 0.025, [Color("c98b3c"), Color("7c8f4a"), Color("b4553a")][(k + q + f) % 3], 10)
+						o.cil("vidrio", Vector3(s * 0.16, 0, -0.12), 0.03, 0.035, 0.11, Color(0.85, 0.93, 1.0, 0.45), 10)
+	# barra de servicio
+	o.en(Vector3(0, 0, -d / 2 + 1.0))
+	o.caja("roble", Vector3(-2.6, 0, 0), Vector3(5.6, 0.95, 0.8), Color("6b452e"), true)
+	o.caja("liso", Vector3(-2.6, 0.95, 0), Vector3(5.8, 0.05, 0.95), Color("d9d2c4"))
+	for k in 5:
+		o.cil("metal", Vector3(-4.8 + k * 1.1, 1.0, 0), 0.2, 0.22, 0.14, Color("b9bcc0"), 18)
+		o.cil("liso", Vector3(-4.8 + k * 1.1, 1.1, 0), 0.18, 0.18, 0.03, [Color("e8dcc0"), Color("c98b3c"), Color("b4553a"), Color("7c8f4a"), Color("d9b25e")][k], 16)
+	for k in 6:
+		for s in [-1, 1]:
+			o.cuadro(Vector3(s * (w / 2 - 0.06), 3.0, -d / 2 + 1.25 + k * 4.62 + (3.9 if s > 0 and k == 5 else 0.0)), -s * PI / 2, 0.8, 1.1, 1)
+	for z in [-9.0, 0.0, 9.0]:
+		o.en(Vector3.ZERO)
+		o.cil("laton", Vector3(0, 4.3, z), 0.02, 0.02, 2.1, Color("8d6a30"), 6)
+		o.cil("laton", Vector3(0, 4.25, z), 0.95, 0.95, 0.05, Color("8d6a30"), 24)
+		for k in 10:
+			var a := TAU * k / 10
+			o.cil("luz", Vector3(cos(a) * 0.95, 4.3, z + sin(a) * 0.95), 0.05, 0.03, 0.16, Color("ffe1a4"), 8)
+		o.foco(Vector3(0, 3.7, z), Color("ffc98a"), 2.6, 11)
+	o.puerta(Vector3(2.6, 0, d / 2 - 0.06), 0, 1.7, 2.5)
+	exterior(o, m, [Vector3(18, 0, 0), Vector3(-18, 0, 0)])
+	return {"nodo": o.fin(), "asientos": asientos, "marcas": {"entra": [Vector3(2.6, 0.05, 13.4), 0.0], "sale": [Vector3(2.6, 0.05, 14.3), PI], "barra": [Vector3(-1.5, 0.05, -12.9), 0.0]}}
+
+static func taller(m: Mundo) -> Dictionary:
+	var o := Obra.new("Taller", 12)
+	var w := 13.0
+	var d := 10.0
+	o.piso(w, d, "losa", Color("8b8780"), 0.35)
+	o.techo(w, d, 4.4, "yeso", Color("cfcac0"))
+	o.cuarto(w, d, 4.4, [], [], [[0.8, 3.6, 1.1, 3.5, "ventana"], [4.4, 7.2, 1.1, 3.5, "ventana"], [8.6, 12.2, 1.1, 3.5, "ventana"]], [], "yeso", Color("c4beb0"), 1.0, Color("5d6a70"))
+	o.puerta(Vector3(-w / 2 + 0.06, 0, 2.2), PI / 2, 1.1, 2.2, Color("54626a"))
+	# banco de pruebas con el claro que hay que cruzar
+	o.mesa(Vector3(-0.2, 0, -0.2), 0, 1.0, 1.2, 0.95, Color("b08a5e"), "roble_claro")
+	o.mesa(Vector3(3.8, 0, -0.2), 0, 1.0, 1.2, 0.95, Color("b08a5e"), "roble_claro")
+	o.en(Vector3(1.8, 0, -0.2))
+	for k in 6:
+		for s in [-1, 1]:
+			var x := -1.5 + k * 0.5
+			o.caja("roble_claro", Vector3(x + 0.25, 0.95, s * 0.28), Vector3(0.5, 0.035, 0.035), Color("d8b98c"))
+			if k < 5:
+				o.caja("roble_claro", Vector3(x + 0.5, 1.4, s * 0.28), Vector3(0.5, 0.035, 0.035), Color("d8b98c"))
+			o.caja("roble_claro", Vector3(x, 0.96, s * 0.28), Vector3(0.03, 0.66, 0.03), Color("caa878"), false, 1, Basis(Vector3.FORWARD, 0.51) if k < 6 else Basis.IDENTITY)
+	for k in 13:
+		o.caja("roble_claro", Vector3(-1.5 + k * 0.25, 0.985, 0), Vector3(0.2, 0.02, 0.6), Color("e2c79c"))
+	for q in [[-4.6, -3.6, 2.6], [-0.6, -4.2, 3.2], [3.6, -4.2, 3.2]]:
+		o.mesa(Vector3(q[0], 0, q[1]), 0, q[2], 0.8, 0.92, Color("a67d52"), "roble_claro")
+	for k in 12:
+		o.en(Vector3(-5.6 + k * 0.95, 0.92, -4.1 if k > 2 else -3.6))
+		var c: Color = [Color("8c1f2f"), Color("33415c"), Color("c08a35"), Color("56705c"), Color("b9bcc0")][k % 5]
+		match k % 4:
+			0: o.caja("metal", Vector3.ZERO, Vector3(0.34, 0.16, 0.2), c)
+			1:
+				o.cil("liso", Vector3.ZERO, 0.06, 0.06, 0.14, c)
+				for q in 4:
+					o.cil("liso", Vector3(0.02 * (q - 1.5), 0.08, 0.015 * (q % 2)), 0.005, 0.005, 0.16, Color("e0c050"), 5)
+			2: o.caja("liso", Vector3.ZERO, Vector3(0.3, 0.03, 0.22), Color("efe9dc"))
+			3: o.cil("metal", Vector3.ZERO, 0.09, 0.09, 0.22, Color("9aa0a5"))
+	# tablero de herramientas
+	o.en(Vector3(1.4, 1.5, -4.97), 0)
+	o.caja("roble_claro", Vector3.ZERO, Vector3(5.2, 1.5, 0.04), Color("c9a877"))
+	for k in 16:
+		var x := -2.3 + k * 0.3
+		o.caja("metal", Vector3(x, 0.45 + 0.3 * (k % 3) * 0.6, 0.03), Vector3(0.045, 0.34, 0.02), Color("8e9499"))
+		o.caja("liso", Vector3(x, 0.30 + 0.3 * (k % 3) * 0.6, 0.03), Vector3(0.055, 0.17, 0.03), [Color("8c1f2f"), Color("c08a35"), Color("2c2c30")][k % 3])
+	# pizarron
+	o.en(Vector3(6.46, 1.15, -0.6), -PI / 2)
+	o.caja("roble", Vector3(0, -0.05, 0), Vector3(3.5, 1.65, 0.04), Color("6b452e"))
+	o.caja("liso", Vector3(0, 0.02, 0.012), Vector3(3.34, 1.5, 0.04), Color("2f4038"))
+	for k in 7:
+		o.caja("liso", Vector3(-1.2 + k * 0.4, 0.5, 0.034), Vector3(0.40, 0.012, 0.004), Color("dfe6dc"), false, 1, Basis(Vector3.BACK, 0.9 if k % 2 else -0.9))
+	o.caja("liso", Vector3(0, 0.36, 0.034), Vector3(2.7, 0.012, 0.004), Color("dfe6dc"))
+	for k in 4:
+		o.caja("liso", Vector3(-0.9 + 0.1 * k, 1.3 - k * 0.09, 0.034), Vector3(0.9 - 0.12 * k, 0.014, 0.004), Color("dfe6dc"))
+	# cohete de practica colgado del techo
+	o.en(Vector3(-3.4, 3.2, 1.0))
+	var r := Basis(Vector3.FORWARD, PI / 2 - 0.12)
+	o.cil("liso", Vector3(-1.1, 0, 0), 0.11, 0.11, 1.9, Color("efe9dc"), 18, r)
+	o.cil("liso", Vector3(-1.1, 0, 0) + r * Vector3(0, 1.9, 0), 0.11, 0.005, 0.4, Color("8c1f2f"), 18, r)
+	for k in 3:
+		o.caja("liso", Vector3(-1.1, 0, 0) + r * Vector3(0, 0.02, 0), Vector3(0.5, 0.3, 0.012), Color("8c1f2f"), false, 1, r * Basis(Vector3.UP, k * PI / 3))
+	for x in [-0.6, 0.5]:
+		o.cil("metal", Vector3(x, 0.1, 0), 0.004, 0.004, 1.1, Color("888888"), 4)
+	for x in [-4.2, 0, 4.2]:
+		for z in [-2.4, 2.4]:
+			o.en(Vector3(x, 4.1, z))
+			o.caja("luz", Vector3.ZERO, Vector3(1.9, 0.05, 0.2), Color("fff3dc"))
+	o.foco(Vector3(0, -0.5, -2.4), Color("ffeccb"), 1.5, 9)
+	o.en(Vector3(-3.5, 4.1, 0))
+	o.foco(Vector3(0, -0.5, 0), Color("ffeccb"), 1.3, 8)
+	exterior(o, m, [Vector3(0, 0, 17)])
+	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(-5.6, 0.05, 2.2), -PI / 2], "marsh": [Vector3(2.0, 0.05, -1.55), PI], "mesa": [Vector3(1.8, 0.05, 1.15), 0.0], "otro": [Vector3(4.6, 0.05, -3.2), PI], "otro2": [Vector3(-4.4, 0.05, -2.75), 0.0]}}
+
+static func practica(m: Mundo) -> Dictionary:
+	var o := Obra.new("Practica", 21)
+	var w := 12.0
+	var d := 8.0
+	o.piso(w, d, "losa", Color("b9c2bd"), 0.5)
+	o.techo(w, d, 3.1, "yeso", Color("e6e6df"))
+	o.cuarto(w, d, 3.1, [], [], [[1.0, 3.2, 1.0, 2.6, "ventana", 3], [4.9, 7.1, 1.0, 2.6, "ventana", 3], [8.8, 11.0, 1.0, 2.6, "ventana", 3]], [], "yeso", Color("d7ded6"), 1.0, Color("7f9a8c"))
+	o.puerta(Vector3(-w / 2 + 0.06, 0, -2.2), PI / 2, 1.2, 2.2, Color("8fa396"))
+	for k in 4:
+		var x := -4.2 + k * 2.8
+		o.cama(Vector3(x, 0, 2.6), 0, [Color("7fa0a6"), Color("a7b79a"), Color("7fa0a6"), Color("c2a98a")][k], Color("c9cdd0"), 2.0, 0.95)
+		o.en(Vector3(x + 0.85, 0, 3.4))
+		o.caja("metal", Vector3.ZERO, Vector3(0.45, 0.75, 0.42), Color("d5d8d6"))
+		o.caja("metal", Vector3(0, 1.25, 0.2), Vector3(0.5, 0.36, 0.08), Color("3a4045"))
+		o.caja("luz", Vector3(0, 1.28, 0.155), Vector3(0.44, 0.3, 0.01), Color("10312c"))
+		for q in 9:
+			o.caja("luz", Vector3(-0.18 + q * 0.045, 1.42 + [0, 0, 0.02, 0.1, -0.05, 0.01, 0, 0.03, 0][q], 0.148), Vector3(0.046, 0.008, 0.004), Color("6fe0a4"))
+		if k < 3:
+			o.en(Vector3(x + 1.4, 0, 2.6))
+			o.cil("metal", Vector3(0, 2.5, -1.3), 0.015, 0.015, 2.7, Color("b9bcc0"), 6, Basis(Vector3.RIGHT, PI / 2))
+			for q in 7:
+				o.caja("tela", Vector3(0.02 * (q % 2), 0.35, 1.2 - q * 0.11), Vector3(0.05, 2.14, 0.12), Color("b7cdbf").darkened(0.07 * (q % 2)), false, 2)
+	o.en(Vector3(1.0, 0, -2.4))
+	o.caja("roble_claro", Vector3.ZERO, Vector3(3.6, 1.0, 0.7), Color("c7ad84"), true)
+	o.caja("liso", Vector3(0, 1.0, 0), Vector3(3.8, 0.04, 0.85), Color("e8e6dd"))
+	for k in 4:
+		o.caja("liso", Vector3(-1.4 + k * 0.5, 1.04, 0.05), Vector3(0.24, 0.02 + 0.01 * k, 0.32), [Color("f4efe2"), Color("c9d7cf"), Color("f4efe2"), Color("d8c3a0")][k])
+	o.en(Vector3(1.0, 1.35, -3.98), 0)
+	o.caja("liso", Vector3.ZERO, Vector3(3.0, 1.2, 0.04), Color("f5f3ec"))
+	for k in 6:
+		for q in 4:
+			o.caja("liso", Vector3(-1.15 + q * 0.75, 0.15 + k * 0.16, 0.006), Vector3(0.6 if q else 0.4, 0.05, 0.04), [Color("8fa396"), Color("c98b3c"), Color("b9c2bd"), Color("a8514a")][(k * 3 + q) % 4])
+	o.reloj(Vector3(-2.2, 2.1, -3.95), 0, 10, 20, 0.22)
+	for x in [-3.5, 0.0, 3.5]:
+		o.en(Vector3(x, 3.0, 0))
+		o.caja("luz", Vector3.ZERO, Vector3(1.2, 0.05, 0.6), Color("fdfdf4"))
+	o.en(Vector3(-2.5, 2.6, 0))
+	o.foco(Vector3.ZERO, Color("f5f4e6"), 1.3, 8)
+	o.en(Vector3(3.0, 2.6, 0))
+	o.foco(Vector3.ZERO, Color("f5f4e6"), 1.3, 8)
+	exterior(o, m, [Vector3(0, 0, 16)])
+	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(-5.2, 0.05, -2.2), -PI / 2], "guia": [Vector3(0.4, 0.05, -1.2), PI * 0.5], "mesa": [Vector3(-0.9, 0.05, -1.1), -PI / 2], "enf1": [Vector3(-3.3, 0.05, 1.4), PI], "enf2": [Vector3(2.1, 0.05, 1.3), PI], "cama0": [Vector3(-4.2, 0, 2.6), 0.0]}}
+
+static func tribunal(m: Mundo) -> Dictionary:
+	var o := Obra.new("Tribunal", 31)
+	var w := 11.0
+	var d := 13.0
+	var cz := Color("6b452e")
+	o.piso(w, d, "piso", Color("94694a"))
+	o.techo(w, d, 5.0, "yeso", Color("e4dac6"))
+	o.cuarto(w, d, 5.0, [], [], [[1.2, 3.0, 1.3, 4.1, "ventana", 1], [8.0, 9.8, 1.3, 4.1, "ventana", 1]], [[2.0, 3.6, 1.4, 4.1, "ventana", 1], [5.6, 7.2, 1.4, 4.1, "ventana", 1], [9.4, 11.0, 1.4, 4.1, "ventana", 1]], "yeso", Color("d3c19c"), 1.25, cz)
+	# estrado
+	o.en(Vector3(0, 0, -5.0))
+	o.caja("roble", Vector3(0, 0, -0.4), Vector3(6.4, 0.3, 2.2), cz.darkened(0.15), true)
+	o.caja("roble", Vector3(0, 0.3, 0.35), Vector3(3.2, 1.05, 0.5), cz, true)
+	o.caja("roble", Vector3(0, 1.35, 0.35), Vector3(3.4, 0.06, 0.62), cz.lightened(0.1))
+	for k in 4:
+		o.caja("roble", Vector3(-1.17 + k * 0.78, 0.45, 0.61), Vector3(0.62, 0.75, 0.02), cz.lightened(0.08))
+	o.caja("roble", Vector3(0, 0.3, -1.1), Vector3(1.0, 2.3, 0.14), cz.darkened(0.1))
+	o.cil("laton", Vector3(0, 3.6, -1.45), 0.42, 0.42, 0.04, Color("c79a4b"), 28, Basis(Vector3.RIGHT, PI / 2))
+	o.cil("roble", Vector3(0.5, 1.41, 0.4), 0.06, 0.06, 0.03, Color("4a3020"))
+	# testigo
+	o.en(Vector3(-2.7, 0, -4.4))
+	for s in [-1, 1]:
+		o.caja("roble", Vector3(s * 0.6, 0, 0), Vector3(0.06, 0.95, 1.2), cz, true)
+	o.caja("roble", Vector3(0, 0, 0.6), Vector3(1.26, 0.95, 0.06), cz, true)
+	o.silla(Vector3(-2.7, 0.0, -4.5), PI)
+	for s in [-1, 1]:
+		o.mesa(Vector3(s * 2.0, 0, -0.6), 0, 2.2, 0.9, 0.76, Color("7a5238"))
+		o.silla(Vector3(s * 2.0 - 0.5, 0, 0.35), 0)
+		o.silla(Vector3(s * 2.0 + 0.5, 0, 0.35), 0)
+		o.en(Vector3(s * 2.0, 0.76, -0.6))
+		o.caja("liso", Vector3(-0.3, 0, 0.05), Vector3(0.22, 0.02, 0.3), Color("f4efe2"))
+		o.caja("liso", Vector3(0.3, 0, 0.0), Vector3(0.28, 0.05, 0.34), Color("c9a777"))
+		for q in 2:
+			o.en(Vector3(0, 0, 2.3 + q * 1.3))
+			o.caja("roble", Vector3(s * 2.9, 0.42, 0), Vector3(4.0, 0.05, 0.42), cz.lightened(0.06), true)
+			o.caja("roble", Vector3(s * 2.9, 0.4, 0.24), Vector3(4.0, 0.55, 0.05), cz)
+			for z in [-1, 1]:
+				o.caja("roble", Vector3(s * 2.9 + z * 1.95, 0, 0.02), Vector3(0.06, 0.95, 0.5), cz.darkened(0.1))
+		o.en(Vector3(0, 0, 1.4))
+		o.caja("roble", Vector3(s * 3.1, 0.85, 0), Vector3(4.4, 0.07, 0.1), cz, true)
+		for k in 15:
+			o.cil("roble", Vector3(s * 3.1 - 2.1 + k * 0.3, 0, 0), 0.025, 0.025, 0.85, cz, 6)
+	# jurado
+	for f in 2:
+		for k in 4:
+			o.en(Vector3.ZERO)
+			o.silla(Vector3(4.2 + f * 0.75, f * 0.0, -3.6 + k * 0.8), PI / 2)
+	o.puerta(Vector3(0, 0, d / 2 - 0.06), 0, 1.5, 2.4)
+	for k in 2:
+		o.cuadro(Vector3(w / 2 - 0.06, 2.1, 1.0 + k * 2.4), -PI / 2, 0.9, 1.2, 1)
+	for z in [-3.0, 2.5]:
+		o.lampara_techo(Vector3(0, 4.0, z), 0.34, 1.0, 1.8, 10)
+	exterior(o, m, [Vector3(0, 0, 17), Vector3(-16, 0, 0)])
+	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(0, 0.05, 5.6), 0.0], "ravi": [Vector3(0.75, 0.05, 0.9), PI], "atril": [Vector3(0.0, 0.05, -0.8), 0.55], "testigo": [Vector3(-2.7, 0.05, -4.46), PI], "juez": [Vector3(0, 0.32, -5.15), PI], "publico": [Vector3(2.4, 0.05, 2.25), 0.0], "publico2": [Vector3(-2.2, 0.05, 2.25), 0.0]}}
+
+static func cuarto(m: Mundo) -> Dictionary:
+	var o := Obra.new("Cuarto", 44)
+	var w := 5.8
+	var d := 5.0
+	o.piso(w, d, "piso", Color("a87d58"))
+	o.techo(w, d, 2.9)
+	o.cuarto(w, d, 2.9, [], [], [[0.7, 2.0, 0.95, 2.35, "ventana", 2], [3.8, 5.1, 0.95, 2.35, "ventana", 2]], [], "yeso", Color("d8d0bd"), 0.5, Color("8a6246"))
+	o.puerta(Vector3(0, 0, -d / 2 + 0.06), 0, 0.95, 2.1)
+	# lado de Theo
+	o.cama(Vector3(-2.3, 0, -1.0), PI, Color("2f4a3a"))
+	o.escritorio(Vector3(-1.9, 0, 2.05), PI, 1.3, 0.65, Color("8a6246"))
+	o.silla(Vector3(-1.9, 0, 1.4), PI)
+	o.lampara_mesa(Vector3(-2.35, 0.77, 2.1), 1.1)
+	for k in 6:
+		o.cuadro(Vector3(-2.86, 1.35 + (k % 2) * 0.42, -1.8 + (k / 2) * 0.55), PI / 2, 0.3, 0.24, [0, 2, 0, 1, 0, 2][k])
+	o.en(Vector3(-1.5, 0.77, 2.1), 0.2)
+	o.libros(Vector3(0, 0, 0), 0.4, 0.24)
+	o.en(Vector3(-1.15, 0, -2.2))
+	o.cil("liso", Vector3(0, 0, 0), 0.16, 0.16, 0.3, Color("8c1f2f"), 14)
+	# cohete del club de Theo, muy bien hecho
+	o.en(Vector3(-2.62, 1.0, 0.75))
+	o.caja("roble", Vector3(0, 0.0, 0), Vector3(0.26, 0.03, 0.5), Color("6f4a32"))
+	o.cil("metal", Vector3(0, 0.03, 0), 0.04, 0.04, 0.5, Color("d7dadd"), 14)
+	o.cil("liso", Vector3(0, 0.53, 0), 0.04, 0.003, 0.14, Color("33415c"), 14)
+	for k in 2:
+		o.caja("liso", Vector3(0, 0.03, 0), Vector3(0.2, 0.1, 0.008), Color("33415c"), false, 1, Basis(Vector3.UP, k * PI / 2))
+	# tu lado, vacio
+	o.cama(Vector3(2.3, 0, -1.0), PI, Color("8c8577"))
+	o.escritorio(Vector3(1.9, 0, 2.05), PI, 1.3, 0.65, Color("8a6246"))
+	o.silla(Vector3(1.75, 0, 1.35), PI + 0.3)
+	o.lampara_mesa(Vector3(2.4, 0.77, 2.15), 1.5)
+	o.en(Vector3(2.0, 0, 0.45), 0.3)
+	o.caja("tela", Vector3(0, 0, 0), Vector3(0.66, 0.44, 0.24), Color("5b2a30"), true, 2)
+	o.alfombra(Vector3(0, 0, 0.1), 1.9, 2.4, Color("33415c"))
+	o.lampara_techo(Vector3(0, 2.6, 0), 0.2, 0.3, 0.7, 6)
+	exterior(o, m, [Vector3(0, 0, 15)], -4.5)
+	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(0, 0.05, -1.7), PI], "tuyo": [Vector3(1.2, 0.05, 0.9), -2.6], "objeto": [Vector3(1.75, 0.775, 1.95), PI], "theo": [Vector3(-1.0, 0.05, 0.4), -1.6], "theo_silla": [Vector3(-1.9, 0.05, 1.42), PI], "silla": [Vector3(1.75, 0.05, 1.38), PI + 0.3], "cama": [Vector3(1.85, 0.05, -0.9), PI / 2]}}
