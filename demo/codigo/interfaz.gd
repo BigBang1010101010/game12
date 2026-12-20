@@ -40,6 +40,7 @@ var hablante := ""
 var opciones_visibles: Array = []
 var capa_reto: Control
 var firmando := false
+var _hud_on := true
 
 func _ready() -> void:
 	layer = 20
@@ -133,7 +134,7 @@ func _hud() -> void:
 	_obj_caja.modulate.a = 0.0
 	_obj_caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	raiz.add_child(_obj_caja)
-	_hora = etiqueta("", 19, LATON)
+	_hora = etiqueta("", 22, LATON)
 	_obj = etiqueta("", 26)
 	_sombra(_hora)
 	_sombra(_obj)
@@ -197,6 +198,7 @@ func _process(dt: float) -> void:
 	if _panel.visible:
 		_panel.reset_size()
 		_panel.position = Vector2((tam.x - _panel.size.x) * 0.5, tam.y - _panel.size.y - 34)
+	_obj_caja.visible = _hud_on and not ocupado
 	if _prompt.visible:
 		_prompt.reset_size()
 		_prompt.position = Vector2((tam.x - _prompt.size.x) * 0.5, tam.y - 118)
@@ -231,7 +233,7 @@ func objetivo(t: String, meta = null, hora := "") -> void:
 		w.tween_property(_obj_caja, "modulate:a", 1.0 if t != "" else 0.0, 0.8)
 
 func hud(ver: bool) -> void:
-	_obj_caja.visible = ver
+	_hud_on = ver
 
 func fundido(a: float, t := 0.8) -> void:
 	var m: ShaderMaterial = tunel.material

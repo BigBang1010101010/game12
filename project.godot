@@ -11,12 +11,16 @@ config_version=5
 
 [application]
 
-config/name="game12"
+config/name="Wexcombe"
 ; La partida arranca en la seleccion de lugar de nacimiento, que fija la
 ; dificultad del run y luego carga scenes/main.tscn. Si mas adelante se
 ; agrega una seleccion de personaje, se encadena antes o despues de esta
 ; cambiando una linea aqui y el escena_juego de location_select.
-run/main_scene="res://scenes/ui/location_select.tscn"
+; En la rama campus arranca la demo del primer dia. El juego anterior sigue
+; completo en scenes/ui/location_select.tscn.
+run/main_scene="res://demo/inicio.tscn"
+boot_splash/bg_color=Color(0.09, 0.063, 0.055, 1)
+boot_splash/show_image=false
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -141,6 +145,10 @@ ActivitiesScreen="*res://scripts/ui/activities_ui_toggle.gd"
 GiftShopScreen="*res://scripts/ui/gift_shop_screen.gd"
 
 [rendering]
+
+; La version web sin hilos no dibuja nada si hay mas de 1000 objetos y el
+; motor intenta repartir el descarte entre hilos. Con esto nunca lo intenta.
+limits/spatial_indexer/threaded_cull_minimum_instances=100000000
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

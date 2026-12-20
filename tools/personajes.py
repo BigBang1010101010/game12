@@ -13,7 +13,7 @@ CA, AF, AS, LA, IN, AR, MX = (.0, 1, .0), (0, .08, .92), (.95, .05, 0), (.30, .5
 L = {
  'jm1': (1, CA, .46, .46, .60, 'male_casualsuit02', 'short02', 1), 'jm2': (1, MX, .46, .48, .52, 'male_casualsuit02', 'short01', 5), 'jm3': (1, AF, .46, .46, .62, 'male_casualsuit02', 'afro01', 5), 'jm4': (1, AS, .46, .44, .55, 'male_casualsuit02', 'short04', 6),
  'jf1': (0, CA, .46, .46, .52, 'male_casualsuit02', 'ponytail01', 5), 'jf2': (0, MX, .46, .48, .46, 'male_casualsuit02', 'long01', 1), 'jf3': (0, AF, .46, .46, .54, 'male_casualsuit02', 'braid01', 5), 'jf4': (0, AS, .46, .44, .50, 'male_casualsuit02', 'long01', 6),
- 'theo': (1, CA, .47, .44, .74, 'male_casualsuit05', 'short03', 1), 'walter': (1, CA, .80, .60, .56, 'male_casualsuit01', 'short04', 4), 'grace': (0, CA, .66, .48, .56, 'female_elegantsuit01', 'short01', 4), 'marsh': (0, AF, .68, .54, .58, 'male_casualsuit05', 'short02', 4),
+ 'theo': (1, CA, .47, .44, .74, 'male_casualsuit05', 'short02', 1), 'walter': (1, CA, .80, .60, .56, 'male_casualsuit01', 'short04', 4), 'grace': (0, CA, .66, .48, .56, 'female_elegantsuit01', 'short01', 4), 'marsh': (0, AF, .68, .54, .58, 'male_casualsuit05', 'short02', 4),
  'amina': (0, AF, .48, .47, .58, 'male_casualsuit03', 'braid01', 1), 'ravi': (1, IN, .48, .47, .58, 'male_elegantsuit01', 'short01', 4), 'camila': (0, LA, .47, .50, .50, 'male_casualsuit05', 'long01', 1), 'jiwoo': (0, AS, .47, .44, .56, 'male_casualsuit02', 'ponytail01', 6),
  'nour': (0, AR, .52, .46, .52, 'male_casualsuit05', 'long01', 4), 'lucia': (0, MX, .47, .47, .48, 'male_casualsuit03', 'ponytail01', 5), 'ines': (0, LA, .47, .46, .52, 'male_casualsuit02', 'ponytail01', 5)}
 # gente de fondo: mallas muy ligeras, sin gestos
@@ -146,6 +146,8 @@ def hornear(r, solo=None):
         if getattr(a, 'slots', None): s.action_slot = a.slots[0]
         r.animation_data.action = None
 
+# cada quien lleva solo las animaciones que usa: el juego pesa la mitad
+JUGADOR = ('Quieto', 'Timido', 'Caminar', 'Trotar', 'Sentado', 'Tomar', 'Pedalear', 'Hablar'); NPC = ('Quieto', 'Hablar', 'Saludar', 'Sentado')
 # ---------------------------------------------------------------- cuerpo
 mats = {n: bpy.data.materials.new(n) for n in ('piel', 'ropa', 'zapato', 'pelo', 'ojo', 'ceja')}
 def aplana(o, ratio, mat, quitar=None, filtro=None):
@@ -203,11 +205,19 @@ def crear(i, d):
     for m in [m for m in C.modifiers]: C.modifiers.remove(m)
     C.parent = r; mo = C.modifiers.new('A', 'ARMATURE'); mo.object = r
     for vg in [v for v in C.vertex_groups if v.name not in r.data.bones]: C.vertex_groups.remove(vg)
-    r.name = 'Esqueleto'; hornear(r, ('Quieto', 'Caminar', 'Hablar', 'Sentado', 'SentadoHablar') if lig else None); tri = sum(len(p.vertices) - 2 for p in C.data.polygons); alto_ = max(c[2] for c in co)
-    bpy.ops.object.select_all(action='DESELECT'); C.select_set(True); r.select_set(True)
+    # la cara va en su propia malla: solo ella necesita los gestos, y asi el archivo pesa la cuarta parte
+    partes = [C]
+    if not lig:
+        zc = float(max(c[2] for c in co)) * .80; ig = {k for k, n in enumerate(nm) if n in ('piel', 'ojo', 'ceja')}
+        for p in C.data.polygons: p.select = p.material_index in ig and all(co[v][2] > zc for v in p.vertices)
+        bpy.ops.object.select_all(action='DESELECT'); C.select_set(True); bpy.context.view_layer.objects.active = C; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
+        K = [x for x in bpy.context.selected_objects if x is not C and x.type == 'MESH'][0]; K.name = 'Cara'; partes.append(K); C.shape_key_clear()
+        for x in partes: bpy.ops.object.select_all(action='DESELECT'); x.select_set(True); bpy.context.view_layer.objects.active = x; bpy.ops.object.material_slot_remove_unused()
+    r.name = 'Esqueleto'; hornear(r, ('Quieto', 'Caminar', 'Hablar', 'Sentado', 'SentadoHablar') if lig else JUGADOR if i[0] == 'j' and i[-1].isdigit() else NPC + (('Agacharse',) if i == 'jiwoo' else ())); tri = sum(len(p.vertices) - 2 for x in partes for p in x.data.polygons); alto_ = max(c[2] for c in co)
+    bpy.ops.object.select_all(action='DESELECT'); [x.select_set(True) for x in partes]; r.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{i}.glb', use_selection=True, export_animations=True, export_animation_mode='NLA_TRACKS', export_optimize_animation_size=True, export_force_sampling=False, export_morph=not lig, export_morph_normal=False, export_image_format='NONE', export_yup=True, export_apply=False, export_skins=True, export_influence_nb=4)
     print('LISTO', i, 'tri', tri, 'alto', round(float(alto_), 2), 'KB', os.path.getsize(f'{OUT}/{i}.glb') // 1024, flush=True)
-    bpy.data.objects.remove(C); bpy.data.objects.remove(r); [bpy.data.actions.remove(a) for a in list(bpy.data.actions)]; bpy.ops.outliner.orphans_purge(do_recursive=False)
+    [bpy.data.objects.remove(x) for x in partes]; bpy.data.objects.remove(r); [bpy.data.actions.remove(a) for a in list(bpy.data.actions)]; bpy.ops.outliner.orphans_purge(do_recursive=False)
     for n in ('piel', 'ropa', 'zapato', 'pelo', 'ojo', 'ceja'):
         if n not in bpy.data.materials: mats[n] = bpy.data.materials.new(n)
 for m in mats.values(): m.use_fake_user = True

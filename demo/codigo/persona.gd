@@ -46,14 +46,18 @@ func _armar(cambios: Dictionary) -> void:
 	e.rotation.y = PI
 	add_child(e)
 	anim = e.find_children("*", "AnimationPlayer", true, false)[0]
-	malla = e.find_children("*", "MeshInstance3D", true, false)[0]
+	var mallas := e.find_children("*", "MeshInstance3D", true, false)
+	malla = mallas[0]
 	esqueleto = e.find_children("*", "Skeleton3D", true, false)[0]
 	_hueso_cabeza = esqueleto.find_bone("head")
 	for a in anim.get_animation_list():
 		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["Tomar"] else Animation.LOOP_LINEAR
-	for s in malla.mesh.get_surface_count():
-		var n: String = malla.mesh.surface_get_material(s).resource_name
-		malla.set_surface_override_material(s, _material(n, d))
+	for x in mallas:
+		for s in x.mesh.get_surface_count():
+			var n: String = x.mesh.surface_get_material(s).resource_name
+			x.set_surface_override_material(s, _material(n.get_slice(".", 0), d))
+		if x.get_blend_shape_count() > 0:
+			malla = x
 	for b in malla.get_blend_shape_count():
 		_g[String(malla.mesh.get_blend_shape_name(b))] = [b, 0.0]
 	_parpadeo = randf_range(0.5, 4.0)
@@ -66,7 +70,7 @@ func _material(n: String, d: Dictionary) -> Material:
 			return _mat("piel" + d.piel, func():
 				var m := StandardMaterial3D.new()
 				m.albedo_texture = _tex("piel_%s.jpg" % d.piel)
-				m.albedo_color = Color.WHITE * (1.45 if "oscuro" in d.piel or d.piel == "f_adulta" else 1.02 if "claro" in d.piel or "asia" in d.piel or "mayor" in d.piel else 1.15)
+				m.albedo_color = Color.WHITE * (1.45 if "oscuro" in d.piel or d.piel == "f_adulta" else 0.9 if "mayor" in d.piel else 1.02 if "claro" in d.piel or "asia" in d.piel or "mayor" in d.piel else 1.15)
 				m.roughness = 0.62
 				m.metallic_specular = 0.35
 				m.rim_enabled = true
@@ -119,6 +123,15 @@ func tocar(n: String, mezcla := 0.25, vel := 1.0) -> void:
 	actual = n
 	anim.play(n, mezcla)
 	anim.speed_scale = vel
+
+## Pone un objeto en la mano (derecha si lado es "r")
+func mano(o: Node3D, p := Vector3.ZERO, r := Vector3.ZERO, lado := "r") -> void:
+	var b := BoneAttachment3D.new()
+	b.bone_name = "hand_" + lado
+	esqueleto.add_child(b)
+	b.add_child(o)
+	o.position = p
+	o.rotation = r
 
 func _forma(n: String, v: float) -> void:
 	if _g.has(n) and absf(_g[n][1] - v) > 0.004:

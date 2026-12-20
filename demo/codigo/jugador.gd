@@ -17,6 +17,7 @@ var cam: Camera3D
 var yaw := 0.0
 var pitch := -0.12
 var dentro := false
+var fijo := false             # sentado o en una toma: ni se mueve ni cambia de pose
 var _vel := 0.0
 var _fase := 0.0
 var _inclina := 0.0
@@ -66,6 +67,7 @@ func llevar(p: Vector3, giro: float) -> void:
 	global_position = p
 	velocity = Vector3.ZERO
 	_vel = 0.0
+	fijo = false
 	encarar(giro)
 	pitch = -0.12
 	_camara(1.0)
@@ -112,6 +114,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		pitch = clampf(pitch - ev.relative.y * 0.0022 * Partida.cfg.sens * (-1.0 if Partida.cfg.invertir else 1.0), -1.15, 0.65)
 
 func _physics_process(dt: float) -> void:
+	if fijo:
+		velocity = Vector3.ZERO
+		_vel = 0.0
+		return
 	var e := Vector2.ZERO
 	if libre:
 		e = Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_forward", "move_back")).limit_length(1.0)
@@ -181,7 +187,13 @@ func _camara(k: float) -> void:
 	var lejos := 4.3 if bici_puesta else (2.3 if dentro else 3.1)
 	brazo.spring_length = lerpf(brazo.spring_length, lejos, minf(k, 0.2))
 	var hombro := Vector3(0.0 if bici_puesta else 0.34, 1.62 if not bici_puesta else 1.75, 0).rotated(Vector3.UP, yaw)
-	brazo.global_position = brazo.global_position.lerp(global_position + hombro, k) if k < 1.0 else global_position + hombro
+	# el hombro no puede quedar del otro lado de una pared
+	var cab := global_position + Vector3(0, hombro.y, 0)
+	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cab, cab + Vector3(hombro.x, 0, hombro.z) * 1.7, 1))
+	var meta := global_position + hombro
+	if not h.is_empty():
+		meta = cab + (h.position - cab) * 0.35
+	brazo.global_position = brazo.global_position.lerp(meta, k) if k < 1.0 else meta
 	brazo.rotation = Vector3(pitch, yaw, 0)
 	if persona:
 		persona.visible = brazo.get_hit_length() > 0.55 or not cam.current

@@ -20,7 +20,9 @@ var listo := false
 var escena_actual := ""
 signal _usado(u)
 var _cerca = null
-var _rot_cam := 0.0
+var lado_k := 0.62
+var _reloj_fps := 0.0
+var _lentos := 0
 
 func _ready() -> void:
 	var w := get_window()
@@ -134,6 +136,7 @@ func libre(si: bool) -> void:
 	j.libre = si
 	j.mirar_libre = si
 	if si:
+		j.fijo = false
 		ui.cerrar_dialogo()
 		j.cam.current = true
 		for a in actores.values():
@@ -148,6 +151,8 @@ func platica(n: String, con := "") -> void:
 		j.bajar_bici()
 	libre(false)
 	ui.ocupado = true
+	if con == "":
+		j.cam.current = true
 	if con != "" and actores.has(con):
 		var d: Vector3 = actores[con].global_position - j.global_position
 		if j.persona.actual not in ["Sentado", "Leer"]:
@@ -210,6 +215,7 @@ func entrar(n: String, hora: float, donde := "entra", amb := ["c9b9a4", 0.6], to
 	j.dentro = true
 	j.llevar(marca(donde), sala.marcas[donde][1])
 	j.persona.tocar("Quieto", 0.0)
+	j.cam.current = true
 
 func _quitar_sala() -> void:
 	if not sala.is_empty():
@@ -232,6 +238,7 @@ func afuera(p: Vector3, giro: float, hora: float) -> void:
 	j.persona.tocar("Quieto", 0.0)
 	m.seguir(p)
 	bici.visible = Partida.num("bici") > 0
+	j.cam.current = true
 
 ## Estaciona la bici en un lugar libre cerca de p
 func estacionar(p: Vector3) -> void:
@@ -289,9 +296,9 @@ func _camara_dialogo(q: String, g: String) -> void:
 	dir = dir.normalized()
 	var lado := dir.cross(Vector3.UP) * (1.0 if q != "yo" else -1.0)
 	# por encima del hombro de quien escucha, siempre del mismo lado del eje
-	var largo := clampf(b.distance_to(a) + 0.45, 1.25, 2.3)
+	var largo := clampf(b.distance_to(a) + 0.45, 1.25, 1.75 if q != "yo" and actores[q].actual.begins_with("Sentado") and not j.dentro or (j.dentro and sala.has("asientos")) else 2.2)
 	for s in [1.0, -1.0]:
-		var p: Vector3 = a + dir * largo + lado * 0.62 * s + Vector3(0, 0.06, 0)
+		var p: Vector3 = a + dir * largo + lado * lado_k * s + Vector3(0, 0.06, 0)
 		var r := PhysicsRayQueryParameters3D.create(a, p, 1)
 		var h := get_world_3d().direct_space_state.intersect_ray(r)
 		if not h.is_empty():
@@ -354,6 +361,16 @@ func _process(_dt: float) -> void:
 		ui.mostrar_aviso("")
 	if not j.dentro and Engine.get_process_frames() % 20 == 0:
 		m.seguir(j.global_position)
+	# si el juego va lento al caminar afuera, se aligera solo
+	if j.libre and not j.dentro and not ui.en_pausa and not OS.has_environment("AUTO"):
+		_reloj_fps += _dt
+		if _reloj_fps > 4.0:
+			_reloj_fps = 0.0
+			_lentos = _lentos + 1 if Engine.get_frames_per_second() < 25 else 0
+			if _lentos >= 2:
+				_lentos = 0
+				if m.aligerar():
+					ui.nota("Gráficos más ligeros para que corra mejor.")
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E and listo and j.libre and not ui.ocupado:
@@ -386,6 +403,7 @@ func _llegada() -> void:
 	son.musica("musica_llegada", -12, false)
 	Partida.v.tunel = 0.10
 	poner("walter", Vector3(-119.5, 0.06, -12.4), PI / 2 + 0.5)
+	actores.walter.mano(cosa("escoba"), Vector3(0, 0.09, 0.03), Vector3(PI, 0, 0))
 	await ui.fundido(0.0, 1.6)
 	await ui.titular(Partida.UNIVERSIDAD, "Massachusetts. Un lunes de octubre.", 2.4)
 	await platica("reja")
@@ -463,6 +481,7 @@ func _oficina() -> void:
 	await ui.fundido(1.0, 0.6)
 
 func _sentar(n: String) -> void:
+	j.fijo = true
 	j.global_position = marca(n)
 	j.cuerpo.rotation.y = sala.marcas[n][1]
 	j.persona.tocar("Sentado", 0.0)
@@ -482,7 +501,7 @@ func _patio() -> void:
 	await hablar("theo", "theo_1", "Alguien te está saludando", "9:20")
 
 func _ruta_clase(c: String) -> Array:
-	return [m.punto("puerta_tribunal"), "el salón de juicios", "Entrar"] if c == "testimonio" else [m.punto("puerta_ciencias"), "el edificio de ciencias", "Entrar al taller" if c == "puente" else "Entrar a la sala de práctica"]
+	return [m.punto("puerta_tribunal"), "al salón de juicios", "Entrar"] if c == "testimonio" else [m.punto("puerta_ciencias"), "al edificio de ciencias", "Entrar al taller" if c == "puente" else "Entrar a la sala de práctica"]
 
 func _clase1() -> void:
 	if actores.is_empty():
@@ -502,7 +521,7 @@ func _clase1() -> void:
 		poner("jiwoo", q, mirar_hacia(q, j.global_position), "Agacharse")
 		var u := uso(actores.jiwoo, 2.6, "Ver qué le pasa a su bici")
 		_una_vez(u, "jiwoo_ayuda", "jiwoo")
-	await puerta(r[0], r[2], "Ve a " + r[1], "9:45", 4.5)
+	await puerta(r[0], r[2], "Ve " + r[1], "9:45", 4.5)
 	await _clase(Partida.v.clase1, 10.2)
 
 func _una_vez(u: Dictionary, guion: String, con: String) -> void:
@@ -607,6 +626,7 @@ func _comedor() -> void:
 	ui.objetivo("")
 	libre(false)
 	var s: Array = sitios[con]
+	j.fijo = true
 	j.global_position = sala.nodo.position + s[0]
 	j.cuerpo.rotation.y = s[1]
 	j.persona.tocar("Sentado", 0.2)
@@ -622,7 +642,7 @@ func _clase2() -> void:
 	son.ambientes({"aves_viento": -15.0, "murmullo": -33.0})
 	await ui.fundido(0.0, 1.0)
 	libre(true)
-	await puerta(r[0], r[2], "Ve a " + r[1], "13:40", 4.5)
+	await puerta(r[0], r[2], "Ve " + r[1], "13:40", 4.5)
 	await _clase(Partida.v.clase2, 14.2)
 
 func _feria() -> void:
@@ -632,6 +652,7 @@ func _feria() -> void:
 	estacionar(a + Vector3(-3, 0, 2))
 	son.ambientes({"aves_viento": -20.0, "murmullo": -17.0})
 	son.musica("musica_llegada", -20, true)
+	lado_k = 0.22
 	var puestos := [["ravi", "feria_juicios", "Juicios simulados", "Leer el cartel de juicios"], ["marsh", "feria_ingenieria", "Ingeniería", ""], ["amina", "feria_premed", "Premédicos", ""], ["camila", "feria_internacional", "Comunidad internacional", ""], ["jiwoo", "feria_remo", "Remo", ""], ["", "feria_dona", "Sidra y donas", "Pedir una dona de sidra"]]
 	var fer := Node3D.new()
 	add_child(fer)
@@ -644,6 +665,8 @@ func _feria() -> void:
 		var f := p - Vector3(sin(g), 0, cos(g)) * 0.35
 		if puestos[i][0] != "":
 			poner(puestos[i][0], p + Vector3(sin(g), 0, cos(g)) * 0.9, g)
+		if i == 0:
+			poner("nour", p + Vector3(sin(g), 0, cos(g)) * 0.9 + Vector3(cos(g), 0, -sin(g)) * 0.85, g)
 		us[puestos[i][1]] = [uso(f - Vector3(sin(g), 0, cos(g)) * 1.0, 2.0, "Mesa de " + puestos[i][2] if puestos[i][0] != "" else puestos[i][3]), puestos[i][0]]
 	await get_tree().physics_frame
 	await ui.fundido(0.0, 1.0)
@@ -665,9 +688,11 @@ func _feria() -> void:
 				if vistas == 3:
 					ir_se = uso(c + Vector3(-12, 0, -11), 3.0, "Apartarte un momento")
 				ui.objetivo("Visita las mesas que quieras (al menos 3)" if vistas < 3 else "Sigue en la feria, o apártate un momento", ir_se.n + Vector3(0, 1.8, 0) if ir_se else null, "16:40")
+	lado_k = 0.62
 	usos.clear()
 	ui.objetivo("")
 	libre(false)
+	j.cam.current = true
 	await Guion.correr("bajon_1", ui, self)
 	ui.cerrar_dialogo()
 	await ui.fundido(1.0, 1.0)
@@ -711,7 +736,8 @@ func _bajon() -> void:
 	# una banca del patio, lejos de la gente
 	var b: Array = datos_banca(Vector3(20, 0, 10))
 	var p := Vector3(b[0], 0.06, b[1])
-	var f := Vector3(0, 0, -1).rotated(Vector3.UP, b[2])
+	var f := Vector3(0, 0, 1).rotated(Vector3.UP, b[2])
+	var mira: float = b[2] + PI
 	var a := p + f * 14.0
 	await afuera(Vector3(a.x, 0.1, a.z), mirar_hacia(a, p), 17.4)
 	estacionar(a + Vector3(2, 0, 2))
@@ -730,9 +756,10 @@ func _bajon() -> void:
 	libre(false)
 	var lado := f.cross(Vector3.UP)
 	j.global_position = p - lado * 0.4 - f * 0.02
-	j.cuerpo.rotation.y = b[2]
+	j.fijo = true
+	j.cuerpo.rotation.y = mira
 	j.persona.tocar("Sentado", 0.3)
-	poner("walter", p + lado * 0.45 - f * 0.02, b[2], "Sentado")
+	poner("walter", p + lado * 0.45 - f * 0.02, mira, "Sentado")
 	actores.walter.visible = false
 	cine.position = p + f * 2.7 + lado * 1.2 + Vector3(0, 1.25, 0)
 	cine.look_at(p + Vector3(0, 0.85, 0))
@@ -797,6 +824,8 @@ func _noche() -> void:
 		g.rotation.y = mirar_hacia(abajo + d * 5, abajo) + rng.randf_range(-0.5, 0.5)
 		g.tocar(["Sentado", "SentadoHablar", "Sentado"][k % 3], 0.0)
 		g.anim.seek(rng.randf() * 3)
+		if k % 3 != 1:
+			g.mano(cosa("taza"), Vector3(0, 0.09, 0.035))
 	var con: String = Partida.v.get("comio", "theo")
 	var quienes := []
 	for q in [con, "nour", "theo", "amina", "lucia", "marsh"]:
@@ -808,6 +837,8 @@ func _noche() -> void:
 		var p := cen + lat * cos(an) * 2.1 + d * (sin(an) * 1.25 - 0.4)
 		p.y = _altura(p)
 		poner(quienes[k], p, mirar_hacia(p, abajo - d * 0.6))
+		if quienes[k] in [con, "nour", "marsh"]:
+			actores[quienes[k]].mano(cosa("taza"), Vector3(0, 0.09, 0.035))
 	for q in [abajo + d * 1.5, abajo + d * 4 + lat * 5, abajo + d * 4 - lat * 5]:
 		var o := OmniLight3D.new()
 		o.light_color = Color("ffbe78")
@@ -822,6 +853,7 @@ func _noche() -> void:
 	libre(false)
 	var pg := abajo - d * 1.6 + lat * 1.0
 	poner("grace", Vector3(pg.x, _altura(pg), pg.z), mirar_hacia(pg, j.global_position))
+	actores.grace.mano(cosa("carpeta"), Vector3(0.02, 0.12, 0.06), Vector3(0.2, 0.3, 0))
 	son.musica("musica_final", -14, false)
 	await platica("grace_noche", "grace")
 	libre(false)
@@ -887,6 +919,26 @@ func _cuarto() -> void:
 	w.tween_method(func(x): Partida.v.tunel = x, Partida.num("tunel"), minf(Partida.num("tunel"), 0.14), 2.0)
 	await espera(1.5)
 	await ui.fundido(1.0, 1.6)
+
+## Objetos sencillos para las manos
+static func cosa(n: String) -> Node3D:
+	var o := Obra.new(n, 3)
+	o.en(Vector3.ZERO)
+	match n:
+		"escoba":
+			o.cil("roble_claro", Vector3(0, -0.95, 0), 0.013, 0.013, 1.5, Color("b08a5e"), 8)
+			for k in 7:
+				o.caja("liso", Vector3(-0.12 + k * 0.04, -1.22, 0), Vector3(0.035, 0.3, 0.05), Color("c9a050").darkened(0.06 * (k % 3)), false, 1, Basis(Vector3.BACK, 0.08 * (3 - k)))
+		"taza":
+			o.cil("liso", Vector3.ZERO, 0.032, 0.042, 0.1, Color("f1e8d6"), 14)
+			o.cil("liso", Vector3(0, 0.094, 0), 0.038, 0.038, 0.008, Color("4a2a1a"), 14)
+			o.cil("liso", Vector3(0, 0.03, 0), 0.0365, 0.0395, 0.035, Color("7a2231"), 14)
+		"carpeta":
+			o.caja("liso", Vector3.ZERO, Vector3(0.24, 0.31, 0.02), Color("c9a777"))
+			o.caja("liso", Vector3(0.01, 0.012, 0.0), Vector3(0.22, 0.3, 0.012), Color("f4efe2"))
+	var r := o.fin()
+	r.get_child(0).queue_free()
+	return r
 
 static func objeto(h: String) -> Node3D:
 	var o := Obra.new("Objeto", 2)

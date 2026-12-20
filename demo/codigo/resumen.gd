@@ -96,7 +96,6 @@ func ui_caja() -> VBoxContainer:
 	v.add_theme_constant_override("separation", 13)
 	c.add_child(v)
 	f.modulate.a = 0.0
-	d.ui.fundido(0.0, 0.1)
 	create_tween().tween_property(f, "modulate:a", 1.0, 1.2)
 	return v
 

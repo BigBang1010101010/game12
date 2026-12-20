@@ -110,7 +110,7 @@ func _process(dt: float) -> void:
 	if not ui.opciones_visibles.is_empty():
 		camina(false)
 		charla += 1
-		if charla % 6 == 1:
+		if charla % 6 == 1 or OS.has_environment("TODAS"):
 			foto("opciones_" + _esc)
 		var i := elige(ui.opciones_visibles)
 		if OS.has_environment("VERBO"):
@@ -122,8 +122,8 @@ func _process(dt: float) -> void:
 		camina(false)
 		if ui._escribiendo or ui._sigue_lbl.visible:
 			hist_tiempo += ui._texto.get_total_character_count() / 17.0 * (1.0 if ui._sigue_lbl.visible else 0.0)
-			if ui._sigue_lbl.visible and charla % 5 == 0:
-				foto("habla_%s_%s" % [_esc, ui.hablante])
+			if ui._sigue_lbl.visible and (charla % 5 == 0 or OS.has_environment("TODAS")):
+				foto("habla_%s_%s%s" % [_esc, ui.hablante, str(_fotos.size()) if OS.has_environment("TODAS") else ""])
 				charla += 1
 			_esp = 0.12
 			toque.call_deferred(KEY_E)
@@ -144,6 +144,17 @@ func _process(dt: float) -> void:
 func _menus() -> void:
 	var bs := botones()
 	if bs.is_empty():
+		return
+	if OS.has_environment("EMPIEZA") and _esc == "":
+		var h: String = cfg[0]
+		Partida.v = {"escena": OS.get_environment("EMPIEZA"), "nombre": cfg[2], "pais": cfg[1], "genero": "m", "cuerpo": "jm2", "historia": h, "tunel": 0.3, "tienes": Partida.historias[h].tienes, "llama": Partida.historias[h].llama, "clase1": "puente", "clase2": "testimonio", "comio": "camila", "dijo": "mentira", "sabe.grace.error": 1, "sabe.walter.creo": 1, "bici": 1}
+		_esc = "-"
+		d.ui.raiz.get_children().filter(func(x): return x is VBoxContainer and x != d.ui._obj_caja).map(func(x): x.queue_free())
+		d.get_children().filter(func(x): return x.get_script() and "maleta" in x.get_script().resource_path).map(func(x): x._orbita = false)
+		d.ui.hud(true)
+		d.j.visible = true
+		d.comenzar()
+		_esp = 1.0
 		return
 	for b in bs:
 		if b.text in ["Entrar", "Empezar"]:
@@ -189,6 +200,10 @@ func _menus() -> void:
 			return
 
 func elige(l: Array) -> int:
+	if l[0] == "Otra vez." and cfg[4] != "azar":
+		var k := 0 if cfg[4] == "primera" and not _fotos.has("_otra") else 1
+		_fotos["_otra"] = 1
+		return k
 	match cfg[4]:
 		"primera": return 0
 		"ultima": return l.size() - 1 if l[0] != "Otra vez." else 1

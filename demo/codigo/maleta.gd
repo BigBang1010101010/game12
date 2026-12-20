@@ -45,7 +45,7 @@ func _portada() -> void:
 	var l := ui.etiqueta(Partida.CORTO, 96)
 	ui._sombra(l)
 	v.add_child(l)
-	var s := ui.etiqueta("El primer día", 34, Interfaz.LATON)
+	var s := ui.etiqueta("El primer día", 36, Color("f6dfae"))
 	ui._sombra(s)
 	v.add_child(s)
 	var e := Control.new()
@@ -213,6 +213,7 @@ func _pagina(titulo: String, sub: String) -> VBoxContainer:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 500
 	v.add_child(l)
+	p.modulate.a = 0.0
 	_acomoda.call_deferred(p)
 	return v
 
@@ -220,6 +221,7 @@ func _acomoda(p: Control) -> void:
 	await get_tree().process_frame
 	if is_instance_valid(p):
 		p.position = Vector2(54, (ui.raiz.size.y - p.size.y) * 0.5)
+		p.modulate.a = 1.0
 
 func _marcar(b: Button, si: bool) -> void:
 	if si:

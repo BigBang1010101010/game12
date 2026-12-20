@@ -367,6 +367,8 @@ func _probar() -> void:
 	Partida.suma("puente.pruebas")
 	if Partida.num("puente.cruzo") > 0 and barras.size() != _antes.size():
 		Partida.v["puente.detalle"] = 1
+	for b in barras:
+		b.mx = 0.0
 	_antes = barras.duplicate(true)
 	caidas = []
 	var maxr := 0.0
@@ -384,6 +386,7 @@ func _probar() -> void:
 			def = r.d
 			for b in barras:
 				b.r = lerpf(b.r, b.rn, 0.5)
+				b.mx = maxf(b.get("mx", 0.0), b.rn)
 			carga_x = x
 			if r.peor[1] > maxr:
 				maxr = r.peor[1]
@@ -432,7 +435,7 @@ func _probar() -> void:
 	await _pausa(1.4)
 	var r2 := {}
 	for b in barras:
-		r2[[b.a, b.b]] = b.r
+		r2[[b.a, b.b]] = b.get("mx", 0.0)
 	barras = _antes.duplicate(true)
 	for b in barras:
 		b.r = r2.get([b.a, b.b], 1.2)
@@ -523,10 +526,8 @@ func _draw() -> void:
 	if mensaje != "":
 		texto(Vector2(org.x + CLARO * 0.5 * esc, 88), mensaje, 26, Interfaz.CREMA, true)
 	if not resultado.is_empty() and not probando:
-		var y := size.y - 60
-		texto(Vector2(xb, y), "Costo $%d" % resultado.c, 24)
-		texto(Vector2(xb + 150, y), "Peso %d kg" % int(resultado.p), 24)
-		texto(Vector2(xb + 300, y), "Barra más forzada: %s" % ("se rompió" if resultado.max > 1 else "%d%%" % int(resultado.max * 100)), 24, color_r(resultado.max))
+		texto(Vector2(xb, size.y - 60), "Costo $%d     Peso %d kg" % [resultado.c, int(resultado.p)], 23)
+		texto(Vector2(xb, size.y - 30), "Barra más forzada: %s" % ("se rompió" if resultado.max > 1 else "%d%%" % int(resultado.max * 100)), 23, color_r(resultado.max).lightened(0.15))
 	elif not probando:
 		texto(Vector2(xb, size.y - 60), MAT[mat].n + ": " + MAT[mat].d + "." if not borrar else "Haz clic en una barra para quitarla.", 22, Interfaz.GRIS)
 

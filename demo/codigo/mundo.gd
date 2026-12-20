@@ -187,7 +187,7 @@ func _arboles() -> void:
 		var b := Basis(Vector3.UP, a[4] * TAU).scaled(Vector3(anc, alto / 10.0, anc))
 		var t := Transform3D(b, Vector3(a[0], 0, a[1]))
 		var v: int = int(a[4] * 97) % 3
-		var k := [floori(a[0] / 48.0), floori(a[1] / 48.0), v]
+		var k := [floori(a[0] / 62.0), floori(a[1] / 62.0), v]
 		if not g.has(k):
 			g[k] = [[], []]
 		g[k][0].append(t)
@@ -199,8 +199,8 @@ func _arboles() -> void:
 			tronco.add_child(c)
 	add_child(tronco)
 	for k in g:
-		_grupo(m["arbol%d" % k[2]], g[k][0], 0.0, 75.0, true, g[k][1])
-		_grupo(m["arbol%d_lejos" % k[2]], g[k][0], 75.0, 420.0, false, g[k][1])
+		_grupo(m["arbol%d" % k[2]], g[k][0], 0.0, 80.0, true, g[k][1])
+		_grupo(m["arbol%d_lejos" % k[2]], g[k][0], 80.0, 420.0, false, g[k][1])
 	var h := {}
 	for a in datos.hojas:
 		var k := [floori(a[0] / 40.0), floori(a[1] / 40.0)]
@@ -272,10 +272,9 @@ func _luz() -> void:
 	e.adjustment_contrast = 1.06
 	e.adjustment_saturation = 0.96
 	e.fog_enabled = true
-	e.fog_mode = Environment.FOG_MODE_DEPTH
-	e.fog_depth_begin = 70.0
-	e.fog_depth_end = 520.0
-	e.fog_depth_curve = 1.1
+	# la niebla por profundidad tapa todo en WebGL; la exponencial se ve igual en los dos
+	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	e.fog_density = 0.0016
 	e.fog_sky_affect = 0.0
 	amb.environment = e
 	add_child(amb)
@@ -377,10 +376,22 @@ func arbol_de(padre: Node3D, p: Vector3, color: float, s := 1.0) -> void:
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	padre.add_child(n)
 
+## Baja un escalon si la computadora no alcanza. Devuelve verdadero si cambio algo.
+var escala_extra := 1.0
+func aligerar() -> bool:
+	if int(Partida.cfg.calidad) > 0:
+		Partida.cfg.calidad = int(Partida.cfg.calidad) - 1
+	elif escala_extra > 0.75:
+		escala_extra = 0.75
+	else:
+		return false
+	poner_calidad()
+	return true
+
 func poner_calidad() -> void:
 	var c: int = int(Partida.cfg.calidad)
 	var v := get_viewport()
-	v.scaling_3d_scale = [0.67, 1.0, 1.0][c]
+	v.scaling_3d_scale = [0.67, 1.0, 1.0][c] * escala_extra
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c]
 	sol.shadow_enabled = c > 0
 	RenderingServer.directional_shadow_atlas_set_size(2048 if c < 2 else 4096, true)
