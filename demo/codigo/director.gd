@@ -355,6 +355,8 @@ func _process(_dt: float) -> void:
 			ui.mostrar_aviso("Bajar" if absf(j._vel) < 1.0 else "")
 		elif bici.visible and bici.global_position.distance_to(j.global_position) < 1.9:
 			ui.mostrar_aviso("Subir a la bici")
+		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not OS.has_environment("AUTO"):
+			ui.mostrar_aviso("Haz clic para mirar con el ratón, o usa las flechas")
 		else:
 			ui.mostrar_aviso("")
 	else:
@@ -408,6 +410,7 @@ func _llegada() -> void:
 	await ui.titular(Partida.UNIVERSIDAD, "Massachusetts. Un lunes de octubre.", 2.4)
 	await platica("reja")
 	ui.objetivo("Cruza la reja", Vector3(-131.5, 2.4, -15), "8:24")
+	ui.nota("W A S D para caminar. El ratón para mirar. Shift para correr.")
 	son.toca("campana", -18, 1.0, true)
 	await hablar("walter", "walter_1", "Habla con el señor de las hojas", "8:26")
 	var u := uso(actores.walter, 2.0, "Hablar con Walter")
@@ -495,10 +498,12 @@ func _patio() -> void:
 	poner("theo", t, mirar_hacia(t, a), "Saludar")
 	actores.theo.gesto = "sonrisa"
 	estacionar(t + Vector3(1.6, 0, 2.0))
+	actores.theo.set_meta("bici", 1)
 	await ui.fundido(0.0, 1.0)
 	libre(true)
 	ui.nota("Los bordes de las cosas se ven oscuros. Va a tardar en quitarse.")
 	await hablar("theo", "theo_1", "Alguien te está saludando", "9:20")
+	ui.nota("La bici ya es tuya. Súbete con E.")
 
 func _ruta_clase(c: String) -> Array:
 	return [m.punto("puerta_tribunal"), "al salón de juicios", "Entrar"] if c == "testimonio" else [m.punto("puerta_ciencias"), "al edificio de ciencias", "Entrar al taller" if c == "puente" else "Entrar a la sala de práctica"]
@@ -669,6 +674,16 @@ func _feria() -> void:
 			poner("nour", p + Vector3(sin(g), 0, cos(g)) * 0.9 + Vector3(cos(g), 0, -sin(g)) * 0.85, g)
 		us[puestos[i][1]] = [uso(f - Vector3(sin(g), 0, cos(g)) * 1.0, 2.0, "Mesa de " + puestos[i][2] if puestos[i][0] != "" else puestos[i][3]), puestos[i][0]]
 	await get_tree().physics_frame
+	var rg := RandomNumberGenerator.new()
+	rg.seed = 6
+	for k in [6, 10, 14][int(Partida.cfg.calidad)]:
+		var an: float = -0.5 + (k % 6) * TAU / 6.0 + rg.randf_range(-0.16, 0.16)
+		var q := Gente.uno("g%d" % (k * 3 % 10 + 1), rg)
+		fer.add_child(q)
+		q.position = c + Vector3(cos(an) * 6.4, 0.08, sin(an) * 4.7) + Vector3(rg.randf_range(-0.9, 0.9), 0, rg.randf_range(-0.7, 0.7))
+		q.rotation.y = atan2(-cos(an), -sin(an)) + rg.randf_range(-0.5, 0.5)
+		q.tocar("Hablar" if k % 3 == 0 else "Quieto", 0.0)
+		q.anim.seek(rg.randf() * 3.0)
 	await ui.fundido(0.0, 1.0)
 	await platica("feria_llega")
 	var vistas := 0

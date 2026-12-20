@@ -22,8 +22,8 @@ func jugar(dir: Director) -> void:
 	c = Mundo.leer_json("res://demo/datos/testimonio.json")
 	var l: Persona = d.actores.lucia
 	l.mirar_a = d.j
-	d.cine.position = l.global_position + Vector3(1.05, 1.22, 2.35)
-	d.cine.look_at(l.global_position + Vector3(0.10, 0.80, 0))
+	d.cine.position = l.global_position + Vector3(0.62, 1.34, 1.85)
+	d.cine.look_at(l.global_position + Vector3(0.06, 0.86, 0))
 	d.cine.fov = 46
 	d.cine.current = true
 	await get_tree().process_frame

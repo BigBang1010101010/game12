@@ -41,6 +41,7 @@ var opciones_visibles: Array = []
 var capa_reto: Control
 var firmando := false
 var _hud_on := true
+var _cap_t := 0.0
 
 func _ready() -> void:
 	layer = 20
@@ -194,6 +195,14 @@ func _process(dt: float) -> void:
 	_tun = move_toward(_tun, t, dt * 0.35)
 	tunel.material.set_shader_parameter("fuerza", _tun)
 	tunel.visible = _tun > 0.005 or tunel.material.get_shader_parameter("fundido") > 0.001
+	# en el navegador, Esc suelta el raton antes de avisar al juego: se toma como pausa
+	if OS.has_feature("web"):
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_cap_t += dt
+		else:
+			if _cap_t > 1.0 and not ocupado and not en_pausa and _hud_on:
+				pausa(true)
+			_cap_t = 0.0
 	var tam := raiz.size
 	if _panel.visible:
 		_panel.reset_size()
@@ -220,7 +229,7 @@ func _process(dt: float) -> void:
 
 func mostrar_aviso(t: String) -> void:
 	_prompt.visible = t != "" and not ocupado
-	_prompt_lbl.text = "E   " + t
+	_prompt_lbl.text = "E   " + t if not t.begins_with("Haz clic") else t
 
 func objetivo(t: String, meta = null, hora := "") -> void:
 	_meta = meta

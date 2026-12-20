@@ -309,7 +309,7 @@ static func tribunal(m: Mundo) -> Dictionary:
 	o.en(Vector3(-2.7, 0, -4.4))
 	for s in [-1, 1]:
 		o.caja("roble", Vector3(s * 0.6, 0, 0), Vector3(0.06, 0.95, 1.2), cz, true)
-	o.caja("roble", Vector3(0, 0, 0.6), Vector3(1.26, 0.95, 0.06), cz, true)
+	o.caja("roble", Vector3(0, 0, 0.6), Vector3(1.26, 0.78, 0.06), cz, true)
 	o.silla(Vector3(-2.7, 0.0, -4.5), PI)
 	for s in [-1, 1]:
 		o.mesa(Vector3(s * 2.0, 0, -0.6), 0, 2.2, 0.9, 0.76, Color("7a5238"))

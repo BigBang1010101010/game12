@@ -157,6 +157,12 @@ func _menus() -> void:
 		_esp = 1.0
 		return
 	for b in bs:
+		if OS.has_environment("CONTINUA") and b.text == "Continuar tu día":
+			print("CONTINUA")
+			_esp = 2.0
+			clic(b)
+			return
+	for b in bs:
 		if b.text in ["Entrar", "Empezar"]:
 			foto("portada" if b.text == "Empezar" else "aviso")
 			_esp = 1.2
