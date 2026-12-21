@@ -1,18 +1,91 @@
 {
- "_nota": "Tres deportes de la versión alfa. La prueba de remo de verdad es en ergómetro; aquí también. Horarios, marcas y cortes son del juego.",
- "natacion": {"nombre": "Natación", "lugar": "la alberca", "prueba": "50 m libre", "distancia": 50, "v0": 1.1, "vn": 0.13, "menor_es_mejor": true,
-  "cortes": {"varsity": 25.5, "club": 34.0},
-  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4], "ini": 15, "fin": 17, "extra": {"dias": [5], "ini": 8, "fin": 10}}, "club": {"dias": [1, 3], "ini": 19, "fin": 21}, "intramural": {"dias": [6], "ini": 11, "fin": 12}},
-  "competencias": [[6, "Encuentro contra Brown"], [9, "Encuentro contra Princeton"], [12, "Invitacional de Harvard"], [22, "Encuentro contra Yale"], [25, "Campeonato de la Ivy League"]]},
- "remo": {"nombre": "Remo", "lugar": "el río Charles", "prueba": "2,000 m en ergómetro", "distancia": 2000, "v0": 3.6, "vn": 0.22, "menor_es_mejor": true,
-  "cortes": {"varsity": 385.0, "club": 450.0},
-  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4, 5], "ini": 6, "fin": 8}, "club": {"dias": [1, 3, 5], "ini": 6, "fin": 8}, "intramural": {"dias": [6], "ini": 9, "fin": 10}},
-  "competencias": [[7, "Head of the Charles"], [10, "Regata de otoño"], [23, "Regata contra Yale y Princeton"], [28, "Copa de primavera"], [31, "Campeonato del Este"]]},
- "atletismo": {"nombre": "Atletismo", "lugar": "la pista", "prueba": "400 m planos", "distancia": 400, "v0": 5.2, "vn": 0.35, "menor_es_mejor": true,
-  "cortes": {"varsity": 52.0, "club": 62.0},
-  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4], "ini": 16, "fin": 18}, "club": {"dias": [0, 2], "ini": 18, "fin": 20}, "intramural": {"dias": [5], "ini": 10, "fin": 11}},
-  "competencias": [[8, "Carrera de campo traviesa"], [21, "Encuentro bajo techo"], [24, "Heptagonal de la Ivy League"], [29, "Relevos de primavera"], [32, "Encuentro contra Yale"]]},
- "pruebas_hasta_semana": 4,
+ "_nota": "Tres deportes del alfa. Fechas y formatos verificados con Harvard Athletics y The Crimson (temporadas 2025-26 y 2026-27): natación en yardas con duales 9-4-3-2-1 y relevos 11-4-2, campeonato de la Ivy a fines de febrero; atletismo bajo techo de diciembre a marzo y al aire libre de marzo a mayo, Heps bajo techo en The Armory y al aire libre en Princeton; remo con Head of the Charles en octubre, Compton Cup (Princeton y MIT), Adams Cup (Penn y Navy), Smith Cup (Northeastern) y Eastern Sprints en Lake Quinsigamond. Los niveles de cada escuela, los tiempos por nivel y los horarios de entreno son del juego.",
+ "salida_en_falso": 0.1,
+ "genero": {"natacion": 1.09, "atletismo": 1.11, "remo": 1.12},
+ "escuelas": {"Harvard": 7.0, "Princeton": 7.3, "Yale": 7.0, "Penn": 6.2, "Columbia": 6.0, "Cornell": 5.7, "Brown": 5.6, "Dartmouth": 5.2, "MIT": 4.6, "Northeastern": 5.4, "Navy": 6.0, "Wisconsin": 6.6, "Boston University": 5.3, "Georgia": 6.8, "Texas": 6.9, "Minnesota": 6.4, "Denver": 5.8, "Syracuse": 6.0, "Washington": 6.8},
+ "ivy": ["Harvard", "Princeton", "Yale", "Penn", "Columbia", "Cornell", "Brown", "Dartmouth"],
+ "cortes": {"varsity": 6.0, "club": 2.5},
+ "pruebas_semanas": [[1, 4], [20, 22]],
  "faltas_baja": 4,
- "costo_hora": 14
+ "costo_hora": 14,
+ "puntos_dual": [9, 4, 3, 2, 1],
+ "puntos_dual_relevo": [11, 4, 2],
+ "puntos_campeonato_24": [32, 28, 27, 26, 25, 24, 23, 22, 20, 17, 16, 15, 14, 13, 12, 11, 9, 7, 6, 5, 4, 3, 2, 1],
+ "puntos_heps": [10, 8, 6, 5, 4, 3, 2, 1],
+
+ "natacion": {
+  "nombre": "Natación", "lugar": "Blodgett Pool", "unidad": "yardas", "largo": 25,
+  "prueba": "una prueba cronometrada en yardas", "pruebas": ["50L", "100D", "100P", "100M"],
+  "eventos": {
+   "50L": {"nombre": "50 yardas libre", "estilo": "libre", "dist": 50, "t0": 34.0, "t10": 19.8},
+   "100L": {"nombre": "100 yardas libre", "estilo": "libre", "dist": 100, "t0": 78.0, "t10": 43.5},
+   "200L": {"nombre": "200 yardas libre", "estilo": "libre", "dist": 200, "t0": 175.0, "t10": 96.0},
+   "100D": {"nombre": "100 yardas dorso", "estilo": "dorso", "dist": 100, "t0": 90.0, "t10": 47.5},
+   "100P": {"nombre": "100 yardas pecho", "estilo": "pecho", "dist": 100, "t0": 98.0, "t10": 53.5},
+   "100M": {"nombre": "100 yardas mariposa", "estilo": "mariposa", "dist": 100, "t0": 88.0, "t10": 47.0}
+  },
+  "estilos": {
+   "libre": {"nombre": "libre", "periodo": 0.72, "aire": 0.085, "vuelta": "vuelta de campana"},
+   "dorso": {"nombre": "dorso", "periodo": 0.8, "aire": 0.0, "vuelta": "vuelta de campana"},
+   "pecho": {"nombre": "pecho", "periodo": 1.05, "aire": 0.0, "vuelta": "vuelta abierta, tocando con las dos manos"},
+   "mariposa": {"nombre": "mariposa", "periodo": 0.92, "aire": 0.11, "vuelta": "vuelta abierta, tocando con las dos manos"}
+  },
+  "relevos": {
+   "R200C": {"nombre": "Relevo 200 yardas combinado", "piernas": ["100D", "100P", "100M", "100L"], "factor": 0.5},
+   "R400L": {"nombre": "Relevo 400 yardas libre", "piernas": ["100L", "100L", "100L", "100L"], "factor": 1.0}
+  },
+  "programa": ["R200C", "200L", "50L", "100M", "100D", "100P", "100L", "R400L"],
+  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4], "ini": 15, "fin": 17, "extra": {"dias": [5], "ini": 8, "fin": 10}}, "club": {"dias": [1, 3], "ini": 19, "fin": 21}, "intramural": {"dias": [6], "ini": 11, "fin": 12}},
+  "calendario": [
+   {"sem": 7, "nombre": "Scrimmage en MIT (con Northeastern)", "tipo": "invitacional", "rivales": ["MIT", "Northeastern"]},
+   {"sem": 10, "nombre": "Encuentro Ivy en Dartmouth (con Cornell)", "tipo": "dual", "rivales": ["Dartmouth", "Cornell"]},
+   {"sem": 13, "nombre": "Invitacional de Minnesota", "tipo": "invitacional", "rivales": ["Minnesota", "Denver"]},
+   {"sem": 20, "nombre": "Encuentro contra Brown en Blodgett Pool", "tipo": "dual", "rivales": ["Brown"]},
+   {"sem": 22, "nombre": "HYP: Harvard, Yale y Princeton", "tipo": "dual", "rivales": ["Yale", "Princeton"]},
+   {"sem": 25, "nombre": "Campeonato de la Ivy League", "tipo": "campeonato", "rivales": ["Princeton", "Yale", "Penn", "Columbia", "Cornell", "Brown", "Dartmouth"]}
+  ]
+ },
+
+ "atletismo": {
+  "nombre": "Atletismo", "lugar": "la pista", "unidad": "metros",
+  "prueba": "una prueba cronometrada", "pruebas": ["100", "400", "1500"],
+  "eventos": {
+   "60": {"nombre": "60 m", "dist": 60, "t0": 8.6, "t10": 6.75, "tipo": "velocidad", "techo": true},
+   "100": {"nombre": "100 m", "dist": 100, "t0": 13.8, "t10": 10.4, "tipo": "velocidad", "techo": false},
+   "200": {"nombre": "200 m", "dist": 200, "t0": 28.5, "t10": 21.0, "tipo": "velocidad", "techo": null},
+   "400": {"nombre": "400 m", "dist": 400, "t0": 68.0, "t10": 47.0, "tipo": "velocidad", "techo": null},
+   "800": {"nombre": "800 m", "dist": 800, "t0": 165.0, "t10": 110.0, "tipo": "fondo", "corte": 100, "techo": null},
+   "1500": {"nombre": "1,500 m", "dist": 1500, "t0": 350.0, "t10": 225.0, "tipo": "fondo", "corte": 0, "techo": false},
+   "milla": {"nombre": "Milla", "dist": 1609.3, "t0": 375.0, "t10": 243.0, "tipo": "fondo", "corte": 0, "techo": true}
+  },
+  "equivalente": {"60": "100", "100": "60", "1500": "milla", "milla": "1500"},
+  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4], "ini": 16, "fin": 18}, "club": {"dias": [0, 2], "ini": 18, "fin": 20}, "intramural": {"dias": [5], "ini": 10, "fin": 11}},
+  "calendario": [
+   {"sem": 13, "nombre": "HBCU & Ivy Challenge y Harvard Classic (Gordon Indoor Track)", "tipo": "invitacional", "techo": true, "rivales": ["Boston University", "Northeastern", "MIT"]},
+   {"sem": 20, "nombre": "Beantown Challenge (Gordon Indoor Track)", "tipo": "invitacional", "techo": true, "rivales": ["Boston University", "Northeastern", "Brown"]},
+   {"sem": 23, "nombre": "Harvard Invitational (Gordon Indoor Track)", "tipo": "invitacional", "techo": true, "rivales": ["Yale", "Brown", "Boston University"]},
+   {"sem": 25, "nombre": "Heptagonal bajo techo (The Armory, Nueva York)", "tipo": "campeonato", "techo": true, "rivales": ["Princeton", "Yale", "Penn", "Columbia", "Cornell", "Brown", "Dartmouth"]},
+   {"sem": 27, "nombre": "Kirk Baptiste Invitational (Texas)", "tipo": "invitacional", "techo": false, "rivales": ["Texas", "Syracuse", "Washington"]},
+   {"sem": 31, "nombre": "Spec Towns Invite (Georgia)", "tipo": "invitacional", "techo": false, "rivales": ["Georgia", "Syracuse", "Penn"]},
+   {"sem": 33, "nombre": "Jay Carisella Coaches Invitational", "tipo": "invitacional", "techo": false, "rivales": ["Northeastern", "Boston University", "MIT"]},
+   {"sem": 34, "nombre": "Heptagonal al aire libre (Princeton)", "tipo": "campeonato", "techo": false, "rivales": ["Princeton", "Yale", "Penn", "Columbia", "Cornell", "Brown", "Dartmouth"]}
+  ]
+ },
+
+ "remo": {
+  "nombre": "Remo", "lugar": "el río Charles", "unidad": "metros",
+  "prueba": "2,000 m en ergómetro", "pruebas": ["erg"],
+  "eventos": {"erg": {"nombre": "2,000 m en ergómetro", "dist": 2000, "t0": 500.0, "t10": 360.0}},
+  "erg": {"cp0": 166.0, "cpn": 28.2, "w0": 14000.0, "wn": 1500.0},
+  "bote": {"c": 0.3767, "sincronia": 0.975},
+  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4, 5], "ini": 6, "fin": 8}, "club": {"dias": [1, 3, 5], "ini": 6, "fin": 8}, "intramural": {"dias": [6], "ini": 9, "fin": 10}},
+  "puentes": ["el puente de BU", "el puente de River Street", "el puente de Western Avenue", "el puente peatonal Weeks", "el puente Anderson", "el puente Eliot"],
+  "calendario": [
+   {"sem": 7, "nombre": "Head of the Charles", "tipo": "head", "dist": 4800, "rivales": ["Princeton", "Yale", "Brown", "Northeastern", "Boston University", "MIT", "Wisconsin", "Dartmouth", "Cornell", "Columbia", "Penn", "Syracuse", "Navy", "Washington"]},
+   {"sem": 29, "nombre": "Compton Cup contra Princeton y MIT", "tipo": "regata", "dist": 2000, "rivales": ["Princeton", "MIT"]},
+   {"sem": 30, "nombre": "Adams Cup contra Penn y Navy", "tipo": "regata", "dist": 2000, "rivales": ["Penn", "Navy"]},
+   {"sem": 32, "nombre": "Smith Cup contra Northeastern", "tipo": "regata", "dist": 2000, "rivales": ["Northeastern"]},
+   {"sem": 34, "nombre": "Eastern Sprints (Lake Quinsigamond, Worcester)", "tipo": "sprints", "dist": 2000, "rivales": ["Princeton", "Yale", "Brown", "Dartmouth", "Penn", "Northeastern", "Cornell", "Columbia", "Navy", "Wisconsin", "Syracuse"]}
+  ]
+ }
 }
