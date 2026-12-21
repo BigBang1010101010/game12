@@ -1,0 +1,8 @@
+{
+  "_nota": "Lugares del campus que usan las escenas, en metros (x, z). Se suman a los puntos que genera tools/campus.py; aqui se pueden mover sin tocar codigo.",
+  "walter": [-119.5, -12.4],
+  "reja_objetivo": [-131.5, -15.0],
+  "banca_bajon_cerca": [20.0, 10.0],
+  "portada_jugador": [-60.0, 10.0],
+  "zonas_gente": [[-100, -20, 3], [-70, -12, 4], [-30, 8, 3], [8, -152, 4], [60, 20, 3]]
+}

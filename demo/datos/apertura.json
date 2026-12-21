@@ -1,0 +1,353 @@
+{
+ "_nota": "Todo lo que se ve y se dice en la apertura y se puede ajustar sin tocar codigo. Posiciones en metros [x, y, z]; el piso de la sala es y=0.",
+ "texto_inicial": [
+  [
+   "Todas las grandes mentes empezaron aquí.",
+   "Las brillantes, las ambiciosas, las visionarias.",
+   "Y también las comunes que un día hicieron algo extraordinario."
+  ],
+  [
+   "Empezaron en un vientre, mientras sus átomos se volvían neuronas",
+   "y sus neuronas, una mente."
+  ],
+  [
+   "Nadie elige dónde nace."
+  ],
+  [
+   "Tú sí puedes elegir dónde terminas."
+  ],
+  [
+   "Y muchas grandes mentes terminan encontrándose en un mismo lugar."
+  ]
+ ],
+ "titulos": {
+  "padres": "Elige a tus padres",
+  "padres_sub": "Nadie elige. Aquí, solo esta vez, tú sí.",
+  "sala": "Tres años después.",
+  "sala_pista": "Había muchos juguetes. Pero uno siempre volvía a tus manos.",
+  "uni_antes": "Quince años después.",
+  "uni": "¿Dónde vas a terminar?",
+  "uni_sub": "La Ivy League. Ocho universidades. Por ahora, una puerta abierta."
+ },
+ "nombres": {
+  "mexico": [
+   [
+    "Mateo",
+    "Santiago",
+    "Emiliano",
+    "Diego"
+   ],
+   [
+    "Valeria",
+    "Ximena",
+    "Regina",
+    "Camila"
+   ]
+  ],
+  "colombia": [
+   [
+    "Samuel",
+    "Juan José",
+    "Matías",
+    "Tomás"
+   ],
+   [
+    "Mariana",
+    "Isabella",
+    "Salomé",
+    "Luciana"
+   ]
+  ],
+  "brasil": [
+   [
+    "Gabriel",
+    "Arthur",
+    "Heitor",
+    "Davi"
+   ],
+   [
+    "Helena",
+    "Alice",
+    "Laura",
+    "Manuela"
+   ]
+  ],
+  "nigeria": [
+   [
+    "Chidi",
+    "Tobi",
+    "Emeka",
+    "Ifeanyi"
+   ],
+   [
+    "Amara",
+    "Zainab",
+    "Chiamaka",
+    "Adaora"
+   ]
+  ],
+  "india": [
+   [
+    "Aarav",
+    "Vihaan",
+    "Arjun",
+    "Kabir"
+   ],
+   [
+    "Ananya",
+    "Diya",
+    "Aadhya",
+    "Meera"
+   ]
+  ],
+  "corea": [
+   [
+    "Ji-ho",
+    "Min-jun",
+    "Seo-jun",
+    "Do-yun"
+   ],
+   [
+    "Seo-yeon",
+    "Ha-eun",
+    "Ji-woo",
+    "Su-ah"
+   ]
+  ],
+  "egipto": [
+   [
+    "Omar",
+    "Youssef",
+    "Karim",
+    "Adam"
+   ],
+   [
+    "Malak",
+    "Farida",
+    "Salma",
+    "Laila"
+   ]
+  ],
+  "eeuu": [
+   [
+    "Ethan",
+    "Noah",
+    "Caleb",
+    "Owen"
+   ],
+   [
+    "Emma",
+    "Ava",
+    "Nora",
+    "Grace"
+   ]
+  ]
+ },
+ "lugar": {
+  "mexico": "México",
+  "colombia": "Colombia",
+  "brasil": "Brasil",
+  "nigeria": "Nigeria",
+  "india": "India",
+  "corea": "Corea del Sur",
+  "egipto": "Egipto",
+  "eeuu": "Estados Unidos"
+ },
+ "universidades": [
+  [
+   "Harvard University",
+   "Cambridge, Massachusetts",
+   1636,
+   "a51c30",
+   true
+  ],
+  [
+   "Yale University",
+   "New Haven, Connecticut",
+   1701,
+   "00356b",
+   false
+  ],
+  [
+   "Penn · Wharton",
+   "Filadelfia, Pensilvania",
+   1740,
+   "011f5b",
+   false
+  ],
+  [
+   "Princeton University",
+   "Princeton, Nueva Jersey",
+   1746,
+   "e77500",
+   false
+  ],
+  [
+   "Columbia University",
+   "Nueva York, Nueva York",
+   1754,
+   "1d4f91",
+   false
+  ],
+  [
+   "Brown University",
+   "Providence, Rhode Island",
+   1764,
+   "4e3629",
+   false
+  ],
+  [
+   "Dartmouth College",
+   "Hanover, Nuevo Hampshire",
+   1769,
+   "00693e",
+   false
+  ],
+  [
+   "Cornell University",
+   "Ithaca, Nueva York",
+   1865,
+   "b31b1b",
+   false
+  ]
+ ],
+ "juguetes": {
+  "Cohete": [
+   [
+    -0.62,
+    0.012,
+    -0.32
+   ],
+   20.0,
+   "Un cohete de madera",
+   "cohetes"
+  ],
+  "Maletin": [
+   [
+    0.22,
+    0.012,
+    -0.5
+   ],
+   -25.0,
+   "Un maletín de doctor",
+   "medicina"
+  ],
+  "Balanza": [
+   [
+    -0.12,
+    0.012,
+    -1.05
+   ],
+   10.0,
+   "Una balanza dorada y un mazo",
+   "derecho"
+  ],
+  "Mazo": [
+   [
+    0.14,
+    0.012,
+    -0.98
+   ],
+   -30.0,
+   "",
+   "derecho"
+  ],
+  "Pato": [
+   [
+    0.82,
+    0.012,
+    -0.78
+   ],
+   140.0,
+   "Un pato de hule",
+   ""
+  ],
+  "Cubos": [
+   [
+    -0.95,
+    0.012,
+    0.22
+   ],
+   0.0,
+   "Unos cubos",
+   ""
+  ],
+  "Pelota": [
+   [
+    -0.22,
+    0.012,
+    0.48
+   ],
+   0.0,
+   "Una pelota",
+   ""
+  ]
+ },
+ "nada": {
+  "Pato": "Lo aprietas. No dice nada que no hayas oído.",
+  "Cubos": "Los tumbas. Los vuelves a tumbar.",
+  "Pelota": "Rueda lejos. No la sigues."
+ },
+ "despues": {
+  "cohetes": "Ese cohete nunca volvió a quedarse en el piso.",
+  "medicina": "Desde entonces, a todos les escuchabas el corazón. Hasta a la planta.",
+  "derecho": "Desde entonces, en tu casa nada se repartía sin que tú lo pesaras primero."
+ },
+ "sala": {
+  "ojos_nino": [
+   0.0,
+   0.62,
+   1.75
+  ],
+  "ventana_fondo": [
+   -0.8,
+   1.6,
+   -5.5
+  ],
+  "retrato_mama": [
+   2.385,
+   1.55,
+   0.5
+  ],
+  "retrato_papa": [
+   2.385,
+   1.55,
+   0.02
+  ],
+  "nino": [
+   -0.05,
+   0.012,
+   -0.42
+  ],
+  "juguete_junto_nino": [
+   0.3,
+   0.0,
+   0.12
+  ],
+  "mazo_junto_nino": [
+   -0.24,
+   0.0,
+   0.18
+  ],
+  "camara_revelar_desde": [
+   -0.4,
+   0.45,
+   1.25
+  ],
+  "camara_revelar_hasta": [
+   -0.28,
+   0.38,
+   0.88
+  ],
+  "estetoscopio_en_cuello": [
+   0.0,
+   -0.075,
+   0.06
+  ],
+  "peluca_en_cabeza": [
+   0.0,
+   -0.03,
+   -0.018
+  ]
+ }
+}

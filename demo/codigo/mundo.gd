@@ -46,6 +46,12 @@ func _ready() -> void:
 	add_to_group("calidad")
 	datos = leer_json("res://demo/datos/campus.json")
 	puntos = datos.puntos
+	# lugares que se ajustan a mano (demo/datos/lugares.json) pesan mas que los generados
+	var extra = Mundo.leer_json("res://demo/datos/lugares.json")
+	if extra is Dictionary:
+		for k in extra:
+			if not String(k).begins_with("_"):
+				puntos[k] = extra[k]
 	_materiales()
 	var campus: Node3D = load("res://demo/modelos/campus.glb").instantiate()
 	add_child(campus)

@@ -16,7 +16,7 @@ func abrir(dir: Director) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	d.gente.visible = true
 	d.m.poner_hora(17.0)
-	d.j.position = Vector3(-60, 0.1, 10)
+	d.j.position = d.m.punto("portada_jugador", 0.1)
 	d.j.vestir(Persona.nueva("jm2"))
 	d.j.visible = false
 	d.cine.fov = 50
