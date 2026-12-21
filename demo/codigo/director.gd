@@ -20,7 +20,7 @@ var listo := false
 var escena_actual := ""
 signal _usado(u)
 var _cerca = null
-var lado_k := 0.62
+var lado_k := 0.7
 var _reloj_fps := 0.0
 var _lentos := 0
 
@@ -315,15 +315,20 @@ func _camara_dialogo(q: String, g: String) -> void:
 	var largo := clampf(b.distance_to(a) + 0.45, 1.25, 1.75 if q != "yo" and actores[q].actual.begins_with("Sentado") and not j.dentro or (j.dentro and sala.has("asientos")) else 2.2)
 	for s in [1.0, -1.0]:
 		var p: Vector3 = a + dir * largo + lado * lado_k * s + Vector3(0, 0.06, 0)
+		# la cabeza de quien escucha queda al borde del cuadro, nunca tapando
+		var cerca := Vector2(p.x - b.x, p.z - b.z)
+		if cerca.length() < 0.62 and lado_k > 0.3:
+			p += lado * s * (0.62 - cerca.length())
 		var r := PhysicsRayQueryParameters3D.create(a, p, 1)
 		var h := get_world_3d().direct_space_state.intersect_ray(r)
 		if not h.is_empty():
 			p = a + (h.position - a) * 0.86
 			if a.distance_to(p) < 0.7 and s > 0:
 				continue
-		cine.look_at_from_position(p, a + Vector3(0, -0.23, 0))
+		# quien habla en un tercio del cuadro y con la cara arriba del texto
+		cine.look_at_from_position(p, a + Vector3(0, -0.2, 0) - lado * s * 0.16)
 		break
-	cine.fov = 40
+	cine.fov = 36
 	cine.current = true
 
 func orden(t: String) -> void:

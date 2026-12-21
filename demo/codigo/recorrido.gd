@@ -137,6 +137,10 @@ func _process(dt: float) -> void:
 		if _t_tarjeta <= 0.0:
 			_quita_tarjeta()
 	var afuera: bool = d.j.visible and not d.j.dentro and d.j.libre
+	if not afuera and _t_tarjeta > 0.0:
+		# una conversacion o escena empezo: la tarjeta no le roba la pantalla
+		_t_tarjeta = 0.0
+		_quita_tarjeta()
 	_cerca = null
 	if afuera:
 		var mejor := 1e9

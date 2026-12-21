@@ -29,6 +29,11 @@ var esqueleto: Skeleton3D
 var actual := ""
 var mirar_a: Node3D = null
 var hablando := false
+## Lo que se esta diciendo ahora y desde cuando: la boca lo "pronuncia" a ritmo de habla
+static var habla_texto := ""
+static var habla_inicio := 0.0
+const APERTURA := {"a": 0.9, "á": 0.95, "e": 0.55, "é": 0.6, "i": 0.32, "í": 0.36, "o": 0.72, "ó": 0.75, "u": 0.4, "ú": 0.42, "m": 0.0, "b": 0.0, "p": 0.0, "f": 0.12, "v": 0.08, " ": 0.06, ",": 0.0, ".": 0.0, "?": 0.0, "!": 0.0, "¿": 0.0, "¡": 0.0}
+var _boca := 0.0
 var gesto := ""
 var _g := {}
 var _parpadeo := 2.0
@@ -199,7 +204,13 @@ func _process(delta: float) -> void:
 		_parpadeo = randf_range(1.8, 5.0)
 	_forma("parpadeo", clampf(1.0 - absf(_parpadeo + 0.07) / 0.07, 0.0, 1.0) if _parpadeo < 0.0 else 0.0)
 	var t := Time.get_ticks_msec() * 0.001
-	_forma("boca", (0.25 + 0.45 * absf(sin(t * 11.0)) * (0.6 + 0.4 * sin(t * 3.7))) if hablando else 0.0)
+	var meta_boca := 0.0
+	if hablando:
+		var k := int((t - habla_inicio) * 15.0)
+		if k < habla_texto.length():
+			meta_boca = APERTURA.get(habla_texto[k].to_lower(), 0.22)
+	_boca = lerpf(_boca, meta_boca, clampf(delta * 22.0, 0.0, 1.0))
+	_forma("boca", _boca * 0.8)
 	for n in ["sonrisa", "triste", "duda", "sorpresa"]:
 		_forma(n, lerpf(_g[n][1], 1.0 if gesto == n else 0.0, clampf(delta * 6.0, 0.0, 1.0)) if _g.has(n) else 0.0)
 	# la cabeza gira hacia quien le interesa, sin pasarse de lo natural

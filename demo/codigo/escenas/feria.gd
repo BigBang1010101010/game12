@@ -54,7 +54,7 @@ static func correr(d: Director) -> void:
 				if vistas == 3:
 					ir_se = d.uso(c + Vector3(-12, 0, -11), 3.0, "Apartarte un momento")
 				d.ui.objetivo("Visita las mesas que quieras (al menos 3)" if vistas < 3 else "Sigue en la feria, o apártate un momento", ir_se.n + Vector3(0, 1.8, 0) if ir_se else null, "16:40")
-	d.lado_k = 0.62
+	d.lado_k = 0.7
 	d.usos.clear()
 	d.ui.objetivo("")
 	d.libre(false)
