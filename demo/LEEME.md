@@ -13,7 +13,10 @@ Demo de unos 30 minutos. Empieza antes de nacer (apertura) y sigue con el primer
 - `director.gd` lleva las escenas en orden (`ORDEN`) y tiene las herramientas que comparten (poner personajes, hablar, puertas, cámara). Cada una se prepara sola, así que la partida se puede continuar desde cualquiera.
 - `partida.gd` guarda todo en un diccionario: lo que recuerda cada personaje es `sabe.<personaje>.<dato>`.
 - `mundo.gd` campus, luz y hora. `interiores.gd` y `obra.gd` cuartos. `jugador.gd`, `gente.gd`, `persona.gd`.
-- `reto_puente.gd`, `reto_turno.gd`, `reto_testimonio.gd`: las tres actividades.
+- `reto_puente.gd`, `reto_turno.gd`, `reto_testimonio.gd`: las tres actividades. El puente termina con una maqueta 3D en el taller; detrás de los retos se ve el cuarto desenfocado (`desenfoque.gdshader`).
+- `recorrido.gd` + `datos/harvard.json`: lugares reales con dato y fuente, estatua de John Harvard, fotos del logro y mapa con viaje rápido (M o Tab).
+- `tactil.gd`: palanca y botones en pantallas táctiles (para probar en PC: `TACTIL=1`).
+- Shaders: `cielo.gdshader` (nubes de una foto HDRI teñidas por la hora), `suelo.gdshader` (pasto y pisos sin repetición, hojas caídas), `piel.gdshader` (luz envolvente). La boca de quien habla sigue las vocales de la línea (`persona.gd`).
 
 ## Cómo se genera lo demás
 - `tools/casa.py` arma la sala con muebles de Poly Haven y hornea la luz con Cycles (tarda unos 40 min en 2 núcleos). `tools/juguetes.py`, `tools/bebe.py`, `tools/nino.py`, `tools/retratos.py` (fotos de los padres) y `tools/sonidos_apertura.py`.

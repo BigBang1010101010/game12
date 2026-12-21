@@ -12,6 +12,20 @@ func preparar(dir: Director) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = ui.tema
 	ui.hud(false)
+	# el cuarto donde estas se queda visible detras, desenfocado
+	var fondo := ColorRect.new()
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = load("res://demo/codigo/desenfoque.gdshader")
+	m.set_shader_parameter("tinte", tinte_fondo)
+	fondo.material = m
+	get_parent().add_child(fondo)
+	get_parent().move_child(fondo, get_index())
+	tree_exiting.connect(fondo.queue_free)
+
+## Color y opacidad del velo sobre el cuarto 3D
+var tinte_fondo := Color(0.1, 0.08, 0.07, 0.72)
 
 func cerrar() -> void:
 	ui.hud(true)

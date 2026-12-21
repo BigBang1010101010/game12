@@ -130,7 +130,7 @@ func _process(dt: float) -> void:
 		return
 	if ui.capa_reto.get_child_count() > 0:
 		camina(false)
-		var r := ui.capa_reto.get_child(0)
+		var r: Node = ui.capa_reto.get_child(ui.capa_reto.get_child_count() - 1)
 		if r.has_method("robot"):
 			r.robot(self)
 		_esp = 0.15

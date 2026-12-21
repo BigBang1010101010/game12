@@ -21,6 +21,7 @@ var _fin := false
 var _brillo := {}
 
 func jugar(dir: Director) -> void:
+	tinte_fondo = Color(0.11, 0.16, 0.15, 0.7)
 	preparar(dir)
 	var j: Dictionary = Mundo.leer_json("res://demo/datos/turno.json")
 	for p in j.pacientes:
@@ -182,7 +183,7 @@ func _parrafo(p: Vector2, t: String, ancho: float, tam: int, c: Color) -> float:
 	return y + tam * 1.18
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("1d2a27"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("1d2a2740"))
 	_b.position = Vector2(size.x - 282, size.y - 78)
 	_bp.position = Vector2(size.x - 252 - 250 - 20, size.y - 72)
 	_bp.text = "Preguntar (%d)" % preguntas if not modo_pregunta else "¿A quién?"

@@ -572,7 +572,7 @@ func _p(n: int) -> Vector2:
 	return px(nodos[n] + v.limit_length(0.7))
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("221815"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("22181540"))
 	_medidas()
 	# hoja de taller con cuadricula
 	var a := px(Vector2(-1.15, 2.75))
