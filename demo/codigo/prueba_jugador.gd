@@ -18,7 +18,7 @@ func _ready() -> void:
 		add_child(p)
 		p.position = Vector3((i - 2.5) * 0.75, 0, 0)
 		dd.free()
-	var cam := Camera3D.new(); cam.fov = 30; add_child(cam); cam.look_at_from_position(Vector3(0, 1.5, -3.6), Vector3(0, 1.4, 0)); cam.current = true
+	var cam := Camera3D.new(); cam.fov = 30; add_child(cam); cam.look_at_from_position(Vector3(0, 1.5, -3.6), Vector3(0, 1.4, 0)); s.rotation_degrees = Vector3(-30, 160, 0); cam.current = true
 	for i in 8:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

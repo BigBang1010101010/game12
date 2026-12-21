@@ -106,14 +106,10 @@ func _material(n: String, d: Dictionary) -> Material:
 	match n:
 		"piel":
 			return _mat("piel" + d.piel, func():
-				var m := StandardMaterial3D.new()
-				m.albedo_texture = _tex("piel_%s.jpg" % d.piel)
-				m.albedo_color = Color.WHITE * (1.45 if "oscuro" in d.piel or d.piel == "f_adulta" else 0.9 if "mayor" in d.piel else 1.02 if "claro" in d.piel or "asia" in d.piel or "mayor" in d.piel else 1.15)
-				m.roughness = 0.62
-				m.metallic_specular = 0.35
-				m.rim_enabled = true
-				m.rim = 0.1
-				m.rim_tint = 0.8
+				var m := ShaderMaterial.new()
+				m.shader = load("res://demo/codigo/piel.gdshader")
+				m.set_shader_parameter("textura", _tex("piel_%s.jpg" % d.piel))
+				m.set_shader_parameter("brillo", 1.45 if "oscuro" in d.piel or d.piel == "f_adulta" else 0.9 if "mayor" in d.piel else 1.02 if "claro" in d.piel or "asia" in d.piel else 1.15)
 				return m)
 		"ropa":
 			return _mat("ropa%s%s%s" % [d.ropa, d.tinte, d.pantalon], func():

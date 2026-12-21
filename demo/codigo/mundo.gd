@@ -9,7 +9,7 @@ var puntos: Dictionary
 var mats := {}
 var sol: DirectionalLight3D
 var amb: WorldEnvironment
-var cielo: ProceduralSkyMaterial
+var cielo: ShaderMaterial
 var luces_farol: Array[OmniLight3D] = []
 var hora := -1.0
 var calidad := 1
@@ -83,6 +83,33 @@ func _materiales() -> void:
 	for n in ["pasto", "adoquin", "grava", "asfalto", "losa", "pizarra", "corteza", "tela", "roble"]:
 		mats[n] = _std(n)
 	mats.pizarra.roughness = 0.7
+	var ruido := NoiseTexture2D.new()
+	ruido.width = 256
+	ruido.height = 256
+	ruido.seamless = true
+	ruido.generate_mipmaps = true
+	var fn := FastNoiseLite.new()
+	fn.frequency = 0.012
+	fn.fractal_octaves = 4
+	ruido.noise = fn
+	# tono claro, tono oscuro, manchas, cantidad de manchas, variacion
+	var suelos := {
+		"pasto": ["c9d49a", "8f9a5e", "9a4a1e", 0.75, 0.38],
+		"asfalto": ["d8d8d8", "8a8a8e", "3a3a40", 0.35, 0.3],
+		"adoquin": ["e8d0c0", "b09080", "b8642a", 0.25, 0.25],
+		"grava": ["e6dccb", "b5a892", "a85a26", 0.3, 0.25],
+		"losa": ["e4e0da", "b0aca6", "9c5226", 0.2, 0.2]}
+	for k in suelos:
+		var s := ShaderMaterial.new()
+		s.shader = load("res://demo/codigo/suelo.gdshader")
+		s.set_shader_parameter("color", _tex(k))
+		s.set_shader_parameter("ruido", ruido)
+		s.set_shader_parameter("tono_a", Color(suelos[k][0]))
+		s.set_shader_parameter("tono_b", Color(suelos[k][1]))
+		s.set_shader_parameter("manchas", Color(suelos[k][2]))
+		s.set_shader_parameter("cantidad_manchas", suelos[k][3])
+		s.set_shader_parameter("variacion", suelos[k][4])
+		mats[k] = s
 	mats.liso = _std("", 0.85)
 	mats.liso.vertex_color_is_srgb = true
 	var f := ShaderMaterial.new()
@@ -262,9 +289,10 @@ func _luz() -> void:
 	add_child(sol)
 	amb = WorldEnvironment.new()
 	var e := Environment.new()
-	cielo = ProceduralSkyMaterial.new()
-	cielo.sun_angle_max = 18.0
-	cielo.sun_curve = 0.08
+	cielo = ShaderMaterial.new()
+	cielo.shader = load("res://demo/codigo/cielo.gdshader")
+	cielo.set_shader_parameter("nubes", load(TEX + "cielo_dia.jpg"))
+	cielo.set_shader_parameter("giro", 0.18)
 	var s := Sky.new()
 	s.sky_material = cielo
 	s.radiance_size = Sky.RADIANCE_SIZE_64
@@ -328,10 +356,10 @@ func poner_hora(h: float) -> void:
 	var e := amb.environment
 	e.ambient_light_color = c.call(5)
 	e.ambient_light_energy = f.call(6) * 1.18
-	cielo.sky_top_color = c.call(7)
-	cielo.sky_horizon_color = c.call(8)
-	cielo.ground_horizon_color = c.call(8)
-	cielo.ground_bottom_color = c.call(9)
+	cielo.set_shader_parameter("alto", c.call(7))
+	cielo.set_shader_parameter("horizonte", c.call(8))
+	cielo.set_shader_parameter("suelo", c.call(9))
+	cielo.set_shader_parameter("dia", clampf(f.call(4) / 1.6, 0.0, 1.0))
 	e.fog_light_color = c.call(9)
 	var n: float = f.call(10)
 	mats.fachadas.set_shader_parameter("noche", n)
