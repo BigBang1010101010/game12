@@ -9,7 +9,7 @@ class_name MotorNado
 
 const RITMOS := [0.955, 1.0, 1.045]
 const NOMBRES_RITMO := ["Suave", "Normal", "A fondo"]
-const DT := 0.05
+const DT := 0.1
 static var _cal := {}
 
 ## participantes: [{nivel, forma, resistencia, genero, ia}]  (ia = false para quien juega)
@@ -156,7 +156,7 @@ static func _vuelta(s: Dictionary, i: int, q: float) -> void:
 
 ## Lo que haría un nadador de su nivel: brazada cada compás con su puntería, respira cuando
 ## le falta aire, gira cerca de la pared y reparte el esfuerzo según la distancia
-static func piloto(s: Dictionary, i: int, rng: RandomNumberGenerator, punteria := -1.0) -> Dictionary:
+static func piloto(s: Dictionary, i: int, rng: RandomNumberGenerator, punteria := -1.0, dt := DT) -> Dictionary:
 	var n: Dictionary = s.n[i]
 	var pm: float = punteria if punteria >= 0.0 else float(n.pm)
 	var e := {}
@@ -164,7 +164,7 @@ static func piloto(s: Dictionary, i: int, rng: RandomNumberGenerator, punteria :
 		if float(s.t) >= float(n.reacc_ia):
 			e.salida = true
 		return e
-	n._sig = float(n._sig) - DT
+	n._sig = float(n._sig) - dt
 	if float(n._sig) <= 0.0:
 		e.golpe = clampf(rng.randfn(pm, 0.13), 0.0, 1.0)
 		n._sig = periodo(s, i)

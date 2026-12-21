@@ -8,6 +8,7 @@ class_name Anio
 static func nuevo(v: Dictionary, opts: Dictionary) -> void:
 	v.version = 2
 	v.historia = opts.get("historia", "cohetes")
+	v.genero = opts.get("genero", "m")
 	v.pais = opts.get("pais", "mexico")
 	v.hab = {}
 	for h in ["ciencias", "humanidades", "lenguaje", "social", "resistencia", "natacion", "remo", "atletismo"]:
@@ -184,8 +185,9 @@ static func simular(opts: Dictionary, nombre: String, semilla: int) -> Dictionar
 		if int(v.dia) == 7 and nombre in ["equilibrado", "romantico"]:
 			var dep: String = ["natacion", "remo", "atletismo"][semilla % 3]
 			Equipos.via(v, dep, "realista", rng)
-			var t := Equipos.tiempo(dep, Datos.n(v, "hab." + dep), Cuerpo.rinde(v), rng)
-			Equipos.asignar(v, dep, Equipos.equipo_por_tiempo(dep, t), t)
+			var ev: String = Equipos.pruebas(dep)[semilla % Equipos.pruebas(dep).size()]
+			var t := Equipos.prueba_simulada(v, dep, ev, rng)
+			Equipos.asignar(v, dep, Equipos.equipo_por_tiempo(dep, ev, t, v.genero), t, ev)
 		var r := dia(v, rng)
 		for dec in r.decisiones:
 			var i := elegir(v, dec, nombre, rng)
@@ -193,7 +195,13 @@ static func simular(opts: Dictionary, nombre: String, semilla: int) -> Dictionar
 			stats.decisiones += 1
 			if Datos.get_dict(v, "flag").has("compite"):
 				var dep: String = v.flag.compite
-				Equipos.competir(v, r.d, dep, str(v.flag.compite_nombre), Cuerpo.rinde(v), rng)
+				var def: Dictionary = {}
+				for c in Equipos.cfg()[dep].calendario:
+					if c.nombre == str(v.flag.compite_nombre):
+						def = c
+				if not def.is_empty():
+					var res := Equipos.competir_simulado(v, r.d, dep, def, rng)
+					stats.carreras = int(stats.get("carreras", 0)) + res.mias.size()
 				v.flag.erase("compite")
 				stats.competencias += 1
 		# el romántico invita a salir a quien le interesa

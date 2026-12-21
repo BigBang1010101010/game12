@@ -11,7 +11,7 @@ class_name MotorPista
 const RITMOS := [0.96, 1.0, 1.04]
 const NOMBRES_RITMO := ["Suave", "Normal", "A fondo"]
 const REMATE := 1.085
-const DT := 0.05
+const DT := 0.1
 const TAU := 1.05
 static var _cal := {}
 
@@ -133,7 +133,7 @@ static func paso(s: Dictionary, dt: float, entradas: Dictionary, rng: RandomNumb
 	s.fin = termino(s)
 
 ## Lo que hace un corredor de su nivel
-static func piloto(s: Dictionary, i: int, rng: RandomNumberGenerator, punteria := -1.0) -> Dictionary:
+static func piloto(s: Dictionary, i: int, rng: RandomNumberGenerator, punteria := -1.0, dt := DT) -> Dictionary:
 	var n: Dictionary = s.n[i]
 	var pm: float = punteria if punteria >= 0.0 else float(n.pm)
 	var e := {}
@@ -143,7 +143,7 @@ static func piloto(s: Dictionary, i: int, rng: RandomNumberGenerator, punteria :
 		elif float(s.t) >= float(n.reacc_ia):
 			e.salida = true
 		return e
-	n._sig = float(n._sig) - DT
+	n._sig = float(n._sig) - dt
 	if float(n._sig) <= 0.0:
 		e.golpe = clampf(rng.randfn(pm, 0.12), 0.0, 1.0)
 		n._sig = periodo(s, i)

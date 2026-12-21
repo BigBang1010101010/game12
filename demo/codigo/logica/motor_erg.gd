@@ -7,7 +7,7 @@ class_name MotorErg
 ##
 ## Entrada: {jalon | golpe:p, ritmo:+1/-1 o paladas:n}
 
-const DT := 0.05
+const DT := 0.1
 const MIN_SPM := 18
 const MAX_SPM := 40
 
@@ -91,13 +91,13 @@ static func parcial_500(s: Dictionary) -> float:
 	return ritmo_de(float(s.vatios)) * 500.0
 
 ## Plan de una remera de su nivel: salida fuerte, ritmo de crucero y remate
-static func piloto(s: Dictionary, rng: RandomNumberGenerator, punteria := 0.8, plan := [34, 30, 34]) -> Dictionary:
+static func piloto(s: Dictionary, rng: RandomNumberGenerator, punteria := 0.8, plan := [34, 30, 34], dt := DT) -> Dictionary:
 	var e := {}
 	var f: float = float(s.pos) / float(s.dist)
 	e.paladas = plan[0] if f < 0.1 else (plan[2] if f > 0.75 else plan[1])
 	if s.quemado:
 		e.paladas = 26
-	s._sig = float(s._sig) - DT
+	s._sig = float(s._sig) - dt
 	if float(s._sig) <= 0.0:
 		e.golpe = clampf(rng.randfn(punteria, 0.12), 0.0, 1.0)
 		s._sig = periodo(s)

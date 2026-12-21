@@ -104,7 +104,7 @@ static func simular(v: Dictionary, d: int, rng: RandomNumberGenerator) -> Dictio
 	dec.append_array(Social.fin_dia(v, d, rng))
 	dec.append_array(Clubes.fin_dia(v, d, rng))
 	for c in Equipos.competencia_hoy(v, d):
-		dec.append(Eventos.decision("competencia_%s_%d" % [c[0], d], c[1], "Hoy compites en %s con %s." % [Equipos.cfg()[c[0]].nombre.to_lower(), c[1]], [["Competir", {"flag.compite": c[0], "flag.compite_nombre": c[1]}]], 0))
+		dec.append(Eventos.decision("competencia_%s_%d" % [c[0], d], c[1].nombre, "Hoy hay %s: %s." % [Equipos.cfg()[c[0]].nombre.to_lower(), c[1].nombre], [["Ir", {"flag.compite": c[0], "flag.compite_nombre": c[1].nombre}]], 0))
 	dec.append_array(Eventos.del_dia(v, d, rng))
 	if Calendario.semana(d) == Academico.FINALES.otono and Calendario.dow(d) == 6:
 		log.append_array(Economia.fin_semestre(v, d, "otono"))

@@ -8,7 +8,7 @@ class_name MotorBote
 ##
 ## Entrada del jugador: {jalon | golpe:p}
 
-const DT := 0.05
+const DT := 0.1
 
 ## botes: [{nombre, nivel, genero, yo:bool}]; jugador: {nivel, forma, asiento}
 static func nuevo(dist: float, tipo: String, botes: Array, jugador: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
@@ -163,11 +163,11 @@ static func paso(s: Dictionary, dt: float, e: Dictionary, rng: RandomNumberGener
 			s.eventos.append(["meta", k])
 	s.fin = termino(s)
 
-static func piloto(s: Dictionary, rng: RandomNumberGenerator, punteria := 0.8) -> Dictionary:
+static func piloto(s: Dictionary, rng: RandomNumberGenerator, punteria := 0.8, dt := DT) -> Dictionary:
 	var e := {}
 	if int(s.yo) < 0 or float(s.t) < 0.0:
 		return e
-	s._sig = float(s.get("_sig", 0.0)) - DT
+	s._sig = float(s.get("_sig", 0.0)) - dt
 	if float(s._sig) <= 0.0:
 		e.golpe = clampf(rng.randfn(punteria, 0.12), 0.0, 1.0)
 		s._sig = periodo(s)

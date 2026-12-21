@@ -12,15 +12,53 @@ static func ids() -> Array:
 static func equipo(v: Dictionary, id: String) -> String:
 	return str(v.get("deportes", {}).get(id, {}).get("equipo", ""))
 
-## Tiempo de una prueba según tu nivel, cómo llegas (rinde) y la suerte
-static func tiempo(id: String, nivel: float, rinde: float, rng: RandomNumberGenerator) -> float:
-	var c: Dictionary = cfg()[id]
-	var vel := (float(c.v0) + float(c.vn) * nivel) * rng.randfn(0.95, 0.03) * (0.82 + 0.18 * rinde)
-	return float(c.distancia) / maxf(vel, 0.3)
+## Las pruebas que se pueden hacer para entrar (natación: 4 estilos; atletismo: 100, 400 o 1500)
+static func pruebas(id: String) -> Array:
+	return cfg()[id].pruebas
 
-static func equipo_por_tiempo(id: String, t: float) -> String:
-	var k: Dictionary = cfg()[id].cortes
-	return "varsity" if t < float(k.varsity) else ("club" if t < float(k.club) else "intramural")
+static func nombre_prueba(id: String, ev: String) -> String:
+	return cfg()[id].eventos[ev].nombre
+
+## Tu prueba corrida con el motor, sin pantalla (simulada o el piloto de pruebas)
+static func prueba_simulada(v: Dictionary, id: String, ev: String, rng: RandomNumberGenerator, punteria := 0.72) -> float:
+	var n := Datos.n(v, "hab." + id)
+	var g: String = v.get("genero", "m")
+	var forma := 0.9 + 0.1 * Cuerpo.rinde(v)
+	var res := n + 0.4 * (Datos.n(v, "hab.resistencia") - 3.0)
+	match id:
+		"natacion":
+			var s := MotorNado.nuevo(ev, [{"nivel": n, "forma": forma, "resistencia": res, "genero": g, "ia": false}], rng)
+			return float(MotorNado.simular(s, rng, {0: punteria}).tiempos[0])
+		"atletismo":
+			var s := MotorPista.nuevo(ev, [{"nivel": n, "forma": forma, "resistencia": res, "genero": g, "ia": false}], rng)
+			s.n[0].falso_ia = false
+			return float(MotorPista.simular(s, rng, {0: punteria}).tiempos[0])
+		"remo":
+			return MotorErg.simular(MotorErg.nuevo(n, forma, g), rng, punteria)
+	return 999.0
+
+## El equipo que te toca por tu marca (los cortes están en nivel equivalente)
+static func equipo_por_tiempo(id: String, ev: String, t: float, genero := "m") -> String:
+	if t <= 0.0:
+		return "intramural"
+	var nv := Marcas.nivel_de(id, ev, t, genero)
+	var k: Dictionary = cfg().cortes
+	return "varsity" if nv >= float(k.varsity) else ("club" if nv >= float(k.club) else "intramural")
+
+## Las pruebas en que compites según la de tu prueba de entrada
+static func eventos_iniciales(id: String, ev: String) -> Array:
+	match ev:
+		"50L":
+			return ["50L", "100L"]
+		"100":
+			return ["100", "200"]
+	return [ev]
+
+static func hay_pruebas(sem: int) -> bool:
+	for r in cfg().pruebas_semanas:
+		if sem >= int(r[0]) and sem <= int(r[1]):
+			return true
+	return false
 
 ## Cómo llegas a la prueba: de cero, gastando puntos guardados, o que lo decida la vida
 static func via(v: Dictionary, id: String, como: String, rng: RandomNumberGenerator) -> String:
@@ -39,10 +77,12 @@ static func via(v: Dictionary, id: String, como: String, rng: RandomNumberGenera
 	return "Llegas con lo que tienes."
 
 ## Te asignan al equipo y sus entrenamientos entran a tu agenda
-static func asignar(v: Dictionary, id: String, eq: String, marca: float) -> void:
+static func asignar(v: Dictionary, id: String, eq: String, marca: float, ev := "") -> void:
 	if not v.has("deportes"):
 		v.deportes = {}
-	v.deportes[id] = {"equipo": eq, "faltas": 0, "marca": marca, "competencias": []}
+	if ev == "":
+		ev = pruebas(id)[0]
+	v.deportes[id] = {"equipo": eq, "faltas": 0, "marca": marca, "prueba": ev, "eventos": eventos_iniciales(id, ev), "pb": {ev: marca}, "competencias": [], "tecnica": 0.7, "temporada": {"ganados": 0, "perdidos": 0, "encuentros": []}}
 	_horario(v, id, eq)
 
 static func _horario(v: Dictionary, id: String, eq: String) -> void:
@@ -87,7 +127,7 @@ static func entreno(v: Dictionary, d: int, id: String, presente: bool, rinde: fl
 				r.baja = st.equipo
 	return r
 
-## La competencia de esta semana, si hay (el sábado)
+## El encuentro de esta semana, si hay (el sábado): [[deporte, definición]]
 static func competencia_hoy(v: Dictionary, d: int) -> Array:
 	var r := []
 	if Calendario.dow(d) != 5:
@@ -95,24 +135,16 @@ static func competencia_hoy(v: Dictionary, d: int) -> Array:
 	for id in v.get("deportes", {}):
 		if v.deportes[id].equipo == "intramural":
 			continue
-		for c in cfg()[id].competencias:
-			if int(c[0]) == Calendario.semana(d):
-				r.append([id, c[1]])
+		for c in cfg()[id].calendario:
+			if int(c.sem) == Calendario.semana(d):
+				r.append([id, c])
 	return r
 
-## Resultado de una competencia simulada (o con el tiempo que hiciste jugando)
-static func competir(v: Dictionary, d: int, id: String, nombre: String, rinde: float, rng: RandomNumberGenerator, tiempo_jugado := -1.0) -> Dictionary:
-	var n := Datos.n(v, "hab." + id)
-	var t := tiempo_jugado if tiempo_jugado > 0 else tiempo(id, n, rinde, rng)
-	var nivel_rivales: float = {"varsity": 7.0, "club": 4.0}[v.deportes[id].equipo]
-	var lugar := 1
-	for k in 7:
-		if tiempo(id, nivel_rivales + rng.randf_range(-2.0, 2.0), 0.9, rng) < t:
-			lugar += 1
-	v.deportes[id].competencias.append([d, nombre, t, lugar])
-	if t < float(v.deportes[id].marca):
-		v.deportes[id].marca = t
-	Datos.suma(v, "social.rep", 3.0 if lugar <= 3 else 0.8)
-	Datos.suma(v, "hab." + id, 0.15, 0.0, 10.0)
-	Cuerpo.cambia(v, "energia", -30.0)
-	return {"tiempo": t, "lugar": lugar}
+## Todo el encuentro sin pantalla (para el piloto y para "simular todo")
+static func competir_simulado(v: Dictionary, d: int, id: String, def: Dictionary, rng: RandomNumberGenerator, punteria := 0.72) -> Dictionary:
+	var t := Torneo.crear(v, id, def, rng)
+	var c := Torneo.siguiente_mia(t, rng)
+	while not c.is_empty():
+		Torneo.simular_mia(v, t, c, rng, punteria)
+		c = Torneo.siguiente_mia(t, rng)
+	return Torneo.cerrar(v, t, d, rng)
