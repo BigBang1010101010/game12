@@ -299,10 +299,11 @@ static func taller(m: Mundo) -> Dictionary:
 			o.caja("roble_claro", Vector3(x, 0.96, s * 0.28), Vector3(0.03, 0.66, 0.03), Color("caa878"), false, 1, Basis(Vector3.FORWARD, 0.51) if k < 6 else Basis.IDENTITY)
 	for k in 13:
 		o.caja("roble_claro", Vector3(-1.5 + k * 0.25, 0.985, 0), Vector3(0.2, 0.02, 0.6), Color("e2c79c"))
-	for q in [[-4.6, -3.6, 2.6], [-0.6, -4.2, 3.2], [3.6, -4.2, 3.2]]:
+	# la mesa del lado oeste deja 80 cm a la pared: antes eran 60, justo el ancho del cuerpo, y ahi uno se atoraba
+	for q in [[-4.4, -3.6, 2.6], [-0.6, -4.2, 3.2], [3.6, -4.2, 3.2]]:
 		o.mesa(Vector3(q[0], 0, q[1]), 0, q[2], 0.8, 0.92, Color("a67d52"), "roble_claro")
 	for k in 12:
-		o.en(Vector3(-5.6 + k * 0.95, 0.92, -4.1 if k > 2 else -3.6))
+		o.en(Vector3(-5.6 + k * 0.95 + (0.2 if k <= 2 else 0.0), 0.92, -4.1 if k > 2 else -3.6))
 		var c: Color = [Color("8c1f2f"), Color("33415c"), Color("c08a35"), Color("56705c"), Color("b9bcc0")][k % 5]
 		match k % 4:
 			0: o.caja("metal", Vector3.ZERO, Vector3(0.34, 0.16, 0.2), c)

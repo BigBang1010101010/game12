@@ -34,6 +34,8 @@ var _obj_caja: VBoxContainer
 var _hora: Label
 var _marca: Control
 var _meta = null
+## punto intermedio (una puerta) cuando el objetivo esta en otro cuarto; lo pone el Director
+var guia = null
 var _menu: Control
 var _tun := 0.0
 var hablante := ""
@@ -215,6 +217,9 @@ func _process(dt: float) -> void:
 	if _meta != null and not ocupado:
 		var c := get_viewport().get_camera_3d()
 		var p: Vector3 = _meta.global_position + Vector3(0, 2.15, 0) if _meta is Node3D else _meta
+		var lejos := c.global_position.distance_to(p) if c else 0.0
+		if guia != null:
+			p = guia
 		if c:
 			var d := c.global_position.distance_to(p)
 			var detras := c.is_position_behind(p)
@@ -225,7 +230,7 @@ func _process(dt: float) -> void:
 			s = s.clamp(Vector2(60, 110), tam - Vector2(60, 150))
 			_marca.visible = d > 2.2
 			_marca.position = s
-			_marca.get_node("L").text = "%d m" % int(d) if d > 8 else ""
+			_marca.get_node("L").text = "%d m" % int(lejos) if lejos > 8 else ""
 
 func mostrar_aviso(t: String) -> void:
 	_prompt.visible = t != "" and not ocupado

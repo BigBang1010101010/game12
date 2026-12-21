@@ -20,6 +20,9 @@ var listo := false
 var escena_actual := ""
 signal _usado(u)
 var _cerca = null
+var _paso: Paso = null
+var _paso_de := 0
+var _guia_t := 0.0
 var lado_k := 0.7
 var _reloj_fps := 0.0
 var _lentos := 0
@@ -367,6 +370,7 @@ func mostrar_carta(n: String) -> void:
 func _process(_dt: float) -> void:
 	if not listo or j == null or j.persona == null:
 		return
+	_guiar(_dt)
 	_cerca = null
 	if j.libre and not ui.ocupado:
 		var mejor := INF
@@ -400,6 +404,79 @@ func _process(_dt: float) -> void:
 				_lentos = 0
 				if m.aligerar():
 					ui.nota("Gráficos más ligeros para que corra mejor.")
+
+## Adentro, si el objetivo esta en otro cuarto, la marca se pone sobre la puerta por donde hay
+## que pasar (el punto mas lejano del camino que ya se ve), no a traves de la pared.
+func _guiar(dt: float) -> void:
+	if ui._meta == null or not j.libre or j.bici_puesta or (j.dentro and sala.is_empty()):
+		ui.guia = null
+		return
+	_guia_t -= dt
+	if _guia_t > 0.0:
+		return
+	_guia_t = 0.25 if j.dentro else 0.5
+	var meta: Vector3 = ui._meta.global_position if ui._meta is Node3D else ui._meta
+	var alto := j.global_position.y + 0.5
+	var desde := Vector3(j.global_position.x, alto, j.global_position.z)
+	# cerca de la meta, o si lo unico que estorba es la meta misma (una banca, un escritorio), la marca va directo
+	if Vector2(meta.x - desde.x, meta.z - desde.z).length() < (2.2 if j.dentro else 4.5) or _se_ve(desde, Vector3(meta.x, alto, meta.z)):
+		ui.guia = null
+		return
+	var r: PackedVector3Array
+	if j.dentro:
+		if _paso_de != sala.nodo.get_instance_id():
+			_paso = Paso.de_sala(sala, get_world_3d())
+			_paso_de = sala.nodo.get_instance_id()
+		r = _paso.camino(j.global_position, meta)
+	else:
+		# afuera, por los caminos del campus
+		r = Rutas.camino(j.global_position, meta)
+		r.insert(0, j.global_position)
+		r.append(meta)
+	if r.size() < 2:
+		ui.guia = null
+		return
+	# la guia anterior se conserva mientras se vea y falte camino: asi la marca no brinca
+	if ui.guia != null and not j.dentro:
+		var gv: Vector3 = ui.guia
+		var dg := Vector2(gv.x - desde.x, gv.z - desde.z).length()
+		if dg > 3.0 and _se_ve(desde, Vector3(gv.x, alto, gv.z)):
+			return
+	var g: Vector3 = r[1]
+	for k in range(r.size() - 1, 0, -1):
+		var dk := Vector2(r[k].x - desde.x, r[k].z - desde.z).length()
+		if not j.dentro and (dk > 45.0 or dk < 4.0):
+			continue
+		if _se_ve(desde, Vector3(r[k].x, alto, r[k].z)):
+			g = r[k]
+			break
+	ui.guia = Vector3(g.x, j.global_position.y + 1.9, g.z)
+
+## ¿se puede ir derecho de a a b? barre una capsula del tamano del cuerpo (de 17 cm a 1.4 m
+## del piso): cuentan muros, mesas, bardas bajas y bancas. Lo que estorba junto a la meta no cuenta.
+var _barrido: PhysicsShapeQueryParameters3D
+func _se_ve(a: Vector3, b: Vector3) -> bool:
+	if _barrido == null:
+		_barrido = PhysicsShapeQueryParameters3D.new()
+		var c := CapsuleShape3D.new()
+		c.radius = 0.22
+		c.height = 1.2
+		_barrido.shape = c
+		_barrido.collision_mask = 1
+	var suelo := j.global_position.y
+	var ini := Vector3(a.x, suelo + 0.77, a.z)
+	var fin := Vector3(b.x, suelo + 0.77, b.z)
+	var dir := fin - ini
+	var largo := dir.length()
+	if largo < 0.9:
+		return true
+	# se deja libre el final: la meta misma (banca, escritorio) no estorba
+	var tramo := dir * ((largo - 0.7) / largo)
+	_barrido.transform = Transform3D(Basis(), ini)
+	_barrido.motion = tramo
+	_barrido.exclude = [j.get_rid()]
+	var r := get_world_3d().direct_space_state.cast_motion(_barrido)
+	return r[0] >= 0.999
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E and listo and j.libre and not ui.ocupado:

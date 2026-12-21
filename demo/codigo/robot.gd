@@ -43,8 +43,30 @@ func tecla(k: int, si := true, uni := 0) -> void:
 	Input.parse_input_event(e)
 
 func toque(k: int) -> void:
+	if Tactil.activo and k == KEY_E:
+		# en celular se usa el boton "Usar" de la pantalla
+		var v := get_viewport().get_visible_rect().size
+		_dedo(2, Vector2(v.x - 110, v.y - 120), true)
+		_dedo(2, Vector2(v.x - 110, v.y - 120), false)
+		return
 	tecla(k, true)
 	tecla(k, false)
+
+## dedo virtual: toque en pantalla (indice, posicion, apretado)
+func _dedo(i: int, p: Vector2, si: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = get_viewport().get_screen_transform() * p
+	e.pressed = si
+	Input.parse_input_event(e)
+
+func _arrastra(i: int, p: Vector2, rel: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = i
+	var st := get_viewport().get_screen_transform()
+	e.position = st * p
+	e.relative = st.basis_xform(rel)
+	Input.parse_input_event(e)
 
 func clic(c: Control) -> void:
 	clic_en(c.get_global_rect().get_center())
@@ -75,6 +97,14 @@ func botones(n: Node = null) -> Array:
 func camina(si: bool) -> void:
 	if si != _w:
 		_w = si
+		if Tactil.activo:
+			# palanca: dedo abajo a la izquierda, empujado hacia arriba
+			var v := get_viewport().get_visible_rect().size
+			var c := Vector2(150, v.y - 150)
+			_dedo(0, c, si)
+			if si:
+				_arrastra(0, c + Vector2(0, -78), Vector2(0, -78))
+			return
 		tecla(KEY_W, si)
 		tecla(KEY_SHIFT, si)
 
@@ -222,8 +252,40 @@ func elige(l: Array) -> int:
 	var i := rng.randi() % l.size()
 	return i
 
+## Pruebas de errores: DESVIO="escena:x,z;x,z" hace que el jugador, antes de seguir la historia,
+## camine a esos puntos del interior (coordenadas del cuarto), como alguien que explora sin hacer caso.
+var _desvio: Array = []
+var _dep_t := -1
+func _punto_desvio() -> Vector3:
+	if _desvio.is_empty():
+		var e := OS.get_environment("DESVIO")
+		if e == "":
+			_desvio = [null]
+			return Vector3.INF
+		var esc := e.get_slice(":", 0)
+		var l := []
+		for par in e.get_slice(":", 1).split(";"):
+			l.append(Vector3(float(par.get_slice(",", 0)), 0, float(par.get_slice(",", 1))))
+		_desvio = [esc, l]
+	if _desvio[0] == null or _esc != _desvio[0] or _desvio[1].is_empty() or not d.j.dentro:
+		return Vector3.INF
+	var q: Vector3 = d.sala.nodo.to_global(_desvio[1][0])
+	var p := d.j.global_position
+	if Vector2(p.x - q.x, p.z - q.z).length() < 0.7:
+		print("DESVIO llego a ", _desvio[1][0], " t=", int(t))
+		_desvio[1].pop_front()
+		_meta = Vector3.INF
+		return _punto_desvio()
+	return q
+
 func _objetivo() -> Vector3:
+	var dv := _punto_desvio()
+	if dv != Vector3.INF:
+		return dv
 	var ui := d.ui
+	# como una persona: camina hacia donde esta la marca en pantalla
+	if OS.has_environment("HUMANO") and ui.guia != null:
+		return ui.guia
 	for u in d.usos:
 		if u.t.begins_with("Ver qué") and cfg[4] != "ultima":
 			return u.n.global_position
@@ -238,20 +300,25 @@ func _objetivo() -> Vector3:
 func _moverse(dt: float) -> void:
 	var j := d.j
 	# ayudar a Ji-woo si pasa cerca
-	if d._cerca and (d.ui._meta == null or _cerca_de(d._cerca) or (d._cerca.t.begins_with("Ver") and cfg[4] != "ultima")):
+	if d._cerca and _punto_desvio() == Vector3.INF and (d.ui._meta == null or _cerca_de(d._cerca) or (d._cerca.t.begins_with("Ver") and cfg[4] != "ultima")):
 		camina(false)
 		_esp = 0.5
 		toque.call_deferred(KEY_E)
 		_meta = Vector3.INF
 		return
 	var m := _objetivo()
+	if OS.has_environment("DEPURA") and int(t * 2) % 6 == 0 and int(t * 2) != _dep_t:
+		_dep_t = int(t * 2)
+		print("dep t=%d pos=%s meta=%s guia=%s w=%s eje=%s libre=%s fijo=%s ocupado=%s" % [int(t), j.global_position.snapped(Vector3.ONE * 0.1), m.snapped(Vector3.ONE * 0.1), d.ui.guia, _w, Input.get_axis("move_forward", "move_back"), j.libre, j.fijo, d.ui.ocupado])
 	if m == Vector3.INF:
 		camina(false)
 		return
 	m.y = 0
 	if m.distance_to(_meta) > 0.5:
 		_meta = m
-		_ruta = _camino(j.global_position, m)
+		# HUMANO: los desvios se planean (alguien que explora apunta a la puerta); seguir la historia
+		# es ir derecho hacia la marca, como hace una persona
+		_ruta = _camino(j.global_position, m) if not OS.has_environment("HUMANO") or _punto_desvio() != Vector3.INF else PackedVector3Array([m])
 		_i = 0
 		_quieto = 0
 	var p := j.global_position
@@ -261,10 +328,19 @@ func _moverse(dt: float) -> void:
 	var q: Vector3 = _ruta[_i] if _i < _ruta.size() - 1 else m
 	var dir := q - p
 	var giro := wrapf(atan2(-dir.x, -dir.z) - j.yaw, -PI, PI)
-	var e := InputEventMouseMotion.new()
-	e.relative = Vector2(-giro / 0.0026 * minf(1.0, dt * 14.0), 0)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	Input.parse_input_event(e)
+	if Tactil.activo:
+		# mirar: arrastrar con otro dedo en la mitad derecha
+		var v := get_viewport().get_visible_rect().size
+		var pm := Vector2(v.x * 0.7, v.y * 0.4)
+		var dx: float = giro / 0.0055 / Partida.cfg.sens * minf(1.0, dt * 14.0)
+		_dedo(1, pm, true)
+		_arrastra(1, pm + Vector2(-dx, 0), Vector2(-dx, 0))
+		_dedo(1, pm, false)
+	else:
+		var e := InputEventMouseMotion.new()
+		e.relative = Vector2(-giro / 0.0026 * minf(1.0, dt * 14.0), 0)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.parse_input_event(e)
 	camina(absf(giro) < 0.9)
 	_quieto = _quieto + dt if p.distance_to(_ult) < 0.02 else 0.0
 	_ult = p
@@ -278,6 +354,14 @@ func _moverse(dt: float) -> void:
 		_atoros += 1
 		if _atoros > 6:
 			print("SE RINDE")
+			# ¿de verdad no puede salir? prueba las 4 teclas, un segundo cada una
+			for k in [KEY_W, KEY_S, KEY_A, KEY_D]:
+				var a := j.global_position
+				tecla(k, true)
+				await get_tree().create_timer(1.0).timeout
+				tecla(k, false)
+				await get_tree().create_timer(0.2).timeout
+				print("  tecla ", OS.get_keycode_string(k), " se movio ", snappedf(a.distance_to(j.global_position), 0.01), " m")
 			get_tree().quit()
 		tecla(KEY_A, true)
 		await get_tree().create_timer(0.7).timeout
