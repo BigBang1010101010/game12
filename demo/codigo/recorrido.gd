@@ -193,23 +193,23 @@ func _ecos(lista: Array) -> void:
 	capa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.raiz.add_child(capa)
-	ui.raiz.move_child(capa, 0)
 	var lb := Label.new()
 	lb.add_theme_font_override("font", ui.serif)
 	lb.add_theme_font_size_override("font_size", 64)
 	lb.add_theme_color_override("font_color", Color("f3e3c2"))
 	lb.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 	lb.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	lb.position.y = 170
+	lb.offset_left = 40
+	lb.offset_right = -480
+	lb.position.y = 300
 	lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tx := lb.duplicate() as Label
 	tx.add_theme_font_size_override("font_size", 26)
-	tx.position.y = 255
+	tx.position.y = 385
 	tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tx.custom_minimum_size.x = 900
-	tx.offset_left = 190
-	tx.offset_right = -190
+	tx.offset_left = 60
+	tx.offset_right = -500
 	for x in [lb, tx]:
 		x.modulate.a = 0.0
 		ui.raiz.add_child(x)
@@ -426,6 +426,18 @@ func _ver() -> void:
 		if x.get_script() and "robot" in x.get_script().resource_path:
 			x.queue_free()
 	d.j.libre = false
+	if OS.get_environment("VER_HARVARD") == "eco":
+		var l: Dictionary = lugares.filter(func(x): return x.id == "tercentenary")[0]
+		d.j.llevar(l.p + Vector3(0, 0.1, 18), d.mirar_hacia(l.p + Vector3(0, 0, 18), l.p))
+		d.j.yaw = d.j.cuerpo.rotation.y
+		d.j.libre = true
+		await get_tree().create_timer(2.0).timeout
+		_mostrar(l)
+		await get_tree().create_timer(2.2).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("/tmp/h_eco.jpg")
+		get_tree().quit()
+		return
 	var e: Vector3 = lugares.filter(func(l): return l.id == "estatua")[0].p
 	d.j.llevar(e + Vector3(-7.5, 0.1, 2.0), d.mirar_hacia(e + Vector3(-7.5, 0, 2.0), e))
 	d.j.yaw = d.j.cuerpo.rotation.y
