@@ -1,0 +1,158 @@
+{
+ "_nota": "Calendario del primer año. Semana 1 = primera semana de clases de otoño. Fechas aproximadas al calendario real de Harvard; los números del cuerpo son del juego.",
+ "semanas": [
+  {
+   "de": 1,
+   "a": 12,
+   "tipo": "clases",
+   "semestre": "otono"
+  },
+  {
+   "de": 13,
+   "a": 13,
+   "tipo": "lectura",
+   "semestre": "otono"
+  },
+  {
+   "de": 14,
+   "a": 14,
+   "tipo": "finales",
+   "semestre": "otono"
+  },
+  {
+   "de": 15,
+   "a": 19,
+   "tipo": "invierno",
+   "semestre": ""
+  },
+  {
+   "de": 20,
+   "a": 26,
+   "tipo": "clases",
+   "semestre": "primavera"
+  },
+  {
+   "de": 27,
+   "a": 27,
+   "tipo": "receso",
+   "semestre": "primavera"
+  },
+  {
+   "de": 28,
+   "a": 32,
+   "tipo": "clases",
+   "semestre": "primavera"
+  },
+  {
+   "de": 33,
+   "a": 33,
+   "tipo": "lectura",
+   "semestre": "primavera"
+  },
+  {
+   "de": 34,
+   "a": 34,
+   "tipo": "finales",
+   "semestre": "primavera"
+  }
+ ],
+ "parciales": {
+  "otono": 7,
+  "primavera": 26
+ },
+ "meses": [
+  [
+   1,
+   "septiembre"
+  ],
+  [
+   4,
+   "octubre"
+  ],
+  [
+   9,
+   "noviembre"
+  ],
+  [
+   13,
+   "diciembre"
+  ],
+  [
+   18,
+   "enero"
+  ],
+  [
+   22,
+   "febrero"
+  ],
+  [
+   26,
+   "marzo"
+  ],
+  [
+   30,
+   "abril"
+  ],
+  [
+   34,
+   "mayo"
+  ]
+ ],
+ "invierno_frio": [
+  10,
+  26
+ ],
+ "dias": [
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+  "domingo"
+ ],
+ "bloques": {
+  "manana": [
+   9,
+   13
+  ],
+  "tarde": [
+   14,
+   18
+  ],
+  "noche": [
+   19,
+   23
+  ]
+ },
+ "comidas": [
+  8,
+  13,
+  18
+ ],
+ "cuerpo": {
+  "energia_base": 100,
+  "energia_por_resistencia": 5,
+  "hambre_por_hora": 7,
+  "hambre_castigo": 70,
+  "sueno_por_hora": 10,
+  "sueno_ideal": 7.5,
+  "salud_inicial": 80,
+  "estres_inicial": 20,
+  "cafe": {
+   "energia": 20,
+   "salud": -0.8,
+   "sueno": -0.12,
+   "estres": 2
+  },
+  "bebida": {
+   "energia": 35,
+   "salud": -2.0,
+   "sueno": -0.2,
+   "estres": 4
+  },
+  "crisis_estres": 88,
+  "enfermo_salud": 20,
+  "enfermo_base": 0.01
+ }
+}

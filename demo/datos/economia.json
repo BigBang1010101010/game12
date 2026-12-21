@@ -1,0 +1,24 @@
+{
+ "_nota": "La ayuda por ingreso y la cuota de trabajo (unos $3,500 al año, 10 a 12 horas por semana) vienen de college.harvard.edu. Sueldos, gastos y vuelos son números del juego.",
+ "clases": {
+  "baja": {"nombre": "Economía baja", "ayuda": "Harvard cubre colegiatura, cuarto y comida.", "cuota": 1750, "inicial": 120, "mesada": 0, "familia_pide": [60, 150]},
+  "media": {"nombre": "Economía media", "ayuda": "Harvard cubre la colegiatura; tu familia paga parte del cuarto y la comida.", "cuota": 1750, "inicial": 400, "mesada": 40, "familia_pide": [0, 0]},
+  "alta": {"nombre": "Economía alta", "ayuda": "Tu familia paga todo.", "cuota": 0, "inicial": 1500, "mesada": 150, "familia_pide": [0, 0]}},
+ "gastos": {"libros_por_curso": 80, "telefono_mes": 40, "salida_hora": 7, "cafe": 4, "bebida": 4, "abrigo": 160},
+ "vuelos": {"mexico": 380, "nigeria": 1150, "corea": 1100, "india": 1200, "brasil": 900, "estados_unidos": 250, "otro": 800},
+ "empleos": {
+  "biblioteca": {"nombre": "Mostrador de la biblioteca", "lugar": "Widener", "dias": [0, 2], "ini": 19, "fin": 22, "pago": 17, "costo": 4, "estudio": 0.3},
+  "comedor": {"nombre": "Comedor (servicio de comida)", "lugar": "Annenberg", "dias": [1, 3], "ini": 17, "fin": 20, "pago": 18, "costo": 9, "social": 0.5, "extra": {"dias": [5], "ini": 10, "fin": 14}},
+  "laboratorio": {"nombre": "Asistente de laboratorio", "lugar": "Science Center", "dias": [0, 2, 4], "ini": 15, "fin": 17, "pago": 18, "costo": 6, "requiere": {"ciencias": 3}, "sube": "ciencias"},
+  "tutor": {"nombre": "Tutor de preparatoria en Cambridge", "lugar": "Cambridge", "dias": [1, 3], "ini": 16, "fin": 18, "pago": 20, "costo": 6, "requiere": {"lenguaje": 4}, "sube": "lenguaje"},
+  "nocturno": {"nombre": "Recepción nocturna del edificio", "lugar": "tu edificio", "dias": [4, 5], "ini": 22, "fin": 26, "pago": 19, "costo": 5, "estudio": 0.4}},
+ "faltas_despido": 3,
+ "prestamos": {
+  "estudiantil": {"nombre": "Préstamo estudiantil subsidiado", "nota": "Sustituye tu cuota de trabajo. No genera intereses mientras estudias; lo pagas al graduarte.", "maximo": 1750},
+  "emergencia": {"nombre": "Préstamo de emergencia", "nota": "Hasta $500. Debes pagarlo en 6 semanas o se bloquea tu inscripción.", "maximo": 500, "semanas": 6}},
+ "becas": [
+  {"id": "fundacion", "nombre": "Beca de una fundación de tu país", "monto": 1200, "requisito": "Promedio de 3.5 o más", "gpa": 3.5},
+  {"id": "investigacion", "nombre": "Beca de investigación de primer año", "monto": 900, "requisito": "Ciencias nivel 5 o más", "hab": {"ciencias": 5}},
+  {"id": "escritura", "nombre": "Premio de ensayo", "monto": 700, "requisito": "Escritura nivel 5 o más", "hab": {"lenguaje": 5}},
+  {"id": "comunidad", "nombre": "Beca de liderazgo comunitario", "monto": 800, "requisito": "Facilidad social 5 o más y un club", "hab": {"social": 5}, "club": true}]
+}

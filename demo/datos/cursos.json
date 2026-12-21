@@ -1,0 +1,565 @@
+{
+ "_nota": "Cursos de primer año. Los nombres y códigos son de cursos que Harvard ofrece o ha ofrecido; horarios, cargas y tareas son del juego.",
+ "por_semestre": 4,
+ "obligatorio": "expos20",
+ "cursos": {
+  "expos20": {
+   "nombre": "Expos 20: Escritura expositiva",
+   "area": "lenguaje",
+   "dif": 2,
+   "dias": [
+    1,
+    3
+   ],
+   "ini": 10,
+   "fin": 12,
+   "semestres": [
+    "otono",
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "ensayo",
+     "semanas": [
+      4,
+      8,
+      12
+     ],
+     "dia": 4,
+     "horas": 9
+    }
+   ],
+   "examenes": false
+  },
+  "cs50": {
+   "nombre": "CS50: Introducción a la computación",
+   "area": "ciencias",
+   "dif": 2,
+   "dias": [
+    0
+   ],
+   "ini": 13,
+   "fin": 15,
+   "semestres": [
+    "otono"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10
+     ],
+     "dia": 6,
+     "horas": 9
+    },
+    {
+     "tipo": "proyecto final",
+     "semanas": [
+      13
+     ],
+     "dia": 4,
+     "horas": 20
+    }
+   ],
+   "examenes": "parcial"
+  },
+  "math21a": {
+   "nombre": "Math 21a: Cálculo multivariable",
+   "area": "ciencias",
+   "dif": 2,
+   "dias": [
+    0,
+    2,
+    4
+   ],
+   "ini": 9,
+   "fin": 10,
+   "semestres": [
+    "otono",
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": "semanal",
+     "dia": 1,
+     "horas": 5
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "physics15a": {
+   "nombre": "Physics 15a: Mecánica",
+   "area": "ciencias",
+   "dif": 3,
+   "dias": [
+    0,
+    2,
+    4
+   ],
+   "ini": 10,
+   "fin": 11,
+   "semestres": [
+    "otono"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": "semanal",
+     "dia": 3,
+     "horas": 6
+    },
+    {
+     "tipo": "laboratorio",
+     "semanas": [
+      3,
+      6,
+      9,
+      11
+     ],
+     "dia": 2,
+     "horas": 3
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "ls1a": {
+   "nombre": "LS 1a: Química y biología de la vida",
+   "area": "ciencias",
+   "dif": 2,
+   "dias": [
+    1,
+    3
+   ],
+   "ini": 13,
+   "fin": 15,
+   "semestres": [
+    "otono"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": "semanal",
+     "dia": 0,
+     "horas": 4
+    },
+    {
+     "tipo": "laboratorio",
+     "semanas": [
+      2,
+      4,
+      6,
+      8,
+      10
+     ],
+     "dia": 2,
+     "horas": 3
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "ec10a": {
+   "nombre": "Ec 10a: Principios de economía",
+   "area": "ciencias",
+   "dif": 1,
+   "dias": [
+    0,
+    2,
+    4
+   ],
+   "ini": 11,
+   "fin": 12,
+   "semestres": [
+    "otono"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+     ],
+     "dia": 3,
+     "horas": 4
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "gov20": {
+   "nombre": "Gov 20: Política comparada",
+   "area": "humanidades",
+   "dif": 1,
+   "dias": [
+    1,
+    3
+   ],
+   "ini": 13,
+   "fin": 15,
+   "semestres": [
+    "otono"
+   ],
+   "tareas": [
+    {
+     "tipo": "ensayo",
+     "semanas": [
+      5,
+      10
+     ],
+     "dia": 4,
+     "horas": 8
+    },
+    {
+     "tipo": "lecturas",
+     "semanas": "semanal",
+     "dia": 0,
+     "horas": 3
+    }
+   ],
+   "examenes": "final"
+  },
+  "etica": {
+   "nombre": "Gen Ed: Ética y vida pública",
+   "area": "humanidades",
+   "dif": 1,
+   "dias": [
+    0,
+    2
+   ],
+   "ini": 15,
+   "fin": 17,
+   "semestres": [
+    "otono",
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "ensayo",
+     "semanas": [
+      6,
+      11
+     ],
+     "dia": 4,
+     "horas": 6
+    },
+    {
+     "tipo": "lecturas",
+     "semanas": "semanal",
+     "dia": 1,
+     "horas": 2
+    }
+   ],
+   "examenes": "final"
+  },
+  "aleman": {
+   "nombre": "Alemán inicial",
+   "area": "lenguaje",
+   "dif": 1,
+   "dias": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "ini": 12,
+   "fin": 13,
+   "semestres": [
+    "otono",
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "ejercicios",
+     "semanas": "semanal",
+     "dia": 4,
+     "horas": 3
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "math21b": {
+   "nombre": "Math 21b: Álgebra lineal",
+   "area": "ciencias",
+   "dif": 2,
+   "dias": [
+    0,
+    2,
+    4
+   ],
+   "ini": 9,
+   "fin": 10,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": "semanal",
+     "dia": 1,
+     "horas": 5
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "physics15b": {
+   "nombre": "Physics 15b: Electricidad y magnetismo",
+   "area": "ciencias",
+   "dif": 3,
+   "dias": [
+    0,
+    2,
+    4
+   ],
+   "ini": 10,
+   "fin": 11,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": "semanal",
+     "dia": 3,
+     "horas": 7
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "ls1b": {
+   "nombre": "LS 1b: Genética y evolución",
+   "area": "ciencias",
+   "dif": 2,
+   "dias": [
+    1,
+    3
+   ],
+   "ini": 13,
+   "fin": 15,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": "semanal",
+     "dia": 0,
+     "horas": 4
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "ec10b": {
+   "nombre": "Ec 10b: Macroeconomía",
+   "area": "ciencias",
+   "dif": 1,
+   "dias": [
+    0,
+    2,
+    4
+   ],
+   "ini": 11,
+   "fin": 12,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": [
+      2,
+      4,
+      6,
+      9,
+      11,
+      13
+     ],
+     "dia": 3,
+     "horas": 4
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "stat110": {
+   "nombre": "Stat 110: Probabilidad",
+   "area": "ciencias",
+   "dif": 3,
+   "dias": [
+    1,
+    3
+   ],
+   "ini": 9,
+   "fin": 11,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "problem set",
+     "semanas": "semanal",
+     "dia": 4,
+     "horas": 8
+    }
+   ],
+   "examenes": "ambos"
+  },
+  "cs32": {
+   "nombre": "CS 32: Resolver problemas con código",
+   "area": "ciencias",
+   "dif": 2,
+   "dias": [
+    1,
+    3
+   ],
+   "ini": 15,
+   "fin": 17,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "proyecto",
+     "semanas": [
+      4,
+      7,
+      11,
+      14
+     ],
+     "dia": 4,
+     "horas": 10
+    }
+   ],
+   "examenes": false
+  },
+  "filosofia": {
+   "nombre": "Gen Ed: Filosofía de la mente",
+   "area": "humanidades",
+   "dif": 2,
+   "dias": [
+    1,
+    3
+   ],
+   "ini": 11,
+   "fin": 12,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "ensayo",
+     "semanas": [
+      5,
+      10,
+      13
+     ],
+     "dia": 4,
+     "horas": 7
+    }
+   ],
+   "examenes": "final"
+  },
+  "historia": {
+   "nombre": "Gen Ed: Historia de las ciudades",
+   "area": "humanidades",
+   "dif": 1,
+   "dias": [
+    0,
+    2
+   ],
+   "ini": 13,
+   "fin": 15,
+   "semestres": [
+    "primavera"
+   ],
+   "tareas": [
+    {
+     "tipo": "ensayo",
+     "semanas": [
+      6,
+      12
+     ],
+     "dia": 4,
+     "horas": 6
+    },
+    {
+     "tipo": "lecturas",
+     "semanas": "semanal",
+     "dia": 0,
+     "horas": 2
+    }
+   ],
+   "examenes": "final"
+  }
+ },
+ "concentraciones": {
+  "cohetes": {
+   "nombre": "Ingeniería",
+   "sugeridos": [
+    "math21a",
+    "physics15a",
+    "cs50",
+    "expos20",
+    "math21b",
+    "physics15b",
+    "cs32"
+   ]
+  },
+  "medicina": {
+   "nombre": "Biología (premed)",
+   "sugeridos": [
+    "ls1a",
+    "math21a",
+    "expos20",
+    "ec10a",
+    "ls1b",
+    "stat110",
+    "filosofia"
+   ]
+  },
+  "derecho": {
+   "nombre": "Gobierno",
+   "sugeridos": [
+    "gov20",
+    "ec10a",
+    "expos20",
+    "etica",
+    "ec10b",
+    "filosofia",
+    "historia"
+   ]
+  }
+ },
+ "pesos": {
+  "tareas": 0.4,
+  "parcial": 0.2,
+  "final": 0.3,
+  "participacion": 0.1
+ },
+ "casas": [
+  "Adams",
+  "Cabot",
+  "Currier",
+  "Dunster",
+  "Eliot",
+  "Kirkland",
+  "Leverett",
+  "Lowell",
+  "Mather",
+  "Pforzheimer",
+  "Quincy",
+  "Winthrop"
+ ],
+ "housing_day": 28,
+ "grupo_bloque_hasta": 26,
+ "_semanas": "Las semanas de las tareas son relativas al semestre: otoño 1-14 (14 = finales), primavera 1-15 (8 = receso, 15 = finales)."
+}

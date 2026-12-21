@@ -1,157 +1,167 @@
 extends RefCounted
 class_name Clubes
-## Fase E: vida social. Tres caminos:
-##  comp  - periódicos y sociedades por mérito: semanas de trabajo y luego te aceptan o no
-##  punch - final clubs: no se pide, te invitan; rondas de cenas que cuestan noches
-##  la sociedad secreta inventada: pistas en el mapa (estatua, Widener, Memorial Hall)
-## Estado en Partida.v: comp.<id> (sesiones), club.<id> = 1, punch.<id> = ronda, red, reputacion
+## Vida en clubes (lógica):
+##  comp  - semanas de trabajo (horas) más piezas que se deciden; se resuelve en la semana 8
+##  punch - invitaciones a final clubs en la semana 3; cenas en 4, 6 y 8 con preguntas; cada club
+##          valora algo distinto (discreción, tradición, humor...)
+##  miembro - reunión fija de la semana, red de contactos, elecciones en primavera
+##  secreta - sociedad inventada: nota, medianoche y tres misiones
+## Estado v.clubes = {comp:{id, horas, calidad, piezas, estado}, punch:{id:{ronda, va, estado}}, miembro:[...], puestos:{}, secreta:{...}}
 
-static var cfg := {}
 static func datos() -> Dictionary:
-	if cfg.is_empty():
-		cfg = Mundo.leer_json("res://demo/datos/clubes.json")
-	return cfg
+	return Datos.de("clubes")
 
-static func es_miembro(id: String) -> bool:
-	return Partida.num("club." + id) > 0
+static func nuevo(v: Dictionary) -> void:
+	v.clubes = {"comp": {}, "punch": {}, "miembro": [], "puestos": {}, "asistencia": {}, "secreta": {"estado": ""}}
 
-static func menu(s: Semestre) -> void:
-	var v := s._velo()
-	s._texto(v, "Clubes y sociedades", 36, Interfaz.CREMA)
-	s._texto(v, datos().historia, 16, Interfaz.GRIS)
-	s._texto(v, "Por mérito (hay que hacer el \"comp\": varias semanas de trabajo)", 20, Interfaz.LATON)
-	for c in datos().comp:
-		var f := HBoxContainer.new()
-		f.add_theme_constant_override("separation", 12)
-		var col := VBoxContainer.new()
-		col.custom_minimum_size.x = 520
-		col.add_child(s.ui.etiqueta(c.nombre, 20, Interfaz.CREMA))
-		var l := s.ui.etiqueta(c.que, 15, Interfaz.GRIS)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 520
-		col.add_child(l)
-		f.add_child(col)
-		if es_miembro(c.id):
-			f.add_child(s.ui.etiqueta("Miembro", 18, Interfaz.LATON))
-		elif Partida.v.has("comp." + c.id):
-			f.add_child(s.ui.etiqueta("En comp: %d de 6 sesiones" % int(Partida.num("comp." + c.id)), 16, Interfaz.LATON))
-		elif not _comp_activo():
-			f.add_child(s.ui.boton("Hacer el comp", func():
-				Partida.v["comp." + c.id] = 0.0
-				Partida.v.comp_activo = c.id
-				s._cerrar()
-				s.ui.titular("Empiezas el comp de %s" % c.nombre, "Elige \"Comp\" en tu plan semanal. Se decide en la semana 8."), 17))
-		v.add_child(f)
-	s._texto(v, "Final clubs (no se piden: te invitan o no)", 20, Interfaz.LATON)
-	for c in datos().finales:
-		var f := HBoxContainer.new()
-		var col := VBoxContainer.new()
-		col.custom_minimum_size.x = 520
-		col.add_child(s.ui.etiqueta(c.nombre, 20, Interfaz.CREMA))
-		var l := s.ui.etiqueta(c.que, 15, Interfaz.GRIS)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 520
-		col.add_child(l)
-		f.add_child(col)
-		var est := "Miembro" if es_miembro(c.id) else ("Invitación: ronda %d de 3" % int(Partida.num("punch." + c.id)) if Partida.num("punch." + c.id) > 0 else ("Ya no sigues" if Partida.num("punch." + c.id) < 0 else ""))
-		f.add_child(s.ui.etiqueta(est, 16, Interfaz.LATON))
-		v.add_child(f)
-	if es_miembro("secreta"):
-		s._texto(v, datos().secreta.nombre + ": miembro. (Inventada para el juego.)", 18, Interfaz.LATON)
-	v.add_child(s.ui.boton("Volver", func(): s._cerrar(), 20))
+static func club(id: String) -> Dictionary:
+	for c in datos().comp + datos().finales:
+		if c.id == id:
+			return c
+	if id == "secreta":
+		return {"id": "secreta", "nombre": datos().secreta.nombre}
+	return {}
 
-static func _comp_activo() -> bool:
-	var a: String = Partida.v.get("comp_activo", "")
-	return a != "" and not es_miembro(a) and Partida.num("comp." + a) >= 0
+static func miembro_de(v: Dictionary) -> Array:
+	return v.get("clubes", {}).get("miembro", [])
 
-## Se llama cada semana después de vivirla. Escribe lo que pasó en el resumen.
-static func semana(s: Semestre, v: VBoxContainer, sem: int) -> void:
-	# invitaciones a punch: dependen de tu red, tu reputación y tus privilegios
-	if sem == 3:
-		var puntaje: float = Vida.hab("social") * 0.9 + Partida.num("reputacion") * 0.6 + Partida.num("privilegio") * 0.35 + {"baja": 0.0, "media": 1.0, "alta": 3.0}[Vida.clase()] + randf_range(0.0, 3.0)
+static func es_miembro(v: Dictionary, id: String) -> bool:
+	return id in miembro_de(v)
+
+static func empezar_comp(v: Dictionary, id: String) -> String:
+	if not v.clubes.comp.is_empty() and v.clubes.comp.estado == "activo":
+		return "Ya estás haciendo un comp."
+	v.clubes.comp = {"id": id, "horas": 0.0, "calidad": 0.0, "piezas": 0, "estado": "activo"}
+	return ""
+
+static func comp_activo(v: Dictionary) -> String:
+	var c: Dictionary = v.get("clubes", {}).get("comp", {})
+	return str(c.id) if not c.is_empty() and c.estado == "activo" else ""
+
+static func hora_comp(v: Dictionary, d: int, rinde: float) -> void:
+	var c: Dictionary = v.clubes.comp
+	c.horas = float(c.horas) + rinde
+	Datos.suma(v, "hab." + str(club(c.id).habilidad), 0.012 * rinde, 0.0, 10.0)
+
+static func hacer_miembro(v: Dictionary, d: int, id: String) -> void:
+	if es_miembro(v, id):
+		return
+	v.clubes.miembro.append(id)
+	Datos.suma(v, "social.red", 6.0 if id in datos().finales.map(func(x): return x.id) else 3.0)
+	Datos.suma(v, "social.rep", 2.0)
+	if id != "secreta":
+		Agenda.agrega_fijo(v, {"id": "club_" + id, "tipo": "club", "ref": id, "nombre": "Reunión de " + club(id).nombre, "dias": [3], "ini": 20, "fin": 22})
+
+static func hora_club(v: Dictionary, d: int, id: String, presente: bool) -> void:
+	var a: Dictionary = Datos.get_dict(v, "clubes.asistencia")
+	var k: Array = a.get(id, [0, 0])
+	k[1] += 1
+	if presente:
+		k[0] += 1
+		Datos.suma(v, "social.red", 0.25)
+		Cuerpo.cambia(v, "estres", -1.0)
+	a[id] = k
+
+## Lo que pasa con los clubes al final de cada día; devuelve decisiones
+static func fin_dia(v: Dictionary, d: int, rng: RandomNumberGenerator) -> Array:
+	var dec := []
+	var sem := Calendario.semana(d)
+	var dw := Calendario.dow(d)
+	# piezas del comp: una cada martes mientras dure
+	var cid := comp_activo(v)
+	if cid != "" and dw == 1 and sem <= 7:
+		for pz in datos().comp_piezas:
+			if pz.club == cid:
+				var ops := []
+				for o in pz.opciones:
+					ops.append([o[0], {"flag.pieza_calidad": Datos.n(v, "hab." + o[1]) / 10.0 + float(o[2]), "flag.pieza_lista": 1}])
+				dec.append(Eventos.decision("pieza_%s_%d" % [cid, sem], club(cid).nombre, pz.texto, ops, 0))
+	if Datos.n(v, "flag.pieza_lista") > 0:
+		Datos.pon(v, "flag.pieza_lista", 0)
+		v.clubes.comp.piezas = int(v.clubes.comp.piezas) + 1
+		v.clubes.comp.calidad = float(v.clubes.comp.calidad) + Datos.n(v, "flag.pieza_calidad")
+	# resultado del comp en la semana 8 (domingo)
+	if cid != "" and sem == 8 and dw == 6:
+		var c: Dictionary = v.clubes.comp
+		var prom := float(c.calidad) / maxf(1.0, int(c.piezas))
+		var ok: bool = float(c.horas) >= float(datos().comp_horas) and prom >= float(club(cid).minimo) / 10.0 - 0.05
+		c.estado = "aceptado" if ok else "rechazado"
+		if ok:
+			hacer_miembro(v, d, cid)
+			Registro.mensaje(v, d, club(cid).nombre, "Terminaste el comp. Bienvenido.")
+		else:
+			Registro.mensaje(v, d, club(cid).nombre, "Gracias por tu trabajo. Esta vez no pasaste el comp (%d de %d horas)." % [c.horas, datos().comp_horas])
+	# invitaciones a punch (semana 3, lunes)
+	if sem == 3 and dw == 0 and v.clubes.punch.is_empty():
+		var puntaje: float = Datos.n(v, "hab.social") * 0.9 + Datos.n(v, "social.rep") * 0.6 + Datos.n(v, "privilegio.puntos") * 0.35 + {"baja": 0.0, "media": 1.0, "alta": 3.0}[Economia.clase(v)] + rng.randf_range(0.0, 3.0)
 		var lista := []
 		for c in datos().finales:
-			if puntaje > 4.0 + 7.0 * float(c.dificultad) * randf_range(0.7, 1.1):
-				Partida.v["punch." + c.id] = 1
+			if puntaje > 4.0 + 7.0 * float(c.dificultad) * rng.randf_range(0.7, 1.1):
+				v.clubes.punch[c.id] = {"ronda": 1, "va": true, "estado": "activo"}
 				lista.append(c.nombre)
-		if lista.is_empty():
-			s._texto(v, "Bajo la puerta de tus compañeros llegan sobres gruesos con invitaciones. Bajo la tuya, nada.", 18, Color("c98f7e"))
-		else:
-			s._texto(v, "Un sobre grueso bajo tu puerta: te invitan al \"punch\" de " + ", ".join(lista) + ". Abre Clubes en tu plan para decidir.", 18, Interfaz.LATON)
-			Telefono.mensaje("Invitación", "Te invitan al punch de " + ", ".join(lista) + ".")
-	# rondas de punch en semanas 4, 6 y 8
-	if sem in [4, 6, 8]:
-		for c in datos().finales:
-			var r := int(Partida.num("punch." + c.id))
-			if r <= 0 or es_miembro(c.id):
+		Registro.mensaje(v, d, "Bajo tu puerta", "Invitación al punch de " + ", ".join(lista) + "." if not lista.is_empty() else "Nada. A tus compañeros les llegaron sobres gruesos.")
+	# cenas de punch (jueves de semanas 4, 6 y 8)
+	if sem in [4, 6, 8] and dw == 3:
+		for id in v.clubes.punch:
+			var pu: Dictionary = v.clubes.punch[id]
+			if pu.estado != "activo":
 				continue
-			if Partida.num("punch_va." + c.id) < 1:
-				Partida.v["punch." + c.id] = -1
-				s._texto(v, "No fuiste a la cena del %s. Ya no te invitarán." % c.nombre, 17, Interfaz.GRIS)
+			if not pu.va:
+				pu.estado = "fuera"
 				continue
-			Partida.v["punch_va." + c.id] = 0
-			var pasa := randf() < clampf(0.45 + Vida.hab("social") * 0.05 + Partida.num("reputacion") * 0.03 - float(c.dificultad) * 0.25, 0.1, 0.9)
-			if not pasa:
-				Partida.v["punch." + c.id] = -1
-				s._texto(v, "Del %s ya no te llamaron después de la cena." % c.nombre, 17, Color("c98f7e"))
-			elif r >= 3:
-				Partida.v["club." + c.id] = 1
-				Partida.suma("red", 6.0)
-				Partida.suma("reputacion", 2.0)
-				s._texto(v, "Te aceptaron en el %s. Tu red de contactos crece de golpe." % c.nombre, 19, Interfaz.LATON)
-				var g: String = Partida.v.get("grupo", "")
-				if g != "":
-					s._texto(v, "Tu grupo del comedor se entera. %s no dice nada, pero esa noche no te guardan lugar." % Interfaz.NOMBRES.get(g, g).split(" ")[0], 17, Interfaz.GRIS)
-					Partida.suma("amistad", -2.0)
+			var q: Dictionary = datos().preguntas[(sem / 2 + id.length()) % datos().preguntas.size()]
+			var ops := []
+			for r in q.respuestas:
+				ops.append([r[0], {"flag.punch_%s_valor" % id: 1 if r[1] == club(id).valor else 0, "flag.punch_%s_listo" % id: 1}])
+			dec.append(Eventos.decision("punch_%s_%d" % [id, sem], "Cena del " + club(id).nombre, q.texto, ops, rng.randi() % ops.size()))
+			Cuerpo.cambia(v, "energia", -20.0)
+	# resolver cenas
+	for id in v.clubes.punch:
+		if Datos.n(v, "flag.punch_%s_listo" % id) > 0:
+			Datos.pon(v, "flag.punch_%s_listo" % id, 0)
+			var pu: Dictionary = v.clubes.punch[id]
+			var p := 0.4 + Datos.n(v, "hab.social") * 0.04 + Datos.n(v, "social.rep") * 0.02 + Datos.n(v, "flag.punch_%s_valor" % id) * 0.22 - float(club(id).dificultad) * 0.22
+			if rng.randf() < clampf(p, 0.08, 0.92):
+				if int(pu.ronda) >= 3:
+					pu.estado = "miembro"
+					hacer_miembro(v, d, id)
+					Registro.mensaje(v, d, club(id).nombre, "Te aceptaron en el %s." % club(id).nombre)
+					var grupo: Array = Social.miembros_grupo(v)
+					for g in grupo:
+						Social.cambia(v, d, g, -3.0)
+				else:
+					pu.ronda = int(pu.ronda) + 1
 			else:
-				Partida.v["punch." + c.id] = r + 1
-				s._texto(v, "Pasaste a la ronda %d del %s." % [r + 1, c.nombre], 17, Interfaz.LATON)
-	# resultado del comp
-	if sem == 8:
-		var a: String = Partida.v.get("comp_activo", "")
-		if a != "" and not es_miembro(a):
-			for c in datos().comp:
-				if c.id == a:
-					var hechas := Partida.num("comp." + a)
-					if hechas >= 6 and Vida.hab(c.habilidad) >= float(c.minimo):
-						Partida.v["club." + a] = 1
-						Partida.suma("red", 3.0)
-						Partida.suma("reputacion", 3.0)
-						s._texto(v, "Terminaste el comp: ya eres de %s." % c.nombre, 19, Interfaz.LATON)
-					else:
-						Partida.v["comp." + a] = -1.0
-						s._texto(v, "No pasaste el comp de %s (%d de 6 sesiones; %s nivel %d o más)." % [c.nombre, hechas, Vida.datos().habilidades[c.habilidad].to_lower(), c.minimo], 17, Color("c98f7e"))
-	# la sociedad secreta: si conoces los tres lugares y tienes amigos, llega una nota
-	if sem >= 5 and not es_miembro("secreta") and Partida.num("secreta_nota") < 1:
-		if Partida.v.has("visto.estatua") and Partida.v.has("visto.widener") and Partida.v.has("visto.memorial_hall") and Partida.num("amistad") >= 6:
-			Partida.v.secreta_nota = 1
-			s._texto(v, "Una nota sin firma en tu almohada: \"Tres veces miraste lo que otros pisan. A medianoche, frente al pie que todos tocan.\"", 18, Interfaz.LATON)
-			Telefono.mensaje("Número desconocido", "No le digas a nadie. Medianoche. El pie.")
+				pu.estado = "fuera"
+				Registro.mensaje(v, d, club(id).nombre, "Gracias por venir. No seguirás en el proceso.")
+	# sociedad secreta: si conoces los tres lugares y tienes amigos
+	var sc: Dictionary = v.clubes.secreta
+	if sc.estado == "" and sem >= 5 and Datos.n(v, "visto.estatua") > 0 and Datos.n(v, "visto.widener") > 0 and Datos.n(v, "visto.memorial_hall") > 0 and _amistad(v) >= 30.0:
+		sc.estado = "nota"
+		Registro.mensaje(v, d, "Número desconocido", "Tres veces miraste lo que otros pisan. Medianoche. El pie que todos tocan.")
+		dec.append(Eventos.decision("secreta", "Una nota en tu almohada", "\"Tres veces miraste lo que otros pisan. A medianoche, frente al pie que todos tocan.\" (La sociedad es inventada para el juego.)", [
+			["Ir a la estatua a medianoche", {"flag.secreta_va": 1, "energia": -10}],
+			["Ignorarla", {}]], 0))
+	if Datos.n(v, "flag.secreta_va") > 0 and sc.estado == "nota":
+		sc.estado = "miembro"
+		sc.mision = 0
+		hacer_miembro(v, d, "secreta")
+	if sc.estado == "miembro" and dw == 2 and int(sc.get("mision", 0)) < datos().misiones.size() and sem % 3 == 0:
+		var m: Dictionary = datos().misiones[int(sc.mision)]
+		dec.append(Eventos.decision("mision_%d" % sc.mision, "La Llave de Bronce", m.texto, [["Cumplir la misión", m.ef], ["Esta vez no", {}]], 0))
+		sc.mision = int(sc.mision) + 1
+	# elecciones de primavera (semana 31): si asististe y te conocen
+	if sem == 31 and dw == 4:
+		for id in miembro_de(v):
+			var a: Array = Datos.get_dict(v, "clubes.asistencia").get(id, [0, 1])
+			if float(a[0]) / maxf(1.0, a[1]) >= 0.7 and Datos.n(v, "hab.social") + Datos.n(v, "social.rep") * 0.3 >= 5.0:
+				v.clubes.puestos[id] = "mesa directiva"
+				Datos.suma(v, "social.red", 3.0)
+				Registro.mensaje(v, d, club(id).nombre, "Te eligieron para la mesa directiva.")
+	return dec
 
-## Las cenas de punch se aceptan desde el plan semanal: cuestan una noche y energía
-static func cenas_pendientes() -> Array:
-	var r := []
-	var sem := int(Partida.num("semana"))
-	if not sem in [4, 6, 8]:
-		return r
-	for c in datos().finales:
-		if Partida.num("punch." + c.id) > 0 and not es_miembro(c.id):
-			r.append(c)
-	return r
-
-## La reunion a medianoche de la sociedad inventada
-static func medianoche(s: Semestre) -> void:
-	var v := s._velo()
-	s._texto(v, "Medianoche, frente a la estatua", 32, Interfaz.CREMA)
-	s._texto(v, "Tres personas con abrigos oscuros. Una de ellas te da una llave de bronce, gastada en la punta como el zapato de la estatua.", 18, Color("e9dcc4"))
-	s._texto(v, "\"No somos los que tienen casa en Mount Auburn Street. Somos los que se fijan. Cada semestre elegimos a alguien que mira con cuidado.\"", 18, Color("e9dcc4"))
-	s._texto(v, "(La Sociedad de la Llave de Bronce es inventada para el juego.)", 15, Interfaz.GRIS)
-	var b := s.ui.boton("Tomar la llave", func(): pass, 22)
-	v.add_child(b)
-	if s.auto:
-		await s.get_tree().create_timer(0.4).timeout
-	else:
-		await b.pressed
-	Partida.v["club.secreta"] = 1
-	Partida.suma("red", 2.0)
-	s._cerrar()
+static func _amistad(v: Dictionary) -> float:
+	var t := 0.0
+	for id in v.social.gente:
+		t = maxf(t, float(v.social.gente[id].rel))
+	return t

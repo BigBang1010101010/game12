@@ -1,19 +1,308 @@
 {
  "_nota": "Clubes reales: solo datos públicos con fuente. Lo que pasa adentro en el juego es genérico; los rituales solo existen en la sociedad inventada.",
  "comp": [
-  {"id": "crimson", "nombre": "The Harvard Crimson", "que": "El periódico diario de los alumnos. Su rivalidad con el Lampoon es histórica.", "habilidad": "lenguaje", "minimo": 3, "fuente": "https://en.wikipedia.org/wiki/The_Harvard_Lampoon"},
-  {"id": "lampoon", "nombre": "The Harvard Lampoon", "que": "Revista de humor fundada en 1876; su castillo lo diseñó Edmund M. Wheelwright. En 1953 el Crimson le robó la estatua del ibis y se la regaló a la Unión Soviética.", "habilidad": "lenguaje", "minimo": 4, "fuente": "https://www.wikiwand.com/en/articles/Harvard_Lampoon"},
-  {"id": "pudding", "nombre": "Hasty Pudding Theatricals", "que": "Fundada en 1795. Hace musicales escritos por alumnos y desde 1951 nombra una Mujer del Año, y desde 1967 un Hombre del Año.", "habilidad": "social", "minimo": 3, "fuente": "https://en.wikipedia.org/wiki/Hasty_Pudding_Theatricals"},
-  {"id": "signet", "nombre": "Signet Society", "que": "Sociedad de artes y letras fundada en 1870; su carta dice que los miembros se eligen por mérito y logros. Está en el 46 de Dunster Street.", "habilidad": "humanidades", "minimo": 4, "fuente": "https://en.wikipedia.org/wiki/Signet_Society"}],
+  {
+   "id": "crimson",
+   "nombre": "The Harvard Crimson",
+   "que": "El periódico diario de los alumnos. Su rivalidad con el Lampoon es histórica.",
+   "habilidad": "lenguaje",
+   "minimo": 3,
+   "fuente": "https://en.wikipedia.org/wiki/The_Harvard_Lampoon"
+  },
+  {
+   "id": "lampoon",
+   "nombre": "The Harvard Lampoon",
+   "que": "Revista de humor fundada en 1876; su castillo lo diseñó Edmund M. Wheelwright. En 1953 el Crimson le robó la estatua del ibis y se la regaló a la Unión Soviética.",
+   "habilidad": "lenguaje",
+   "minimo": 4,
+   "fuente": "https://www.wikiwand.com/en/articles/Harvard_Lampoon"
+  },
+  {
+   "id": "pudding",
+   "nombre": "Hasty Pudding Theatricals",
+   "que": "Fundada en 1795. Hace musicales escritos por alumnos y desde 1951 nombra una Mujer del Año, y desde 1967 un Hombre del Año.",
+   "habilidad": "social",
+   "minimo": 3,
+   "fuente": "https://en.wikipedia.org/wiki/Hasty_Pudding_Theatricals"
+  },
+  {
+   "id": "signet",
+   "nombre": "Signet Society",
+   "que": "Sociedad de artes y letras fundada en 1870; su carta dice que los miembros se eligen por mérito y logros. Está en el 46 de Dunster Street.",
+   "habilidad": "humanidades",
+   "minimo": 4,
+   "fuente": "https://en.wikipedia.org/wiki/Signet_Society"
+  }
+ ],
  "finales": [
-  {"id": "porcellian", "nombre": "Porcellian Club", "que": "El más reservado de todos. Charles W. Eliot, presidente de Harvard, fue miembro.", "dificultad": 1.0, "fuente": "https://www.thecrimson.com/article/1999/3/3/facts-on-final-clubs-p-the-designation/"},
-  {"id": "fly", "nombre": "Fly Club", "que": "Viene del capítulo de Alpha Delta Phi creado en 1836. A. Lawrence Lowell, presidente de Harvard, fue miembro.", "dificultad": 0.85, "fuente": "https://www.thecrimson.com/flyby/article/2010/10/5/series-men-final-clubs/"},
-  {"id": "spee", "nombre": "Spee Club", "que": "John F. y Robert F. Kennedy fueron miembros. En 1965 admitió a Frank M. Snowden, el primer miembro negro de un final club, y en 2015 fue el primero en aceptar mujeres.", "dificultad": 0.75, "fuente": "https://www.thecrimson.com/flyby/article/2010/10/29/club-clubs-final-harvard/"},
-  {"id": "owl", "nombre": "Owl Club", "que": "Fundado en 1896 como sociedad secreta, en el 30 de Holyoke Street. Edward M. Kennedy fue miembro.", "dificultad": 0.7, "fuente": "https://www.thecrimson.com/flyby/article/2010/10/5/series-men-final-clubs/"},
-  {"id": "fox", "nombre": "Fox Club", "que": "Fundado en 1898. The Crimson cuenta entre sus exmiembros a Bill Gates, Steve Ballmer y T.S. Eliot.", "dificultad": 0.7, "fuente": "https://www.thecrimson.com/flyby/article/2010/10/5/series-men-final-clubs/"},
-  {"id": "delphic", "nombre": "Delphic Club", "que": "Fue idea de J.P. Morgan Jr., de la generación de 1889, que no entró al club que quería.", "dificultad": 0.7, "fuente": "https://api.thecrimson.com/tag/final-clubs/page/28"},
-  {"id": "bee", "nombre": "The Bee", "que": "El club femenino más antiguo, fundado en 1991.", "dificultad": 0.6, "fuente": "https://en.wikipedia.org/wiki/Harvard_College_social_clubs"},
-  {"id": "seneca", "nombre": "The Seneca", "que": "Organización de mujeres fundada en 1999, sin fines de lucro, con misión social y de servicio.", "dificultad": 0.55, "fuente": "https://en.wikipedia.org/wiki/Harvard_College_social_clubs"}],
+  {
+   "id": "porcellian",
+   "nombre": "Porcellian Club",
+   "que": "El más reservado de todos. Charles W. Eliot, presidente de Harvard, fue miembro.",
+   "dificultad": 1.0,
+   "fuente": "https://www.thecrimson.com/article/1999/3/3/facts-on-final-clubs-p-the-designation/",
+   "valor": "discrecion"
+  },
+  {
+   "id": "fly",
+   "nombre": "Fly Club",
+   "que": "Viene del capítulo de Alpha Delta Phi creado en 1836. A. Lawrence Lowell, presidente de Harvard, fue miembro.",
+   "dificultad": 0.85,
+   "fuente": "https://www.thecrimson.com/flyby/article/2010/10/5/series-men-final-clubs/",
+   "valor": "tradicion"
+  },
+  {
+   "id": "spee",
+   "nombre": "Spee Club",
+   "que": "John F. y Robert F. Kennedy fueron miembros. En 1965 admitió a Frank M. Snowden, el primer miembro negro de un final club, y en 2015 fue el primero en aceptar mujeres.",
+   "dificultad": 0.75,
+   "fuente": "https://www.thecrimson.com/flyby/article/2010/10/29/club-clubs-final-harvard/",
+   "valor": "apertura"
+  },
+  {
+   "id": "owl",
+   "nombre": "Owl Club",
+   "que": "Fundado en 1896 como sociedad secreta, en el 30 de Holyoke Street. Edward M. Kennedy fue miembro.",
+   "dificultad": 0.7,
+   "fuente": "https://www.thecrimson.com/flyby/article/2010/10/5/series-men-final-clubs/",
+   "valor": "deporte"
+  },
+  {
+   "id": "fox",
+   "nombre": "Fox Club",
+   "que": "Fundado en 1898. The Crimson cuenta entre sus exmiembros a Bill Gates, Steve Ballmer y T.S. Eliot.",
+   "dificultad": 0.7,
+   "fuente": "https://www.thecrimson.com/flyby/article/2010/10/5/series-men-final-clubs/",
+   "valor": "humor"
+  },
+  {
+   "id": "delphic",
+   "nombre": "Delphic Club",
+   "que": "Fue idea de J.P. Morgan Jr., de la generación de 1889, que no entró al club que quería.",
+   "dificultad": 0.7,
+   "fuente": "https://api.thecrimson.com/tag/final-clubs/page/28",
+   "valor": "ambicion"
+  },
+  {
+   "id": "bee",
+   "nombre": "The Bee",
+   "que": "El club femenino más antiguo, fundado en 1991.",
+   "dificultad": 0.6,
+   "fuente": "https://en.wikipedia.org/wiki/Harvard_College_social_clubs",
+   "valor": "amistad"
+  },
+  {
+   "id": "seneca",
+   "nombre": "The Seneca",
+   "que": "Organización de mujeres fundada en 1999, sin fines de lucro, con misión social y de servicio.",
+   "dificultad": 0.55,
+   "fuente": "https://en.wikipedia.org/wiki/Harvard_College_social_clubs",
+   "valor": "servicio"
+  }
+ ],
  "historia": "Los final clubs nacieron en el siglo XIX. En 1984 Harvard cortó lazos con ellos porque no admitían mujeres; de 2016 a 2020 sancionó a sus miembros (sin becas de posgrado, capitanías ni puestos de liderazgo) y retiró las sanciones tras el fallo Bostock de la Suprema Corte.",
- "secreta": {"nombre": "La Sociedad de la Llave de Bronce", "nota": "Inventada para el juego. No existe."}
+ "secreta": {
+  "nombre": "La Sociedad de la Llave de Bronce",
+  "nota": "Inventada para el juego. No existe."
+ },
+ "preguntas": [
+  {
+   "texto": "Un miembro mayor te pregunta qué harías si un amigo te cuenta un secreto que podría meterlo en problemas.",
+   "respuestas": [
+    [
+     "Lo guardo. No es mío para contarlo.",
+     "discrecion"
+    ],
+    [
+     "Le ayudo a arreglarlo antes de que crezca.",
+     "servicio"
+    ],
+    [
+     "Depende de cuánto me deba.",
+     "ambicion"
+    ]
+   ]
+  },
+  {
+   "texto": "Te piden que cuentes algo gracioso que te haya pasado en Harvard.",
+   "respuestas": [
+    [
+     "Cuento lo de la cadena de la bici de Ji-woo, con lujo de detalle.",
+     "humor"
+    ],
+    [
+     "Cuento algo que me pasó remando a las cinco de la mañana.",
+     "deporte"
+    ],
+    [
+     "Prefiero escuchar las de los demás.",
+     "amistad"
+    ]
+   ]
+  },
+  {
+   "texto": "¿Por qué quieres estar aquí?",
+   "respuestas": [
+    [
+     "Porque esta casa tiene más de cien años y quiero ser parte de eso.",
+     "tradicion"
+    ],
+    [
+     "Porque aquí está la gente que va a dirigir cosas.",
+     "ambicion"
+    ],
+    [
+     "No sé si quiero. Vine a ver quiénes son.",
+     "apertura"
+    ]
+   ]
+  },
+  {
+   "texto": "Alguien en la mesa se burla de un compañero que no está. Todos ríen.",
+   "respuestas": [
+    [
+     "Me río también.",
+     "tradicion"
+    ],
+    [
+     "Cambio el tema con un chiste mejor.",
+     "humor"
+    ],
+    [
+     "Digo que no me parece.",
+     "apertura"
+    ]
+   ]
+  },
+  {
+   "texto": "¿Qué harías con un año libre y todo pagado?",
+   "respuestas": [
+    [
+     "Voluntariado en mi ciudad.",
+     "servicio"
+    ],
+    [
+     "Entrenar para competir en serio.",
+     "deporte"
+    ],
+    [
+     "Viajar con mis amigos.",
+     "amistad"
+    ]
+   ]
+  }
+ ],
+ "comp_horas": 30,
+ "comp_piezas": [
+  {
+   "club": "crimson",
+   "texto": "Te asignan cubrir una junta del consejo estudiantil. Es aburrida, pero alguien menciona un recorte de presupuesto.",
+   "opciones": [
+    [
+     "Escribir la nota de la junta tal cual",
+     "lenguaje",
+     0.0
+    ],
+    [
+     "Investigar el recorte aunque te tome toda la noche",
+     "lenguaje",
+     0.25
+    ],
+    [
+     "Entregar algo corto para dormir",
+     "lenguaje",
+     -0.2
+    ]
+   ]
+  },
+  {
+   "club": "lampoon",
+   "texto": "Necesitas tres chistes para la revista antes del viernes.",
+   "opciones": [
+    [
+     "Burlarte del Crimson, como manda la tradición",
+     "lenguaje",
+     0.15
+    ],
+    [
+     "Algo sobre la fila de Annenberg",
+     "social",
+     0.05
+    ],
+    [
+     "Reciclar un chiste de internet",
+     "lenguaje",
+     -0.3
+    ]
+   ]
+  },
+  {
+   "club": "pudding",
+   "texto": "Audición para el musical: tienes que cantar.",
+   "opciones": [
+    [
+     "Cantar con todo y bailar",
+     "social",
+     0.2
+    ],
+    [
+     "Cantar bajito y bien",
+     "social",
+     0.0
+    ],
+    [
+     "Proponer escribir el guion en lugar de cantar",
+     "lenguaje",
+     0.1
+    ]
+   ]
+  },
+  {
+   "club": "signet",
+   "texto": "Te piden presentar un trabajo tuyo: un poema, un ensayo, una idea.",
+   "opciones": [
+    [
+     "Un ensayo sobre tu ciudad",
+     "humanidades",
+     0.2
+    ],
+    [
+     "Algo que escribiste a los quince años",
+     "humanidades",
+     -0.1
+    ],
+    [
+     "Una idea de proyecto que aún no existe",
+     "humanidades",
+     0.1
+    ]
+   ]
+  }
+ ],
+ "misiones": [
+  {
+   "texto": "Primera misión: encuentra la placa más antigua del Yard y anota lo que dice.",
+   "lugar": "massachusetts",
+   "ef": {
+    "red": 1,
+    "flag.mision1": 1
+   }
+  },
+  {
+   "texto": "Segunda misión: a la hora de cierre, en la escalinata de Widener, alguien te dará un libro. No lo abras hasta llegar a tu cuarto.",
+   "lugar": "widener",
+   "ef": {
+    "red": 1,
+    "flag.mision2": 1
+   }
+  },
+  {
+   "texto": "Tercera misión: elige a quién propondrías para el próximo año. Tiene que ser alguien que se fije en las cosas.",
+   "lugar": "estatua",
+   "ef": {
+    "red": 2,
+    "flag.mision3": 1
+   }
+  }
+ ]
 }

@@ -1,0 +1,19 @@
+{
+ "_nota": "Compañeros de primer año (todos adultos). Los intereses y la personalidad deciden la afinidad. 'romance' indica a quién le pueden atraer: m, f o ambos.",
+ "personas": {
+  "camila": {"nombre": "Camila", "genero": "f", "intereses": ["politica", "lectura", "fiesta"], "extroversion": 0.8, "ambicion": 0.7, "romance": "ambos", "grupo": "camila", "cuerpo": "camila"},
+  "lucia": {"nombre": "Lucía", "genero": "f", "intereses": ["derecho", "musica", "lectura"], "extroversion": 0.4, "ambicion": 0.8, "romance": "m", "grupo": "camila", "cuerpo": "lucia"},
+  "zara": {"nombre": "Zara", "genero": "f", "intereses": ["arte", "fiesta", "musica"], "extroversion": 0.9, "ambicion": 0.4, "romance": "ambos", "grupo": "camila", "cuerpo": "jf3"},
+  "theo": {"nombre": "Theo", "genero": "m", "intereses": ["ciencias", "deporte", "videojuegos"], "extroversion": 0.5, "ambicion": 0.8, "romance": "f", "grupo": "theo", "cuerpo": "theo"},
+  "jiwoo": {"nombre": "Ji-woo", "genero": "f", "intereses": ["deporte", "ciencias", "musica"], "extroversion": 0.4, "ambicion": 0.9, "romance": "m", "grupo": "theo", "cuerpo": "jiwoo"},
+  "kai": {"nombre": "Kai", "genero": "m", "intereses": ["videojuegos", "arte", "ciencias"], "extroversion": 0.3, "ambicion": 0.5, "romance": "ambos", "grupo": "theo", "cuerpo": "jm3"},
+  "ravi": {"nombre": "Ravi", "genero": "m", "intereses": ["politica", "lectura", "deporte"], "extroversion": 0.7, "ambicion": 0.9, "romance": "f", "grupo": "ravi", "cuerpo": "ravi"},
+  "amina": {"nombre": "Amina", "genero": "f", "intereses": ["ciencias", "politica", "lectura"], "extroversion": 0.6, "ambicion": 0.9, "romance": "m", "grupo": "ravi", "cuerpo": "amina"},
+  "daniel": {"nombre": "Daniel", "genero": "m", "intereses": ["musica", "fiesta", "politica"], "extroversion": 0.8, "ambicion": 0.5, "romance": "m", "grupo": "ravi", "cuerpo": "jm4"}},
+ "grupos": {"camila": "los que vienen de lejos", "theo": "los que construyen", "ravi": "los que discuten todo"},
+ "intereses": ["ciencias", "politica", "lectura", "fiesta", "musica", "derecho", "arte", "deporte", "videojuegos"],
+ "romance": {
+  "chispa": 35, "invitar": 20, "dtr": 70, "semanas_dtr": 3,
+  "pareja_horas_semana": 4, "cita_costo_hora": 15,
+  "corazon_roto_dias": 14}
+}

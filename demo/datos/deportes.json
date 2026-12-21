@@ -1,0 +1,18 @@
+{
+ "_nota": "Tres deportes de la versión alfa. La prueba de remo de verdad es en ergómetro; aquí también. Horarios, marcas y cortes son del juego.",
+ "natacion": {"nombre": "Natación", "lugar": "la alberca", "prueba": "50 m libre", "distancia": 50, "v0": 1.1, "vn": 0.13, "menor_es_mejor": true,
+  "cortes": {"varsity": 25.5, "club": 34.0},
+  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4], "ini": 15, "fin": 17, "extra": {"dias": [5], "ini": 8, "fin": 10}}, "club": {"dias": [1, 3], "ini": 19, "fin": 21}, "intramural": {"dias": [6], "ini": 11, "fin": 12}},
+  "competencias": [[6, "Encuentro contra Brown"], [9, "Encuentro contra Princeton"], [12, "Invitacional de Harvard"], [22, "Encuentro contra Yale"], [25, "Campeonato de la Ivy League"]]},
+ "remo": {"nombre": "Remo", "lugar": "el río Charles", "prueba": "2,000 m en ergómetro", "distancia": 2000, "v0": 3.6, "vn": 0.22, "menor_es_mejor": true,
+  "cortes": {"varsity": 385.0, "club": 450.0},
+  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4, 5], "ini": 6, "fin": 8}, "club": {"dias": [1, 3, 5], "ini": 6, "fin": 8}, "intramural": {"dias": [6], "ini": 9, "fin": 10}},
+  "competencias": [[7, "Head of the Charles"], [10, "Regata de otoño"], [23, "Regata contra Yale y Princeton"], [28, "Copa de primavera"], [31, "Campeonato del Este"]]},
+ "atletismo": {"nombre": "Atletismo", "lugar": "la pista", "prueba": "400 m planos", "distancia": 400, "v0": 5.2, "vn": 0.35, "menor_es_mejor": true,
+  "cortes": {"varsity": 52.0, "club": 62.0},
+  "horarios": {"varsity": {"dias": [0, 1, 2, 3, 4], "ini": 16, "fin": 18}, "club": {"dias": [0, 2], "ini": 18, "fin": 20}, "intramural": {"dias": [5], "ini": 10, "fin": 11}},
+  "competencias": [[8, "Carrera de campo traviesa"], [21, "Encuentro bajo techo"], [24, "Heptagonal de la Ivy League"], [29, "Relevos de primavera"], [32, "Encuentro contra Yale"]]},
+ "pruebas_hasta_semana": 4,
+ "faltas_baja": 4,
+ "costo_hora": 14
+}
