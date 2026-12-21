@@ -77,6 +77,7 @@ func _ready() -> void:
 	add_child(bici)
 	bici.visible = false
 	Recorrido.crear(self)
+	Tactil.crear(self)
 	c.queue_free()
 	listo = true
 	if OS.has_environment("AUTO"):

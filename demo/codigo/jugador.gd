@@ -103,7 +103,8 @@ func bajar_bici() -> void:
 	_vel = 0.0
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if not mirar_libre:
+	if not mirar_libre or Tactil.activo:
+		# en pantalla tactil mira la palanca/arrastre de Tactil; el raton emulado no
 		return
 	if ev is InputEventMouseButton and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		_arrastrando = ev.pressed
