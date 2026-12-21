@@ -124,6 +124,8 @@ func _nuevo_mundo(env: Environment) -> void:
 	vista.add_child(mundo)
 	var we := WorldEnvironment.new()
 	we.environment = env
+	Graficos.ajustar_entorno(env, "cine")
+	Graficos.ajustar_vista(vista)
 	mundo.add_child(we)
 	cam = Camera3D.new()
 	cam.near = 0.02

@@ -150,8 +150,11 @@ GiftShopScreen="*res://scripts/ui/gift_shop_screen.gd"
 ; motor intenta repartir el descarte entre hilos. Con esto nunca lo intenta.
 limits/spatial_indexer/threaded_cull_minimum_instances=100000000
 
-renderer/rendering_method="gl_compatibility"
+; Navegador y celular: compatibilidad (WebGL 2). PC: Forward+, con los efectos de graficos.gd.
+; Si la PC no tiene Vulkan, se abre con --rendering-method gl_compatibility (Godot 4.4 ya lo hace solo).
+renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
 textures/default_filters/anisotropic_filtering_level=2
 lights_and_shadows/directional_shadow/size=2048
 anti_aliasing/quality/msaa_3d=1

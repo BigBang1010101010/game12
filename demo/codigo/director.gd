@@ -29,6 +29,7 @@ func _ready() -> void:
 	w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	w.content_scale_size = Vector2i(1280, 720)
+	Graficos.ajustar_vista(get_viewport())
 	Mundo.apagar_sistemas_viejos(get_tree())
 	if Partida.v.is_empty():
 		Partida.nueva()

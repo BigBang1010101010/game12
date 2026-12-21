@@ -1,6 +1,22 @@
 extends Node3D
 class_name Persona
 ## Un personaje: malla, materiales, animaciones horneadas, parpadeo, gestos y mirada.
+## Lo que debe traer un modelo para entrar al juego esta en demo/PERSONAJES.md (el contrato);
+## validar() lo revisa al cargar y avisa en la consola lo que falte.
+
+const HUESOS := ["head", "neck_01", "hand_l", "hand_r"]
+const ANIMACIONES := ["Quieto"]
+static var _avisados := {}
+const ANIMACIONES_OPCIONALES := ["Trotar", "Saludar", "Sentado", "SentadoHablar", "Tomar", "Pedalear", "Timido", "Agacharse"]
+const MATERIALES := ["piel", "ropa", "pelo", "zapato", "ojo", "ceja"]
+## Gestos del juego y como se llaman en modelos con formas tipo ARKit (MetaHuman, Ready Player Me, etc.)
+const FORMAS := {
+	"parpadeo": ["parpadeo", "eyeBlinkLeft", "eyeBlinkRight", "eyeBlink_L", "eyeBlink_R"],
+	"boca": ["boca", "jawOpen"],
+	"sonrisa": ["sonrisa", "mouthSmileLeft", "mouthSmileRight", "mouthSmile_L", "mouthSmile_R"],
+	"triste": ["triste", "mouthFrownLeft", "mouthFrownRight", "browInnerUp"],
+	"duda": ["duda", "browDownLeft", "mouthPressLeft"],
+	"sorpresa": ["sorpresa", "eyeWideLeft", "eyeWideRight", "browInnerUp"]}
 
 const DIR := "res://demo/personajes/"
 static var _ficha := {}
@@ -52,14 +68,29 @@ func _armar(cambios: Dictionary) -> void:
 	_hueso_cabeza = esqueleto.find_bone("head")
 	for a in anim.get_animation_list():
 		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["Tomar"] else Animation.LOOP_LINEAR
+	# un modelo con "materiales_propios" en su ficha trae sus materiales (personajes realistas);
+	# si no, los materiales se arman aqui segun el nombre de cada uno
 	for x in mallas:
 		for s in x.mesh.get_surface_count():
-			var n: String = x.mesh.surface_get_material(s).resource_name
-			x.set_surface_override_material(s, _material(n.get_slice(".", 0), d))
+			var mt: Material = x.mesh.surface_get_material(s)
+			var n: String = mt.resource_name.get_slice(".", 0) if mt else ""
+			if not d.get("materiales_propios", false) and n in MATERIALES:
+				x.set_surface_override_material(s, _material(n, d))
 		if x.get_blend_shape_count() > 0:
 			malla = x
-	for b in malla.get_blend_shape_count():
-		_g[String(malla.mesh.get_blend_shape_name(b))] = [b, 0.0]
+	# cada gesto mueve todas las formas que le corresponden, en cualquier malla
+	for x in mallas:
+		for b in x.get_blend_shape_count():
+			var nombre := String(x.mesh.get_blend_shape_name(b))
+			for g in FORMAS:
+				if nombre in FORMAS[g]:
+					if not _g.has(g):
+						_g[g] = [[], 0.0]
+					_g[g][0].append([x, b])
+	if OS.is_debug_build() and not _avisados.has(id):
+		_avisados[id] = 1
+		for aviso in validar(d.get("fondo", false)):
+			push_warning("Personaje %s: %s" % [id, aviso])
 	_parpadeo = randf_range(0.5, 4.0)
 	tocar("Quieto", 0.0)
 	anim.seek(randf() * 3.0)
@@ -117,6 +148,12 @@ func _material(n: String, d: Dictionary) -> Material:
 		return m)
 
 func tocar(n: String, mezcla := 0.25, vel := 1.0) -> void:
+	if not anim.has_animation(n):
+		# un modelo nuevo al que le falta esta animacion no rompe la escena: se queda quieto y avisa
+		if OS.is_debug_build() and not _avisados.has(id + n):
+			_avisados[id + n] = 1
+			push_warning("Personaje %s: no tiene la animación '%s'" % [id, n])
+		n = "Quieto"
 	if actual == n:
 		anim.speed_scale = vel
 		return
@@ -136,7 +173,22 @@ func mano(o: Node3D, p := Vector3.ZERO, r := Vector3.ZERO, lado := "r") -> void:
 func _forma(n: String, v: float) -> void:
 	if _g.has(n) and absf(_g[n][1] - v) > 0.004:
 		_g[n][1] = v
-		malla.set_blend_shape_value(_g[n][0], v)
+		for par in _g[n][0]:
+			par[0].set_blend_shape_value(par[1], v)
+
+## Lo que le falta a este modelo para cumplir el contrato de demo/PERSONAJES.md
+func validar(fondo := false) -> PackedStringArray:
+	var f := PackedStringArray()
+	for h in HUESOS:
+		if esqueleto == null or esqueleto.find_bone(h) < 0:
+			f.append("falta el hueso '%s'" % h)
+	for a in ANIMACIONES:
+		if anim == null or not anim.has_animation(a):
+			f.append("falta la animación '%s'" % a)
+	for g in ([] if fondo else ["parpadeo", "boca"]):
+		if not _g.has(g):
+			f.append("sin forma para '%s' (no parpadea o no mueve la boca)" % g)
+	return f
 
 func _process(delta: float) -> void:
 	_parpadeo -= delta

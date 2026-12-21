@@ -8,8 +8,9 @@ Demo de unos 30 minutos. Empieza antes de nacer (apertura) y sigue con el primer
 - `<o|a>` elige según el género del personaje; `<plato>`, `<lugar>`, `<apodo>` salen del país.
 
 ## Cómo está armado
+- Para cambiar sin romper: las escenas del día están cada una en `demo/codigo/escenas/<escena>.gd` y las fases de la apertura en `demo/codigo/apertura/<fase>.gd`. Los lugares del campus que usan las escenas están en `demo/datos/lugares.json` y todo lo de la apertura (textos, juguetes, posiciones, universidades) en `demo/datos/apertura.json`. Lo que debe traer un personaje para entrar al juego está en `demo/PERSONAJES.md`. Lo que cambia entre navegador y PC está en `graficos.gd`.
 - `apertura.gd`: texto en negro, el vientre, elegir a los padres (`demo/datos/padres.json`), la sala a los tres años (el juguete define la carrera) y la pantalla de la Ivy League. Cada parte vive en su propio SubViewport con `sueno.gdshader` encima. `APERTURA=vientre|texto|padres|infancia|uni` salta a una parte para revisarla.
-- `director.gd` lleva las escenas en orden (`ORDEN`). Cada una se prepara sola, así que la partida se puede continuar desde cualquiera.
+- `director.gd` lleva las escenas en orden (`ORDEN`) y tiene las herramientas que comparten (poner personajes, hablar, puertas, cámara). Cada una se prepara sola, así que la partida se puede continuar desde cualquiera.
 - `partida.gd` guarda todo en un diccionario: lo que recuerda cada personaje es `sabe.<personaje>.<dato>`.
 - `mundo.gd` campus, luz y hora. `interiores.gd` y `obra.gd` cuartos. `jugador.gd`, `gente.gd`, `persona.gd`.
 - `reto_puente.gd`, `reto_turno.gd`, `reto_testimonio.gd`: las tres actividades.
@@ -19,6 +20,7 @@ Demo de unos 30 minutos. Empieza antes de nacer (apertura) y sigue con el primer
 - `tools/campus.py` geometría, colisión, rutas y tipo de piso. `tools/texturas.py` texturas. `tools/personajes.py` y `tools/ropa.py` personajes. `tools/sonidos.py` sonidos y música.
 
 ## Pruebas
+En una máquina sin Vulkan hay que abrir el juego con `--rendering-method gl_compatibility`.
 `AUTO=historia,pais,nombre,semilla,politica godot demo/inicio.tscn` juega la demo completa con teclas y ratón de verdad (`politica`: primera, ultima, azar, bueno). Con `FOTOS=carpeta` guarda capturas.
 
 ## Lo que no hay que quitar

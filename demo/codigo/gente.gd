@@ -18,7 +18,7 @@ var _t := 0.0
 static func uno(i: String, rng: RandomNumberGenerator) -> Persona:
 	var b: Array = BASE[i]
 	Persona.ficha("theo")
-	Persona._ficha[i] = {"piel": b[0], "ojo": b[1], "ropa": b[2], "pelo": b[3], "zapato": b[4], "tinte": "808080", "pantalon": "8fa0b8", "color_pelo": PELO[i]}
+	Persona._ficha[i] = {"piel": b[0], "ojo": b[1], "ropa": b[2], "pelo": b[3], "zapato": b[4], "tinte": "808080", "pantalon": "8fa0b8", "color_pelo": PELO[i], "fondo": true}
 	return Persona.nueva(i, {"tinte": ROPA[rng.randi() % ROPA.size()], "pantalon": PANT[rng.randi() % PANT.size()]})
 
 func poblar(n: int, grupos: Array, semilla := 7) -> void:

@@ -283,6 +283,8 @@ func _luz() -> void:
 	e.fog_density = 0.0016
 	e.fog_sky_affect = 0.0
 	amb.environment = e
+	Graficos.ajustar_entorno(e, "exterior")
+	Graficos.ajustar_sol(sol)
 	add_child(amb)
 	for i in 5:
 		var o := OmniLight3D.new()
@@ -359,6 +361,9 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 		e.ambient_light_energy = energia
 		sol.light_energy *= sol_k
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_BG
+	if Graficos.es_pc():
+		e.sdfgi_enabled = not si
+		e.volumetric_fog_enabled = not si
 	sol.directional_shadow_max_distance = 45.0 if si else 95.0
 	if not si:
 		poner_hora(hora)
