@@ -48,8 +48,114 @@ func jugar(dir: Director) -> void:
 	_medidas()
 	await instruye("El puente", ["Haz clic en un punto y luego en otro para poner una barra. Los triángulos no se doblan.", "Prueba el puente: cruza una persona, luego una bici y al final el carrito. El color dice qué barra sufre.", "Tienes %d dólares. No hay una respuesta correcta." % PRESUPUESTO])
 	await termino
+	await _maqueta()
 	Partida.v["puente.guardado"] = barras.filter(func(b): return not b.fija).map(func(b): return [b.a, b.b, b.m])
 	cerrar()
+
+## La prueba de verdad: el puente que dibujaste, hecho maqueta sobre dos mesas
+## del taller, y el carrito de comida (a escala) cruzandolo frente a todos.
+func _maqueta() -> void:
+	if d.j == null or barras.size() <= 4:
+		return
+	var vista := get_viewport().get_camera_3d()
+	modulate.a = 0.0
+	d.j.visible = false
+	var s := 0.13
+	var raiz := Node3D.new()
+	d.add_child(raiz)
+	var fw := -d.j.cam.global_basis.z
+	fw.y = 0
+	fw = fw.normalized()
+	var ojo := d.j.global_position + Vector3(0, 1.0, 0)
+	var q := PhysicsRayQueryParameters3D.create(ojo, ojo + fw * 2.2, 1)
+	var h := d.get_world_3d().direct_space_state.intersect_ray(q)
+	var lejos := 1.7 if h.is_empty() else clampf(ojo.distance_to(h.position) * 0.6, 0.9, 1.7)
+	raiz.global_position = d.j.global_position + fw * lejos + Vector3(0, 0.82, 0)
+	raiz.look_at(raiz.global_position + fw.cross(Vector3.UP), Vector3.UP)
+	var caja := func(tam: Vector3, pos: Vector3, col: Color, padre: Node3D = raiz) -> MeshInstance3D:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = tam
+		var m := StandardMaterial3D.new()
+		m.albedo_color = col
+		m.roughness = 0.6
+		bm.material = m
+		mi.mesh = bm
+		mi.position = pos
+		padre.add_child(mi)
+		return mi
+	var ancho := 0.13
+	# mesas, agua y orillas
+	caja.call(Vector3(0.5, 0.06, 0.5), Vector3(-0.22, -0.04, 0), Color("6b4a2e"))
+	caja.call(Vector3(0.5, 0.06, 0.5), Vector3(CLARO * s + 0.22, -0.04, 0), Color("6b4a2e"))
+	caja.call(Vector3(CLARO * s, 0.01, 0.42), Vector3(CLARO * s * 0.5, -0.16, 0), Color("4f7c96"))
+	var piezas := []
+	for b in barras:
+		var a: Vector2 = nodos[b.a] * s
+		var c: Vector2 = nodos[b.b] * s
+		var m: Dictionary = MAT[b.m]
+		var g: float = {"madera": 0.016, "acero": 0.01, "cable": 0.004, "piso": 0.02}[b.m]
+		var col: Color = m.col.lerp(Color("d23b2a"), clampf((float(b.get("r", 0.0)) - 0.55) / 0.45, 0.0, 1.0))
+		for z in ([0.0] if b.m == "piso" else [-ancho * 0.5, ancho * 0.5]):
+			var mi: MeshInstance3D = caja.call(Vector3(a.distance_to(c), g, g if b.m != "piso" else ancho + 0.02), Vector3((a.x + c.x) * 0.5, (a.y + c.y) * 0.5, z), col)
+			mi.rotation.z = (c - a).angle()
+			piezas.append([mi, b])
+	# carrito de comida a escala, con su toldo
+	var carro := Node3D.new()
+	raiz.add_child(carro)
+	caja.call(Vector3(0.08, 0.05, 0.06), Vector3(0, 0.04, 0), Color("e8d6a8"), carro)
+	caja.call(Vector3(0.095, 0.01, 0.075), Vector3(0, 0.08, 0), Color("b03a2e"), carro)
+	carro.position = Vector3(-0.25, 0.01, 0)
+	var rotulo := Label3D.new()
+	rotulo.text = "Prueba en el taller: el carrito de comida, a escala"
+	rotulo.font_size = 40
+	rotulo.pixel_size = 0.0009
+	rotulo.modulate = Color("f1e6d0")
+	rotulo.outline_size = 10
+	rotulo.position = Vector3(CLARO * s * 0.5, 0.38, 0)
+	raiz.add_child(rotulo)
+	# camara: tres cuartos, bajando poco a poco hacia el puente
+	var centro := raiz.to_global(Vector3(CLARO * s * 0.5, 0.06, 0))
+	var lado := raiz.global_basis.z
+	d.cine.fov = 40
+	d.cine.current = true
+	var ok: bool = resultado.get("ok", false)
+	var debiles := piezas.filter(func(p): return float(p[1].get("r", 0.0)) > 1.0 and not p[1].fija)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_method(func(k: float):
+		var p := centro + (lado * 1.15).rotated(Vector3.UP, lerpf(-0.6, 0.3, k)) + Vector3(0, lerpf(0.6, 0.26, k), 0)
+		d.cine.look_at_from_position(p, centro), 0.0, 1.0, 6.0)
+	var mitad := 0.5 if not ok else 1.0
+	var t2 := create_tween()
+	t2.tween_interval(1.0)
+	t2.tween_property(carro, "position:x", CLARO * s * mitad + (0.12 if ok else 0.0), 3.2 * mitad)
+	await t2.finished
+	_robot_foto("maqueta_cruza")
+	ui.suena("bien" if ok else "rompe", -8)
+	if ok:
+		rotulo.text = "Cruzó. %d dólares de %d." % [costo(), PRESUPUESTO]
+	else:
+		rotulo.text = "Se vino abajo."
+		for p in (debiles if not debiles.is_empty() else piezas.slice(0, 3)):
+			var c: Node3D = p[0]
+			var t3 := create_tween().set_parallel(true)
+			t3.tween_property(c, "position:y", -0.15, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			t3.tween_property(c, "rotation:x", randf_range(-1.2, 1.2), 0.7)
+		var t4 := create_tween()
+		t4.tween_property(carro, "position:y", -0.15, 0.6).set_ease(Tween.EASE_IN)
+	await _pausa(1.2)
+	_robot_foto("maqueta_fin")
+	await _pausa(1.4)
+	raiz.queue_free()
+	d.j.visible = true
+	if vista:
+		vista.current = true
+	modulate.a = 1.0
+
+func _robot_foto(n: String) -> void:
+	for c in d.get_children():
+		if c.has_method("tecla") and c.has_method("foto"):
+			c.foto(n)
 
 func _limpiar() -> void:
 	barras = []
