@@ -1,19 +1,24 @@
 extends Node
 class_name Semestre
-## Fase B: el semestre. Después del primer día vives semanas: planeas tu rutina,
-## la vives y ves qué pasó con tu energía, tu salud y tus cursos.
-## En el campus: Widener para estudiar y Annenberg para comer.
+## El primer año jugable (interfaz). Toda la lógica vive en demo/codigo/logica/ y trabaja
+## sobre Partida.v.anio; aquí solo se muestra y se decide.
+##   P  agenda de la semana        Espacio/botón  vivir el día
+##   T  teléfono                   M  mapa del campus
+## Pantallas: Agenda, Cursos, Gente, Dinero, Clubes, Deportes, Teléfono.
 
-const DIAS := ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"]
+const DIAS := ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+const BLOQUES := [["manana", "Mañana 9-13"], ["tarde", "Tarde 14-18"], ["noche", "Noche 19-23"]]
 var d: Director
 var ui: Interfaz
+var v: Dictionary
+var rng := RandomNumberGenerator.new()
 var hud: PanelContainer
+var _info: Label
 var _barras := {}
-var _sem: Label
-var _usos := {}
 var _panel: Control
-var plan := {"tarde": "estudiar_ciencias", "noche": "social", "sueno": 7, "cafe": 1, "bebida": 0}
 var auto := false
+var _ocupado := false
+var _usos := {}
 
 static func empezar(dir: Director) -> void:
 	var s := Semestre.new()
@@ -25,52 +30,197 @@ static func empezar(dir: Director) -> void:
 
 func _arrancar() -> void:
 	auto = OS.has_environment("AUTO")
+	rng.randomize()
 	if auto:
-		# el semestre lo maneja su propio piloto; el robot del dia no sabe de planes
+		rng.seed = 7
 		for x in d.get_children():
 			if x.has_method("tecla") and x.has_method("foto"):
 				x.queue_free()
 	Partida.v.escena = "semestre"
-	if not Partida.v.has("privilegio"):
-		Partida.v.privilegio = 10
-		Partida.v.privilegio_modo = "realista"
-		Partida.v.economia = "media"
-	if not Vida.iniciado():
-		await _reparto()
+	if not Partida.v.has("anio") or int(Partida.v.anio.get("version", 0)) < 2:
+		await _inicio_del_anio()
+	v = Partida.v.anio
 	Partida.guardar()
 	ui.hud(true)
 	_hud()
 	await d.afuera(d.m.punto("patio", 0.1), 0.4, 8.4)
 	await ui.fundido(0.0, 1.0)
 	d.libre(true)
-	_usos.estudiar = d.uso(d.m.punto("escalinata_abajo", 0.0), 6.0, "Estudiar en Widener un rato")
-	_usos.comer = d.uso(d.m.punto("puerta_comedor", 0.0), 6.0, "Comer en Annenberg")
-	_usos.deportes = d.uso(d.m.punto("patio", 0.0) + Vector3(5, 0, 5), 4.0, "Ir al complejo deportivo de Allston")
+	_usos.estudiar = d.uso(d.m.punto("escalinata_abajo", 0.0), 6.0, "Widener: ver tus cursos")
+	_usos.comer = d.uso(d.m.punto("puerta_comedor", 0.0), 6.0, "Annenberg: comer")
+	_usos.deportes = d.uso(d.m.punto("patio", 0.0) + Vector3(5, 0, 5), 4.0, "Complejo deportivo")
 	d._usado.connect(_al_usar)
-	_objetivo()
+	ui.objetivo("Espacio: vivir el día   ·   P: agenda   ·   T: teléfono", null, "")
 	if auto:
-		_auto.call_deferred()
+		_piloto.call_deferred()
 
-func _objetivo() -> void:
-	ui.objetivo("P  planear la semana %d de %d" % [int(Partida.num("semana")), int(Vida.datos().semanas)], null, DIAS[0])
+# ================================================================ arranque del año
 
-# ------------------------------------------------------------------ HUD de energia y salud
+func _inicio_del_anio() -> void:
+	var opts := {"historia": Partida.v.get("historia", "cohetes"), "economia": Partida.v.get("economia", "media"), "privilegio": int(Partida.v.get("privilegio", 10)), "privilegio_modo": Partida.v.get("privilegio_modo", "realista"), "grupo": Partida.v.get("grupo", "camila"), "genero": "f" if Partida.v.get("genero", "m") == "f" else "m", "pais": str(Partida.v.get("pais", "mexico")).to_lower()}
+	opts.reparto = await _reparto(int(opts.privilegio), str(opts.privilegio_modo))
+	var pref := await _preferencias()
+	opts.atraccion = pref[0]
+	opts.intereses = pref[1]
+	var a := {}
+	Anio.nuevo(a, opts)
+	opts.cursos = await elegir_cursos(a, "otono")
+	Academico.inscribir(a, "otono", opts.cursos)
+	Economia.mover(a, 0, -float(Economia.cfg().gastos.libros_por_curso) * 4, "libros")
+	Partida.v.anio = a
+
+func _reparto(puntos: int, modo: String) -> Dictionary:
+	var r := {} if modo != "realista" else _al_azar(puntos)
+	var vb := _velo()
+	_texto(vb, "Con qué llegas", 36)
+	var quedan := _texto(vb, "", 20, Interfaz.LATON)
+	_texto(vb, "En modo realista la suerte reparte tus %d puntos." % puntos if modo == "realista" else "Cada punto es un nivel con el que ya llegas. Los que no uses se guardan para inscribirte a un deporte.", 17, Interfaz.GRIS)
+	var filas := {}
+	var cuenta := func() -> int:
+		var s := 0
+		for k in r:
+			s += int(r[k])
+		return s
+	var pinta := func():
+		quedan.text = "Puntos de privilegio: %d de %d por repartir" % [puntos - cuenta.call(), puntos]
+		for k in filas:
+			filas[k].text = "●".repeat(int(r.get(k, 0))) + "○".repeat(6 - int(r.get(k, 0)))
+	for h in [["ciencias", "Ciencias"], ["humanidades", "Humanidades"], ["lenguaje", "Escritura"], ["social", "Facilidad social"], ["resistencia", "Resistencia"], ["natacion", "Natación"], ["remo", "Remo"], ["atletismo", "Atletismo"]]:
+		var f := HBoxContainer.new()
+		var n := ui.etiqueta(h[1], 20)
+		n.custom_minimum_size.x = 240
+		f.add_child(n)
+		var menos := ui.boton("−", func():
+			if int(r.get(h[0], 0)) > 0:
+				r[h[0]] = int(r[h[0]]) - 1
+				pinta.call(), 20)
+		var mas := ui.boton("+", func():
+			if cuenta.call() < puntos and int(r.get(h[0], 0)) < 6:
+				r[h[0]] = int(r.get(h[0], 0)) + 1
+				pinta.call(), 20)
+		menos.disabled = modo == "realista"
+		mas.disabled = modo == "realista"
+		f.add_child(menos)
+		var pips := ui.etiqueta("", 22, Interfaz.LATON)
+		pips.custom_minimum_size.x = 150
+		f.add_child(pips)
+		filas[h[0]] = pips
+		f.add_child(mas)
+		vb.add_child(f)
+	pinta.call()
+	var b := ui.boton("Así empiezo", func(): pass, 24)
+	vb.add_child(b)
+	await _espera_boton(b, "reparto")
+	_cerrar()
+	return r
+
+func _al_azar(puntos: int) -> Dictionary:
+	var r := {}
+	var hs := ["ciencias", "humanidades", "lenguaje", "social", "resistencia", "natacion", "remo", "atletismo"]
+	while puntos > 0:
+		var h: String = hs[rng.randi() % hs.size()]
+		if int(r.get(h, 0)) < 6:
+			r[h] = int(r.get(h, 0)) + 1
+			puntos -= 1
+	return r
+
+func _preferencias() -> Array:
+	var vb := _velo()
+	_texto(vb, "Quién eres aquí", 36)
+	_texto(vb, "Lo que te interesa decide con quién congenias. A quién te atrae decide con quién puede haber romance (nada explícito).", 17, Interfaz.GRIS)
+	var elegidos := []
+	var g := HFlowContainer.new()
+	var nombres := {"ciencias": "Ciencias", "politica": "Política", "lectura": "Lectura", "fiesta": "Fiesta", "musica": "Música", "derecho": "Derecho", "arte": "Arte", "deporte": "Deporte", "videojuegos": "Videojuegos"}
+	for i in nombres:
+		var cb := CheckBox.new()
+		cb.text = nombres[i]
+		cb.add_theme_font_size_override("font_size", 19)
+		cb.toggled.connect(func(on): if on: elegidos.append(i) else: elegidos.erase(i))
+		g.add_child(cb)
+	_texto(vb, "Tus intereses (elige hasta tres)", 20, Interfaz.LATON)
+	vb.add_child(g)
+	_texto(vb, "¿Quién te atrae?", 20, Interfaz.LATON)
+	var atr := ["ninguno"]
+	var h := HBoxContainer.new()
+	var opciones := [["m", "Hombres"], ["f", "Mujeres"], ["ambos", "Ambos"], ["ninguno", "Prefiero sin romance"]]
+	var bs := []
+	for o in opciones:
+		var b := ui.boton(o[1], func():
+			atr[0] = o[0]
+			for x in bs:
+				x.modulate = Color(1, 1, 1, 0.55)
+			bs[opciones.find(o)].modulate = Color.WHITE, 19)
+		bs.append(b)
+		h.add_child(b)
+	vb.add_child(h)
+	var listo := ui.boton("Seguir", func(): pass, 24)
+	vb.add_child(listo)
+	if auto:
+		elegidos = ["ciencias", "musica", "deporte"]
+		atr[0] = "ambos"
+	await _espera_boton(listo, "preferencias")
+	_cerrar()
+	if elegidos.is_empty():
+		elegidos = ["lectura"]
+	return [atr[0], elegidos.slice(0, 3)]
+
+## Elegir 4 cursos sin choques (y Expos en algún semestre)
+func elegir_cursos(a: Dictionary, sem: String) -> Array:
+	var sugeridos := Anio.elegir_cursos(a, sem)
+	var sel := sugeridos.duplicate()
+	var vb := _velo()
+	_texto(vb, "Cursos de %s" % ("otoño" if sem == "otono" else "primavera"), 36)
+	_texto(vb, "Elige cuatro. Ya vienen marcados los que sugiere tu concentración (%s). Los que chocan de horario no se pueden tomar juntos." % Academico.cat().concentraciones[a.get("historia", "cohetes")].nombre, 17, Interfaz.GRIS)
+	var aviso := _texto(vb, "", 18, Color("c98f7e"))
+	var checks := {}
+	for id in Academico.ofertas(sem):
+		if Academico.ya_tomo(a, id):
+			continue
+		var c: Dictionary = Academico.cat().cursos[id]
+		var cb := CheckBox.new()
+		var dias := ", ".join((c.dias as Array).map(func(x): return DIAS[int(x)]))
+		cb.text = "%s   ·   %s %d-%d h   ·   %s" % [c.nombre, dias, c.ini, c.fin, ["", "ligero", "medio", "pesado"][int(c.dif)]]
+		cb.add_theme_font_size_override("font_size", 17)
+		cb.button_pressed = id in sel
+		cb.toggled.connect(func(on):
+			if on and not id in sel:
+				sel.append(id)
+			elif not on:
+				sel.erase(id)
+			var e := Academico.valida(a, sem, sel)
+			aviso.text = " ".join(e))
+		checks[id] = cb
+		vb.add_child(cb)
+	var listo := ui.boton("Inscribirme", func(): pass, 24)
+	vb.add_child(listo)
+	while true:
+		await _espera_boton(listo, "cursos_" + sem)
+		var e := Academico.valida(a, sem, sel)
+		if e.is_empty():
+			break
+		aviso.text = " ".join(e)
+		if auto:
+			sel = sugeridos
+			break
+	_cerrar()
+	return sel
+
+# ================================================================ HUD
 
 func _hud() -> void:
 	hud = PanelContainer.new()
 	hud.add_theme_stylebox_override("panel", Interfaz.caja(Color("16100ecc"), 10, Color("6b5138"), 1, 12))
-	var v := VBoxContainer.new()
-	hud.add_child(v)
-	_sem = ui.etiqueta("", 16, Interfaz.LATON)
-	v.add_child(_sem)
-	for k in [["energia", "Energía", Color("e0b24a")], ["salud", "Salud", Color("7fb069")]]:
+	var vb := VBoxContainer.new()
+	hud.add_child(vb)
+	_info = ui.etiqueta("", 15, Interfaz.LATON)
+	vb.add_child(_info)
+	for k in [["energia", "Energía", Color("e0b24a")], ["salud", "Salud", Color("7fb069")], ["estres", "Estrés", Color("c4573f")]]:
 		var h := HBoxContainer.new()
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var l := ui.etiqueta(k[1], 15, Interfaz.CREMA)
-		l.custom_minimum_size.x = 64
+		var l := ui.etiqueta(k[1], 14)
+		l.custom_minimum_size.x = 62
 		h.add_child(l)
 		var b := ProgressBar.new()
-		b.custom_minimum_size = Vector2(150, 12)
+		b.custom_minimum_size = Vector2(150, 11)
 		b.show_percentage = false
 		var f := StyleBoxFlat.new()
 		f.bg_color = k[2]
@@ -80,55 +230,67 @@ func _hud() -> void:
 		bg.set_corner_radius_all(4)
 		b.add_theme_stylebox_override("fill", f)
 		b.add_theme_stylebox_override("background", bg)
-		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(b)
 		_barras[k[0]] = b
-		v.add_child(h)
-	var tel := ui.boton("Teléfono  (T)", func(): if _panel == null and not ui.ocupado: Telefono.abrir(self), 15)
-	v.add_child(tel)
-	var plan_b := ui.boton("Planear semana  (P)", func(): if _panel == null and not ui.ocupado: planear(), 15)
-	v.add_child(plan_b)
+		vb.add_child(h)
+	var g := GridContainer.new()
+	g.columns = 2
+	for x in [["Vivir el día", func(): vivir(1)], ["Hasta el domingo", func(): vivir(7 - Calendario.dow(int(v.dia)))], ["Agenda (P)", func(): agenda()], ["Teléfono (T)", func(): telefono()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]]:
+		var b := ui.boton(x[0], func(): if _libre(): x[1].call(), 14)
+		b.name = "hud_" + str(x[0]).split(" ")[0]
+		g.add_child(b)
+	vb.add_child(g)
 	ui.raiz.add_child(hud)
-	hud.position = Vector2(1280 - 260, 92)
+	hud.position = Vector2(1280 - 300, 80)
+
+func _libre() -> bool:
+	return _panel == null and not ui.ocupado and not _ocupado
 
 func _process(_dt: float) -> void:
-	if hud == null:
+	if hud == null or v.is_empty():
 		return
 	hud.visible = _panel == null and not ui.ocupado
-	_barras.energia.max_value = Vida.energia_max()
-	_barras.energia.value = Partida.num("energia")
-	_barras.salud.value = Partida.num("salud")
-	_sem.text = "Semana %d de %d%s\nCuota $%d de $%d   ·   Deuda $%d" % [int(Partida.num("semana")), int(Vida.datos().semanas), ("   ·   Promedio %.2f" % Partida.num("gpa")) if Partida.v.has("gpa") else "", Partida.num("aportado"), Vida.cuota(), Partida.num("deuda")]
+	var di := int(v.dia)
+	_info.text = "%s\n$%d   ·   %s" % [Calendario.nombre(mini(di, Calendario.ultimo_dia())), Economia.dinero(v), ("promedio %.2f" % float(v.academico.gpa)) if float(v.academico.gpa) > 0 else "sin promedio aún"]
+	_barras.energia.max_value = Cuerpo.maximo(v)
+	_barras.energia.value = Cuerpo.get_(v, "energia")
+	_barras.salud.value = Cuerpo.get_(v, "salud")
+	_barras.estres.value = Cuerpo.get_(v, "estres")
+	for k in Partida.v:
+		if str(k).begins_with("visto."):
+			Datos.pon(v, k, 1)
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and _panel == null and d.j.libre and not ui.ocupado:
-		if ev.physical_keycode == KEY_P:
-			planear()
-		elif ev.physical_keycode == KEY_T:
-			Telefono.abrir(self)
+	if not (ev is InputEventKey and ev.pressed and not ev.echo) or not _libre() or not d.j.libre:
+		return
+	match ev.physical_keycode:
+		KEY_SPACE:
+			vivir(1)
+		KEY_P:
+			agenda()
+		KEY_T:
+			telefono()
 
 func _al_usar(u) -> void:
 	if u == _usos.get("estudiar"):
-		var curso: Array = Vida.cursos()[randi() % Vida.cursos().size()]
-		Vida.hacer("estudiar_" + curso[1])
-		ui.titular("Una hora en Widener: %s" % curso[0])
-	elif u == _usos.get("deportes"):
-		Deportes.menu(self)
-		return
+		cursos()
 	elif u == _usos.get("comer"):
-		Vida._energia(12)
-		Vida._salud(1)
-		ui.titular("Comes en Annenberg. +12 de energía")
-	d.libre(true)
+		Cuerpo.comer(v)
+		ui.titular("Comes en Annenberg", "Se te quita el hambre.")
+		d.libre(true)
+	elif u == _usos.get("deportes"):
+		deportes()
 
-# ------------------------------------------------------------------ pantallas
+# ================================================================ pantallas: utilidades
 
 func _velo() -> VBoxContainer:
 	d.libre(false)
 	ui.ocupado = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if _panel:
+		_panel.queue_free()
 	_panel = ColorRect.new()
-	_panel.color = Color("0d0a09d8")
+	(_panel as ColorRect).color = Color("0d0a09e0")
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.raiz.add_child(_panel)
 	var s := ScrollContainer.new()
@@ -140,332 +302,55 @@ func _velo() -> VBoxContainer:
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	s.add_child(c)
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Interfaz.caja(Color("1b1311f2"), 14, Interfaz.LATON, 1, 26))
+	p.add_theme_stylebox_override("panel", Interfaz.caja(Color("1b1311f2"), 14, Interfaz.LATON, 1, 24))
 	c.add_child(p)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	v.custom_minimum_size.x = 760
-	p.add_child(v)
-	return v
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 9)
+	vb.custom_minimum_size.x = 820
+	p.add_child(vb)
+	return vb
 
 func _cerrar() -> void:
 	if _panel:
 		_panel.queue_free()
 		_panel = null
 	ui.ocupado = false
-	d.libre(true)
+	if d.j:
+		d.libre(true)
 
-func _texto(v: VBoxContainer, t: String, tam := 20, c := Interfaz.CREMA) -> Label:
+func _texto(vb: Control, t: String, tam := 20, c := Interfaz.CREMA) -> Label:
 	var l := ui.etiqueta(t, tam, c)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 740
-	v.add_child(l)
+	l.custom_minimum_size.x = 800
+	vb.add_child(l)
 	return l
 
-## Al empezar: con qué habilidades llegas, según tus puntos de privilegio
-func _reparto() -> void:
-	var puntos := int(Partida.v.get("privilegio", 10))
-	var modo: String = Partida.v.get("privilegio_modo", "realista")
-	var r := {} if modo != "realista" else Vida.repartir_al_azar(puntos)
-	var v := _velo()
-	_texto(v, "Con qué llegas", 38, Interfaz.CREMA)
-	var quedan := _texto(v, "", 20, Interfaz.LATON)
-	if modo == "realista":
-		_texto(v, "En modo realista nadie elige: la suerte repartió tus %d puntos. Lo demás se entrena." % puntos, 18, Interfaz.GRIS)
-	else:
-		_texto(v, "Cada punto es un nivel con el que ya llegas. Lo que no tengas, se entrena, pero cuesta más energía. Los puntos que no uses se guardan para cuando te inscribas a un deporte.", 18, Interfaz.GRIS)
-	var filas := {}
-	var cuenta := func() -> int:
-		var s := 0
-		for k in r:
-			s += int(r[k])
-		return s
-	var pinta := func():
-		quedan.text = "Puntos de privilegio: %d de %d por repartir" % [puntos - cuenta.call(), puntos]
-		for k in filas:
-			filas[k].text = "●".repeat(int(r.get(k, 0))) + "○".repeat(int(Vida.datos().nivel_max_inicial) - int(r.get(k, 0)))
-	for h in Vida.datos().habilidades:
-		var f := HBoxContainer.new()
-		f.add_theme_constant_override("separation", 10)
-		var n := ui.etiqueta(Vida.datos().habilidades[h], 20, Interfaz.CREMA)
-		n.custom_minimum_size.x = 260
-		f.add_child(n)
-		var menos := ui.boton("−", func():
-			if int(r.get(h, 0)) > 0:
-				r[h] = int(r[h]) - 1
-				pinta.call(), 20)
-		var mas := ui.boton("+", func():
-			if cuenta.call() < puntos and int(r.get(h, 0)) < int(Vida.datos().nivel_max_inicial):
-				r[h] = int(r.get(h, 0)) + 1
-				pinta.call(), 20)
-		menos.disabled = modo == "realista"
-		mas.disabled = modo == "realista"
-		f.add_child(menos)
-		var pips := ui.etiqueta("", 22, Interfaz.LATON)
-		pips.custom_minimum_size.x = 150
-		f.add_child(pips)
-		filas[h] = pips
-		f.add_child(mas)
-		v.add_child(f)
-	pinta.call()
-	var listo := ui.boton("Así empiezo", func(): pass, 24)
-	v.add_child(listo)
-	if auto:
-		if modo != "realista":
-			r = Vida.repartir_al_azar(puntos)
-		pinta.call()
-		await get_tree().create_timer(0.6).timeout
-		await _foto("reparto")
-	else:
-		await listo.pressed
-	Vida.iniciar(r)
-	var usados := 0
-	for k in r:
-		usados += int(r[k])
-	Partida.v.privilegio_guardado = maxi(0, puntos - usados)
-	_cerrar()
-
-## La rutina de la semana: tarde, noche, horas de sueño y estimulantes
-func planear() -> void:
-	var v := _velo()
-	_texto(v, "Semana %d de %d" % [int(Partida.num("semana")), int(Vida.datos().semanas)], 36, Interfaz.CREMA)
-	var ev: String = Vida.datos().eventos.get(str(int(Partida.num("semana"))), "")
-	if ev != "":
-		_texto(v, ev, 19, Color("e7d3a8"))
-	_texto(v, "En las mañanas vas a clases. Elige qué haces en las tardes y en las noches de lunes a viernes.", 17, Interfaz.GRIS)
-	var acts: Dictionary = Vida.datos().actividades
-	var lista := acts.keys().filter(func(x): return Vida.puede(x))
-	var falta := maxf(0.0, Vida.cuota() - Partida.num("aportado"))
-	if Vida.cuota() > 0:
-		_texto(v, "Cuota de trabajo del semestre: llevas $%d de $%d.%s" % [Partida.num("aportado"), Vida.cuota(), " En casa cuentan con $%d de eso." % Vida.eco().familia[Vida.clase()] if float(Vida.eco().familia[Vida.clase()]) > 0 else ""], 18, Color("e7d3a8"))
-	else:
-		_texto(v, "Tu familia paga todo. No tienes cuota de trabajo.", 18, Color("e7d3a8"))
-	var filas := [["tarde", "Tardes", lista], ["noche", "Noches", lista], ["sueno", "Horas de sueño", [5, 6, 7, 8, 9]], ["cafe", "Cafés al día", [0, 1, 2, 3]], ["bebida", "Bebidas energéticas", [0, 1, 2]]]
-	var botones := {}
-	var pinta := func():
-		for k in botones:
-			for b in botones[k]:
-				var on: bool = str(plan[k]) == str(b.get_meta("valor"))
-				b.add_theme_stylebox_override("normal", Interfaz.caja(Color("7a2231e6") if on else Color("2c1f1bcc"), 8, Interfaz.LATON if on else Color("6b5138"), 1, 10))
-				b.add_theme_color_override("font_color", Interfaz.LATON if on else Interfaz.CREMA)
-	for f in filas:
-		_texto(v, f[1], 20, Interfaz.LATON)
-		var g := HFlowContainer.new()
-		g.add_theme_constant_override("h_separation", 8)
-		g.add_theme_constant_override("v_separation", 8)
-		botones[f[0]] = []
-		for x in f[2]:
-			var t: String = acts[x].nombre if x is String else str(x)
-			var b := ui.boton(t, func(): plan[f[0]] = x; pinta.call(), 17)
-			b.set_meta("valor", x)
-			g.add_child(b)
-			botones[f[0]].append(b)
-		v.add_child(g)
-	for c in Clubes.cenas_pendientes():
-		var cb := CheckBox.new()
-		cb.text = "Ir a la cena del %s (una noche, −25 de energía)" % c.nombre
-		cb.add_theme_font_size_override("font_size", 18)
-		cb.button_pressed = Partida.num("punch_va." + c.id) > 0
-		cb.toggled.connect(func(on): Partida.v["punch_va." + c.id] = 1 if on else 0)
-		v.add_child(cb)
-	var aviso := _texto(v, "", 16, Interfaz.GRIS)
-	aviso.text = "Café: +%d de energía, %d de salud y duermes peor. Bebida energética: +%d de energía y %d de salud." % [Vida.datos().cafe.energia, Vida.datos().cafe.salud, Vida.datos().bebida.energia, Vida.datos().bebida.salud]
-	pinta.call()
+func _fila(vb: Control, textos: Array, botones: Array) -> HBoxContainer:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
-	var vivir := ui.boton("Vivir la semana", func(): pass, 24)
-	vivir.name = "VivirSemana"
-	h.add_child(vivir)
-	h.add_child(ui.boton("Deportes", func(): _cerrar(); Deportes.menu(self), 18))
-	h.add_child(ui.boton("Clubes", func(): _cerrar(); Clubes.menu(self), 18))
-	h.add_child(ui.boton("Becas", func(): _cerrar(); _becas(), 18))
-	if falta > 0:
-		h.add_child(ui.boton("Pedir préstamo por $%d" % falta, func():
-			Vida.prestamo(falta)
-			ui.titular("Préstamo de $%d" % falta, "Ya no tienes que trabajar este semestre, pero lo vas a deber.")
-			_cerrar(), 18))
-	h.add_child(ui.boton("Todavía no", func(): _cerrar(), 18))
-	v.add_child(h)
-	await vivir.pressed
-	_cerrar()
-	await _vivir()
+	h.add_theme_constant_override("separation", 10)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 520
+	for i in textos.size():
+		var l := ui.etiqueta(textos[i], 19 if i == 0 else 15, Interfaz.CREMA if i == 0 else Interfaz.GRIS)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 520
+		col.add_child(l)
+	h.add_child(col)
+	for b in botones:
+		h.add_child(b)
+	vb.add_child(h)
+	return h
 
-func _vivir() -> void:
-	var sem := int(Partida.num("semana"))
-	var lineas := []
-	var d0 := Partida.num("dinero")
-	var e0 := Partida.num("energia")
-	var s0 := Partida.num("salud")
-	var dias_perdidos := 0
-	for i in 5:
-		if Partida.num("enfermo") > 0:
-			Partida.v.enfermo = 0
-			dias_perdidos += 1
-			Vida._salud(14)
-			Vida._energia(30)
-			lineas.append("%s: enfermo en cama. No hiciste nada." % DIAS[i])
-			continue
-		Vida.estimulantes(int(plan.cafe), int(plan.bebida))
-		Vida.clases()
-		var n1 := Vida.hacer(plan.tarde)
-		var n2 := Vida.hacer(plan.noche)
-		Vida.dormir(float(plan.sueno), int(plan.cafe), int(plan.bebida))
-		var t := "%s: clases, %s y %s." % [DIAS[i], Vida.datos().actividades[plan.tarde].nombre.to_lower(), Vida.datos().actividades[plan.noche].nombre.to_lower()]
-		if "agotado" in [n1, n2]:
-			t += " Llegaste sin energía: rendiste a la mitad."
-		lineas.append(t)
-		# gripe de la semana 4: le pega primero a quien duerme poco
-		var riesgo := 0.04 + (0.25 if sem == 4 and plan.sueno < 7 else 0.0)
-		if Partida.num("salud") < float(Vida.datos().enfermo_bajo) or randf() < riesgo * (1.0 - Partida.num("salud") / 120.0):
-			Partida.v.enfermo = 1
-			lineas.append("   Te sientes mal. Mañana no te vas a poder levantar.")
-	for c in Clubes.cenas_pendientes():
-		if Partida.num("punch_va." + c.id) > 0:
-			Vida._energia(-25)
-			Vida._sube("social", 0.15)
-			lineas.append("Una noche: cena del %s. Corbatas, preguntas raras, sonrisas medidas." % c.nombre)
-	# el fin de semana repone
-	Vida._energia(40)
-	Vida._salud(3)
-	Partida.suma("dinero", float(Vida.eco().mesada[Vida.clase()]))
-	var v := _velo()
-	_texto(v, "Así fue tu semana %d" % sem, 34, Interfaz.CREMA)
-	for l in lineas:
-		_texto(v, l, 18, Color("e9dcc4"))
-	_texto(v, "Energía %d → %d     Salud %d → %d" % [e0, Partida.num("energia"), s0, Partida.num("salud")], 20, Interfaz.LATON)
-	if Partida.num("dinero") > d0:
-		_texto(v, "Ganaste $%d esta semana." % (Partida.num("dinero") - d0), 18, Color("e7d3a8"))
-	var cur := "Lo que dominas: "
-	var partes := []
-	for c in Vida.cursos():
-		partes.append("%s %d%%" % [c[0], Partida.num("dom." + c[0])])
-	_texto(v, cur + ", ".join(partes), 17, Interfaz.GRIS)
-	Clubes.semana(self, v, sem)
-	Telefono.semana(sem)
-	if sem == int(Vida.datos().parcial) or sem == int(Vida.datos().final):
-		_examenes(v, sem == int(Vida.datos().final))
-		Telefono.publicable("Promedio %.2f en %s. Sobreviví." % [Partida.num("gpa"), "los parciales" if sem == int(Vida.datos().parcial) else "el semestre"])
-		_resolver_becas(v)
-	if sem == int(Vida.datos().final):
-		var falta := Vida.cuota() - Partida.num("aportado")
-		if falta > 0:
-			Vida.prestamo(falta)
-			_texto(v, "No alcanzaste tu cuota de trabajo: te faltaron $%d y se cubrieron con un préstamo." % falta, 18, Color("c98f7e"))
-	var seguir := ui.boton("Seguir", func(): pass, 22)
-	seguir.name = "SeguirSemana"
-	v.add_child(seguir)
+func _volver(vb: Control) -> void:
+	vb.add_child(ui.boton("Volver", func(): _cerrar(), 20))
+
+## Espera a que se pulse un botón; el piloto lo pulsa solo (y toma una foto)
+func _espera_boton(b: Button, foto: String) -> void:
 	if auto:
-		_foto("semana_%d" % sem)
-		await get_tree().create_timer(0.4).timeout
-	else:
-		await seguir.pressed
-	_cerrar()
-	Partida.v.semana = sem + 1
-	Partida.guardar()
-	if sem >= int(Vida.datos().semanas):
-		await _fin()
-	else:
-		_objetivo()
-
-func _examenes(v: VBoxContainer, final: bool) -> void:
-	_texto(v, "Exámenes finales" if final else "Exámenes parciales", 26, Interfaz.CREMA)
-	var notas: Dictionary = Partida.v.get("notas", {})
-	var suma := 0.0
-	for c in Vida.cursos():
-		var n := Vida.examen(c[0])
-		var k: String = c[0]
-		notas[k] = (float(notas.get(k, n)) + n) * 0.5 if final else n
-		_texto(v, "%s: %s" % [c[0], Vida.letra(n)], 20, Color("e7d3a8"))
-		suma += Vida.puntos_gpa(float(notas[k]))
-	Partida.v.notas = notas
-	Partida.v.gpa = suma / Vida.cursos().size()
-	_texto(v, "Promedio: %.2f de 4.0" % Partida.v.gpa, 22, Interfaz.LATON)
-
-## Lo que te ofrecerían con lo que llevas: promedio, red, reputación, habilidades y deuda
-func perfil_empleo() -> String:
-	var g := Partida.num("gpa")
-	var red := Partida.num("red") + Partida.num("reputacion") * 0.5 + Partida.num("seguidores") / 200.0
-	var o := []
-	if g >= 3.6 and Vida.hab("ciencias") >= 5:
-		o.append("laboratorios de investigación y empresas de tecnología")
-	if g >= 3.4 and red >= 6:
-		o.append("consultoras y bancos de inversión (la red pesa tanto como el promedio)")
-	if Vida.hab("lenguaje") >= 5 or Partida.num("club.crimson") > 0:
-		o.append("medios y editoriales")
-	if Vida.hab("social") >= 5:
-		o.append("organizaciones sin fines de lucro y gobierno")
-	if o.is_empty():
-		o.append("prácticas de verano generales; todavía no destacas en nada")
-	var t := ", ".join(o) + "."
-	if Partida.num("deuda") > 3000:
-		t += " Con tu deuda, te va a pesar elegir lo que paga menos."
-	return t
-
-## Becas externas: se piden cuando quieras y se deciden en parciales y finales
-func _becas() -> void:
-	var v := _velo()
-	_texto(v, "Becas externas", 34, Interfaz.CREMA)
-	_texto(v, "Harvard solo da ayuda según tu necesidad; no hay becas por mérito ni deportivas. Las becas de fuera existen: primero reducen lo que debes trabajar. Se deciden después de los parciales y de los finales, y si dejas de cumplir, ya no se renuevan.", 17, Interfaz.GRIS)
-	for b in Vida.eco().becas:
-		var f := HBoxContainer.new()
-		f.add_theme_constant_override("separation", 12)
-		var col := VBoxContainer.new()
-		col.custom_minimum_size.x = 520
-		col.add_child(ui.etiqueta("%s · $%d" % [b.nombre, b.monto], 20, Interfaz.CREMA))
-		col.add_child(ui.etiqueta(b.requisito + ("   (ya la cumples)" if Vida.cumple_beca(b) else ""), 16, Interfaz.LATON if Vida.cumple_beca(b) else Interfaz.GRIS))
-		f.add_child(col)
-		var estado := "Ganada" if Partida.num("beca." + b.id) > 0 else ("Solicitada" if Partida.num("pide." + b.id) > 0 else "")
-		if estado == "":
-			f.add_child(ui.boton("Solicitar", func(): Partida.v["pide." + b.id] = 1; _cerrar(); _becas(), 18))
-		else:
-			f.add_child(ui.etiqueta(estado, 18, Interfaz.LATON))
-		v.add_child(f)
-	v.add_child(ui.boton("Volver", func(): _cerrar(), 20))
-
-func _resolver_becas(v: VBoxContainer) -> void:
-	for b in Vida.eco().becas:
-		if Partida.num("pide." + b.id) < 1:
-			continue
-		if Vida.cumple_beca(b):
-			if Partida.num("beca." + b.id) < 1:
-				Partida.v["beca." + b.id] = 1
-				Partida.suma("aportado", float(b.monto))
-				_texto(v, "Ganaste la %s: $%d menos que trabajar." % [b.nombre.to_lower(), b.monto], 19, Interfaz.LATON)
-		else:
-			Partida.v["pide." + b.id] = 0
-			if Partida.num("beca." + b.id) > 0:
-				Partida.v["beca." + b.id] = 0
-				_texto(v, "Perdiste la %s: ya no cumples el requisito." % b.nombre.to_lower(), 19, Color("c98f7e"))
-			else:
-				_texto(v, "No te dieron la %s." % b.nombre.to_lower(), 18, Color("c98f7e"))
-
-func _fin() -> void:
-	var v := _velo()
-	_texto(v, "Fin del primer semestre", 38, Interfaz.CREMA)
-	_texto(v, "Promedio final: %.2f" % Partida.num("gpa"), 24, Interfaz.LATON)
-	var hs := []
-	for h in Vida.datos().habilidades:
-		if Vida.hab(h) >= 1.0:
-			hs.append("%s %.1f" % [Vida.datos().habilidades[h], Vida.hab(h)])
-	_texto(v, "Tus habilidades: " + ", ".join(hs), 18, Color("e9dcc4"))
-	_texto(v, "Dinero: $%d   ·   Deuda: $%d" % [Partida.num("dinero"), Partida.num("deuda")], 20, Color("e7d3a8"))
-	var becas := []
-	for b in Vida.eco().becas:
-		if Partida.num("beca." + b.id) > 0:
-			becas.append(b.nombre)
-	if not becas.is_empty():
-		_texto(v, "Becas: " + ", ".join(becas), 18, Color("e7d3a8"))
-	_texto(v, "Llegaste con %d puntos de privilegio y economía %s." % [int(Partida.num("privilegio")), Partida.v.get("economia", "media")], 18, Interfaz.GRIS)
-	_texto(v, "Si hoy buscaras trabajo: " + perfil_empleo(), 18, Color("e7d3a8"))
-	var b := ui.boton("Volver al campus", func(): pass, 22)
-	v.add_child(b)
-	if auto:
-		_foto("fin_semestre")
-		await get_tree().create_timer(0.5).timeout
-		get_tree().quit()
+		await get_tree().create_timer(0.3).timeout
+		await _foto(foto)
 		return
 	await b.pressed
-	_cerrar()
 
 var _n_foto := 0
 func _foto(n: String) -> void:
@@ -473,53 +358,503 @@ func _foto(n: String) -> void:
 		return
 	await RenderingServer.frame_post_draw
 	_n_foto += 1
-	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/s%02d_%s.jpg" % [_n_foto, n], 0.88)
+	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.85)
 
-func _pulsa_vivir() -> void:
-	await get_tree().create_timer(0.6).timeout
-	_foto("planear")
-	await get_tree().create_timer(0.3).timeout
-	for x in _panel.find_children("VivirSemana", "Button", true, false):
-		x.pressed.emit()
+# ================================================================ vivir
 
-func _auto() -> void:
-	await get_tree().create_timer(1.0).timeout
-	var rutinas := [{"tarde": "estudiar_ciencias", "noche": "trabajar_biblioteca", "sueno": 7, "cafe": 1, "bebida": 0}, {"tarde": "estudiar_lenguaje", "noche": "estudiar_humanidades", "sueno": 6, "cafe": 2, "bebida": 1}, {"tarde": "trabajar_comedor", "noche": "estudiar_ciencias", "sueno": 8, "cafe": 0, "bebida": 0}]
-	Partida.v["pide.fundacion"] = 1
-	Partida.v.comp_activo = "crimson"
-	Partida.v["comp.crimson"] = 0.0
-	for c in Clubes.datos().finales:
-		Partida.v["punch_va." + c.id] = 1
-	Partida.v["visto.estatua"] = 1
-	Partida.v["visto.widener"] = 1
-	Partida.v["visto.memorial_hall"] = 1
-	Partida.v.amistad = 8.0
-	for dep in (OS.get_environment("SOLO_DEPORTE").split(",") if OS.has_environment("SOLO_DEPORTE") else ["natacion", "remo", "basquet", "americano"]):
-		if Deportes.equipo(dep) == "":
-			await Deportes.inscribirse(self, dep)
-			print("EQUIPO ", dep, " ", Deportes.equipo(dep), " nivel ", Vida.hab(dep))
-	while int(Partida.num("semana")) <= int(Vida.datos().semanas):
-		plan = rutinas[int(Partida.num("semana")) % 3]
-		if int(Partida.num("semana")) in [2, 3, 5, 7]:
-			plan.noche = "comp"
-		for c in Clubes.datos().finales:
-			if Partida.num("punch." + c.id) > 0:
-				Partida.v["punch_va." + c.id] = 1
-		if int(Partida.num("semana")) == 7:
-			Telefono.abrir(self)
-			await get_tree().create_timer(0.4).timeout
-			await _foto("telefono")
-			_cerrar()
-			Telefono._mensajes(self)
-			await get_tree().create_timer(0.4).timeout
-			await _foto("mensajes")
-			_cerrar()
-			if Partida.num("secreta_nota") > 0:
-				await Clubes.medianoche(self)
-		if int(Partida.num("semana")) == 1:
-			_pulsa_vivir.call_deferred()
-			await planear()
+## Vive n días seguidos; se detiene en cada decisión y al final muestra el resumen
+func vivir(n: int) -> void:
+	if _ocupado or Anio.terminado(v):
+		return
+	_ocupado = true
+	var lineas := []
+	for i in n:
+		if Anio.terminado(v):
+			break
+		if Anio.necesita_inscripcion(v):
+			if Datos.n(v, "flag.bloqueo") > 0 and not Economia.pagar_emergencia(v, int(v.dia)):
+				await _aviso("Inscripción bloqueada", "No pagaste el préstamo de emergencia. Consigue el dinero y págalo en Dinero.")
+				break
+			var sel := await elegir_cursos(v, "primavera")
+			Anio.inscribir_primavera(v, sel)
+		var r := Anio.dia(v, rng)
+		lineas.append(["dia", Calendario.nombre(r.d)])
+		lineas.append_array(r.log)
+		for dec in r.decisiones:
+			await _decidir(r.d, dec)
+	Partida.guardar()
+	_ocupado = false
+	await _resumen(lineas)
+	if Anio.terminado(v):
+		await _fin_del_anio()
+
+func _decidir(dia: int, dec: Dictionary) -> void:
+	var vb := _velo()
+	_texto(vb, dec.titulo, 32)
+	_texto(vb, dec.texto, 19, Color("e9dcc4"))
+	var elegido := [-1]
+	for i in dec.opciones.size():
+		var b := ui.boton(dec.opciones[i][0], func(): elegido[0] = i, 19)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		vb.add_child(b)
+	if auto:
+		await get_tree().create_timer(0.2).timeout
+		await _foto("decision_" + str(dec.id).get_slice("_", 0))
+		elegido[0] = Anio.elegir(v, dec, "equilibrado", rng)
+	while elegido[0] < 0:
+		await get_tree().process_frame
+	_cerrar()
+	var extra := Eventos.resolver(v, dia, dec, elegido[0], rng)
+	if Datos.get_dict(v, "flag").has("compite"):
+		await _competencia(dia, str(v.flag.compite), str(v.flag.compite_nombre))
+		v.flag.erase("compite")
+	if extra != "":
+		await _aviso(dec.titulo, extra)
+
+func _aviso(titulo: String, texto: String) -> void:
+	var vb := _velo()
+	_texto(vb, titulo, 30)
+	_texto(vb, texto, 19, Color("e9dcc4"))
+	var b := ui.boton("Seguir", func(): pass, 22)
+	vb.add_child(b)
+	await _espera_boton(b, "aviso")
+	_cerrar()
+
+func _resumen(lineas: Array) -> void:
+	var vb := _velo()
+	_texto(vb, "Lo que pasó", 30)
+	var colores := {"dia": Interfaz.LATON, "examen": Color("e7d3a8"), "calificacion": Color("e7d3a8"), "academico": Interfaz.LATON, "falta": Color("c98f7e"), "salud": Color("c98f7e"), "estres": Color("c98f7e"), "dinero": Color("bcd3a8"), "beca": Color("bcd3a8"), "trabajo": Color("c98f7e"), "deporte": Color("c98f7e")}
+	var mostrados := 0
+	for l in lineas:
+		if mostrados > 40:
+			break
+		_texto(vb, ("" if l[0] == "dia" else "   ") + str(l[1]), 18 if l[0] == "dia" else 16, colores.get(l[0], Color("d9ccb4")))
+		mostrados += 1
+	_texto(vb, "Energía %d   ·   Salud %d   ·   Estrés %d   ·   Dinero $%d" % [Cuerpo.get_(v, "energia"), Cuerpo.get_(v, "salud"), Cuerpo.get_(v, "estres"), Economia.dinero(v)], 18, Interfaz.LATON)
+	var b := ui.boton("Seguir", func(): pass, 22)
+	b.name = "SeguirDia"
+	vb.add_child(b)
+	await _espera_boton(b, "resumen")
+	_cerrar()
+
+# ================================================================ agenda
+
+const OPCIONES_BASE := [["descanso", "Descansar"], ["estudiar:urgente", "Estudiar lo más urgente"], ["grupo_estudio:urgente", "Estudiar con tu grupo"], ["oficina:urgente", "Horas de oficina"], ["social:grupo", "Salir con tu grupo"], ["gimnasio", "Gimnasio"], ["explorar", "Caminar por el campus"], ["telefono", "Estar en el teléfono"]]
+
+func _opciones_plan() -> Array:
+	var r := OPCIONES_BASE.duplicate()
+	for id in Academico.actuales(v, Calendario.semestre(int(v.dia))):
+		r.append(["estudiar:" + id, "Estudiar " + str(v.cursos[id].nombre).split(":")[0]])
+	if Clubes.comp_activo(v) != "":
+		r.append(["comp", "Trabajar en tu comp"])
+	for id in v.social.gente:
+		var x: Dictionary = v.social.gente[id]
+		if float(x.rel) >= 20:
+			r.append(["social:" + id, "Salir con " + Social.p(id).nombre])
+		if x.estado in ["saliendo", "pareja"]:
+			r.append(["cita:" + id, "Cita con " + Social.p(id).nombre])
+	return r
+
+func agenda() -> void:
+	var vb := _velo()
+	_texto(vb, "Tu semana", 34)
+	var fijos: Array = v.agenda.fijos
+	if fijos.is_empty():
+		_texto(vb, "Sin compromisos fijos.", 16, Interfaz.GRIS)
+	for f in fijos:
+		_texto(vb, "%s   ·   %s   ·   %d-%d h" % [f.nombre, ", ".join((f.dias as Array).map(func(x): return DIAS[int(x)])), f.ini, f.fin], 16, Color("e7d3a8"))
+	for c in Agenda.conflictos(v):
+		_texto(vb, "Choque de horario: %s y %s. Gana el primero; al otro faltas." % c, 16, Color("c98f7e"))
+	_texto(vb, "Tiempo libre (toca una casilla para cambiarla)", 20, Interfaz.LATON)
+	var ops := _opciones_plan()
+	var g := GridContainer.new()
+	g.columns = 4
+	g.add_child(ui.etiqueta("", 14))
+	for b in BLOQUES:
+		g.add_child(ui.etiqueta(b[1], 14, Interfaz.LATON))
+	for i in 7:
+		g.add_child(ui.etiqueta(DIAS[i], 16, Interfaz.CREMA))
+		for b in BLOQUES:
+			var actual: String = v.agenda.plan[str(i)][b[0]]
+			var nombre := actual
+			for o in ops:
+				if o[0] == actual:
+					nombre = o[1]
+			var bt := ui.boton(nombre, func(): _elegir_plan(i, b[0]), 13)
+			bt.custom_minimum_size = Vector2(230, 36)
+			bt.clip_text = true
+			g.add_child(bt)
+	vb.add_child(g)
+	_texto(vb, "Hora de dormir y cafés por día", 20, Interfaz.LATON)
+	var g2 := GridContainer.new()
+	g2.columns = 7
+	for i in 7:
+		var k := str(i)
+		var hd: float = v.agenda.dormir[k]
+		var bt := ui.boton("%s %s" % [DIAS[i], _hora(hd)], func():
+			var lista := [22.0, 23.0, 23.5, 24.0, 25.0, 26.0]
+			v.agenda.dormir[k] = lista[(lista.find(float(v.agenda.dormir[k])) + 1) % lista.size()]
+			agenda(), 13)
+		g2.add_child(bt)
+	for i in 7:
+		var k := str(i)
+		if not v.agenda.has("cafe"):
+			v.agenda.cafe = {}
+		var bt := ui.boton("☕ %d" % int(v.agenda.cafe.get(k, 0)), func():
+			v.agenda.cafe[k] = (int(v.agenda.cafe.get(k, 0)) + 1) % 4
+			agenda(), 13)
+		g2.add_child(bt)
+	vb.add_child(g2)
+	_texto(vb, "Dormir menos de 7 horas o tomar mucho café se cobra en salud. Si faltas a un turno o entreno, cuenta.", 15, Interfaz.GRIS)
+	var h := HBoxContainer.new()
+	for p in [["Equilibrada", "equilibrado"], ["Estudio intenso", "estudioso"], ["Más vida social", "fiestero"]]:
+		h.add_child(ui.boton("Plantilla: " + p[0], func():
+			var plan_viejo: Dictionary = v.agenda.plan.duplicate(true)
+			_plantilla(p[1])
+			agenda(), 15))
+	vb.add_child(h)
+	_volver(vb)
+
+func _hora(h: float) -> String:
+	var hh := int(h) % 24
+	return "%d:%s" % [hh, "30" if fmod(h, 1.0) > 0.1 else "00"]
+
+func _plantilla(nombre: String) -> void:
+	for i in 7:
+		var k := str(i)
+		match nombre:
+			"estudioso":
+				v.agenda.plan[k] = {"manana": "estudiar:urgente", "tarde": "estudiar:urgente", "noche": "estudiar:urgente" if i < 5 else "social:grupo"}
+			"fiestero":
+				v.agenda.plan[k] = {"manana": "estudiar:urgente" if i < 5 else "descanso", "tarde": "social:grupo" if i % 2 == 0 else "estudiar:urgente", "noche": "social:grupo"}
+			_:
+				v.agenda.plan[k] = {"manana": "estudiar:urgente" if i < 6 else "descanso", "tarde": "estudiar:urgente" if i % 3 != 2 else "gimnasio", "noche": "estudiar:urgente" if i in [0, 2, 3] else "social:grupo"}
+
+func _elegir_plan(dia: int, bloque: String) -> void:
+	var vb := _velo()
+	_texto(vb, "%s, %s" % [DIAS[dia], bloque], 30)
+	for o in _opciones_plan():
+		vb.add_child(ui.boton(o[1], func():
+			v.agenda.plan[str(dia)][bloque] = o[0]
+			agenda(), 18))
+	vb.add_child(ui.boton("Volver", func(): agenda(), 18))
+
+# ================================================================ cursos
+
+func cursos() -> void:
+	var vb := _velo()
+	var di := int(v.dia)
+	_texto(vb, "Cursos", 34)
+	_texto(vb, "Promedio acumulado: %.2f   ·   Advertencias: %d" % [float(v.academico.gpa), int(v.academico.advertencias)], 17, Interfaz.LATON)
+	for id in v.cursos:
+		var c: Dictionary = v.cursos[id]
+		var nota := "   ·   final %s" % Academico.letra(c.nota) if float(c.nota) >= 0 else ""
+		var asis := "%d%%" % (100.0 * float(c.asistidas) / maxf(1.0, c.horas_clase))
+		_texto(vb, "%s  (%s)%s" % [c.nombre, "otoño" if c.semestre == "otono" else "primavera", nota], 19)
+		_texto(vb, "Dominio %d%%   ·   asistencia %s   ·   horas de oficina %d" % [c.dominio, asis, c.oficina], 15, Interfaz.GRIS)
+		for t in c.tareas:
+			var vence: int = int(t.dia) + int(t.extension)
+			if float(t.nota) < 0 and vence >= di and vence - di <= 10:
+				var bts := []
+				if vence - di <= 2 and int(t.extension) == 0:
+					bts.append(ui.boton("Pedir extensión", func():
+						var ok := Academico.extension(v, di, t.id)
+						ui.titular("Extensión concedida: 3 días más" if ok else "No te dieron la extensión")
+						cursos(), 14))
+				_fila(vb, ["   %s: %d%% hecho, vence %s" % [t.nombre, 100.0 * float(t.hecho) / float(t.horas), Calendario.nombre(vence)]], bts)
+		for k in c.examenes:
+			var e: Dictionary = c.examenes[k]
+			if float(e.nota) >= 0:
+				_texto(vb, "   Examen %s: %d" % [k, e.nota], 15, Color("e7d3a8"))
+			elif int(e.dia) >= di and int(e.dia) - di <= 14:
+				_texto(vb, "   Examen %s: %s" % [k, Calendario.nombre(int(e.dia))], 15, Color("c98f7e"))
+	if v.academico.get("casa", "") != "":
+		_texto(vb, "Tu House para los próximos tres años: %s." % v.academico.casa, 18, Interfaz.LATON)
+	_volver(vb)
+
+# ================================================================ gente
+
+func gente() -> void:
+	var vb := _velo()
+	var di := int(v.dia)
+	_texto(vb, "Gente", 34)
+	_texto(vb, "Tu grupo: %s." % Social.cfg().grupos.get(v.social.grupo, ""), 17, Interfaz.LATON)
+	for id in v.social.gente:
+		var x: Dictionary = v.social.gente[id]
+		var p := Social.p(id)
+		var estado: String = {"": "", "interes": "hay algo", "saliendo": "están saliendo", "pareja": "pareja", "ex": "ex", "amigos": "solo amigos"}[x.estado]
+		var bts := []
+		if x.estado == "interes" and float(x.rom) >= float(Social.cfg().romance.invitar):
+			bts.append(ui.boton("Invitar a salir", func():
+				var ok := Social.invitar(v, di, id, rng)
+				ui.titular("%s dijo que sí" % p.nombre if ok else "%s dijo que no" % p.nombre, "Agéndale una cita en tu semana." if ok else "")
+				gente(), 15))
+		if x.estado in ["saliendo", "pareja"]:
+			bts.append(ui.boton("Terminar", func():
+				Social.terminar(v, di, id, "tu")
+				gente(), 15))
+		_fila(vb, ["%s%s" % [p.nombre, ("   ·   " + estado) if estado != "" else ""], "Amistad %d   ·   %s   ·   le gusta: %s" % [x.rel, ("romance %d" % x.rom) if x.estado in ["interes", "saliendo", "pareja"] else Social.cfg().grupos.get(p.grupo, ""), ", ".join(p.intereses)]], bts)
+	_texto(vb, "Para pasar tiempo con alguien, agéndalo en tu semana (Agenda).", 15, Interfaz.GRIS)
+	_volver(vb)
+
+# ================================================================ dinero
+
+func dinero() -> void:
+	var vb := _velo()
+	var di := int(v.dia)
+	var sem := Calendario.semestre(di)
+	var cl: Dictionary = Economia.cfg().clases[Economia.clase(v)]
+	_texto(vb, "Dinero", 34)
+	_texto(vb, "%s: %s" % [cl.nombre, cl.ayuda], 17, Interfaz.GRIS)
+	_texto(vb, "Saldo $%d   ·   Deuda $%d" % [Economia.dinero(v), Datos.n(v, "eco.deuda")], 22, Interfaz.LATON)
+	if Economia.cuota(v) > 0 and sem != "":
+		_texto(vb, "Cuota de trabajo del semestre: $%d de $%d (si no la completas, se vuelve préstamo)." % [Economia.aportado(v, sem), Economia.cuota(v)], 17, Color("e7d3a8"))
+	_texto(vb, "Empleos", 22, Interfaz.LATON)
+	for id in Economia.cfg().empleos:
+		var e: Dictionary = Economia.cfg().empleos[id]
+		var st: Dictionary = v.eco.empleos.get(id, {})
+		var bts := []
+		if st.get("activo", false):
+			bts.append(ui.boton("Dejar", func(): Economia.dejar_empleo(v, id); dinero(), 15))
 		else:
-			await _vivir()
+			var no := Economia.puede_empleo(v, id)
+			var b := ui.boton("Tomarlo", func(): Economia.tomar_empleo(v, id); dinero(), 15)
+			b.disabled = no != ""
+			bts.append(b)
+		var faltas := ("   ·   faltas %d de %d" % [st.faltas, Economia.cfg().faltas_despido]) if st.get("activo", false) else ""
+		_fila(vb, ["%s (%s)" % [e.nombre, e.lugar], "%s %d-%d h   ·   $%d la hora%s%s" % [", ".join((e.dias as Array).map(func(x): return DIAS[int(x)])), e.ini, int(e.fin) % 24, e.pago, faltas, ("   ·   " + Economia.puede_empleo(v, id)) if Economia.puede_empleo(v, id) != "" else ""]], bts)
+	_texto(vb, "Préstamos", 22, Interfaz.LATON)
+	for tipo in Economia.cfg().prestamos:
+		var p: Dictionary = Economia.cfg().prestamos[tipo]
+		var b := ui.boton("Pedir", func():
+			var e := Economia.prestamo(v, di, tipo, float(p.maximo))
+			ui.titular(e if e != "" else "Préstamo aprobado")
+			dinero(), 15)
+		_fila(vb, [p.nombre, p.nota], [b])
+	if not v.eco.get("emergencia", {}).is_empty():
+		vb.add_child(ui.boton("Pagar el préstamo de emergencia ($%d)" % v.eco.emergencia.monto, func():
+			ui.titular("Pagado" if Economia.pagar_emergencia(v, di) else "No te alcanza")
+			dinero(), 16))
+	_texto(vb, "Becas externas (se deciden al cerrar cada semestre)", 22, Interfaz.LATON)
+	for b in Economia.cfg().becas:
+		var est: String = v.eco.becas.get(b.id, "")
+		var bts := []
+		if est in ["", "perdida"]:
+			bts.append(ui.boton("Solicitar", func(): Economia.solicitar_beca(v, b.id); dinero(), 15))
+		_fila(vb, ["%s · $%d" % [b.nombre, b.monto], b.requisito + ("   ·   ya cumples" if Economia.cumple_beca(v, b) else "") + ("   ·   " + est if est != "" else "")], bts)
+	_volver(vb)
+
+# ================================================================ clubes
+
+func clubes() -> void:
+	var vb := _velo()
+	var sem := Calendario.semana(int(v.dia))
+	_texto(vb, "Clubes y sociedades", 34)
+	_texto(vb, Clubes.datos().historia, 15, Interfaz.GRIS)
+	_texto(vb, "Por mérito: el comp (%d horas de trabajo y piezas semanales; se decide en la semana 8)" % Clubes.datos().comp_horas, 20, Interfaz.LATON)
+	var comp: Dictionary = v.clubes.comp
+	for c in Clubes.datos().comp:
+		var bts := []
+		var estado := ""
+		if Clubes.es_miembro(v, c.id):
+			estado = "Miembro"
+		elif not comp.is_empty() and comp.id == c.id:
+			estado = "Comp: %d de %d horas, %d piezas" % [comp.horas, Clubes.datos().comp_horas, comp.piezas] if comp.estado == "activo" else ("No pasaste" if comp.estado == "rechazado" else "")
+		elif sem <= 4 and Clubes.comp_activo(v) == "":
+			bts.append(ui.boton("Hacer el comp", func():
+				Clubes.empezar_comp(v, c.id)
+				ui.titular("Empiezas el comp de " + c.nombre, "Agenda horas de \"Trabajar en tu comp\".")
+				clubes(), 15))
+		_fila(vb, [c.nombre + ("   ·   " + estado if estado != "" else ""), c.que], bts)
+	_texto(vb, "Final clubs: no se piden; te invitan en la semana 3. Las cenas son los jueves de las semanas 4, 6 y 8.", 20, Interfaz.LATON)
+	for c in Clubes.datos().finales:
+		var pu: Dictionary = v.clubes.punch.get(c.id, {})
+		var bts := []
+		var estado := ""
+		if Clubes.es_miembro(v, c.id):
+			estado = "Miembro"
+		elif not pu.is_empty():
+			estado = {"activo": "Invitación: ronda %d de 3" % pu.ronda, "fuera": "Ya no sigues"}.get(pu.estado, "")
+			if pu.estado == "activo":
+				bts.append(ui.boton("Ir a la cena" if not pu.va else "No ir", func(): pu.va = not pu.va; clubes(), 15))
+		_fila(vb, [c.nombre + ("   ·   " + estado if estado != "" else ""), c.que], bts)
+	if v.clubes.secreta.estado == "miembro":
+		_texto(vb, Clubes.datos().secreta.nombre + ": miembro. (Inventada para el juego.)", 17, Interfaz.LATON)
+	_volver(vb)
+
+# ================================================================ deportes
+
+func deportes() -> void:
+	var vb := _velo()
+	var sem := Calendario.semana(int(v.dia))
+	_texto(vb, "Deportes", 34)
+	_texto(vb, "Harvard tiene 42 equipos varsity y no da becas deportivas: entras por tu marca y lo pagas con tiempo. Hay pruebas al inicio de cada semestre.", 15, Interfaz.GRIS)
+	var hay_prueba := sem <= int(Equipos.cfg().pruebas_hasta_semana) or (sem >= 20 and sem <= 22)
+	for id in Equipos.ids():
+		var c: Dictionary = Equipos.cfg()[id]
+		var eq := Equipos.equipo(v, id)
+		var bts := []
+		var linea2 := "Prueba: %s   ·   nivel %.1f" % [c.prueba, Datos.n(v, "hab." + id)]
+		if eq != "":
+			var st: Dictionary = v.deportes[id]
+			linea2 = "Equipo: %s   ·   mejor marca %s   ·   faltas %d de %d" % [eq, Carrera.fmt(float(st.marca)), st.faltas, Equipos.cfg().faltas_baja]
+			bts.append(ui.boton("Dejar el equipo", func(): Equipos.dejar(v, id); deportes(), 14))
+		elif hay_prueba:
+			bts.append(ui.boton("Hacer la prueba", func(): _prueba(id), 15))
+		_fila(vb, [c.nombre, linea2], bts)
+	if not hay_prueba:
+		_texto(vb, "Las pruebas son en las semanas 1 a 4 y 20 a 22.", 15, Interfaz.GRIS)
+	_volver(vb)
+
+func _prueba(id: String) -> void:
+	var vb := _velo()
+	var c: Dictionary = Equipos.cfg()[id]
+	_texto(vb, "Prueba de " + c.nombre.to_lower(), 32)
+	_texto(vb, "La prueba es %s. ¿Cómo llegas?" % c.prueba, 18, Interfaz.GRIS)
+	var como := [""]
+	var g := int(Datos.n(v, "privilegio.guardados"))
+	for o in [["cero", "Empezar de cero", "Llegas con tu nivel (%.1f). Tus puntos de privilegio quedan guardados." % Datos.n(v, "hab." + id), true], ["puntos", "Usar mis puntos guardados (%d)" % g, "Cada punto es un nivel más, hasta 6. Ya no sirven para otra cosa.", g > 0], ["realista", "Que lo decida la vida", "La suerte decide si hubo alberca, río o pista en tu infancia. Una vez por deporte.", Datos.n(v, "flag.vida_" + id) < 1]]:
+		var b := ui.boton(o[1], func(): como[0] = o[0], 19)
+		b.disabled = not o[3]
+		vb.add_child(b)
+		_texto(vb, o[2], 15, Interfaz.GRIS)
+	if auto:
+		como[0] = "realista"
+	while como[0] == "":
+		await get_tree().process_frame
+	_cerrar()
+	if como[0] == "realista":
+		Datos.pon(v, "flag.vida_" + id, 1)
+	var msg := Equipos.via(v, id, como[0], rng)
+	ui.titular(msg, "%s nivel %.0f" % [c.nombre, Datos.n(v, "hab." + id)])
+	var jugar := await _jugar_o_simular(c.prueba)
+	var t: float
+	if jugar:
+		var r: Dictionary = await _jugar(id, [])
+		t = _a_marca(id, r)
+	else:
+		t = Equipos.tiempo(id, Datos.n(v, "hab." + id), Cuerpo.rinde(v), rng)
+	var eq := Equipos.equipo_por_tiempo(id, t)
+	Equipos.asignar(v, id, eq, t)
+	Telefono.publicable(v, "Entré al equipo %s de %s." % [eq, c.nombre.to_lower()])
+	await _aviso("Resultado de la prueba", "Tu marca: %s. Quedas en el equipo %s. Los entrenamientos ya están en tu agenda." % [Carrera.fmt(t), eq])
+
+## Las carreras jugables duran poco; para remo la prueba real es de 2,000 m en ergómetro,
+## así que el tiempo jugado de la regata se escala a esa distancia
+func _a_marca(id: String, r: Dictionary) -> float:
+	var t := float(r.get("tiempo", 0.0))
+	if t <= 0.0:
+		return 999.0
+	if id == "remo":
+		return t * 2000.0 / 300.0
+	return t
+
+func _jugar_o_simular(que: String) -> bool:
+	var vb := _velo()
+	_texto(vb, que, 30)
+	_texto(vb, "¿La juegas tú o la simulas con tu nivel?", 18, Interfaz.GRIS)
+	var r := [-1]
+	vb.add_child(ui.boton("Jugarla", func(): r[0] = 1, 22))
+	vb.add_child(ui.boton("Simularla", func(): r[0] = 0, 18))
+	if auto:
+		r[0] = 1 if OS.has_environment("FOTOS") else 0
+	while r[0] < 0:
+		await get_tree().process_frame
+	_cerrar()
+	return r[0] == 1
+
+func _jugar(id: String, rivales: Array) -> Dictionary:
+	_ocupado = true
+	var j = load("res://demo/codigo/juego_%s.gd" % id).new()
+	var r: Dictionary = await j.jugar(self, rivales, Datos.n(v, "hab." + id))
+	await d.afuera(d.m.punto("patio", 0.1), 0.4, 16.0)
+	await ui.fundido(0.0, 0.8)
+	d.libre(true)
+	_ocupado = false
+	return r
+
+func _competencia(dia: int, id: String, nombre: String) -> void:
+	var jugar := await _jugar_o_simular(nombre)
+	var t := -1.0
+	if jugar:
+		var niv: float = {"varsity": 7.0, "club": 4.0}.get(Equipos.equipo(v, id), 3.0)
+		var r: Dictionary = await _jugar(id, [niv - 1, niv, niv, niv + 1, niv + 1, niv + 2, niv + 2])
+		t = _a_marca(id, r)
+	var res := Equipos.competir(v, dia, id, nombre, Cuerpo.rinde(v), rng, t)
+	Telefono.publicable(v, "%s: lugar %d." % [nombre, res.lugar])
+	await _aviso(nombre, "Tu tiempo: %s   ·   lugar %d de 8." % [Carrera.fmt(float(res.tiempo)), res.lugar])
+
+# ================================================================ teléfono
+
+func telefono() -> void:
+	var vb := _velo()
+	_texto(vb, "Tu teléfono", 34)
+	_texto(vb, "%d seguidores en Patio (red social inventada)   ·   %d horas de pantalla" % [Datos.n(v, "social.seguidores"), Datos.n(v, "social.pantalla")], 16, Interfaz.LATON)
+	var pub: Array = v.get("publicables", [])
+	if not pub.is_empty():
+		_fila(vb, ["Publicar en Patio", "\"%s\"" % pub[0]], [ui.boton("Publicar", func():
+			var g := Telefono.publicar(v, int(v.dia), rng)
+			ui.titular("+%d seguidores" % g)
+			telefono(), 15)])
+	_texto(vb, "Mensajes", 22, Interfaz.LATON)
+	var ms: Array = v.get("mensajes", [])
+	if ms.is_empty():
+		_texto(vb, "Nadie te ha escrito todavía.", 16, Interfaz.GRIS)
+	for m in ms.slice(0, 14):
+		_texto(vb, "%s  ·  %s" % [m[0], Calendario.nombre(int(m[2]))], 14, Interfaz.LATON)
+		_texto(vb, str(m[1]), 17, Color("e9dcc4"))
+	_volver(vb)
+
+# ================================================================ fin del año
+
+func _fin_del_anio() -> void:
+	var vb := _velo()
+	var fuera := Datos.n(v, "academico.advertencias") >= 2
+	_texto(vb, "Te piden tomar un año fuera" if fuera else "Fin del primer año", 36)
+	if fuera:
+		_texto(vb, "Dos advertencias académicas. Harvard te pide tomar un tiempo antes de volver.", 18, Color("c98f7e"))
+	var gs: Dictionary = v.academico.semestres
+	_texto(vb, "Promedio: %.2f   (otoño %.2f, primavera %.2f)" % [float(v.academico.gpa), float(gs.get("otono", {}).get("gpa", 0)), float(gs.get("primavera", {}).get("gpa", 0))], 22, Interfaz.LATON)
+	if v.academico.get("casa", "") != "":
+		_texto(vb, "Tu House: %s" % v.academico.casa, 18)
+	var cl := Clubes.miembro_de(v).map(func(x): return Clubes.club(x).nombre)
+	_texto(vb, "Clubes: %s" % (", ".join(cl) if not cl.is_empty() else "ninguno"), 18)
+	var dep := []
+	for id in v.deportes:
+		dep.append("%s (%s, %s)" % [Equipos.cfg()[id].nombre, v.deportes[id].equipo, Carrera.fmt(float(v.deportes[id].marca))])
+	_texto(vb, "Deportes: %s" % (", ".join(dep) if not dep.is_empty() else "ninguno"), 18)
+	var am := []
+	for id in v.social.gente:
+		var x: Dictionary = v.social.gente[id]
+		if float(x.rel) >= 50 or x.estado in ["pareja", "saliendo"]:
+			am.append(Social.p(id).nombre + (" (pareja)" if x.estado == "pareja" else ""))
+	_texto(vb, "Tu gente: %s" % (", ".join(am) if not am.is_empty() else "casi nadie"), 18)
+	_texto(vb, "Dinero $%d   ·   Deuda $%d   ·   Red de contactos %d   ·   %d seguidores" % [Economia.dinero(v), Datos.n(v, "eco.deuda"), Datos.n(v, "social.red"), Datos.n(v, "social.seguidores")], 18, Color("e7d3a8"))
+	_texto(vb, "Llegaste con %d puntos de privilegio y %s." % [int(v.privilegio.puntos), Economia.cfg().clases[Economia.clase(v)].nombre.to_lower()], 16, Interfaz.GRIS)
+	var b := ui.boton("Volver al campus", func(): pass, 22)
+	vb.add_child(b)
+	await _espera_boton(b, "fin_anio")
+	_cerrar()
+	if auto:
+		get_tree().quit()
+
+# ================================================================ piloto de pruebas
+
+func _piloto() -> void:
+	await get_tree().create_timer(1.0).timeout
+	Anio.politica(v, "equilibrado", rng)
+	var solo := OS.get_environment("SOLO_DEPORTE")
+	if solo != "":
+		await _prueba(solo)
+	for p in ["agenda", "cursos", "gente", "dinero", "clubes", "deportes", "telefono"]:
+		call(p)
 		await get_tree().create_timer(0.3).timeout
-		print("SEMANA ", Partida.num("semana") - 1, " energia ", int(Partida.num("energia")), " salud ", int(Partida.num("salud")), " gpa ", Partida.num("gpa"))
+		await _foto("pantalla_" + p)
+		_cerrar()
+	var dias := int(OS.get_environment("DIAS")) if OS.has_environment("DIAS") else 999
+	while not Anio.terminado(v) and dias > 0:
+		await vivir(7 - Calendario.dow(int(v.dia)))
+		dias -= 7
+		print("SEMANA ", Calendario.semana(int(v.dia)) - 1, " gpa ", v.academico.gpa, " E ", int(Cuerpo.get_(v, "energia")), " S ", int(Cuerpo.get_(v, "salud")), " $", int(Economia.dinero(v)))
+	print("FIN DEL AÑO ", v.academico.gpa)
+	get_tree().quit()

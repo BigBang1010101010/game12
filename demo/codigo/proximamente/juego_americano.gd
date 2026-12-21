@@ -37,7 +37,7 @@ func jugar(sem: Semestre, rivales: Array) -> Dictionary:
 	dir.son.ambientes({"multitud": -16.0 if es_prueba else -6.0})
 	dir.j.visible = false
 	sala = dir.sala
-	preparar(dir, Vida.hab("americano"))
+	preparar(dir, 3.0)
 	periodo = 1.0 - 0.02 * nivel
 	botones("¡Ya!", "")
 	_b1.visible = false

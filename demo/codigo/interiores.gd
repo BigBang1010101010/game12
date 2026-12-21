@@ -730,3 +730,39 @@ static func estadio(m: Mundo) -> Dictionary:
 			o.cil("liso", Vector3(x, 3.05, 0), 0.07, 0.07, 6.0, Color("f0d24a"), 8)
 	var nodo := o.fin()
 	return {"nodo": nodo, "largo": campo_l, "marcas": {"entra": [Vector3(0, 0.05, 30.0), 0.0], "centro": [Vector3(0, 0.05, 0), 0.0]}}
+
+## Pista de atletismo de 400 m con seis carriles, pasto al centro y gradas en la recta.
+static func pista(m: Mundo) -> Dictionary:
+	var o := Obra.new("Pista", 61)
+	var recta := 84.39
+	var r0 := 36.5
+	var ancho := 1.22
+	o.en(Vector3.ZERO)
+	o.caja("pasto", Vector3(0, -0.06, 0), Vector3(160, 0.06, 240), Color("8f9f62"), false, 0.12)
+	var rojo := Color("a8442f")
+	var nseg := 24
+	for k in 6 + 1:
+		var r := r0 + k * ancho
+		# rectas
+		for s in [-1, 1]:
+			if k < 6:
+				o.caja("liso", Vector3(s * (r + ancho * 0.5), 0.0, 0), Vector3(ancho, 0.02, recta), rojo)
+			o.caja("liso", Vector3(s * r, 0.022, 0), Vector3(0.05, 0.004, recta), Color("f2efe6"))
+		# curvas
+		for c in [-1, 1]:
+			for q in nseg:
+				var a := PI * (q + 0.5) / nseg
+				var p := Vector3(cos(a) * (r + ancho * 0.5), 0.0, c * (recta / 2 + sin(a) * (r + ancho * 0.5)))
+				if k < 6:
+					o.caja("liso", p, Vector3(ancho, 0.02, (r + ancho) * PI / nseg + 0.05), rojo, false, 0.8, Basis(Vector3.UP, -c * a + PI / 2 * (1 - c)))
+				var pl := Vector3(cos(a) * r, 0.022, c * (recta / 2 + sin(a) * r))
+				o.caja("liso", pl, Vector3(0.05, 0.004, r * PI / nseg + 0.02), Color("f2efe6"), false, 0.8, Basis(Vector3.UP, -c * a + PI / 2 * (1 - c)))
+	# gradas en la recta principal
+	for k in 8:
+		o.caja("liso", Vector3(r0 + 6 * ancho + 4.0 + k * 0.8, k * 0.45, 0), Vector3(0.8, 0.45, 70.0), Color("8b1e2d") if k % 2 == 0 else Color("6d1824"), true)
+	o.caja("liso", Vector3(r0 + 6 * ancho + 0.3, 0.02, recta / 2 - 0.2), Vector3(6 * ancho, 0.006, 0.08), Color("f2efe6"))
+	var nodo := o.fin()
+	for s in [-1, 1]:
+		for k in 14:
+			m.arbol_de(nodo, Vector3(s * 70.0, -0.05, -100 + k * 15.0), [0.1, 0.35, 0.6][k % 3], 1.1)
+	return {"nodo": nodo, "recta": recta, "radio": r0, "carril": ancho, "marcas": {"entra": [Vector3(r0 + 10, 0.05, 10), PI / 2]}}
