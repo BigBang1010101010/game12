@@ -1,0 +1,223 @@
+{
+ "_nota": "Fase B: energía, salud y el semestre. Todos los números del balance están aquí.",
+ "habilidades": {
+  "ciencias": "Ciencias",
+  "humanidades": "Humanidades",
+  "lenguaje": "Escritura e idiomas",
+  "social": "Facilidad social",
+  "resistencia": "Resistencia",
+  "natacion": "Natación",
+  "remo": "Remo",
+  "americano": "Fútbol americano",
+  "basquet": "Básquetbol"
+ },
+ "nivel_max_inicial": 6,
+ "energia_base": 100,
+ "energia_por_resistencia": 5,
+ "sueno_por_hora": 12,
+ "salud_inicial": 80,
+ "semanas": 12,
+ "parcial": 6,
+ "final": 12,
+ "cursos": {
+  "cohetes": [
+   [
+    "Física mecánica",
+    "ciencias"
+   ],
+   [
+    "Cálculo",
+    "ciencias"
+   ],
+   [
+    "Escritura expositiva (Expos)",
+    "lenguaje"
+   ],
+   [
+    "Historia de la ciencia",
+    "humanidades"
+   ]
+  ],
+  "medicina": [
+   [
+    "Química general",
+    "ciencias"
+   ],
+   [
+    "Biología celular",
+    "ciencias"
+   ],
+   [
+    "Escritura expositiva (Expos)",
+    "lenguaje"
+   ],
+   [
+    "Ética médica",
+    "humanidades"
+   ]
+  ],
+  "derecho": [
+   [
+    "Gobierno y sociedad",
+    "humanidades"
+   ],
+   [
+    "Filosofía moral",
+    "humanidades"
+   ],
+   [
+    "Escritura expositiva (Expos)",
+    "lenguaje"
+   ],
+   [
+    "Estadística",
+    "ciencias"
+   ]
+  ]
+ },
+ "actividades": {
+  "estudiar_ciencias": {
+   "nombre": "Estudiar ciencias",
+   "lugar": "Widener",
+   "costo": 30,
+   "habilidad": "ciencias",
+   "dominio": 2.2
+  },
+  "estudiar_humanidades": {
+   "nombre": "Estudiar humanidades",
+   "lugar": "Widener",
+   "costo": 25,
+   "habilidad": "humanidades",
+   "dominio": 2.2
+  },
+  "estudiar_lenguaje": {
+   "nombre": "Escribir ensayos",
+   "lugar": "tu cuarto",
+   "costo": 25,
+   "habilidad": "lenguaje",
+   "dominio": 2.2
+  },
+  "ejercicio": {
+   "nombre": "Ir al gimnasio",
+   "lugar": "el gimnasio",
+   "costo": 22,
+   "habilidad": "resistencia",
+   "salud": 2
+  },
+  "social": {
+   "nombre": "Salir con tu grupo",
+   "lugar": "Harvard Square",
+   "costo": 14,
+   "habilidad": "social",
+   "salud": 1,
+   "amistad": 2
+  },
+  "descansar": {
+   "nombre": "Descansar",
+   "lugar": "tu cuarto",
+   "costo": -14,
+   "salud": 2
+  },
+  "trabajar_biblioteca": {
+   "nombre": "Trabajar en la biblioteca",
+   "lugar": "Widener",
+   "costo": 18,
+   "habilidad": "lenguaje",
+   "pago": 51,
+   "sube": 0.05
+  },
+  "trabajar_comedor": {
+   "nombre": "Trabajar en el comedor",
+   "lugar": "Annenberg",
+   "costo": 28,
+   "habilidad": "social",
+   "pago": 57
+  },
+  "trabajar_laboratorio": {
+   "nombre": "Asistente de laboratorio",
+   "lugar": "Science Center",
+   "costo": 24,
+   "habilidad": "ciencias",
+   "pago": 60,
+   "requiere": {
+    "ciencias": 3
+   },
+   "dominio": 1.0
+  }
+ },
+ "clase_costo": 30,
+ "cafe": {
+  "energia": 20,
+  "salud": -3,
+  "sueno": -0.12
+ },
+ "bebida": {
+  "energia": 35,
+  "salud": -6,
+  "sueno": -0.2
+ },
+ "enfermo_bajo": 30,
+ "eventos": {
+  "2": "Te llegan correos de veinte clubes. Todavía no sabes qué es un \"punch\".",
+  "4": "Gripe en tu edificio. Quien duerme poco la agarra primero.",
+  "6": "Semana de exámenes parciales.",
+  "8": "Llueve toda la semana. El Yard se queda vacío.",
+  "10": "Se acerca The Game contra Yale. Todo el campus habla de eso.",
+  "12": "Exámenes finales."
+ },
+ "clase_dominio": 0.9,
+ "economia": {
+  "_nota": "Cuota de trabajo: Harvard pide a todos los que reciben ayuda cubrir unos $3,500 al año trabajando 10 a 12 horas por semana (college.harvard.edu). Aqui es por semestre. El pago por turno de 3 horas es un número del juego.",
+  "cuota": {
+   "baja": 1750,
+   "media": 1750,
+   "alta": 0
+  },
+  "familia": {
+   "baja": 600,
+   "media": 0,
+   "alta": 0
+  },
+  "mesada": {
+   "baja": 0,
+   "media": 0,
+   "alta": 150
+  },
+  "becas": [
+   {
+    "id": "fundacion",
+    "nombre": "Beca de una fundación de tu país",
+    "monto": 1200,
+    "requisito": "Promedio de 3.5 o más en los parciales",
+    "gpa": 3.5
+   },
+   {
+    "id": "investigacion",
+    "nombre": "Beca de investigación de primer año",
+    "monto": 900,
+    "requisito": "Ciencias nivel 5 o más",
+    "hab": {
+     "ciencias": 5
+    }
+   },
+   {
+    "id": "escritura",
+    "nombre": "Premio de ensayo",
+    "monto": 700,
+    "requisito": "Escritura nivel 5 o más",
+    "hab": {
+     "lenguaje": 5
+    }
+   },
+   {
+    "id": "comunidad",
+    "nombre": "Beca de liderazgo comunitario",
+    "monto": 800,
+    "requisito": "Facilidad social nivel 5 o más",
+    "hab": {
+     "social": 5
+    }
+   }
+  ]
+ }
+}

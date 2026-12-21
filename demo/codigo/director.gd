@@ -409,6 +409,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func comenzar() -> void:
 	vestir_jugador()
+	if Partida.v.get("escena", "") == "semestre":
+		Semestre.empezar(self)
+		return
 	var i := maxi(ORDEN.find(Partida.v.escena), 0)
 	while i < ORDEN.size():
 		escena_actual = ORDEN[i]

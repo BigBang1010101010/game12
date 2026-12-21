@@ -154,6 +154,11 @@ func _carreras(v: VBoxContainer) -> void:
 	for c in CLASE:
 		if Partida.num(c + ".partidas") < 1:
 			_linea(v, "Una puerta que no abriste: %s." % CLASE[c][1], 23, Color("c98f7e"))
+	v.add_child(d.ui.boton("Empezar el semestre", func():
+		v.get_parent().get_parent().queue_free()
+		d.ui.hud(true)
+		Partida.v.tunel = 0.0
+		Semestre.empezar(d)))
 	v.add_child(d.ui.boton("Caminar por el campus sin prisa", func():
 		v.get_parent().get_parent().queue_free()
 		_paseo()))
