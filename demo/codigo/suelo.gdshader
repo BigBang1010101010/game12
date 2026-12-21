@@ -10,6 +10,7 @@ uniform vec3 manchas : source_color = vec3(1.0);
 uniform float cantidad_manchas = 0.0;
 uniform float variacion = 0.3;
 uniform float rugosidad = 0.95;
+uniform float relieve = 1.0;
 varying vec3 mundo;
 
 void vertex() {
@@ -31,6 +32,12 @@ void fragment() {
 	float m = zona * smoothstep(0.52, 0.6, grano) * cantidad_manchas;
 	c = mix(c, manchas * (0.6 + 0.8 * grano), m);
 	ALBEDO = c * COLOR.rgb;
+	// relieve sacado de la propia textura: lo oscuro se hunde (juntas, grietas, sombra entre hojas)
+	vec2 px = vec2(1.0) / vec2(textureSize(color, 0));
+	float h0 = dot(texture(color, UV).rgb, vec3(0.33));
+	float hx = dot(texture(color, UV + vec2(px.x * 1.5, 0.0)).rgb, vec3(0.33));
+	float hy = dot(texture(color, UV + vec2(0.0, px.y * 1.5)).rgb, vec3(0.33));
+	NORMAL_MAP = normalize(vec3((h0 - hx) * relieve * 4.0, (hy - h0) * relieve * 4.0, 1.0)) * 0.5 + 0.5;
 	ROUGHNESS = mix(rugosidad, 0.75, m * 0.5);
 	SPECULAR = 0.25;
 }

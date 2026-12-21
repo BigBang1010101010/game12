@@ -242,7 +242,7 @@ func _guardar_eleccion() -> void:
 	Partida.v.melanina = m
 	var g := "jm" if Partida.v.genero == "m" else "jf"
 	Partida.v.cuerpo = g + ("4" if float(r[0]) > 0.5 else ("3" if m > 0.72 else ("2" if m > 0.3 else "1")))
-	Partida.v.tinte = ["8c1f2f", "33415c", "4c5a42", "c08a35", "8f8a80", "a9603a"][randi() % 6]
+	Partida.v.tinte = ["8c1f2f", "2a62b8", "2f8f5a", "e3a02a", "f2ede2", "e0703a"][randi() % 6]
 
 # ------------------------------------------------------------------ 3. la sala, a los tres años
 

@@ -3,8 +3,8 @@ class_name Gente
 ## Estudiantes de fondo: caminan por rutas reales del campus o platican en
 ## grupos. Solo se mueven y animan los que estan cerca del jugador.
 
-const ROPA := ["8c1f2f", "3b4a63", "4c5a42", "c08a35", "d8d0be", "6b6b70", "7a4a2c", "2f3a38", "a9603a", "51434f"]
-const PANT := ["8fa0b8", "9fb0c8", "5a6475", "c9b48c", "6b6b70"]
+const ROPA := ["c0283c", "2a62b8", "2f8f5a", "e3a02a", "f2ede2", "1f2430", "e0703a", "7a3fa0", "2fa3a8", "e8a4bc", "8c1f2f", "3d4f8a", "e8c44a", "6b8f3a"]
+const PANT := ["8fa0b8", "9fb0c8", "5a6475", "c9b48c", "2a2c33", "e8e2d4", "6b6b70", "7a8f5a"]
 const PELO := {"g1": "6b4a30", "g2": "201815", "g3": "1c1715", "g4": "1c1614", "g5": "2a1e18", "g6": "8a5a34", "g7": "1e1714", "g8": "1c1715", "g9": "33231b", "g10": "231a17"}
 const BASE := {
 	"g1": ["m_claro", "blue", "abrigo", "short01", 1], "g2": ["m_oscuro", "brown", "sudadera", "afro01", 5], "g3": ["m_asia", "brown", "camisa", "short02", 6], "g4": ["m_moreno", "brown", "abrigo", "short04", 4], "g5": ["m_medio", "brown", "sueter", "short01", 5],

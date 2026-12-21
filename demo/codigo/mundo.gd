@@ -53,6 +53,7 @@ func _ready() -> void:
 			if not String(k).begins_with("_"):
 				puntos[k] = extra[k]
 	_materiales()
+	Graficos.vineta(self)
 	var campus: Node3D = load("res://demo/modelos/campus.glb").instantiate()
 	add_child(campus)
 	_vestir(campus)
@@ -94,8 +95,8 @@ func _materiales() -> void:
 	ruido.noise = fn
 	# tono claro, tono oscuro, manchas, cantidad de manchas, variacion
 	var suelos := {
-		"pasto": ["c9d49a", "8f9a5e", "9a4a1e", 0.75, 0.38],
-		"asfalto": ["d8d8d8", "8a8a8e", "3a3a40", 0.35, 0.3],
+		"pasto": ["bfdc8a", "7f9e4e", "a8481a", 0.75, 0.4],
+		"asfalto": ["ddd6cf", "8c8682", "a0501e", 0.45, 0.34],
 		"adoquin": ["e8d0c0", "b09080", "b8642a", 0.25, 0.25],
 		"grava": ["e6dccb", "b5a892", "a85a26", 0.3, 0.25],
 		"losa": ["e4e0da", "b0aca6", "9c5226", 0.2, 0.2]}
@@ -109,6 +110,8 @@ func _materiales() -> void:
 		s.set_shader_parameter("manchas", Color(suelos[k][2]))
 		s.set_shader_parameter("cantidad_manchas", suelos[k][3])
 		s.set_shader_parameter("variacion", suelos[k][4])
+		s.set_shader_parameter("relieve", {"pasto": 1.2, "asfalto": 0.9, "adoquin": 2.2, "grava": 1.8, "losa": 1.4}[k])
+		s.set_shader_parameter("rugosidad", {"asfalto": 0.82, "losa": 0.8}.get(k, 0.95))
 		mats[k] = s
 	mats.liso = _std("", 0.85)
 	mats.liso.vertex_color_is_srgb = true
@@ -298,18 +301,16 @@ func _luz() -> void:
 	s.radiance_size = Sky.RADIANCE_SIZE_64
 	e.background_mode = Environment.BG_SKY
 	e.sky = s
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_white = 2.6
-	e.tonemap_exposure = 1.12
-	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.06
-	e.adjustment_saturation = 0.96
+	# la luz ambiente sale del cielo: azul desde arriba, calida desde el suelo; se mezcla con un color por hora
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_sky_contribution = 0.55
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.fog_enabled = true
 	# la niebla por profundidad tapa todo en WebGL; la exponencial se ve igual en los dos
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	e.fog_density = 0.0016
+	e.fog_density = 0.0024
 	e.fog_sky_affect = 0.0
+	e.fog_sun_scatter = 0.35
 	amb.environment = e
 	Graficos.ajustar_entorno(e, "exterior")
 	Graficos.ajustar_sol(sol)
@@ -327,14 +328,14 @@ func _luz() -> void:
 ## Claves de luz: hora, altura y rumbo del sol, color, energia, ambiente,
 ## energia ambiente, cielo alto, horizonte, niebla, encendido de ventanas
 const CLAVES := [
-	[6.5, 6.0, 100.0, "ffb27a", 1.1, "8d94ad", 0.55, "5a769c", "e9b691", "d9b59c", 0.5],
-	[8.6, 24.0, 118.0, "ffdcae", 2.0, "a9b4c6", 0.62, "4f7fb5", "d8d8cf", "d3d2c8", 0.0],
-	[12.0, 40.0, 172.0, "fff0d6", 2.1, "b4bfcd", 0.64, "3f74b3", "ccd8de", "cdd5d6", 0.0],
-	[15.5, 24.0, 232.0, "ffd39a", 2.05, "aab1bf", 0.60, "4c7cb0", "e2d6bd", "ddd0b8", 0.0],
-	[17.4, 8.0, 252.0, "ff9d58", 1.7, "9a93a6", 0.56, "50658f", "f0a876", "d8a584", 0.35],
-	[18.6, 3.0, 262.0, "ff8a5c", 0.45, "6f76a0", 0.52, "2c3b66", "b8788a", "6f6684", 0.8],
-	[20.5, 38.0, 150.0, "9db4e8", 0.34, "58689c", 0.50, "0b1226", "27335a", "1c2744", 1.0],
-	[24.0, 45.0, 170.0, "9db4e8", 0.30, "50609a", 0.46, "080e1e", "1e294c", "172038", 1.0]]
+	[6.5, 6.0, 100.0, "ff9a5c", 1.35, "8494cc", 0.55, "3f68b4", "ffb48a", "c99a7e", 0.5],
+	[8.6, 24.0, 118.0, "ffd49c", 2.15, "8eb0ea", 0.6, "2a6ad2", "cde2f4", "b8a585", 0.0],
+	[12.0, 40.0, 172.0, "fff4e2", 2.3, "93b6ee", 0.6, "1e60cc", "bcd8f4", "aea688", 0.0],
+	[15.5, 24.0, 232.0, "ffd292", 2.2, "8cace8", 0.58, "2866c4", "e4dcc2", "bca283", 0.0],
+	[17.4, 8.0, 252.0, "ffa055", 1.75, "8a8ccc", 0.55, "3a5ca8", "ffb07a", "c98c66", 0.35],
+	[18.6, 3.0, 262.0, "ff6a48", 0.7, "6a70bc", 0.36, "22387a", "e2766e", "6f5a80", 0.8],
+	[20.5, 38.0, 150.0, "9db6ff", 0.18, "4258a6", 0.15, "0a1432", "24386e", "182448", 1.0],
+	[24.0, 45.0, 170.0, "9db6ff", 0.15, "3a4e98", 0.13, "070e22", "1e2c58", "141d3c", 1.0]]
 
 func poner_hora(h: float) -> void:
 	hora = h
@@ -352,15 +353,15 @@ func poner_hora(h: float) -> void:
 	sol.look_at_from_position(hacia * 100.0, Vector3.ZERO)
 	sol.light_color = c.call(3)
 	sol.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY if h > 18.8 or h < 6.0 else DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
-	sol.light_energy = f.call(4) * 0.74
+	sol.light_energy = f.call(4)
 	var e := amb.environment
 	e.ambient_light_color = c.call(5)
-	e.ambient_light_energy = f.call(6) * 1.18
+	e.ambient_light_energy = f.call(6)
 	cielo.set_shader_parameter("alto", c.call(7))
 	cielo.set_shader_parameter("horizonte", c.call(8))
 	cielo.set_shader_parameter("suelo", c.call(9))
 	cielo.set_shader_parameter("dia", clampf(f.call(4) / 1.6, 0.0, 1.0))
-	e.fog_light_color = c.call(9)
+	e.fog_light_color = c.call(8).lerp(c.call(5), 0.35)
 	var n: float = f.call(10)
 	mats.fachadas.set_shader_parameter("noche", n)
 	mats.luz.emission_energy_multiplier = n * 2.2
@@ -388,7 +389,10 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 		e.ambient_light_color = Color(color)
 		e.ambient_light_energy = energia
 		sol.light_energy *= sol_k
-	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_BG
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_SKY
+	# adentro la luz es la del cuarto, no la del cielo
+	e.ambient_light_sky_contribution = 0.0 if si else 0.55
+	e.tonemap_exposure = 1.2 if si else 1.05
 	if Graficos.es_pc():
 		e.sdfgi_enabled = not si
 		e.volumetric_fog_enabled = not si
@@ -433,4 +437,6 @@ func poner_calidad() -> void:
 	v.scaling_3d_scale = [0.67, 1.0, 1.0][c] * escala_extra
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c]
 	sol.shadow_enabled = c > 0
+	# el brillo alrededor de las luces cuesta varias pasadas: fuera en calidad baja
+	amb.environment.glow_enabled = c > 0
 	RenderingServer.directional_shadow_atlas_set_size(2048 if c < 2 else 4096, true)

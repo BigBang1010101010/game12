@@ -1,9 +1,10 @@
 extends RefCounted
 class_name Graficos
-## Dos perfiles de imagen en un solo lugar. En el navegador el motor usa el renderizador de
-## compatibilidad (WebGL 2) y aqui no se agrega nada. En PC usa Forward+ y aqui se prenden
-## los efectos que solo existen ahi: luz global, oclusion, niebla con volumen y mejor borde.
-## El juego no cambia: solo cuanto se ve.
+## La imagen del juego en un solo lugar.
+## vivo() da el aspecto base en cualquier equipo: curva de color de cine (ACES), brillo alrededor
+## de lo muy iluminado, contraste, saturacion y una gradacion de color (sombras frescas, luces
+## calidas). En PC (Forward+) ajustar_entorno() suma lo que solo existe ahi: luz global,
+## oclusion y niebla con volumen. El juego no cambia: solo cuanto se ve.
 
 ## true cuando el motor corre con Forward+ (PC con Vulkan o DirectX)
 static func es_pc() -> bool:
@@ -12,8 +13,71 @@ static func es_pc() -> bool:
 static func perfil() -> String:
 	return "pc" if es_pc() else "web"
 
+static var _lut: ImageTexture3D
+
+## Tabla de color 3D: curva en S suave, sombras hacia azul verdoso, luces hacia ambar,
+## y mas saturacion en los tonos medios sin quemar la piel.
+static func lut() -> ImageTexture3D:
+	if _lut:
+		return _lut
+	const N := 17
+	var capas: Array[Image] = []
+	# curva en S alrededor de 0.45
+	var s := func(x: float) -> float: return clampf(x + 0.22 * x * (1.0 - x) * (x - 0.45) * 2.2, 0.0, 1.0)
+	for b in N:
+		var im := Image.create(N, N, false, Image.FORMAT_RGB8)
+		for g in N:
+			for r in N:
+				var c := Vector3(r, g, b) / float(N - 1)
+				var l := c.dot(Vector3(0.2126, 0.7152, 0.0722))
+				c = Vector3(s.call(c.x), s.call(c.y), s.call(c.z))
+				# saturacion extra en medios tonos, menos en extremos
+				var l2 := c.dot(Vector3(0.2126, 0.7152, 0.0722))
+				# los tonos de piel (rojo > verde > azul, poco separados) casi no se tocan
+				var piel := 1.0 if (c.x > c.y and c.y > c.z and c.x - c.z < 0.45) else 0.0
+				var sat := 1.0 + (0.16 - 0.14 * piel) * (1.0 - absf(l2 - 0.5) * 2.0)
+				c = Vector3(l2, l2, l2).lerp(c, sat)
+				# division de tono: sombras frescas, luces calidas
+				var sombra := clampf(1.0 - l * 2.2, 0.0, 1.0)
+				var luz := clampf((l - 0.55) * 2.2, 0.0, 1.0)
+				c += Vector3(-0.018, 0.004, 0.03) * sombra + Vector3(0.03, 0.012, -0.025) * luz
+				im.set_pixel(r, g, Color(clampf(c.x, 0, 1), clampf(c.y, 0, 1), clampf(c.z, 0, 1)))
+		capas.append(im)
+	_lut = ImageTexture3D.new()
+	_lut.create(Image.FORMAT_RGB8, N, N, N, false, capas)
+	return _lut
+
+## Aspecto base de todas las escenas. tipo: "exterior", "interior" o "cine"
+static func vivo(e: Environment, tipo := "exterior") -> void:
+	if tipo == "cine":
+		# el vientre y la sala ya traen su luz y su curva; solo se aviva el color
+		e.adjustment_enabled = true
+		e.adjustment_saturation = 1.1
+		e.adjustment_contrast = 1.03
+		e.adjustment_color_correction = lut()
+		return
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_exposure = {"exterior": 1.05, "interior": 1.2, "cine": 1.0}[tipo]
+	e.tonemap_white = 6.0
+	e.glow_enabled = true
+	e.glow_normalized = true
+	e.glow_intensity = 0.55 if tipo != "cine" else 0.9
+	e.glow_strength = 1.0
+	e.glow_bloom = 0.03
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	e.glow_hdr_threshold = 1.15
+	e.glow_hdr_scale = 2.0
+	for i in 7:
+		e.set_glow_level(i, [0.0, 0.0, 1.0, 1.0, 1.0, 0.6, 0.0][i])
+	e.adjustment_enabled = true
+	e.adjustment_brightness = 1.0
+	e.adjustment_contrast = 1.04
+	e.adjustment_saturation = 1.12 if tipo != "cine" else 1.1
+	e.adjustment_color_correction = lut()
+
 ## tipo: "exterior" (campus), "interior" (cuartos) o "cine" (vientre y sala, ya iluminados)
 static func ajustar_entorno(e: Environment, tipo := "exterior") -> void:
+	vivo(e, tipo)
 	if not es_pc():
 		return
 	e.ssao_enabled = true
@@ -32,7 +96,6 @@ static func ajustar_entorno(e: Environment, tipo := "exterior") -> void:
 		e.volumetric_fog_enabled = e.fog_enabled
 		e.volumetric_fog_density = e.fog_density * 0.5
 		e.volumetric_fog_albedo = e.fog_light_color
-	e.glow_enabled = true
 
 static func ajustar_sol(l: DirectionalLight3D) -> void:
 	if not es_pc():
@@ -48,3 +111,29 @@ static func ajustar_vista(v: Viewport) -> void:
 	v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	v.use_taa = false
 	v.mesh_lod_threshold = 0.5
+
+## Orillas un poco mas oscuras, como en una lente: centra la mirada. Va debajo de la interfaz.
+static func vineta(padre: Node, fuerza := 0.32) -> CanvasLayer:
+	var capa := CanvasLayer.new()
+	capa.layer = -10
+	capa.name = "Vineta"
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0))
+	g.set_color(1, Color(0.02, 0.01, 0.03, fuerza))
+	g.add_point(0.55, Color(0, 0, 0, 0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.08, 1.08)
+	t.width = 256
+	t.height = 256
+	var r := TextureRect.new()
+	r.texture = t
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa.add_child(r)
+	padre.add_child(capa)
+	return capa

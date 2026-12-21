@@ -14,7 +14,8 @@ void fragment() {
 		col = (col + textureLod(pantalla, SCREEN_UV - paso, 0.0).rgb + textureLod(pantalla, SCREEN_UV - paso * 2.0, 0.0).rgb + textureLod(pantalla, SCREEN_UV + paso, 0.0).rgb) * 0.25;
 	}
 	float g = dot(col, vec3(0.3, 0.59, 0.11));
-	col = mix(col, vec3(g) * vec3(0.95, 0.98, 1.04), fuerza * 0.72);
+	// con poco estres el color se queda; se apaga cuando la tension ya es alta
+	col = mix(col, vec3(g) * vec3(0.95, 0.98, 1.04), smoothstep(0.3, 1.0, fuerza) * 0.72);
 	col *= 1.0 - borde * 0.9 * min(1.0, fuerza * 1.5);
 	COLOR = vec4(mix(col, vec3(0.035, 0.027, 0.024), fundido), 1.0);
 }
