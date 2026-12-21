@@ -63,6 +63,8 @@ func abrir(dir: Director) -> void:
 	var salto := OS.get_environment("APERTURA") if OS.has_environment("APERTURA") else ""
 	if salto in ["infancia", "uni"]:
 		_padres_al_azar()
+		Partida.v.privilegio = Ventaja.puntos_iniciales("realista", "padres", _m(), _p())
+		Partida.v.economia = Ventaja.economia("padres", _m(), _p())
 		Partida.v.historia = "cohetes"
 		if salto == "infancia":
 			await correr("sala")
@@ -70,6 +72,7 @@ func abrir(dir: Director) -> void:
 	else:
 		await correr("vientre")
 		await correr("padres")
+		await correr("sorteo")
 		await fase_obj("vientre_activo").nacer()
 		await correr("sala")
 		await correr("universidad")

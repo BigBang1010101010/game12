@@ -111,39 +111,80 @@ static func admisiones(m: Mundo) -> Dictionary:
 	exterior(o, m, [Vector3(2, 0, 16), Vector3(12, 0, 17)])
 	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(-3.4, 0.05, 0.0), -PI / 2], "recepcion": [Vector3(0.6, 0.05, -2.42), PI], "ante_recepcion": [Vector3(0.6, 0.05, -0.75), 0.0], "espera": [Vector3(0.2, 0.05, 2.46), 0.0], "puerta_grace": [Vector3(4.1, 0.05, 0.4), -PI / 2], "grace": [Vector3(b + 1.32, 0.05, 0.1), PI / 2], "grace_puerta": [Vector3(3.5, 0.05, 0.3), PI / 2], "visita": [Vector3(b - 0.72, 0.05, 0.33), -PI / 2 - 0.1], "cam_espera": [Vector3(-1.9, 1.35, 0.6), 0.0]}}
 
+## Annenberg Hall: el comedor de primer año dentro de Memorial Hall. Proporciones,
+## armaduras de madera, lambrín alto, retratos, candiles y vitrales al estilo del real;
+## los diseños de los vitrales son inventados (tools/vitrales.py).
 static func comedor(m: Mundo) -> Dictionary:
-	var o := Obra.new("Comedor", 5)
-	var w := 13.0
-	var d := 30.0
-	var h := 8.0
-	var v := []
-	for k in 6:
-		v.append([2.6 + k * 4.6, 4.2 + k * 4.6, 2.9, 6.4, "ventana"])
-	o.piso(w, d, "losa", Color("9a8d7c"), 0.5)
-	o.techo(w, d, h, "roble", Color("5b3e2b"))
-	o.cuarto(w, d, h, [], v, [[5.2, 7.8, 3.2, 6.8, "ventana"]], v, "yeso", Color("cbb794"), 2.4, Color("6b452e"))
-	# armaduras del techo
-	for k in 7:
-		var z := -d / 2 + 2.2 + k * 4.27
+	var o := Obra.new("Annenberg", 5)
+	var w := 18.0
+	var d := 44.0
+	var h := 11.0
+	var cumbre := 19.0
+	var nogal := Color("3e281b")
+	o.piso(w, d, "losa", Color("8a7a66"), 0.4)
+	o.cuarto(w, d, h, [], [], [[7.9, 10.1, 0.0, 3.4]], [], "yeso", Color("b9a582"), 3.6, Color("4a3020"))
+	# cornisa sobre el lambrin
+	for s in [-1, 1]:
+		o.en(Vector3.ZERO)
+		o.caja("roble", Vector3(s * (w / 2 - 0.12), 3.55, 0), Vector3(0.3, 0.22, d), nogal, false, 0.9)
+		o.caja("roble", Vector3(s * (w / 2 - 0.1), h - 0.4, 0), Vector3(0.4, 0.4, d), nogal, false, 0.9)
+	# techo de dos aguas, de tablas oscuras
+	var lado := sqrt(81.0 + 64.0)
+	var ang := atan2(cumbre - h, w / 2)
+	o.en(Vector3.ZERO)
+	o.caja("roble", Vector3(-w / 4, (h + cumbre) / 2, 0), Vector3(lado + 0.6, 0.25, d + 0.4), Color("5e4130"), false, 0.6, Basis(Vector3.BACK, ang))
+	o.caja("roble", Vector3(w / 4, (h + cumbre) / 2, 0), Vector3(lado + 0.6, 0.25, d + 0.4), Color("5e4130"), false, 0.6, Basis(Vector3.BACK, -ang))
+	# frontones de los extremos
+	for z in [-d / 2, d / 2]:
+		var n := 16
+		for i in n:
+			var y0 := h + (cumbre - h) * i / n
+			var ancho := w * (1.0 - float(i) / n)
+			o.caja("yeso", Vector3(0, y0, z + (0.1 if z > 0 else -0.1)), Vector3(ancho, (cumbre - h) / n + 0.02, 0.25), Color("b9a582"), false, 0.5)
+	# armaduras de martillo (hammerbeam) cada 4.4 m
+	var nar := 10
+	for k in nar:
+		var z := -d / 2 + 2.2 + k * (d - 4.4) / (nar - 1)
 		o.en(Vector3(0, 0, z))
-		o.caja("roble", Vector3(0, 6.3, 0), Vector3(w, 0.28, 0.28), Color("4a3020"))
-		o.caja("roble", Vector3(0, 6.5, 0), Vector3(0.24, 1.6, 0.24), Color("4a3020"))
 		for s in [-1, 1]:
-			o.caja("roble", Vector3(s * 6.4, 4.2, 0), Vector3(0.2, 2.5, 0.2), Color("4a3020"), false, 0.8, Basis(Vector3.BACK, s * 0.5))
-			o.caja("roble", Vector3(s * 3.4, 6.5, 0), Vector3(0.2, 1.7, 0.2), Color("4a3020"), false, 0.8, Basis(Vector3.BACK, s * 0.5))
-	# mesas largas
+			var x0: float = s * (w / 2 - 0.25)
+			# pie de la armadura contra el muro y la mensula curva
+			o.caja("roble", Vector3(x0, 6.6, 0), Vector3(0.36, h - 6.6, 0.36), nogal)
+			for q in 4:
+				var a := PI * 0.5 * (q + 0.5) / 4
+				var r := 2.1
+				o.caja("roble", Vector3(x0 - s * (r - cos(a) * r), 8.6 + sin(a) * r - 2.1 + 0.2, 0), Vector3(0.62, 0.3, 0.3), nogal, false, 0.8, Basis(Vector3.BACK, s * (a - PI * 0.5) * -1.0))
+			# viga de martillo y poste
+			o.caja("roble", Vector3(x0 - s * 1.1, h - 0.45, 0), Vector3(2.4, 0.4, 0.34), nogal)
+			o.caja("roble", Vector3(x0 - s * 2.2, h - 0.05, 0), Vector3(0.3, 2.6, 0.3), nogal)
+			# remate tallado en la punta del martillo
+			o.cil("roble", Vector3(x0 - s * 2.2, h - 0.95, 0), 0.08, 0.22, 0.5, nogal.lightened(0.08), 8)
+			# arco hacia el centro
+			for q in 5:
+				var a2 := PI * 0.5 * (q + 0.5) / 5
+				var r2 := w / 2 - 2.45
+				o.caja("roble", Vector3(-s * cos(a2) * r2 * -1.0 + s * 0.0, h + 2.4 + sin(a2) * 2.6, 0).lerp(Vector3(s * cos(a2) * r2, h + 2.4 + sin(a2) * 2.6, 0), 1.0), Vector3(1.4, 0.3, 0.3), nogal, false, 0.8, Basis(Vector3.BACK, s * (PI * 0.5 - a2)))
+		o.caja("roble", Vector3(0, h + 5.0, 0), Vector3(w * 0.42, 0.34, 0.34), nogal)
+		o.caja("roble", Vector3(0, h + 5.3, 0), Vector3(0.3, cumbre - h - 5.5, 0.3), nogal)
+	# vigas longitudinales (correas)
+	o.en(Vector3.ZERO)
+	for s in [-1, 1]:
+		for q in 3:
+			var x: float = s * (w / 2) * (1.0 - (q + 1) * 0.25)
+			o.caja("roble", Vector3(x, h + (cumbre - h) * (q + 1) * 0.25 - 0.45, 0), Vector3(0.25, 0.3, d), nogal)
+	# mesas largas a lo largo de la nave, como en el comedor real
 	var asientos := []
 	for f in 3:
-		for k in 4:
-			var p := Vector3((f - 1) * 3.7, 0, -10.2 + k * 5.6)
-			o.mesa(p, 0, 1.1, 4.4, 0.76, Color("8a5f40"))
+		for k in 7:
+			var p := Vector3((f - 1) * 5.0, 0, 15.6 - k * 5.4)
+			o.mesa(p, 0, 1.1, 4.6, 0.76, Color("5e3d27"))
 			for s in [-1, 1]:
 				for q in 5:
-					var sp := p + Vector3(s * 0.86, 0, -1.75 + q * 0.88)
-					o.silla(sp, s * PI / 2, Color("5b3b28"), Color("4a3226"))
+					var sp := p + Vector3(s * 0.86, 0, -1.8 + q * 0.9)
+					o.silla(sp, s * PI / 2, Color("3e281b"), Color("5b1f26"))
 					asientos.append([sp + Vector3(0, 0.05, 0), s * PI / 2, f, k, s, q])
 			for q in 3:
-				o.en(p + Vector3(0, 0.76, -1.4 + q * 1.4))
+				o.en(p + Vector3(0, 0.76, -1.5 + q * 1.5))
 				if q == 1:
 					o.cil("laton", Vector3.ZERO, 0.07, 0.05, 0.02, Color("b88a3f"))
 					o.cil("laton", Vector3(0, 0.02, 0), 0.01, 0.01, 0.22, Color("b88a3f"), 6)
@@ -153,27 +194,89 @@ static func comedor(m: Mundo) -> Dictionary:
 						o.cil("liso", Vector3(s * 0.3, 0, 0.1 * s), 0.09, 0.14, 0.02, Color("f4f0e6"), 16)
 						o.cil("liso", Vector3(s * 0.3, 0.015, 0.1 * s), 0.08, 0.07, 0.025, [Color("c98b3c"), Color("7c8f4a"), Color("b4553a")][(k + q + f) % 3], 10)
 						o.cil("vidrio", Vector3(s * 0.16, 0, -0.12), 0.03, 0.035, 0.11, Color(0.85, 0.93, 1.0, 0.45), 10)
-	# barra de servicio
-	o.en(Vector3(0, 0, -d / 2 + 1.0))
-	o.caja("roble", Vector3(-2.6, 0, 0), Vector3(5.6, 0.95, 0.8), Color("6b452e"), true)
-	o.caja("liso", Vector3(-2.6, 0.95, 0), Vector3(5.8, 0.05, 0.95), Color("d9d2c4"))
-	for k in 5:
-		o.cil("metal", Vector3(-4.8 + k * 1.1, 1.0, 0), 0.2, 0.22, 0.14, Color("b9bcc0"), 18)
-		o.cil("liso", Vector3(-4.8 + k * 1.1, 1.1, 0), 0.18, 0.18, 0.03, [Color("e8dcc0"), Color("c98b3c"), Color("b4553a"), Color("7c8f4a"), Color("d9b25e")][k], 16)
-	for k in 6:
+	# barra de servicio al fondo
+	o.en(Vector3(0, 0, -d / 2 + 1.4))
+	o.caja("roble", Vector3(0, 0, 0), Vector3(9.0, 0.95, 0.8), Color("4a3020"), true)
+	o.caja("liso", Vector3(0, 0.95, 0), Vector3(9.2, 0.05, 0.95), Color("d9d2c4"))
+	for k in 8:
+		o.cil("metal", Vector3(-3.9 + k * 1.1, 1.0, 0), 0.2, 0.22, 0.14, Color("b9bcc0"), 18)
+		o.cil("liso", Vector3(-3.9 + k * 1.1, 1.1, 0), 0.18, 0.18, 0.03, [Color("e8dcc0"), Color("c98b3c"), Color("b4553a"), Color("7c8f4a"), Color("d9b25e")][k % 5], 16)
+	# retratos al oleo y bustos sobre el lambrin
+	for k in 9:
 		for s in [-1, 1]:
-			o.cuadro(Vector3(s * (w / 2 - 0.06), 3.0, -d / 2 + 1.25 + k * 4.62 + (3.9 if s > 0 and k == 5 else 0.0)), -s * PI / 2, 0.8, 1.1, 1)
-	for z in [-9.0, 0.0, 9.0]:
-		o.en(Vector3.ZERO)
-		o.cil("laton", Vector3(0, 4.3, z), 0.02, 0.02, 2.1, Color("8d6a30"), 6)
-		o.cil("laton", Vector3(0, 4.25, z), 0.95, 0.95, 0.05, Color("8d6a30"), 24)
-		for k in 10:
-			var a := TAU * k / 10
-			o.cil("luz", Vector3(cos(a) * 0.95, 4.3, z + sin(a) * 0.95), 0.05, 0.03, 0.16, Color("ffe1a4"), 8)
-		o.foco(Vector3(0, 3.7, z), Color("ffc98a"), 2.6, 11)
-	o.puerta(Vector3(2.6, 0, d / 2 - 0.06), 0, 1.7, 2.5)
-	exterior(o, m, [Vector3(18, 0, 0), Vector3(-18, 0, 0)])
-	return {"nodo": o.fin(), "asientos": asientos, "marcas": {"entra": [Vector3(2.6, 0.05, 13.4), 0.0], "sale": [Vector3(2.6, 0.05, 14.3), PI], "barra": [Vector3(-1.5, 0.05, -12.9), 0.0]}}
+			var z := -d / 2 + 4.4 + k * 4.4 - 2.2
+			o.cuadro(Vector3(s * (w / 2 - 0.08), 4.25, z), -s * PI / 2, 0.95, 1.25, 1)
+	for k in 4:
+		for s in [-1, 1]:
+			var z := -d / 2 + 7.0 + k * 10.0
+			o.en(Vector3(s * (w / 2 - 0.55), 0, z))
+			o.caja("liso", Vector3.ZERO, Vector3(0.44, 1.25, 0.44), Color("4b3f36"), true)
+			o.caja("liso", Vector3(0, 1.25, 0), Vector3(0.52, 0.06, 0.52), Color("3a302a"))
+			o.cil("laton", Vector3(0, 1.31, 0), 0.2, 0.13, 0.28, Color("6b5434"), 14)
+			o.cil("laton", Vector3(0, 1.59, 0), 0.08, 0.06, 0.08, Color("6b5434"), 10)
+			o.cil("laton", Vector3(0, 1.66, 0), 0.1, 0.07, 0.24, Color("6b5434"), 12)
+	# candiles de hierro de dos pisos
+	for z in [-15.0, -5.0, 5.0, 15.0]:
+		o.en(Vector3(0, 0, z))
+		for x in [-5.0, 5.0]:
+			o.cil("metal", Vector3(x, 7.2, 0), 0.02, 0.02, h + 4.0 - 7.2, Color("2a2622"), 6)
+			for piso in [[6.6, 1.3, 12], [7.3, 0.8, 8]]:
+				o.cil("metal", Vector3(x, piso[0], 0), piso[1], piso[1], 0.06, Color("2a2622"), 20, Basis.IDENTITY, false)
+				for i in piso[2]:
+					var a: float = TAU * i / piso[2]
+					o.cil("luz", Vector3(x + cos(a) * piso[1], piso[0] + 0.06, sin(a) * piso[1]), 0.04, 0.03, 0.14, Color("ffe1a4"), 6)
+		o.foco(Vector3(0, 6.2, 0), Color("ffc98a"), 3.2, 16)
+	o.en(Vector3.ZERO)
+	o.puerta(Vector3(0, 0, d / 2 - 0.06), 0, 2.2, 3.4)
+	var nodo := o.fin()
+	# vitrales altos entre las armaduras y el gran ventanal del fondo
+	var vmat := []
+	for i in 6:
+		var vm := ShaderMaterial.new()
+		vm.shader = load("res://demo/codigo/vitral.gdshader")
+		vm.set_shader_parameter("vidrio", load("res://demo/texturas/vitral_%d.png" % i))
+		vmat.append(vm)
+	var n := 0
+	for k in nar - 1:
+		var z := -d / 2 + 2.2 + (k + 0.5) * (d - 4.4) / (nar - 1)
+		for s in [-1, 1]:
+			var q := MeshInstance3D.new()
+			var qm := QuadMesh.new()
+			qm.size = Vector2(1.7, 6.4)
+			q.mesh = qm
+			q.material_override = vmat[n % 6]
+			q.position = Vector3(s * (w / 2 - 0.05), 4.1 + 3.2, z)
+			q.rotation.y = -s * PI / 2
+			q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			nodo.add_child(q)
+			n += 1
+	for i in 3:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(2.2, 8.8)
+		q.mesh = qm
+		q.material_override = vmat[(i + 2) % 6]
+		q.position = Vector3((i - 1) * 2.6, h - 0.2 + (1.0 if i == 1 else 0.0), -d / 2 + 0.2)
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		nodo.add_child(q)
+	# luz que sube hacia las armaduras
+	for z in [-12.0, 0.0, 12.0]:
+		var l := OmniLight3D.new()
+		l.position = Vector3(0, 13.5, z)
+		l.light_color = Color("ffcf9a")
+		l.light_energy = 1.1
+		l.omni_range = 11.0
+		nodo.add_child(l)
+	# la luz de color que entra por los vitrales
+	for c in [[Vector3(-7.0, 6.0, -8.0), "8f7cff"], [Vector3(7.0, 6.0, 4.0), "ff8f6a"], [Vector3(0, 8.0, -19.0), "ffd27a"]]:
+		var l := OmniLight3D.new()
+		l.position = c[0]
+		l.light_color = Color(c[1])
+		l.light_energy = 0.9
+		l.omni_range = 13.0
+		l.shadow_enabled = false
+		nodo.add_child(l)
+	return {"nodo": nodo, "asientos": asientos, "marcas": {"entra": [Vector3(0, 0.05, 20.4), 0.0], "sale": [Vector3(0, 0.05, 21.4), PI], "barra": [Vector3(0, 0.05, -19.8), 0.0], "camara": [Vector3(6.0, 1.7, 20.0), 0.0]}}
 
 static func taller(m: Mundo) -> Dictionary:
 	var o := Obra.new("Taller", 12)

@@ -183,6 +183,47 @@ func _mostrar(l: Dictionary) -> void:
 	ui.suena("papel", -10)
 	_tarjeta = p
 	_t_tarjeta = 9.0 + l.texto.length() * 0.035
+	if l.has("ecos"):
+		_ecos(l.ecos)
+
+## Ecos: lo que pasó en este lugar aparece como un recuerdo sepia, un año a la vez
+func _ecos(lista: Array) -> void:
+	var capa := ColorRect.new()
+	capa.color = Color(0.32, 0.22, 0.12, 0.0)
+	capa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.raiz.add_child(capa)
+	ui.raiz.move_child(capa, 0)
+	var lb := Label.new()
+	lb.add_theme_font_override("font", ui.serif)
+	lb.add_theme_font_size_override("font_size", 64)
+	lb.add_theme_color_override("font_color", Color("f3e3c2"))
+	lb.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	lb.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	lb.position.y = 170
+	lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tx := lb.duplicate() as Label
+	tx.add_theme_font_size_override("font_size", 26)
+	tx.position.y = 255
+	tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tx.custom_minimum_size.x = 900
+	tx.offset_left = 190
+	tx.offset_right = -190
+	for x in [lb, tx]:
+		x.modulate.a = 0.0
+		ui.raiz.add_child(x)
+	var t := create_tween()
+	t.tween_property(capa, "color:a", 0.38, 0.8)
+	for e in lista:
+		t.tween_callback(func(): lb.text = e[0]; tx.text = e[1]; ui.suena("papel", -16))
+		t.tween_property(lb, "modulate:a", 1.0, 0.6)
+		t.parallel().tween_property(tx, "modulate:a", 1.0, 0.8)
+		t.tween_interval(2.4 + String(e[1]).length() * 0.04)
+		t.tween_property(lb, "modulate:a", 0.0, 0.5)
+		t.parallel().tween_property(tx, "modulate:a", 0.0, 0.5)
+	t.tween_property(capa, "color:a", 0.0, 0.8)
+	t.tween_callback(func(): capa.queue_free(); lb.queue_free(); tx.queue_free())
 
 func _quita_tarjeta() -> void:
 	if _tarjeta and is_instance_valid(_tarjeta):
