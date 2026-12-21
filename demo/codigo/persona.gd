@@ -78,6 +78,13 @@ func _armar(cambios: Dictionary) -> void:
 				x.set_surface_override_material(s, _material(n, d))
 		if x.get_blend_shape_count() > 0:
 			malla = x
+	# origen (asiatico, caucasico, africano): mezcla de los padres, solo en modelos que lo traen
+	if d.has("raza"):
+		for x in mallas:
+			for k in 3:
+				var b: int = x.find_blend_shape_by_name(["asiatico", "caucasico", "africano"][k])
+				if b >= 0:
+					x.set_blend_shape_value(b, float(d.raza[k]))
 	# cada gesto mueve todas las formas que le corresponden, en cualquier malla
 	for x in mallas:
 		for b in x.get_blend_shape_count():

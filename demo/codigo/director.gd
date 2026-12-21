@@ -95,7 +95,17 @@ func espera(s: float) -> void:
 	await get_tree().create_timer(s, false).timeout
 
 func vestir_jugador() -> void:
-	j.vestir(Persona.nueva(Partida.v.cuerpo, {"tinte": Partida.v.get("tinte", "8c1f2f")}))
+	var c := {"tinte": Partida.v.get("tinte", "8c1f2f")}
+	var id: String = Partida.v.cuerpo
+	if Partida.v.has("raza"):
+		# el mismo origen que eligieron tus padres: forma de la cara y del cuerpo, piel, ojos y pelo
+		var r: Array = Partida.v.raza
+		var mel := float(Partida.v.get("melanina", 0.4))
+		var g: String = "m" if Partida.v.get("genero", "m") == "m" else "f"
+		id = "j%s0" % g
+		var tono := "asia" if float(r[0]) > 0.5 else ("claro" if mel < 0.28 else ("medio" if mel < 0.5 else ("moreno" if mel < 0.72 else "oscuro")))
+		c.merge({"raza": r, "piel": "%s_%s" % [g, tono], "ojo": "brown" if mel > 0.25 or float(r[0]) > 0.4 else "green", "color_pelo": "1e1612" if mel > 0.3 or float(r[0]) > 0.4 else "5a3a22"}, true)
+	j.vestir(Persona.nueva(id, c))
 
 func poner(id: String, p: Vector3, giro: float, an := "Quieto") -> Persona:
 	var x: Persona = actores.get(id)

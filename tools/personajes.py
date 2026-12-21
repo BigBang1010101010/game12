@@ -15,6 +15,7 @@ L = {
  'jf1': (0, CA, .46, .46, .52, 'male_casualsuit02', 'ponytail01', 5), 'jf2': (0, MX, .46, .48, .46, 'male_casualsuit02', 'long01', 1), 'jf3': (0, AF, .46, .46, .54, 'male_casualsuit02', 'braid01', 5), 'jf4': (0, AS, .46, .44, .50, 'male_casualsuit02', 'long01', 6),
  'theo': (1, CA, .47, .44, .74, 'male_casualsuit05', 'short02', 1), 'walter': (1, CA, .80, .60, .56, 'male_casualsuit01', 'short04', 4), 'grace': (0, CA, .66, .48, .56, 'female_elegantsuit01', 'short01', 4), 'marsh': (0, AF, .68, .54, .58, 'male_casualsuit05', 'short02', 4),
  'amina': (0, AF, .48, .47, .58, 'male_casualsuit03', 'braid01', 1), 'ravi': (1, IN, .48, .47, .58, 'male_elegantsuit01', 'short01', 4), 'camila': (0, LA, .47, .50, .50, 'male_casualsuit05', 'long01', 1), 'jiwoo': (0, AS, .47, .44, .56, 'male_casualsuit02', 'ponytail01', 6),
+ 'jm0': (1, (.33, .34, .33), .46, .47, .56, 'male_casualsuit02', 'short01', 5), 'jf0': (0, (.33, .34, .33), .46, .47, .50, 'male_casualsuit02', 'long01', 5),
  'nour': (0, AR, .52, .46, .52, 'male_casualsuit05', 'long01', 4), 'lucia': (0, MX, .47, .47, .48, 'male_casualsuit03', 'ponytail01', 5), 'ines': (0, LA, .47, .46, .52, 'male_casualsuit02', 'ponytail01', 5)}
 # gente de fondo: mallas muy ligeras, sin gestos
 L.update({'g1': (1, CA, .46, .47, .60, 'male_casualsuit05', 'short01', 1), 'g2': (1, AF, .46, .46, .58, 'male_casualsuit02', 'afro01', 5), 'g3': (1, AS, .46, .45, .52, 'male_casualsuit03', 'short02', 6), 'g4': (1, IN, .48, .47, .56, 'male_casualsuit05', 'short04', 4), 'g5': (1, MX, .46, .5, .55, 'male_casualsuit02', 'short01', 5),
@@ -180,6 +181,17 @@ def crear(i, d):
         D = np.zeros(nv * 3)
         for f, w in l: k = TS.load_target(o, EX + f + '.target.gz', weight=0.0, name='ex_' + f) if 'ex_' + f not in o.data.shape_keys.key_blocks else o.data.shape_keys.key_blocks['ex_' + f]; c = np.zeros(nv * 3); k.data.foreach_get('co', c); D += (c - bas) * w
         dl[n] = D.reshape(-1, 3)
+    # el jugador sale de los padres que elegiste: formas por origen sobre todo el cuerpo
+    razas = {}
+    if i in ('jm0', 'jf0'):
+        for nr, rz in (('asiatico', (1, 0, 0)), ('caucasico', (0, 1, 0)), ('africano', (0, 0, 1))):
+            md2 = TS.get_default_macro_info_dict(); md2.update(gender=float(g), age=edad, weight=peso, height=alto, muscle=.5 if g else .42); md2['race'].update(asian=rz[0], caucasian=rz[1], african=rz[2]); o2 = HS.create_human(macro_detail_dict=md2)
+            rd2 = random.Random(i)
+            for f in rd2.sample(VAR, 12): TS.load_target(o2, f, weight=rd2.uniform(.12, .45), name='v_' + os.path.basename(f)[:40])
+            kb2 = o2.data.shape_keys.key_blocks; b2 = np.zeros(nv * 3); kb2[0].data.foreach_get('co', b2); t2 = b2.copy()
+            for k in kb2[1:]:
+                c = np.zeros(nv * 3); k.data.foreach_get('co', c); t2 += (c - b2) * k.value
+            razas[nr] = t2.reshape(-1, 3) - tot; bpy.data.objects.remove(o2)
     ro, za, pe, oj, ce = extra; F = [aplana(o, .13 if lig else .50, 'piel')]
     # la ropa se separa un poco del cuerpo; los calcetines se quitan para que no atraviesen el pantalon
     for m, k in ((ro, .0035), (pe, 0)):
@@ -196,6 +208,10 @@ def crear(i, d):
         for v in p.vertices: mi[v] = p.material_index
     nm = [m.name for m in C.data.materials]
     if not lig: C.shape_key_add(name='Basis')
+    for n, D in razas.items():
+        k = C.shape_key_add(name=n)
+        for j, (c, l) in enumerate(zip(co, ve)):
+            w = [1 / (q[2] + 1e-4) for q in l]; s = sum(w); k.data[j].co = Vector(c) + sum((Vector(D[q[1]]) * (a / s) for q, a in zip(l, w)), Vector())
     for n, D in ({} if lig else dl).items():
         k = C.shape_key_add(name=n)
         for j, (c, l) in enumerate(zip(co, ve)):
@@ -211,7 +227,10 @@ def crear(i, d):
         zc = float(max(c[2] for c in co)) * .80; ig = {k for k, n in enumerate(nm) if n in ('piel', 'ojo', 'ceja')}
         for p in C.data.polygons: p.select = p.material_index in ig and all(co[v][2] > zc for v in p.vertices)
         bpy.ops.object.select_all(action='DESELECT'); C.select_set(True); bpy.context.view_layer.objects.active = C; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
-        K = [x for x in bpy.context.selected_objects if x is not C and x.type == 'MESH'][0]; K.name = 'Cara'; partes.append(K); C.shape_key_clear()
+        K = [x for x in bpy.context.selected_objects if x is not C and x.type == 'MESH'][0]; K.name = 'Cara'; partes.append(K)
+        if razas:
+            for kb_ in [k for k in C.data.shape_keys.key_blocks[1:] if k.name not in razas]: C.shape_key_remove(kb_)
+        else: C.shape_key_clear()
         for x in partes: bpy.ops.object.select_all(action='DESELECT'); x.select_set(True); bpy.context.view_layer.objects.active = x; bpy.ops.object.material_slot_remove_unused()
     r.name = 'Esqueleto'; hornear(r, ('Quieto', 'Caminar', 'Hablar', 'Sentado', 'SentadoHablar') if lig else JUGADOR if i[0] == 'j' and i[-1].isdigit() else NPC + (('Agacharse',) if i == 'jiwoo' else ())); tri = sum(len(p.vertices) - 2 for x in partes for p in x.data.polygons); alto_ = max(c[2] for c in co)
     bpy.ops.object.select_all(action='DESELECT'); [x.select_set(True) for x in partes]; r.select_set(True)
