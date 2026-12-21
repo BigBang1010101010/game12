@@ -133,6 +133,15 @@ static func politica(v: Dictionary, nombre: String, rng: RandomNumberGenerator) 
 			p[str(i)].noche = "comp"
 	for b in Economia.cfg().becas:
 		Economia.solicitar_beca(v, b.id)
+	ajustar_sueno(v)
+
+## El piloto se duerme antes cuando al día siguiente madruga (entreno de remo a las 6, por ejemplo)
+static func ajustar_sueno(v: Dictionary) -> void:
+	var lunes := int(v.get("dia", 0)) - Calendario.dow(int(v.get("dia", 0)))
+	for i in 7:
+		var desp := Agenda.despertar(v, lunes + i + 1)
+		var k := str(i)
+		v.agenda.dormir[k] = minf(float(v.agenda.dormir.get(k, 23.5)), float(desp) + 24.0 - 7.5)
 
 ## Decide como lo haría la política (para pruebas); casi siempre la opción 'auto'
 static func elegir(v: Dictionary, dec: Dictionary, nombre: String, rng: RandomNumberGenerator) -> int:
@@ -188,6 +197,7 @@ static func simular(opts: Dictionary, nombre: String, semilla: int) -> Dictionar
 			var ev: String = Equipos.pruebas(dep)[semilla % Equipos.pruebas(dep).size()]
 			var t := Equipos.prueba_simulada(v, dep, ev, rng)
 			Equipos.asignar(v, dep, Equipos.equipo_por_tiempo(dep, ev, t, v.genero), t, ev)
+			ajustar_sueno(v)
 		var r := dia(v, rng)
 		for dec in r.decisiones:
 			var i := elegir(v, dec, nombre, rng)

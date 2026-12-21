@@ -46,3 +46,41 @@ static func remar(p: Persona, fase: float) -> void:
 	_rot(p, "upperarm_r", Vector3.RIGHT, lerpf(1.25, 0.35, atras))
 	_rot(p, "lowerarm_l", Vector3.RIGHT, lerpf(0.1, 1.3, atras))
 	_rot(p, "lowerarm_r", Vector3.RIGHT, lerpf(0.1, 1.3, atras))
+
+## Dorso: boca arriba, brazos alternos hacia atrás
+static func dorso(p: Persona, fase: float) -> void:
+	var t := fase * TAU
+	_rot(p, "upperarm_l", Vector3.RIGHT, -t)
+	_rot(p, "upperarm_r", Vector3.RIGHT, -t + PI)
+	_rot(p, "lowerarm_l", Vector3.RIGHT, 0.2)
+	_rot(p, "lowerarm_r", Vector3.RIGHT, 0.2)
+	_rot(p, "thigh_l", Vector3.RIGHT, 0.22 * sin(t * 3.0))
+	_rot(p, "thigh_r", Vector3.RIGHT, -0.22 * sin(t * 3.0))
+	_rot(p, "head", Vector3.UP, 0.0)
+
+## Pecho: brazos juntos hacia afuera y patada de rana
+static func pecho(p: Persona, fase: float) -> void:
+	var t := fase * TAU
+	var abre := 0.5 + 0.5 * sin(t)
+	_rot(p, "upperarm_l", Vector3.RIGHT, lerpf(2.9, 2.0, abre))
+	_rot(p, "upperarm_r", Vector3.RIGHT, lerpf(2.9, 2.0, abre))
+	_rot(p, "upperarm_l", Vector3.FORWARD, 0.0)
+	_rot(p, "lowerarm_l", Vector3.RIGHT, 0.9 * abre)
+	_rot(p, "lowerarm_r", Vector3.RIGHT, 0.9 * abre)
+	_rot(p, "thigh_l", Vector3.RIGHT, -0.6 * (1.0 - abre))
+	_rot(p, "thigh_r", Vector3.RIGHT, -0.6 * (1.0 - abre))
+	_rot(p, "calf_l", Vector3.RIGHT, 1.2 * (1.0 - abre))
+	_rot(p, "calf_r", Vector3.RIGHT, 1.2 * (1.0 - abre))
+	_rot(p, "head", Vector3.RIGHT, 0.4 * abre)
+
+## Mariposa: los dos brazos a la vez y ondulación del cuerpo
+static func mariposa(p: Persona, fase: float) -> void:
+	var t := fase * TAU
+	_rot(p, "upperarm_l", Vector3.RIGHT, t)
+	_rot(p, "upperarm_r", Vector3.RIGHT, t)
+	_rot(p, "lowerarm_l", Vector3.RIGHT, 0.4 + 0.3 * sin(t))
+	_rot(p, "lowerarm_r", Vector3.RIGHT, 0.4 + 0.3 * sin(t))
+	_rot(p, "spine_01", Vector3.RIGHT, 0.25 * sin(t * 2.0))
+	_rot(p, "thigh_l", Vector3.RIGHT, 0.35 * sin(t * 2.0 + 1.0))
+	_rot(p, "thigh_r", Vector3.RIGHT, 0.35 * sin(t * 2.0 + 1.0))
+	_rot(p, "head", Vector3.RIGHT, 0.3 * maxf(0.0, sin(t)))

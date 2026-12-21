@@ -1,155 +1,197 @@
 extends Carrera
 class_name CarreraPista
-## 400 m planos. "Zancada" a tiempo con la zona verde; "Apretar" sube el ritmo y gasta
-## más aire. Quien se queda sin aire en la última recta se apaga.
+## Vista de una prueba de atletismo (MotorPista). Velocidad: "Salida" al disparo (no antes:
+## una salida en falso descalifica), luego "Zancada" con la zona verde y "Ritmo".
+## Fondo: la zancada va sola; tú decides el ritmo, si vas por fuera para no encerrarte
+## y cuándo rematar.
 
 var sala: Dictionary
-var corredores := []     # {p, s (metros), v, nivel, fin, carril}
-var yo := 2
-var esfuerzo := 1        # 0 suave, 1 normal, 2 a fondo
-const ESF := [0.92, 1.0, 1.08]
-const DRENA := [-0.01, 0.018, 0.05]
-const NOMBRES := ["Suave", "Normal", "A fondo"]
+var figuras := []
+var fondo := false
+var dist := 400.0
 
-func correr(dir: Director, s: Dictionary, n: float, rivales: Array) -> Dictionary:
-	sala = s
-	preparar(dir, n)
-	periodo = 0.62 - 0.012 * nivel
-	botones("Zancada", "Ritmo: Normal")
+func correr(dir: Director, sl: Dictionary, ev_id: String, parts: Array, yo: int, tit: String) -> Dictionary:
+	sala = sl
+	preparar(dir, tit)
+	mi = yo
+	s = MotorPista.nuevo(ev_id, parts, rng)
+	fondo = s.fondo
+	dist = s.dist
+	acelera = 2.0 if dist > 1000.0 else (1.4 if dist > 600.0 else 1.0)
+	if fondo:
+		botones("Salida", "Ritmo: Normal", "Ir por fuera")
+	else:
+		botones("Salida", "Ritmo: Normal")
 	var f := d.ficha_jugador()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 21
-	for i in 6:
+	var gente := RandomNumberGenerator.new()
+	gente.seed = 21
+	for i in parts.size():
 		var p: Persona
-		if i == yo:
+		if i == mi:
 			var c: Dictionary = f[1].duplicate()
 			c.tinte = "8b1e2d"
 			c.pantalon = "1d1d1d"
 			p = Persona.nueva(f[0], c)
 		else:
-			var gid := "g%d" % (i + 2)
-			Gente.uno(gid, rng).free()
-			p = Persona.nueva(gid, {"tinte": ["1b3a78", "2f6b3b", "c9a227", "4b2a66", "e2781e"][i % 5], "pantalon": "1d1d1d"})
+			var gid := "g%d" % (i % 10 + 1)
+			Gente.uno(gid, gente).free()
+			p = Persona.nueva(gid, {"tinte": Uniforme.color(parts[i].get("esc", "")), "pantalon": "1d1d1d"})
 		sala.nodo.add_child(p)
-		var nv: float = nivel if i == yo else float(rivales[min(i if i < yo else i - 1, rivales.size() - 1)]) if not rivales.is_empty() else 4.0
-		# salida escalonada: cada carril exterior arranca más adelante para correr lo mismo
-		var adelanto: float = i * sala.carril * PI
-		corredores.append({"p": p, "s": adelanto, "inicio": adelanto, "v": 0.0, "nivel": nv, "fin": -1.0, "carril": i, "ritmo": rng.randf_range(0.93, 1.0)})
-		_coloca(corredores[-1])
 		p.tocar("Quieto", 0.0)
+		figuras.append(p)
+	_mover()
 	d.cine.current = true
 	d.cine.fov = 50
 	_camara(0.0)
-	aviso("En sus marcas", 1.2)
-	await get_tree().create_timer(1.4).timeout
-	aviso("¡Fuera!", 0.6)
-	ui.suena("destello", -6)
-	for c in corredores:
-		c.p.tocar("Trotar", 0.2)
+	orden("En sus marcas…", 1.6)
 	listo = true
 	var r: Dictionary = await termino
 	return r
 
-## Posición en la pista: s = metros recorridos desde la meta, en el carril dado
-func _punto(s: float, carril: int) -> Array:
+func compas() -> Array:
+	var n: Dictionary = s.n[mi]
+	return [n.fase, n.zona if not fondo else 0.0, n.energia, -1.0]
+
+func accion() -> void:
+	if float(s.n[mi].reaccion) < 0.0:
+		_ent.salida = true
+	elif fondo:
+		_ent.remate = not s.n[mi].remate
+	else:
+		_ent.toque = true
+
+func accion2() -> void:
+	var r := (int(s.n[mi].esf) + 1) % 3
+	_ent.ritmo = r
+	_b2.text = "Ritmo: " + MotorPista.NOMBRES_RITMO[r]
+
+func accion3() -> void:
+	if fondo:
+		_ent.fuera = not s.n[mi].fuera
+
+func _process(dt: float) -> void:
+	if not listo or acabo:
+		return
+	var ps := pasos(dt)
+	dt = ps[1]
+	var antes: float = s.t
+	if antes < -0.9 and float(s.t) + dt >= -0.9:
+		orden("Listos…", 1.0)
+	var eventos := []
+	var mia := tomar_entrada() if not auto else {}
+	for k in int(ps[0]):
+		var ent := {}
+		for i in s.n.size():
+			ent[i] = MotorPista.piloto(s, i, rng, punteria if i == mi else -1.0, dt) if (i != mi or auto) else (mia if k == 0 else {})
+		MotorPista.paso(s, dt, ent, rng)
+		eventos.append_array(s.eventos)
+	s.eventos = eventos
+	dt *= int(ps[0])
+	for ev in s.eventos:
+		match ev[0]:
+			"disparo":
+				ui.suena("silbato", -2)
+				orden("¡BANG!", 0.5)
+				for p in figuras:
+					p.tocar("Trotar" if p.anim.has_animation("Trotar") else "Caminar", 0.1)
+			"falsa":
+				if ev[1] == mi:
+					aviso("Salida en falso: descalificado", 2.5)
+				else:
+					aviso("Salida en falso en el carril %d" % (int(ev[1]) + 1), 1.2)
+			"salio":
+				if ev[1] == mi:
+					aviso("Reacción %.3f s" % float(s.n[mi].reaccion), 1.0)
+			"meta":
+				if ev[1] == mi:
+					aviso("¡Meta! %s" % Marcas.fmt(float(s.n[mi].tiempo)), 1.6)
+	_mover()
+	var yo: Dictionary = s.n[mi]
+	if float(yo.reaccion) >= 0.0:
+		if fondo:
+			_b1.text = "Rematar" if not yo.remate else "Aflojar"
+			if _b3:
+				_b3.text = "Ir por dentro" if yo.fuera else "Ir por fuera"
+			if yo.encerrado:
+				aviso("Vas encerrado", 0.5)
+		else:
+			_b1.text = "Zancada"
+	var lugar := 1
+	for n in s.n:
+		if n != yo and float(n.pos) > float(yo.pos):
+			lugar += 1
+	info.text = "%s   ·   %s   ·   %d m   ·   lugar %d de %d" % [titulo, Marcas.fmt(maxf(0.0, float(s.t))), int(minf(float(yo.pos), dist)), lugar, s.n.size()]
+	barra.queue_redraw()
+	_camara(dt)
+	fotos_auto()
+	var fuera: bool = float(yo.tiempo) > 0.0 or yo.dq != ""
+	if fuera:
+		s["_espera"] = float(s.get("_espera", 0.0)) + dt
+	if s.fin or (fuera and float(s.get("_espera", 0.0)) > 4.0):
+		_terminar()
+
+## Posición en la pista: x metros a lo largo del carril (carril puede ser decimal)
+func _punto(x: float, carril: float) -> Array:
 	var r: float = sala.radio + (carril + 0.5) * sala.carril
 	var recta: float = sala.recta
 	var curva := PI * r
 	var vuelta := 2.0 * recta + 2.0 * curva
-	s = fmod(s, vuelta)
-	# recta principal (x=+r) hacia -z, curva norte, recta de enfrente hacia +z, curva sur
-	if s < recta:
-		return [Vector3(r, 0.05, recta / 2 - s), PI]
-	s -= recta
-	if s < curva:
-		var a := s / r
+	x = fposmod(x, vuelta)
+	if x < recta:
+		return [Vector3(r, 0.05, recta / 2 - x), PI]
+	x -= recta
+	if x < curva:
+		var a := x / r
 		return [Vector3(cos(a) * r, 0.05, -recta / 2 - sin(a) * r), PI + a]
-	s -= curva
-	if s < recta:
-		return [Vector3(-r, 0.05, -recta / 2 + s), 0.0]
-	s -= recta
-	var a2 := s / r
+	x -= curva
+	if x < recta:
+		return [Vector3(-r, 0.05, -recta / 2 + x), 0.0]
+	x -= recta
+	var a2 := x / r
 	return [Vector3(-cos(a2) * r, 0.05, recta / 2 + sin(a2) * r), a2]
 
-func _coloca(c: Dictionary) -> void:
-	var q := _punto(c.s, c.carril)
-	c.p.position = q[0]
-	c.p.rotation.y = q[1]
+func _mover() -> void:
+	var recta: float = sala.recta
+	for i in s.n.size():
+		var n: Dictionary = s.n[i]
+		var p: Persona = figuras[i]
+		var pos := minf(float(n.pos), dist)
+		if dist <= 100.0:
+			# recta (con la extensión de la recta para 100 m)
+			var r: float = sala.radio + (i + 0.5) * sala.carril
+			p.position = Vector3(r, 0.05, -recta / 2 + (dist - pos))
+			p.rotation.y = PI
+		else:
+			var carril := float(i)
+			if fondo:
+				var corte: float = s.corte
+				carril = lerpf(float(i) if corte > 0.0 else 0.0, 0.0, clampf((pos - corte) / 60.0, 0.0, 1.0)) if corte > 0.0 else 0.0
+				carril += float(n.lado) * 0.9 + float(i % 3) * 0.12
+			var q := _punto(recta - dist + pos, carril)
+			p.position = q[0]
+			p.rotation.y = q[1]
+		if float(n.reaccion) >= 0.0:
+			p.anim.speed_scale = clampf(float(n.v) / 5.0, 0.5, 2.4)
 
 func _camara(dt: float) -> void:
-	var p: Persona = corredores[yo].p
+	var p: Persona = figuras[mi]
 	var adelante := -p.global_basis.z
 	var meta := p.global_position - adelante * 7.0 + Vector3(0, 3.2, 0) + adelante.cross(Vector3.UP) * 3.0
 	d.cine.global_position = meta if dt == 0.0 else d.cine.global_position.lerp(meta, clampf(dt * 3.0, 0.0, 1.0))
 	d.cine.look_at(p.global_position + adelante * 3.0 + Vector3(0, 1.0, 0))
 
-func golpe(p: float) -> void:
-	if p < 0.2:
-		aviso("Pisada fuera de ritmo", 0.4)
-
-func accion2() -> void:
-	if not listo or acabo:
-		return
-	esfuerzo = (esfuerzo + 1) % 3
-	_b2.text = "Ritmo: " + NOMBRES[esfuerzo]
-
-func _process(dt: float) -> void:
-	if not listo or acabo:
-		return
-	t += dt
-	avanzar_marcador(dt)
-	if auto:
-		pilotar(dt)
-		var faltan: float = 400.0 - (corredores[yo].s - corredores[yo].inicio)
-		if faltan < 120.0 and esfuerzo < 2 and aire > 0.25:
-			accion2()
-		elif aire < 0.2 and esfuerzo == 2:
-			accion2()
-	if t - _ultimo > periodo * 1.6:
-		calidad = lerpf(calidad, 0.5, dt * 1.2)
-	aire = clampf(aire - dt * DRENA[esfuerzo], 0.0, 1.0)
-	var todos := true
-	for i in corredores.size():
-		var c: Dictionary = corredores[i]
-		var base := 5.2 + 0.35 * float(c.nivel)
-		if i == yo:
-			c.v = base * calidad * ESF[esfuerzo] * (0.7 + 0.3 * aire)
-		else:
-			var recorrido: float = c.s - c.inicio
-			c.v = base * float(c.ritmo) * (1.03 if recorrido > 300.0 else 0.98)
-		if c.fin < 0.0:
-			c.s += c.v * dt
-			if c.s - c.inicio >= 400.0:
-				c.fin = t
-				if i == yo:
-					aviso("¡Meta!", 1.2)
-			todos = false
-		_coloca(c)
-		c.p.anim.speed_scale = clampf(c.v / 5.0, 0.6, 2.2)
-	var lugar := 1
-	for c in corredores:
-		if c != corredores[yo] and (c.s - c.inicio) > (corredores[yo].s - corredores[yo].inicio):
-			lugar += 1
-	info.text = "400 m planos   ·   %s   ·   %d m   ·   lugar %d de 6" % [Carrera.fmt(t), mini(400, int(corredores[yo].s - corredores[yo].inicio)), lugar]
-	_camara(dt)
-	if corredores[yo].fin > 0.0 and (todos or t - corredores[yo].fin > 5.0):
-		_terminar()
-
 func _terminar() -> void:
 	acabo = true
-	var lista := []
-	for i in corredores.size():
-		var c: Dictionary = corredores[i]
-		var tt: float = c.fin if c.fin > 0.0 else t + (400.0 - (c.s - c.inicio)) / maxf(c.v, 0.1)
-		lista.append([tt, i])
-	lista.sort()
-	var lugar := 1
-	for k in lista.size():
-		if lista[k][1] == yo:
-			lugar = k + 1
-	var r := {"tiempo": corredores[yo].fin, "lugar": lugar}
+	var g := 0
+	while not s.fin and g < 20000:
+		var ent := {}
+		for i in s.n.size():
+			ent[i] = MotorPista.piloto(s, i, rng)
+		MotorPista.paso(s, MotorPista.DT, ent, rng)
+		g += 1
+	var r := MotorPista.resultado(s)
 	await get_tree().create_timer(1.0).timeout
-	for c in corredores:
-		c.p.queue_free()
+	for p in figuras:
+		p.queue_free()
 	cerrar()
 	termino.emit(r)

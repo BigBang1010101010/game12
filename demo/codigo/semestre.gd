@@ -505,6 +505,11 @@ func agenda() -> void:
 			agenda(), 13)
 		g2.add_child(bt)
 	vb.add_child(g2)
+	var lunes := int(v.dia) - Calendario.dow(int(v.dia))
+	for i in 7:
+		var horas := 24.0 + Agenda.despertar(v, lunes + i + 1) - float(v.agenda.dormir[str(i)])
+		if horas < 7.0:
+			_texto(vb, "Noche del %s: duermes %.1f horas porque al otro día te levantas a las %d." % [DIAS[i].to_lower(), horas, Agenda.despertar(v, lunes + i + 1)], 15, Color("c98f7e"))
 	_texto(vb, "Dormir menos de 7 horas o tomar mucho café se cobra en salud. Si faltas a un turno o entreno, cuenta.", 15, Interfaz.GRIS)
 	var h := HBoxContainer.new()
 	for p in [["Equilibrada", "equilibrado"], ["Estudio intenso", "estudioso"], ["Más vida social", "fiestero"]]:
@@ -684,27 +689,81 @@ func clubes() -> void:
 
 # ================================================================ deportes
 
+const DEP_TEXTO := {
+	"natacion": "Blodgett Pool, en yardas. Temporada de octubre a febrero: duales con puntos 9-4-3-2-1 y el campeonato de la Ivy a fines de febrero.",
+	"atletismo": "Bajo techo de diciembre a marzo (Gordon Indoor Track y el Heptagonal en Nueva York) y al aire libre de marzo a mayo.",
+	"remo": "La prueba es el ergómetro de 2,000 m. Remas en los botes de primer año: Head of the Charles en octubre; Compton, Adams y Smith Cup y Eastern Sprints en primavera."}
+
 func deportes() -> void:
 	var vb := _velo()
 	var sem := Calendario.semana(int(v.dia))
 	_texto(vb, "Deportes", 34)
-	_texto(vb, "Harvard tiene 42 equipos varsity y no da becas deportivas: entras por tu marca y lo pagas con tiempo. Hay pruebas al inicio de cada semestre.", 15, Interfaz.GRIS)
-	var hay_prueba := sem <= int(Equipos.cfg().pruebas_hasta_semana) or (sem >= 20 and sem <= 22)
+	_texto(vb, "Las escuelas de la Ivy League no dan becas deportivas: entras al equipo por tu marca y lo pagas con tiempo. Hay pruebas en las semanas 1 a 4 y 20 a 22.", 15, Interfaz.GRIS)
+	var hay_prueba := Equipos.hay_pruebas(sem)
 	for id in Equipos.ids():
 		var c: Dictionary = Equipos.cfg()[id]
 		var eq := Equipos.equipo(v, id)
+		_texto(vb, c.nombre, 24, Interfaz.LATON)
+		_texto(vb, DEP_TEXTO[id], 14, Interfaz.GRIS)
+		if eq == "":
+			var bts := []
+			if hay_prueba:
+				bts.append(ui.boton("Hacer la prueba", func(): _prueba(id), 15))
+			_fila(vb, ["Prueba: " + ", ".join(Equipos.pruebas(id).map(func(e): return Equipos.nombre_prueba(id, e))), "Tu nivel: %.1f" % Datos.n(v, "hab." + id)], bts)
+			continue
+		var st: Dictionary = v.deportes[id]
+		var pbs := []
+		for e in st.get("pb", {}):
+			pbs.append("%s %s" % [Equipos.nombre_prueba(id, e), Marcas.fmt(float(st.pb[e]))])
+		var lineas := ["Equipo %s   ·   faltas %d de %d" % [eq, st.faltas, Equipos.cfg().faltas_baja], "Mejores marcas: " + (", ".join(pbs) if not pbs.is_empty() else "—")]
+		if id != "remo":
+			lineas.append("Compites en: " + ", ".join(st.get("eventos", []).map(func(e): return Equipos.nombre_prueba(id, e))))
+		else:
+			var a := Torneo.asiento(v, rng)
+			lineas.append(("Remas en el %s, asiento %d (técnica %.0f%%)" % ["primer ocho de primer año" if a.bote == "1F" else "segundo ocho de primer año", int(a.asiento) + 1, 100.0 * float(st.get("tecnica", 0.7))]) if a.get("bote", "") != "" else "Por ahora eres suplente: mejora tu ergómetro o tu técnica")
+		var tm: Dictionary = st.get("temporada", {})
+		if id == "natacion" and int(tm.get("ganados", 0)) + int(tm.get("perdidos", 0)) > 0:
+			lineas.append("Duales de Harvard: %d ganados, %d perdidos" % [tm.ganados, tm.perdidos])
+		var prox := ""
+		for x in c.calendario:
+			if int(x.sem) >= sem:
+				prox = "Próximo: %s (semana %d)" % [x.nombre, x.sem]
+				break
+		lineas.append(prox if prox != "" else "La temporada terminó")
 		var bts := []
-		var linea2 := "Prueba: %s   ·   nivel %.1f" % [c.prueba, Datos.n(v, "hab." + id)]
-		if eq != "":
-			var st: Dictionary = v.deportes[id]
-			linea2 = "Equipo: %s   ·   mejor marca %s   ·   faltas %d de %d" % [eq, Carrera.fmt(float(st.marca)), st.faltas, Equipos.cfg().faltas_baja]
-			bts.append(ui.boton("Dejar el equipo", func(): Equipos.dejar(v, id); deportes(), 14))
-		elif hay_prueba:
-			bts.append(ui.boton("Hacer la prueba", func(): _prueba(id), 15))
-		_fila(vb, [c.nombre, linea2], bts)
-	if not hay_prueba:
-		_texto(vb, "Las pruebas son en las semanas 1 a 4 y 20 a 22.", 15, Interfaz.GRIS)
+		if id != "remo":
+			bts.append(ui.boton("Cambiar pruebas", func(): _cambiar_pruebas(id), 14))
+		bts.append(ui.boton("Dejar el equipo", func(): Equipos.dejar(v, id); deportes(), 14))
+		_fila(vb, lineas, bts)
+		for enc in tm.get("encuentros", []).slice(-3):
+			_texto(vb, "   %s: %s" % [enc[1], enc[2]], 14, Color("d9ccb4"))
 	_volver(vb)
+
+## Hasta dos pruebas en las que compites (natación y atletismo)
+func _cambiar_pruebas(id: String) -> void:
+	var vb := _velo()
+	var st: Dictionary = v.deportes[id]
+	_texto(vb, "Tus pruebas de " + Equipos.cfg()[id].nombre.to_lower(), 30)
+	_texto(vb, "Elige hasta dos. El entrenador te inscribe en ellas; en atletismo, la de 100 m pasa a 60 m bajo techo y la de 1,500 a la milla.", 15, Interfaz.GRIS)
+	var lista: Array = Equipos.cfg()[id].eventos.keys()
+	if id == "atletismo":
+		lista = ["100", "200", "400", "800", "1500"]
+	var sel: Array = st.get("eventos", []).duplicate()
+	for e in lista:
+		var cb := CheckBox.new()
+		cb.text = Equipos.nombre_prueba(id, e)
+		cb.add_theme_font_size_override("font_size", 19)
+		cb.button_pressed = e in sel
+		cb.toggled.connect(func(on):
+			if on and not e in sel:
+				sel.append(e)
+			elif not on:
+				sel.erase(e))
+		vb.add_child(cb)
+	vb.add_child(ui.boton("Guardar", func():
+		if not sel.is_empty():
+			st.eventos = sel.slice(0, 2)
+		deportes(), 20))
 
 func _prueba(id: String) -> void:
 	var vb := _velo()
@@ -726,63 +785,190 @@ func _prueba(id: String) -> void:
 	if como[0] == "realista":
 		Datos.pon(v, "flag.vida_" + id, 1)
 	var msg := Equipos.via(v, id, como[0], rng)
+	if auto and OS.has_environment("NIVEL"):
+		Datos.pon(v, "hab." + id, float(OS.get_environment("NIVEL")))
 	ui.titular(msg, "%s nivel %.0f" % [c.nombre, Datos.n(v, "hab." + id)])
-	var jugar := await _jugar_o_simular(c.prueba)
+	# qué prueba haces
+	var ev: String = Equipos.pruebas(id)[0]
+	if Equipos.pruebas(id).size() > 1:
+		var vb2 := _velo()
+		_texto(vb2, "¿Qué prueba haces?", 30)
+		var elegido := [""]
+		for e in Equipos.pruebas(id):
+			vb2.add_child(ui.boton(Equipos.nombre_prueba(id, e), func(): elegido[0] = e, 20))
+		if auto:
+			elegido[0] = OS.get_environment("PRUEBA") if OS.has_environment("PRUEBA") else Equipos.pruebas(id)[int(v.dia) % Equipos.pruebas(id).size()]
+		while elegido[0] == "":
+			await get_tree().process_frame
+		_cerrar()
+		ev = elegido[0]
 	var t: float
-	if jugar:
-		var r: Dictionary = await _jugar(id, [])
-		t = _a_marca(id, r)
+	if await _jugar_o_simular(c.prueba):
+		var r := await _jugar_prueba(id, ev)
+		t = float(r.tiempos[r.get("mi", 0)])
 	else:
-		t = Equipos.tiempo(id, Datos.n(v, "hab." + id), Cuerpo.rinde(v), rng)
-	var eq := Equipos.equipo_por_tiempo(id, t)
-	Equipos.asignar(v, id, eq, t)
+		t = Equipos.prueba_simulada(v, id, ev, rng)
+	var eq := Equipos.equipo_por_tiempo(id, ev, t, v.get("genero", "m"))
+	Equipos.asignar(v, id, eq, t, ev)
+	if auto:
+		Anio.ajustar_sueno(v)
 	Telefono.publicable(v, "Entré al equipo %s de %s." % [eq, c.nombre.to_lower()])
-	await _aviso("Resultado de la prueba", "Tu marca: %s. Quedas en el equipo %s. Los entrenamientos ya están en tu agenda." % [Carrera.fmt(t), eq])
+	var por_que := "" if t > 0.0 else " (descalificación)"
+	await _aviso("Resultado de la prueba", "Tu marca en %s: %s%s. Quedas en el equipo %s. Los entrenamientos ya están en tu agenda." % [Equipos.nombre_prueba(id, ev), Marcas.fmt(t), por_que, eq])
 
-## Las carreras jugables duran poco; para remo la prueba real es de 2,000 m en ergómetro,
-## así que el tiempo jugado de la regata se escala a esa distancia
-func _a_marca(id: String, r: Dictionary) -> float:
-	var t := float(r.get("tiempo", 0.0))
-	if t <= 0.0:
-		return 999.0
+## La prueba de entrada jugada: contra el reloj, con otros aspirantes (o sola en el erg)
+func _jugar_prueba(id: String, ev: String) -> Dictionary:
+	var n := Datos.n(v, "hab." + id)
+	var forma := 0.9 + 0.1 * Cuerpo.rinde(v)
+	var g: String = v.get("genero", "m")
 	if id == "remo":
-		return t * 2000.0 / 300.0
-	return t
+		return await _jugar(id, {"tipo": "erg", "jugador": {"nivel": n, "forma": forma, "genero": g}, "titulo": "Prueba: 2,000 m en ergómetro"})
+	var parts := []
+	var mi := 2
+	for k in 6:
+		if k == mi:
+			parts.append({"nivel": n, "forma": forma, "resistencia": n + 0.4 * (Datos.n(v, "hab.resistencia") - 3.0), "genero": g, "ia": false})
+		else:
+			parts.append({"nivel": clampf(rng.randfn(4.5, 1.6), 0.0, 9.0), "genero": g, "esc": "Harvard"})
+	var r := await _jugar(id, {"ev": ev, "parts": parts, "mi": mi, "titulo": "Prueba: " + Equipos.nombre_prueba(id, ev)})
+	r.mi = mi
+	return r
 
-func _jugar_o_simular(que: String) -> bool:
+func _jugar_o_simular(que: String, con_todo := false) -> int:
 	var vb := _velo()
 	_texto(vb, que, 30)
 	_texto(vb, "¿La juegas tú o la simulas con tu nivel?", 18, Interfaz.GRIS)
 	var r := [-1]
 	vb.add_child(ui.boton("Jugarla", func(): r[0] = 1, 22))
 	vb.add_child(ui.boton("Simularla", func(): r[0] = 0, 18))
+	if con_todo:
+		vb.add_child(ui.boton("Simular todo lo que falta", func(): r[0] = 2, 16))
 	if auto:
-		r[0] = 1 if OS.has_environment("FOTOS") else 0
+		r[0] = 1 if OS.has_environment("FOTOS") and _jugadas < 3 else 0
 	while r[0] < 0:
 		await get_tree().process_frame
 	_cerrar()
-	return r[0] == 1
+	if r[0] == 1:
+		_jugadas += 1
+	return r[0]
 
-func _jugar(id: String, rivales: Array) -> Dictionary:
+var _jugadas := 0
+
+func _jugar(id: String, carrera: Dictionary) -> Dictionary:
 	_ocupado = true
 	var j = load("res://demo/codigo/juego_%s.gd" % id).new()
-	var r: Dictionary = await j.jugar(self, rivales, Datos.n(v, "hab." + id))
-	await d.afuera(d.m.punto("patio", 0.1), 0.4, 16.0)
-	await ui.fundido(0.0, 0.8)
+	var r: Dictionary = await j.jugar(self, carrera)
+	if id != "remo" or carrera.tipo != "erg":
+		await d.afuera(d.m.punto("patio", 0.1), 0.4, 16.0)
+		await ui.fundido(0.0, 0.8)
 	d.libre(true)
 	_ocupado = false
 	return r
 
+## Un encuentro del calendario: quién entra, tus carreras (jugadas o simuladas) y el resultado
 func _competencia(dia: int, id: String, nombre: String) -> void:
-	var jugar := await _jugar_o_simular(nombre)
-	var t := -1.0
-	if jugar:
-		var niv: float = {"varsity": 7.0, "club": 4.0}.get(Equipos.equipo(v, id), 3.0)
-		var r: Dictionary = await _jugar(id, [niv - 1, niv, niv, niv + 1, niv + 1, niv + 2, niv + 2])
-		t = _a_marca(id, r)
-	var res := Equipos.competir(v, dia, id, nombre, Cuerpo.rinde(v), rng, t)
-	Telefono.publicable(v, "%s: lugar %d." % [nombre, res.lugar])
-	await _aviso(nombre, "Tu tiempo: %s   ·   lugar %d de 8." % [Carrera.fmt(float(res.tiempo)), res.lugar])
+	var def: Dictionary = {}
+	for c in Equipos.cfg()[id].calendario:
+		if c.nombre == nombre:
+			def = c
+	if def.is_empty():
+		return
+	var t := Torneo.crear(v, id, def, rng)
+	var vb := _velo()
+	_texto(vb, nombre, 32)
+	_texto(vb, _formato(t), 16, Interfaz.GRIS)
+	var mias := _mis_entradas(t)
+	_texto(vb, "Tú: " + (", ".join(mias) if not mias.is_empty() else "esta vez no te seleccionaron; ves al equipo desde la orilla."), 18, Color("e7d3a8"))
+	var b := ui.boton("Empezar", func(): pass, 22)
+	vb.add_child(b)
+	await _espera_boton(b, "encuentro_" + id)
+	_cerrar()
+	var todo := false
+	var c := Torneo.siguiente_mia(t, rng)
+	while not c.is_empty():
+		var modo := 0 if todo else await _jugar_o_simular(c.titulo, true)
+		if modo == 2:
+			todo = true
+			modo = 0
+		if modo == 1:
+			var res: Dictionary
+			if id == "remo":
+				var ev: Dictionary = t.eventos[c.e]
+				res = await _jugar("remo", {"tipo": "head" if t.tipo == "head" else "regata", "dist": t.dist, "botes": Torneo.botes(t, c), "jugador": {"nivel": Datos.n(v, "hab.remo"), "forma": 0.9 + 0.1 * Cuerpo.rinde(v), "asiento": int(ev.entradas[c.serie[c.mi]].get("asiento", 4)), "genero": v.get("genero", "m")}, "titulo": "%s · %s" % [nombre, c.titulo]})
+			else:
+				res = await _jugar(id, {"ev": c.ev, "parts": Torneo.participantes(v, t, c), "mi": c.mi, "titulo": "%s · %s" % [nombre, c.titulo]})
+			Torneo.registrar(t, c, res)
+		else:
+			Torneo.simular_mia(v, t, c, rng)
+		c = Torneo.siguiente_mia(t, rng)
+	var r := Torneo.cerrar(v, t, dia, rng)
+	await _resultados(t, r)
+
+func _formato(t: Dictionary) -> String:
+	match [t.dep, t.tipo]:
+		["natacion", "dual"]:
+			return "Encuentro dual: en cada prueba puntúan los tres mejores de cada escuela (9-4-3-2-1); en los relevos, 11-4-2. Si eres el cuarto de Harvard, nadas de exhibición. Con tres escuelas se cuenta como dos duales."
+		["natacion", "campeonato"]:
+			return "Campeonato: preliminares en la mañana y finales A, B y C en la tarde. Puntúan los 24 primeros; los relevos valen doble."
+		["atletismo", "campeonato"]:
+			return "Heptagonal: preliminares y final en velocidad y 800 m; la milla y los 1,500 m van directo a la final. Puntúan los ocho primeros (10-8-6-5-4-3-2-1)."
+		["natacion", _]:
+			return "Encuentro por invitación: aquí no hay puntos de dual; cuentan tus lugares y tus marcas."
+		["atletismo", _]:
+			return "Invitacional por secciones: corres con quienes tienen marcas parecidas a la tuya. Si no eres varsity, corres sin afiliación."
+		["remo", "head"]:
+			return "Carrera head de unos 4,800 m: los botes salen uno tras otro y gana el menor tiempo. Hay que rebasar y pasar bajo seis puentes."
+		["remo", "sprints"]:
+			return "Eastern Sprints: series de seis botes; los tres primeros van a la gran final y los demás a la final menor. 2,000 m."
+		["remo", _]:
+			return "Regata de 2,000 m en el Charles. Cada bote corre contra el de su misma categoría; la copa es del primer ocho varsity."
+	return "Competencia por invitación."
+
+func _mis_entradas(t: Dictionary) -> Array:
+	var r := []
+	for ev in t.eventos:
+		for e in ev.entradas:
+			if e.yo:
+				var extra := ""
+				if e.exhib:
+					extra = " (sin afiliación)" if t.dep == "atletismo" else " (exhibición)"
+				if t.dep == "remo":
+					extra = ", asiento %d" % (int(e.get("asiento", 0)) + 1)
+				r.append(ev.nombre + extra)
+	return r
+
+func _resultados(t: Dictionary, r: Dictionary) -> void:
+	var vb := _velo()
+	_texto(vb, t.nombre, 32)
+	_texto(vb, r.equipo, 19, Interfaz.LATON)
+	for m in r.mias:
+		var l := "%s: %s" % [m.nombre, m.dq if m.dq != "" else Marcas.fmt(float(m.tiempo))]
+		if int(m.lugar) > 0:
+			l += "   ·   lugar %d de %d" % [m.lugar, m.de]
+		if m.pb:
+			l += "   ·   mejor marca personal"
+		if m.exhib and t.tipo in ["dual", "campeonato"]:
+			l += "   ·   no puntúa"
+		_texto(vb, l, 18, Color("e9dcc4"))
+	if t.has("clasificacion"):
+		var filas := []
+		for k in t.clasificacion.size():
+			filas.append("%d. %s %s" % [k + 1, t.clasificacion[k], Torneo._p(float(t.puntos[t.clasificacion[k]]))])
+		_texto(vb, "   ".join(filas), 15, Interfaz.GRIS)
+	for ev in t.eventos:
+		var mio := false
+		for e in ev.entradas:
+			mio = mio or e.yo
+		if not mio:
+			continue
+		_texto(vb, ev.nombre, 20, Interfaz.LATON)
+		for x in Torneo.tabla(t, ev, 8):
+			var quien: String = x[1] if x[1] == x[2] else "%s (%s)" % [x[1], x[2]]
+			_texto(vb, "   %d. %s   %s" % [x[0], quien, Marcas.fmt(float(x[3])) if float(x[3]) > 0.0 else "DQ"], 15, Color("f2e6c8") if x[4] else Color("cfc2a8"))
+	var b := ui.boton("Seguir", func(): pass, 22)
+	vb.add_child(b)
+	await _espera_boton(b, "resultados_" + t.dep)
+	_cerrar()
 
 # ================================================================ teléfono
 
@@ -821,8 +1007,14 @@ func _fin_del_anio() -> void:
 	_texto(vb, "Clubes: %s" % (", ".join(cl) if not cl.is_empty() else "ninguno"), 18)
 	var dep := []
 	for id in v.deportes:
-		dep.append("%s (%s, %s)" % [Equipos.cfg()[id].nombre, v.deportes[id].equipo, Carrera.fmt(float(v.deportes[id].marca))])
+		var st: Dictionary = v.deportes[id]
+		var pbs := []
+		for e in st.get("pb", {}):
+			pbs.append("%s %s" % [Equipos.nombre_prueba(id, e), Marcas.fmt(float(st.pb[e]))])
+		dep.append("%s (%s; %s)" % [Equipos.cfg()[id].nombre, st.equipo, ", ".join(pbs)])
 	_texto(vb, "Deportes: %s" % (", ".join(dep) if not dep.is_empty() else "ninguno"), 18)
+	if v.deportes.has("remo"):
+		_texto(vb, "En junio, ya sin clases, el primer ocho varsity de Harvard rema contra Yale la regata más antigua entre universidades de Estados Unidos: cuatro millas en New London.", 15, Interfaz.GRIS)
 	var am := []
 	for id in v.social.gente:
 		var x: Dictionary = v.social.gente[id]

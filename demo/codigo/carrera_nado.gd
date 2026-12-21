@@ -1,148 +1,202 @@
 extends Carrera
 class_name CarreraNado
-## 50 metros libres. Toca "Brazada" cuando la marca pase por la zona verde y
-## "Respirar" cuando te lo pida. Si no respiras te quedas sin aire y vas más lento.
+## Vista de una prueba de natación (MotorNado). "Salida" al oír la señal (antes descalifica),
+## luego "Brazada" con la zona verde; "Respirar" cuando falte aire (libre y mariposa) y
+## "Vuelta" cerca de la pared; "Ritmo" cambia entre suave, normal y a fondo.
+## La alberca de 50 m se usa con el recorrido de 25 yardas, como en los duales.
 
+const YARDA := 0.9144
 var sala: Dictionary
-var nadadores := []      # {p, z, v, fase, nivel, fin}
-var yo := 3
-var golpes := 0
-var debe_respirar := -1.0
-var respira_anim := 0.0
-var titulo := "50 m libre"
+var figuras := []
+var tirado := []          # ya se tiró al agua
+var _senal := false
 
-func correr(dir: Director, s: Dictionary, n: float, rivales: Array, tit := "50 m libre") -> Dictionary:
-	sala = s
-	titulo = tit
-	preparar(dir, n)
-	periodo = 0.95 - 0.02 * nivel
-	botones("Brazada", "Respirar")
+func correr(dir: Director, sl: Dictionary, ev_id: String, parts: Array, yo: int, tit: String) -> Dictionary:
+	sala = sl
+	preparar(dir, tit)
+	mi = yo
+	s = MotorNado.nuevo(ev_id, parts, rng)
+	acelera = 1.5 if float(s.dist) > 150.0 else 1.0
+	botones("Salida", "Respirar", "Ritmo: Normal")
 	var f := d.ficha_jugador()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	for i in 8:
+	var gente := RandomNumberGenerator.new()
+	gente.seed = 11
+	for i in parts.size():
 		var p: Persona
-		if i == yo:
+		if i == mi:
 			var c: Dictionary = f[1].duplicate()
 			c.tinte = "7a1424"
 			c.pantalon = "7a1424"
 			p = Persona.nueva(f[0], c)
 		else:
-			var gid := "g%d" % (i + 1)
-			Gente.uno(gid, rng).free()
-			p = Persona.nueva(gid, {"tinte": "1a2238", "pantalon": "1a2238"})
+			var gid := "g%d" % (i % 10 + 1)
+			Gente.uno(gid, gente).free()
+			p = Persona.nueva(gid, {"tinte": Uniforme.color(parts[i].get("esc", "")), "pantalon": Uniforme.color(parts[i].get("esc", ""))})
 		sala.nodo.add_child(p)
-		p.position = Vector3(sala.carriles[i], 0.77, sala.largo / 2 + 0.6)
-		p.rotation.y = 0.0
+		p.position = Vector3(_x(i), 0.77, sala.largo / 2 + 0.6)
+		p.rotation = Vector3.ZERO
 		p.tocar("Quieto", 0.0)
-		var nv: float = nivel if i == yo else float(rivales[i if i < yo else i - 1])
-		nadadores.append({"p": p, "z": sala.largo / 2, "v": 0.0, "fase": rng.randf(), "nivel": nv, "fin": -1.0, "ritmo": rng.randf_range(0.9, 1.0)})
+		figuras.append(p)
+		tirado.append(false)
+	if s.estilo == "dorso":
+		for i in figuras.size():
+			_al_agua(i, false)
 	d.cine.current = true
 	d.cine.fov = 55
 	_camara(0.0)
-	aviso("En sus marcas", 1.2)
-	await get_tree().create_timer(1.4).timeout
-	aviso("¡Fuera!", 0.6)
-	ui.suena("destello", -6)
-	for n2 in nadadores:
-		var p: Persona = n2.p
-		Nado.preparar(p)
-		var w := create_tween().set_parallel(true)
-		w.tween_property(p, "position", p.position + Vector3(0, -0.98, -3.6), 0.55).set_trans(Tween.TRANS_QUAD)
-		w.tween_property(p, "rotation:x", -PI / 2, 0.45)
-	await get_tree().create_timer(0.55).timeout
-	for n2 in nadadores:
-		n2.z = sala.largo / 2 - 3.6
+	orden("Nadadores, a sus marcas…", 2.0)
 	listo = true
-	ui.suena("agua", -6)
 	var r: Dictionary = await termino
 	return r
 
-func _camara(dt: float) -> void:
-	var p: Persona = nadadores[yo].p
-	var meta := p.global_position + Vector3(3.4, 2.0, 2.6)
-	d.cine.global_position = meta if dt == 0.0 else d.cine.global_position.lerp(meta, clampf(dt * 3.0, 0.0, 1.0))
-	d.cine.look_at(p.global_position + Vector3(-0.8, -0.1, -1.8))
+func _x(i: int) -> float:
+	var carriles: Array = sala.carriles
+	var base := maxi(0, (carriles.size() - s.n.size()) / 2)
+	return float(carriles[clampi(base + i, 0, carriles.size() - 1)])
 
-func golpe(p: float) -> void:
-	golpes += 1
-	if p > 0.7:
-		ui.suena("agua", -14, randf_range(0.95, 1.1))
-	if golpes % 4 == 0 and debe_respirar < 0.0:
-		debe_respirar = t + 1.3
-		aviso("¡Respira!", 0.9)
-
-func accion2() -> void:
-	if not listo or acabo:
+func _al_agua(i: int, clavado := true) -> void:
+	if tirado[i]:
 		return
-	if debe_respirar > 0.0:
-		debe_respirar = -1.0
-		aire = minf(1.0, aire + 0.3)
-		respira_anim = 0.6
+	tirado[i] = true
+	var p: Persona = figuras[i]
+	Nado.preparar(p)
+	if clavado:
+		var w := create_tween().set_parallel(true)
+		w.tween_property(p, "position", p.position + Vector3(0, -0.98, -2.6), 0.45).set_trans(Tween.TRANS_QUAD)
+		w.tween_property(p, "rotation:x", -PI / 2, 0.4)
 	else:
-		calidad = lerpf(calidad, 0.5, 0.2)
+		p.position.y = -0.2
+		p.rotation = Vector3(PI / 2, PI, 0)
+
+func compas() -> Array:
+	var n: Dictionary = s.n[mi]
+	return [n.fase, n.zona, n.energia, n.aire if float(s.aire_gasto) > 0.0 else -1.0]
+
+func accion() -> void:
+	if float(s.n[mi].reaccion) < 0.0:
+		_ent.salida = true
+	else:
+		_ent.toque = true
+
+func accion3() -> void:
+	var r := (int(s.n[mi].esf) + 1) % 3
+	_ent.ritmo = r
+	_b3.text = "Ritmo: " + MotorNado.NOMBRES_RITMO[r]
 
 func _process(dt: float) -> void:
 	if not listo or acabo:
 		return
-	t += dt
-	avanzar_marcador(dt)
-	if auto:
-		pilotar(dt)
-		if debe_respirar > 0.0 and debe_respirar - t < 0.9:
-			accion2()
-	if t - _ultimo > periodo * 1.3:
-		calidad = lerpf(calidad, 0.5, dt * 0.9)
-	aire = maxf(0.0, aire - dt * 0.025)
-	if debe_respirar > 0.0 and t > debe_respirar:
-		debe_respirar = -1.0
-		aire = maxf(0.0, aire - 0.3)
-		calidad = lerpf(calidad, 0.45, 0.4)
-		aviso("Te faltó aire", 0.8)
-	respira_anim = maxf(0.0, respira_anim - dt)
-	var termino_todos := true
-	for i in nadadores.size():
-		var n: Dictionary = nadadores[i]
-		var base := 1.1 + 0.13 * float(n.nivel)
-		if i == yo:
-			n.v = base * calidad * (0.6 + 0.4 * aire)
-		else:
-			n.v = base * float(n.ritmo) * (0.97 + 0.03 * sin(t * 1.3 + i))
-		if n.fin < 0.0:
-			n.z -= n.v * dt
-			n.fase += n.v * dt / 2.1
-			if n.z <= -sala.largo / 2 + 0.9:
-				n.fin = t
-				if i == yo:
-					aviso("¡Tocaste la pared!", 1.2)
-			termino_todos = false
-		var p: Persona = n.p
-		p.position = Vector3(sala.carriles[i], -0.16 + 0.04 * sin(n.fase * TAU * 2.0), n.z)
-		Nado.crol(p, n.fase, (respira_anim / 0.6) if i == yo else maxf(0.0, sin(n.fase * PI * 0.5)) * 0.6)
+	var ps := pasos(dt)
+	dt = ps[1]
+	var antes: float = s.t
+	var eventos := []
+	var mia := tomar_entrada() if not auto else {}
+	for k in int(ps[0]):
+		var ent := {}
+		for i in s.n.size():
+			ent[i] = MotorNado.piloto(s, i, rng, punteria if i == mi else -1.0, dt) if (i != mi or auto) else (mia if k == 0 else {})
+		MotorNado.paso(s, dt, ent, rng)
+		eventos.append_array(s.eventos)
+	s.eventos = eventos
+	dt *= int(ps[0])
+	if antes < 0.0 and float(s.t) >= 0.0:
+		ui.suena("destello", -4)
+		orden("¡Señal!", 0.6)
+	for ev in s.eventos:
+		var i: int = ev[1]
+		match ev[0]:
+			"salio":
+				_al_agua(i)
+				if i == mi:
+					aviso("Reacción %.2f s" % float(s.n[mi].reaccion), 1.0)
+			"falsa":
+				if i == mi:
+					aviso("Salida en falso: descalificado", 2.5)
+			"respira":
+				if i == mi:
+					ui.suena("agua", -18, 1.2)
+			"sin_aire":
+				if i == mi:
+					aviso("¡Te falta aire!", 0.9)
+			"vuelta":
+				if i == mi:
+					aviso("Vuelta perfecta" if float(ev[2]) > 0.75 else ("Buena vuelta" if float(ev[2]) > 0.4 else "Vuelta lenta"), 0.8)
+					ui.suena("agua", -10)
+			"pared_mala":
+				if i == mi:
+					aviso("Llegaste a la pared sin girar", 1.0)
+			"toco":
+				if i == mi:
+					aviso("¡Tocaste la pared! %s" % Marcas.fmt(float(s.n[mi].tiempo)), 1.6)
+	_mover()
+	var yo: Dictionary = s.n[mi]
+	if float(yo.reaccion) >= 0.0:
+		_b1.text = "Brazada"
+		var vuelta := MotorNado.en_vuelta(s, mi)
+		_b2.text = "Vuelta" if vuelta else ("Respirar" if float(s.aire_gasto) > 0.0 else "—")
+		_b2.modulate = Color("f2e6c8") if vuelta or MotorNado.debe_respirar(s, mi) else Color(1, 1, 1, 0.7)
 	var lugar := 1
-	for n in nadadores:
-		if n != nadadores[yo] and n.z < nadadores[yo].z:
+	for n in s.n:
+		if n != yo and float(n.pos) > float(yo.pos):
 			lugar += 1
-	info.text = "%s   ·   %s   ·   lugar %d de 8" % [titulo, Carrera.fmt(t), lugar]
+	info.text = "%s   ·   %s   ·   %d yardas   ·   lugar %d de %d" % [titulo, Marcas.fmt(maxf(0.0, float(s.t))), int(yo.pos), lugar, s.n.size()]
+	barra.queue_redraw()
 	_camara(dt)
-	if nadadores[yo].fin > 0.0 and (termino_todos or t - nadadores[yo].fin > 5.0):
+	fotos_auto()
+	var fuera: bool = float(yo.tiempo) > 0.0 or yo.dq != ""
+	if fuera:
+		s["_espera"] = float(s.get("_espera", 0.0)) + dt
+	if s.fin or (fuera and float(s.get("_espera", 0.0)) > 4.0):
 		_terminar()
+
+func _mover() -> void:
+	var curso := float(s.largo) * YARDA
+	var z0: float = sala.largo / 2
+	for i in s.n.size():
+		var n: Dictionary = s.n[i]
+		if not tirado[i]:
+			continue
+		var p: Persona = figuras[i]
+		var pos: float = minf(float(n.pos), float(s.dist) - 0.001)
+		var largo := int(pos / float(s.largo))
+		var frac := fmod(pos, float(s.largo)) / float(s.largo)
+		var ida := largo % 2 == 0
+		var z := z0 - frac * curso if ida else z0 - curso + frac * curso
+		var dorso: bool = s.estilo == "dorso"
+		p.position = Vector3(_x(i), -0.16 + 0.04 * sin(float(n.fase) * TAU * 2.0), z)
+		if dorso:
+			p.rotation = Vector3(PI / 2, PI if ida else 0.0, 0)
+		elif float(n.reaccion) >= 0.0 and float(s.t) - float(n.reaccion) > 0.45:
+			p.rotation = Vector3(-PI / 2, 0.0 if ida else PI, 0)
+		match s.estilo:
+			"libre":
+				Nado.crol(p, n.fase, 1.0 if float(n.respira_t) > 0.0 else 0.0)
+			"dorso":
+				Nado.dorso(p, n.fase)
+			"pecho":
+				Nado.pecho(p, n.fase)
+			"mariposa":
+				Nado.mariposa(p, n.fase)
+
+func _camara(dt: float) -> void:
+	var p: Persona = figuras[mi]
+	var meta := p.global_position + Vector3(3.4, 2.2, 2.6)
+	d.cine.global_position = meta if dt == 0.0 else d.cine.global_position.lerp(meta, clampf(dt * 3.0, 0.0, 1.0))
+	d.cine.look_at(p.global_position + Vector3(-0.8, -0.1, -1.8))
 
 func _terminar() -> void:
 	acabo = true
-	var lista := []
-	for i in nadadores.size():
-		var n: Dictionary = nadadores[i]
-		var tt: float = n.fin if n.fin > 0.0 else t + (n.z + sala.largo / 2) / maxf(n.v, 0.1)
-		lista.append([tt, i])
-	lista.sort()
-	var lugar := 1
-	for k in lista.size():
-		if lista[k][1] == yo:
-			lugar = k + 1
-	var r := {"tiempo": nadadores[yo].fin, "lugar": lugar, "tiempos": lista.map(func(x): return x[0])}
+	# los que no han tocado terminan sin pantalla con las mismas reglas
+	var g := 0
+	while not s.fin and g < 20000:
+		var ent := {}
+		for i in s.n.size():
+			ent[i] = MotorNado.piloto(s, i, rng)
+		MotorNado.paso(s, MotorNado.DT, ent, rng)
+		g += 1
+	var r := MotorNado.resultado(s)
 	await get_tree().create_timer(1.0).timeout
-	for n in nadadores:
-		n.p.queue_free()
+	for p in figuras:
+		p.queue_free()
 	cerrar()
 	termino.emit(r)
