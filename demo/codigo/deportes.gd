@@ -111,7 +111,7 @@ static func competir(s: Semestre, dep: String) -> void:
 static func jugar(s: Semestre, dep: String, rivales: Array, _tipo: String) -> Dictionary:
 	var d := s.d
 	var r := {}
-	var j: RefCounted = load("res://demo/codigo/juego_%s.gd" % dep).new()
+	var j = load("res://demo/codigo/juego_%s.gd" % dep).new()
 	r = await j.jugar(s, rivales)
 	Vida._energia(-25)
 	await d.afuera(d.m.punto("patio", 0.1), 0.4, 16.0)

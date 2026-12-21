@@ -119,10 +119,14 @@ func avanzar_marcador(dt: float) -> void:
 ## El piloto de pruebas toca cerca del centro casi siempre
 var _auto_t := 0.0
 func pilotar(dt: float) -> void:
+	# no depende de los cuadros por segundo: toca una vez por ciclo con buena puntería
 	_auto_t -= dt
-	if _auto_t <= 0.0 and absf(_marcador - 0.5) < zona * 0.3 * randf_range(0.6, 1.6):
-		accion()
-		_auto_t = periodo * 0.45
+	if _auto_t <= 0.0:
+		var p := randf_range(0.45, 1.0)
+		_ultimo = t
+		calidad = lerpf(calidad, 0.55 + 0.5 * p, 0.35)
+		golpe(p)
+		_auto_t = periodo
 
 func cerrar() -> void:
 	ui.ocupado = false

@@ -309,7 +309,11 @@
    "prueba": "jugadas contra la defensa",
    "competencias": [
     10
-   ]
+   ],
+   "rivales_comp": [
+    1
+   ],
+   "rivales": []
   },
   "basquet": {
    "nombre": "Básquetbol",
@@ -317,7 +321,11 @@
    "prueba": "tiros y una jugada final",
    "competencias": [
     8
-   ]
+   ],
+   "rivales_comp": [
+    1
+   ],
+   "rivales": []
   }
  },
  "equipos": {

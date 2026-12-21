@@ -444,7 +444,7 @@ func _auto() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var rutinas := [{"tarde": "estudiar_ciencias", "noche": "trabajar_biblioteca", "sueno": 7, "cafe": 1, "bebida": 0}, {"tarde": "estudiar_lenguaje", "noche": "estudiar_humanidades", "sueno": 6, "cafe": 2, "bebida": 1}, {"tarde": "trabajar_comedor", "noche": "estudiar_ciencias", "sueno": 8, "cafe": 0, "bebida": 0}]
 	Partida.v["pide.fundacion"] = 1
-	for dep in ["natacion", "remo"]:
+	for dep in (OS.get_environment("SOLO_DEPORTE").split(",") if OS.has_environment("SOLO_DEPORTE") else ["natacion", "remo", "basquet", "americano"]):
 		if Deportes.equipo(dep) == "":
 			await Deportes.inscribirse(self, dep)
 			print("EQUIPO ", dep, " ", Deportes.equipo(dep), " nivel ", Vida.hab(dep))

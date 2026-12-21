@@ -626,3 +626,107 @@ static func rio(m: Mundo) -> Dictionary:
 	agua.material_override = am
 	nodo.add_child(agua)
 	return {"nodo": nodo, "carriles": [-12.0, 0.0, 12.0], "largo": 500.0, "inicio": 240.0, "marcas": {"entra": [Vector3(-ancho / 2 + 2, 0.0, -10), PI], "muelle": [Vector3(-ancho / 2 + 2, 0.0, -20), PI / 2]}}
+
+## Cancha de básquetbol con gradas a los lados, inspirada en un gimnasio universitario
+static func cancha(m: Mundo) -> Dictionary:
+	var o := Obra.new("Cancha", 41)
+	var w := 30.0
+	var d := 44.0
+	var h := 13.0
+	o.piso(w, d, "losa", Color("8f8a82"), 0.6)
+	o.techo(w, d, h, "yeso", Color("d8d4cc"))
+	o.cuarto(w, d, h, [], [], [[13.9, 16.1, 0.0, 2.6]], [], "yeso", Color("d9d1c3"), 1.4, Color("8b1e2d"))
+	# duela de la cancha 28 x 15 y lineas
+	o.en(Vector3.ZERO)
+	o.caja("piso", Vector3(0, 0.0, 0), Vector3(15.4, 0.04, 28.4), Color("d8a868"), false, 0.35)
+	var blanco := Color("f4f1ea")
+	for s in [-1, 1]:
+		o.caja("liso", Vector3(s * 7.5, 0.041, 0), Vector3(0.06, 0.005, 28.0), blanco)
+		o.caja("liso", Vector3(0, 0.041, s * 14.0), Vector3(15.0, 0.005, 0.06), blanco)
+		o.caja("liso", Vector3(0, 0.041, s * (14.0 - 5.8)), Vector3(4.9, 0.005, 0.06), blanco)
+		for x in [-2.45, 2.45]:
+			o.caja("liso", Vector3(x, 0.041, s * (14.0 - 2.9)), Vector3(0.06, 0.005, 5.8), blanco)
+		o.caja("liso", Vector3(0, 0.0405, s * (14.0 - 2.9)), Vector3(4.9, 0.004, 5.8), Color("8b1e2d"))
+		# arco de tres puntos aproximado
+		for k in 24:
+			var a := PI * k / 23.0
+			o.caja("liso", Vector3(cos(a) * 6.75, 0.041, s * (14.0 - 1.575 - sin(a) * 6.75)), Vector3(0.9, 0.005, 0.06), blanco, false, 0.8, Basis(Vector3.UP, a + PI / 2))
+	o.caja("liso", Vector3(0, 0.041, 0), Vector3(15.0, 0.005, 0.06), blanco)
+	o.cil("liso", Vector3(0, 0.041, 0), 1.8, 1.8, 0.004, Color("8b1e2d"), 32)
+	# tableros
+	for s in [-1, 1]:
+		o.en(Vector3(0, 0, s * 14.6))
+		o.cil("metal", Vector3(0, 0, s * 0.6), 0.12, 0.12, 3.4, Color("3a3d40"), 10)
+		o.caja("metal", Vector3(0, 3.2, s * 0.25), Vector3(0.12, 0.12, 1.4), Color("3a3d40"))
+		o.caja("vidrio", Vector3(0, 2.9, -s * 0.45), Vector3(1.8, 1.05, 0.04), Color(0.9, 0.95, 1.0, 0.35))
+		o.caja("liso", Vector3(0, 3.05, -s * 0.47), Vector3(0.59, 0.45, 0.01), blanco)
+	# gradas a los dos lados
+	for s in [-1, 1]:
+		for k in 9:
+			o.en(Vector3.ZERO)
+			o.caja("liso", Vector3(s * (9.0 + k * 0.7), k * 0.42, 0), Vector3(0.7, 0.42, 26.0), Color("8b1e2d") if k % 2 == 0 else Color("6d1824"), true)
+	for k in 6:
+		o.caja("tela", Vector3(-w / 2 + 0.15, 8.0, -15 + k * 6.0), Vector3(0.05, 3.2, 1.8), Color("8b1e2d"), false, 2)
+	o.puerta(Vector3(0, 0, d / 2 - 0.06), 0, 2.2, 2.6)
+	for z in [-14.0, -5.0, 5.0, 14.0]:
+		o.foco(Vector3(0, h - 3.0, z), Color("fff4e0"), 3.4, 22)
+	for k in 6:
+		o.caja("luz", Vector3(0, h - 0.2, -15 + k * 6.0), Vector3(8.0, 0.1, 1.2), Color("fffaf0"))
+	var nodo := o.fin()
+	var aros := []
+	for s in [-1, 1]:
+		var aro := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.21
+		tm.outer_radius = 0.24
+		aro.mesh = tm
+		var mt := StandardMaterial3D.new()
+		mt.albedo_color = Color("e0561f")
+		aro.material_override = mt
+		aro.position = Vector3(0, 3.05, s * (14.6 - 0.45 - 0.45) - s * 0.0)
+		aro.position.z = s * 13.7
+		nodo.add_child(aro)
+		aros.append(aro.position)
+	return {"nodo": nodo, "aros": aros, "marcas": {"entra": [Vector3(0, 0.05, 20.0), 0.0], "centro": [Vector3(0, 0.05, 0), PI]}}
+
+## Harvard Stadium: herradura de concreto con arcos alrededor del campo (1903).
+## Las proporciones son aproximadas.
+static func estadio(m: Mundo) -> Dictionary:
+	var o := Obra.new("Estadio", 51)
+	var campo_l := 110.0
+	var campo_a := 50.0
+	o.en(Vector3.ZERO)
+	o.caja("pasto", Vector3(0, -0.05, 0), Vector3(campo_a + 30, 0.06, campo_l + 40), Color("8fa060"), false, 0.12)
+	o.caja("pasto", Vector3(0, 0.012, 0), Vector3(campo_a, 0.01, campo_l), Color("6f8f4a"), false, 0.2)
+	for k in 23:
+		var z := -campo_l / 2 + 5.0 + k * 4.57
+		o.caja("liso", Vector3(0, 0.02, z), Vector3(campo_a, 0.005, 0.12 if k % 2 == 0 else 0.06), Color("f2f2ea"))
+	for s in [-1, 1]:
+		o.caja("liso", Vector3(0, 0.019, s * (campo_l / 2 - 4.5)), Vector3(campo_a, 0.004, 9.0), Color("8b1e2d"))
+		o.caja("liso", Vector3(s * campo_a / 2, 0.02, 0), Vector3(0.15, 0.005, campo_l), Color("f2f2ea"))
+	# gradas de concreto en herradura: dos lados rectos y la curva en un extremo
+	var conc := Color("8e877b")
+	for k in 22:
+		var y := k * 0.55
+		var r := campo_a / 2 + 6.0 + k * 0.8
+		for s in [-1, 1]:
+			o.caja("liso", Vector3(s * r, y, 10.0), Vector3(0.8, 0.55, campo_l + 10.0), conc.darkened(0.04 * (k % 2)), k == 0)
+		for q in 20:
+			var a := PI * (q + 0.5) / 20.0
+			o.caja("liso", Vector3(cos(a) * r, y, -campo_l / 2 - 6.0 - sin(a) * r * 0.9), Vector3(0.8, 0.55, r * PI / 20.0 + 0.3), conc.darkened(0.04 * (k % 2)), false, 0.8, Basis(Vector3.UP, -a + PI / 2))
+	# la columnata de arcos en lo alto
+	for s in [-1, 1]:
+		var r := campo_a / 2 + 6.0 + 22 * 0.8
+		for k in 30:
+			var z := -campo_l / 2 + 4.0 + k * 4.1
+			o.caja("liso", Vector3(s * r, 12.1, z), Vector3(1.0, 4.0, 0.9), Color("9a9284"))
+		o.caja("liso", Vector3(s * r, 16.0, 10.0), Vector3(1.2, 1.0, campo_l + 10.0), Color("9a9284"))
+	# porterias
+	for s in [-1, 1]:
+		o.en(Vector3(0, 0, s * (campo_l / 2 + 1.0)))
+		o.cil("liso", Vector3(0, 0, 0), 0.1, 0.1, 3.05, Color("f0d24a"), 8)
+		o.cil("liso", Vector3(-2.8, 3.05, 0), 0.07, 0.07, 5.6, Color("f0d24a"), 8, Basis(Vector3.FORWARD, -PI / 2))
+		for x in [-2.8, 2.8]:
+			o.cil("liso", Vector3(x, 3.05, 0), 0.07, 0.07, 6.0, Color("f0d24a"), 8)
+	var nodo := o.fin()
+	return {"nodo": nodo, "largo": campo_l, "marcas": {"entra": [Vector3(0, 0.05, 30.0), 0.0], "centro": [Vector3(0, 0.05, 0), 0.0]}}
