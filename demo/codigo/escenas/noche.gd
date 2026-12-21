@@ -32,7 +32,7 @@ static func correr(d: Director) -> void:
 			g.mano(d.cosa("taza"), Vector3(0, 0.09, 0.035))
 	var con: String = Partida.v.get("comio", "theo")
 	var quienes := []
-	for q in [con, "nour", "theo", "amina", "lucia", "marsh"]:
+	for q in [con, "nour", "theo", "amina", "marsh"]:
 		if q not in quienes:
 			quienes.append(q)
 	var cen := abajo + dir_ * 2.6

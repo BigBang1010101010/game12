@@ -39,7 +39,7 @@ static func correr(d: Director) -> void:
 	d.ui.objetivo("Elige con quién comer", null, "12:25")
 	var us := {}
 	for k in sitios:
-		us[k] = d.uso(d.sala.nodo.position + sitios[k][0], 1.9, "Sentarte con " + Interfaz.NOMBRES[k])
+		us[k] = d.uso(d.sala.nodo.position + sitios[k][0], 1.9, "Sentarte con %s: %s" % [Interfaz.NOMBRES[k], {"camila": "los que vienen de lejos", "theo": "los que construyen", "ravi": "los que discuten todo"}[k]])
 	var con := ""
 	while con == "":
 		var x = await d._usado
@@ -47,6 +47,8 @@ static func correr(d: Director) -> void:
 			if us[k] == x:
 				con = k
 	d.usos.clear()
+	# la mesa que eliges es tu grupo: te acompaña en la noche y cierra tu historia
+	Partida.v.grupo = con
 	d.ui.objetivo("")
 	d.libre(false)
 	var s: Array = sitios[con]

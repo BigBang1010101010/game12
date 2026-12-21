@@ -211,7 +211,9 @@ nota: Puedes intentarlo otra vez o seguir con tu día. Nadie te está contando.
 
 == comedor_elige
 voz: Trescientas personas y todas parecen conocerse.
-voz: Hay lugar junto a Camila, junto a Theo y junto a Ravi.
+voz: Tres mesas tienen un lugar libre. Cada una es un tipo de gente.
+nota: Camila: los que vienen de lejos y extrañan la comida de su casa. Theo: los que construyen cosas y las rompen. Ravi y Nour: los que discuten todo, hasta si un hot dog es sándwich.
+voz: Siéntate donde te sientas tú.
 
 == camila_mesa
 camila(sonrisa): ¡Siéntate, siéntate! Esta mesa es de los que extrañan el <plato>. Bueno, cada quien el suyo.

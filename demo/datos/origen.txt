@@ -18,8 +18,13 @@ marsh: Ya me acordé del video. El despegue se ve movido y alguien se ríe detr�
 marsh: Busqué al maestro en la foto del equipo. No está.
 yo: La foto la tomé yo.
 marsh(sonrisa): Claro.
-lucia: Perdón que me meta. El del casco naranja es mi primo. Duerme con el casco.
-lucia: Antes decía que esas cosas eran para otros niños.
+theo: El del casco naranja se acercó a mi equipo después de la final. Nos dijo que antes creía que esas cosas eran para otros niños.
+theo: Ya no lo cree. Lo dijo con la boca llena de pastel.
+[comio=camila] camila: Once niños escribiéndole a una universidad. En mi pueblo eso sale en el periódico.
+[comio=camila] camila(sonrisa): Ya sé qué vamos a cocinar el domingo. Algo para comer con las manos, como en una final.
+[comio=theo] theo(sonrisa): Y yo que te guardé un cuarto de sándwich. Mañana te presento al club. Van a odiarte un rato y luego te van a pedir los planos.
+[comio=ravi] ravi: Objeción. La defensa no sabía que existían esas cartas. Se acepta.
+[comio=ravi] nour: Eso no se puede fingir. He leído cientos de expedientes.
 @espera 1.0
 grace: No entró por un cohete. Entró porque once personas hicieron algo por usted sin pedirle permiso.
 grace: Eso no se puede falsificar. Créame, lo intentan.
@@ -36,9 +41,13 @@ amina(sorpresa): Eras tú. Llevo un año hablando de ti y te tuve toda la tarde 
     amina: Nadie lo había medido. Todos decían "así es".
 * Estaba muy enojad<o|a>. {verdad+1, tunel-0.06, sabe.amina.enojo=1}
     amina: Se nota en los números. Están apretados. Y aun así propusiste algo.
-lucia: Mi mamá trabaja en ese piso. En el de los treinta días.
-lucia: Un martes llegó a cenar. Pensé que la habían corrido. Cenamos. Se quedó dormida en la mesa, pero cenamos.
-lucia: Creo que fue por ti.
+amina: Una de las enfermeras de ese piso me escribió cuando presenté el caso.
+amina: Un martes llegó a cenar a su casa. Sus hijos pensaron que la habían corrido. Cenaron. Se quedó dormida en la mesa, pero cenaron.
+[comio=camila] camila(triste): En la mesa dijiste "era". Ahora entiendo de quién era el cuaderno.
+[comio=camila] camila: Mi mamá también hace turnos de noche. Le voy a mandar una foto de esa tabla.
+[comio=theo] theo: Treinta días. Cambiaste treinta días de un piso entero con un cronómetro. Yo hice un cohete que se cayó.
+[comio=ravi] nour: Seis meses de evidencia y la mandaste sin firmar. Ravi, toma nota: así se hace.
+[comio=ravi] ravi(sonrisa): Anotado. Desde hoy eres mi testigo favorito.
 @espera 1.2
 voz: Alguien llegó a cenar.
 grace: No le aceptamos por lo que le pasó. A mucha gente le pasan cosas terribles y no nos deben contarlas.
@@ -55,9 +64,13 @@ nour(sorpresa): Di una clase completa sobre ese modelo. Puse: "fundador desconoc
     nour: Lo sé. Por eso funciona. Pero alguien tiene que poder llamarte por teléfono.
 * Lo hice porque me quedé callad<o|a> una vez. {verdad+1, dijo_verdad=1, tunel-0.07, sabe.nour.modelo=1}
     nour: ...Gracias por decirlo. Muchos modelos empiezan así. Ninguno lo pone en la página.
-lucia: Mi hermano tuvo una de sus abogadas. Le tocó a los dieciséis.
-lucia: Salió con una hoja que decía a dónde ir el primer día, el segundo y el tercero. La tiene en el refri.
-lucia: Trabaja. Llega cansado y se queja de todo. Es maravilloso.
+nour: Una alumna mía hizo sus prácticas ahí. Me contó de un chico de dieciséis que salió con una hoja que decía a dónde ir el primer día, el segundo y el tercero.
+nour: La tiene en el refri. Trabaja. Llega cansado y se queja de todo. Es maravilloso.
+[comio=camila] camila: En la mesa dijiste que la carta decía la verdad. Ya entendí cuál verdad.
+[comio=camila] camila(sonrisa): Cuando la entregues, avísame. Te espero con algo caliente.
+[comio=theo] theo: Yo pensé que eras de los que no hablan. Resulta que hablaste por otros.
+[comio=theo] theo: Mañana desayunamos. Tú me cuentas y yo escucho. Por primera vez en mi vida.
+[comio=ravi] ravi: Te quería reclutar por debate. Ahora te quiero reclutar por todo lo demás.
 @espera 1.2
 voz: No es Dani. Pero es alguien.
 grace: No le aceptamos porque fuera <bueno|buena>. Usted lo escribió: no empezó por eso.
