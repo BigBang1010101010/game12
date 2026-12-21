@@ -172,13 +172,24 @@ def agx(x):
     x = np.maximum(x * 1.0, 0); y = x / (1 + x) * 1.12; y = np.clip(y, 0, 1)
     return np.where(y <= .0031308, y * 12.92, 1.055 * np.power(y, 1 / 2.4) - .055)
 
-hornear = [(piso, 2048), (pared, 2048), (techo, 512), (zoc, 512), (tapete, 1024)] + [(o, 1024 if o.name in ('sofa_02', 'wooden_bookshelf_worn', 'Rockingchair_01') else 512) for o in muebles]
+hornear = [(piso, 2048), (pared, 2048), (techo, 1024), (zoc, 512), (tapete, 1024)] + [(o, 1024 if o.name in ('sofa_02', 'wooden_bookshelf_worn', 'Rockingchair_01') else 512) for o in muebles]
 sc.cycles.samples = MUESTRAS; sc.render.bake.margin = 6; sc.render.bake.use_pass_direct = True; sc.render.bake.use_pass_indirect = True
 sc.render.bake.use_pass_diffuse = True; sc.render.bake.use_pass_glossy = False; sc.render.bake.use_pass_transmission = True; sc.render.bake.use_pass_emit = True
+def poda(o):
+    """Quita las caras que nunca se ven desde dentro, para que la textura sea toda util."""
+    bm = bmesh.new(); bm.from_mesh(o.data); fuera = []
+    for f in bm.faces:
+        c = f.calc_center_median(); n = f.normal
+        if c.x < X0 - .01 or c.x > X1 + .01 or c.y < Y0 - .01 or c.y > Y1 + g - .005: fuera.append(f); continue
+        if abs(n.z) > .9 and (c.z <= .001 or c.z >= H - .001) and o.name in ('Paredes', 'Zoclo'): fuera.append(f); continue
+        if o.name == 'Piso' and n.z < .9: fuera.append(f)
+        if o.name == 'Techo' and n.z > -.9: fuera.append(f)
+    bmesh.ops.delete(bm, geom=fuera, context='FACES'); bm.to_mesh(o.data); bm.free()
+for o in (piso, techo, pared, zoc): poda(o)
 for o, res in hornear:
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     luz = o.data.uv_layers.new(name='luz'); o.data.uv_layers.active = luz
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.004, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.003, scale_to_bounds=True); bpy.ops.object.mode_set(mode='OBJECT')
     im = bpy.data.images.new(o.name + '_luz', res, res, float_buffer=True)
     for m in o.data.materials:
         nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'luz'; nt.links.new(uvn.outputs['UV'], t.inputs['Vector']); nt.nodes.active = t; t.select = True

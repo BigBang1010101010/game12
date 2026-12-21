@@ -81,6 +81,10 @@ func _ready() -> void:
 		var b: Node = load("res://demo/codigo/robot.gd").new()
 		b.d = self
 		add_child(b)
+	if OS.has_environment("APERTURA"):
+		Partida.nueva()
+		load("res://demo/codigo/apertura.gd").new().abrir(self)
+		return
 	load("res://demo/codigo/maleta.gd").new().abrir(self)
 
 # ------------------------------------------------------------------ utilidades

@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bfcb8r5owe7bi"
+path="res://.godot/imported/juguetes_rubber_duck_toy_nor_gl_1k.jpg-8f9f895091e3b331ef5b95a49b7c4daf.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "0a4a1737db48b5241a993ed80d7c8507"
+}
+
+[deps]
+
+source_file="res://demo/apertura/juguetes_rubber_duck_toy_nor_gl_1k.jpg"
+dest_files=["res://.godot/imported/juguetes_rubber_duck_toy_nor_gl_1k.jpg-8f9f895091e3b331ef5b95a49b7c4daf.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

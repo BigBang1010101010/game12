@@ -277,7 +277,7 @@ yo: Traigo esto. Es de un cohete que hice con unos niños. Es el que no voló.
 [comio=ravi] nour: Uno no guarda eso por el metal.
 ! sabe.<comio>.objeto=1
 == muestra_medicina
-yo: Era de mi mamá. Era enfermera. Anotaba todo.
+yo: Era de mi mamá. Estudió enfermería de noche cuando yo era chic<o|a>. Anotaba todo.
 [comio=camila] camila(triste): Era.
 [comio=camila] yo: Era.
 [comio=theo] theo: Lo siento. No sé qué se dice. Lo siento.

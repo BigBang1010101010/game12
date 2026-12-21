@@ -3,8 +3,8 @@ class_name Partida
 ## Todo lo que el juego recuerda de esta partida: un solo diccionario plano.
 ## Lo que sabe cada personaje se guarda como "sabe.<personaje>.<dato>".
 
-const UNIVERSIDAD := "Wexcombe University"
-const CORTO := "Wexcombe"
+const UNIVERSIDAD := "Harvard University"
+const CORTO := "Harvard"
 const ARCHIVO := "user://wexcombe.json"
 static var v := {}
 static var cfg := {"sens": 1.0, "volumen": 0.8, "tunel": 1.0, "calidad": 1, "invertir": false}

@@ -19,7 +19,7 @@ void fragment() {
 	float luz = pow(max(dot(d, normalize(hacia_luz)), 0.0), 3.0);
 	vec3 carne = mix(vec3(0.20, 0.025, 0.02), vec3(0.55, 0.12, 0.07), n * 0.8 + luz * 0.6);
 	carne = mix(carne, vec3(0.95, 0.42, 0.18), luz * 0.75);
-	carne *= 1.0 - (vena * 0.55 + vena2 * 0.3) * (1.0 - luz * 0.5);
+	carne = mix(carne, vec3(0.16, 0.01, 0.02), (vena * 0.45 + vena2 * 0.22) * (1.0 - luz * 0.5));
 	carne += vec3(0.5, 0.06, 0.04) * (vena + vena2) * pulso * 0.35;
 	carne *= 0.85 + 0.25 * pulso;
 	ALBEDO = mix(carne, vec3(1.0, 0.97, 0.92), claro);

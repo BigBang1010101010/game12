@@ -5,6 +5,7 @@ uniform float vineta = 0.55;
 uniform vec3 calor : source_color = vec3(1.0, 0.92, 0.82);
 uniform float blanco = 0.0;
 uniform float tiempo_grano = 0.0;
+uniform float contraste = 1.0;
 float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
 	vec2 c = UV - 0.5;
@@ -19,6 +20,7 @@ void fragment() {
 	// halo suave en lo claro
 	vec3 b = (texture(TEXTURE, UV + vec2(0.006, 0.0)).rgb + texture(TEXTURE, UV - vec2(0.006, 0.0)).rgb + texture(TEXTURE, UV + vec2(0.0, 0.01)).rgb + texture(TEXTURE, UV - vec2(0.0, 0.01)).rgb) * 0.25;
 	col += max(b - 0.62, 0.0) * 0.9 * sueno;
+	col = (col - 0.5) * contraste + 0.5;
 	col *= calor;
 	col *= 1.0 - vineta * smoothstep(0.35, 0.95, r);
 	col += (h(UV * 913.0 + tiempo_grano) - 0.5) * 0.035;
