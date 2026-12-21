@@ -143,6 +143,42 @@
     "ciencias": 3
    },
    "dominio": 1.0
+  },
+  "entrenar_natacion": {
+   "nombre": "Entrenar natación",
+   "lugar": "la alberca",
+   "costo": 30,
+   "habilidad": "natacion",
+   "equipo": "natacion",
+   "salud": 1,
+   "sube": 0.2
+  },
+  "entrenar_remo": {
+   "nombre": "Entrenar remo",
+   "lugar": "el río",
+   "costo": 34,
+   "habilidad": "remo",
+   "equipo": "remo",
+   "salud": 1,
+   "sube": 0.2
+  },
+  "entrenar_americano": {
+   "nombre": "Entrenar fútbol americano",
+   "lugar": "el estadio",
+   "costo": 36,
+   "habilidad": "americano",
+   "equipo": "americano",
+   "salud": 0,
+   "sube": 0.2
+  },
+  "entrenar_basquet": {
+   "nombre": "Entrenar básquetbol",
+   "lugar": "Lavietes",
+   "costo": 28,
+   "habilidad": "basquet",
+   "equipo": "basquet",
+   "salud": 1,
+   "sube": 0.2
   }
  },
  "clase_costo": 30,
@@ -219,5 +255,74 @@
     }
    }
   ]
+ },
+ "deportes": {
+  "natacion": {
+   "nombre": "Natación",
+   "lugar": "la alberca",
+   "prueba": "50 m libre",
+   "rivales": [
+    3,
+    4,
+    5,
+    5,
+    6,
+    7,
+    8
+   ],
+   "varsity": 25.5,
+   "club": 34.0,
+   "competencias": [
+    5,
+    9
+   ],
+   "rivales_comp": [
+    5,
+    6,
+    6,
+    7,
+    7,
+    8,
+    8
+   ]
+  },
+  "remo": {
+   "nombre": "Remo",
+   "lugar": "el río Charles",
+   "prueba": "regata de 300 m",
+   "rivales": [
+    4,
+    6
+   ],
+   "competencias": [
+    7,
+    11
+   ],
+   "rivales_comp": [
+    6,
+    7
+   ]
+  },
+  "americano": {
+   "nombre": "Fútbol americano",
+   "lugar": "Harvard Stadium",
+   "prueba": "jugadas contra la defensa",
+   "competencias": [
+    10
+   ]
+  },
+  "basquet": {
+   "nombre": "Básquetbol",
+   "lugar": "Lavietes Pavilion",
+   "prueba": "tiros y una jugada final",
+   "competencias": [
+    8
+   ]
+  }
+ },
+ "equipos": {
+  "varsity": "Equipo varsity",
+  "club": "Equipo de club",
+  "intramural": "Intramurales de tu casa"
  }
 }

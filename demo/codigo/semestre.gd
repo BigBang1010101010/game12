@@ -45,6 +45,7 @@ func _arrancar() -> void:
 	d.libre(true)
 	_usos.estudiar = d.uso(d.m.punto("escalinata_abajo", 0.0), 6.0, "Estudiar en Widener un rato")
 	_usos.comer = d.uso(d.m.punto("puerta_comedor", 0.0), 6.0, "Comer en Annenberg")
+	_usos.deportes = d.uso(d.m.punto("patio", 0.0) + Vector3(5, 0, 5), 4.0, "Ir al complejo deportivo de Allston")
 	d._usado.connect(_al_usar)
 	_objetivo()
 	if auto:
@@ -91,7 +92,7 @@ func _hud() -> void:
 func _process(_dt: float) -> void:
 	if hud == null:
 		return
-	hud.visible = _panel == null
+	hud.visible = _panel == null and not ui.ocupado
 	_barras.energia.max_value = Vida.energia_max()
 	_barras.energia.value = Partida.num("energia")
 	_barras.salud.value = Partida.num("salud")
@@ -106,6 +107,9 @@ func _al_usar(u) -> void:
 		var curso: Array = Vida.cursos()[randi() % Vida.cursos().size()]
 		Vida.hacer("estudiar_" + curso[1])
 		ui.titular("Una hora en Widener: %s" % curso[0])
+	elif u == _usos.get("deportes"):
+		Deportes.menu(self)
+		return
 	elif u == _usos.get("comer"):
 		Vida._energia(12)
 		Vida._salud(1)
@@ -164,7 +168,7 @@ func _reparto() -> void:
 	if modo == "realista":
 		_texto(v, "En modo realista nadie elige: la suerte repartió tus %d puntos. Lo demás se entrena." % puntos, 18, Interfaz.GRIS)
 	else:
-		_texto(v, "Cada punto es un nivel con el que ya llegas. Lo que no tengas, se entrena, pero cuesta más energía.", 18, Interfaz.GRIS)
+		_texto(v, "Cada punto es un nivel con el que ya llegas. Lo que no tengas, se entrena, pero cuesta más energía. Los puntos que no uses se guardan para cuando te inscribas a un deporte.", 18, Interfaz.GRIS)
 	var filas := {}
 	var cuenta := func() -> int:
 		var s := 0
@@ -210,6 +214,10 @@ func _reparto() -> void:
 	else:
 		await listo.pressed
 	Vida.iniciar(r)
+	var usados := 0
+	for k in r:
+		usados += int(r[k])
+	Partida.v.privilegio_guardado = maxi(0, puntos - usados)
 	_cerrar()
 
 ## La rutina de la semana: tarde, noche, horas de sueño y estimulantes
@@ -256,6 +264,7 @@ func planear() -> void:
 	var vivir := ui.boton("Vivir la semana", func(): pass, 24)
 	vivir.name = "VivirSemana"
 	h.add_child(vivir)
+	h.add_child(ui.boton("Deportes", func(): _cerrar(); Deportes.menu(self), 18))
 	h.add_child(ui.boton("Becas", func(): _cerrar(); _becas(), 18))
 	if falta > 0:
 		h.add_child(ui.boton("Pedir préstamo por $%d" % falta, func():
@@ -435,6 +444,10 @@ func _auto() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var rutinas := [{"tarde": "estudiar_ciencias", "noche": "trabajar_biblioteca", "sueno": 7, "cafe": 1, "bebida": 0}, {"tarde": "estudiar_lenguaje", "noche": "estudiar_humanidades", "sueno": 6, "cafe": 2, "bebida": 1}, {"tarde": "trabajar_comedor", "noche": "estudiar_ciencias", "sueno": 8, "cafe": 0, "bebida": 0}]
 	Partida.v["pide.fundacion"] = 1
+	for dep in ["natacion", "remo"]:
+		if Deportes.equipo(dep) == "":
+			await Deportes.inscribirse(self, dep)
+			print("EQUIPO ", dep, " ", Deportes.equipo(dep), " nivel ", Vida.hab(dep))
 	while int(Partida.num("semana")) <= int(Vida.datos().semanas):
 		plan = rutinas[int(Partida.num("semana")) % 3]
 		if int(Partida.num("semana")) == 1:

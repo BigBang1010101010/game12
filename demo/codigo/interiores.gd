@@ -481,3 +481,148 @@ static func cuarto(m: Mundo) -> Dictionary:
 	o.lampara_techo(Vector3(0, 2.6, 0), 0.2, 0.3, 0.7, 6)
 	exterior(o, m, [Vector3(0, 0, 15)], -4.5)
 	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(0, 0.05, -1.7), PI], "tuyo": [Vector3(1.2, 0.05, 0.9), -2.6], "objeto": [Vector3(1.75, 0.775, 1.95), PI], "theo": [Vector3(-1.0, 0.05, 0.4), -1.6], "theo_silla": [Vector3(-1.9, 0.05, 1.42), PI], "silla": [Vector3(1.75, 0.05, 1.38), PI + 0.3], "cama": [Vector3(1.85, 0.05, -0.9), PI / 2]}}
+
+## Alberca de 50 m con ocho carriles, gradas, banderas y tragaluces. Inspirada en una
+## alberca universitaria de competencia; no copia los planos de ninguna.
+static func alberca(m: Mundo) -> Dictionary:
+	var o := Obra.new("Alberca", 21)
+	var w := 34.0
+	var d := 62.0
+	var h := 12.0
+	# el piso rodea el vaso de la alberca (21 x 50 m) sin taparlo
+	for r in [[-w / 2, -10.5, -d / 2, d / 2], [10.5, w / 2, -d / 2, d / 2], [-10.5, 10.5, -d / 2, -25.0], [-10.5, 10.5, 25.0, d / 2]]:
+		o.en(Vector3.ZERO)
+		o.caja("losa", Vector3((r[0] + r[1]) / 2, -0.1, (r[2] + r[3]) / 2), Vector3(r[1] - r[0], 0.12, r[3] - r[2]), Color("e4e6e3"), true, 0.9)
+	o.techo(w, d, h, "yeso", Color("e8e9e6"))
+	o.cuarto(w, d, h, [], [], [[15.9, 18.1, 0.0, 2.6]], [], "yeso", Color("dfe1dc"), 1.2, Color("8b1e2d"))
+	# vigas del techo y tragaluces
+	for k in 9:
+		o.en(Vector3(0, 0, -d / 2 + 3.5 + k * 6.9))
+		o.caja("metal", Vector3(0, h - 0.9, 0), Vector3(w, 0.7, 0.35), Color("b8bcbf"))
+		o.caja("luz", Vector3(0, h - 0.18, 3.4), Vector3(w * 0.5, 0.05, 2.4), Color("f2f6ff"))
+	# vaso de la alberca: 50 x 21 m, ocho carriles de 2.5 m
+	o.en(Vector3.ZERO)
+	var lw := 2.5
+	var pw := lw * 8 + 1.0
+	var pl := 50.0
+
+	# fondo con lineas de carril
+	o.caja("liso", Vector3(0, -2.0, 0), Vector3(pw, 0.05, pl), Color("5fb7c9"))
+	for i in 8:
+		o.caja("liso", Vector3(-pw / 2 + 0.5 + lw * (i + 0.5), -1.95, 0), Vector3(0.25, 0.02, pl - 4.0), Color("17324a"))
+	for s in [-1, 1]:
+		o.caja("liso", Vector3(s * pw / 2, -2.0, 0), Vector3(0.1, 2.0, pl), Color("8fd1dd"))
+		o.caja("liso", Vector3(0, -2.0, s * pl / 2), Vector3(pw, 2.0, 0.1), Color("8fd1dd"))
+	# corcheras: rojo en las orillas, azul y blanco al centro
+	for i in 7:
+		var x := -pw / 2 + 0.5 + lw * (i + 1)
+		for k in 50:
+			var col := Color("c81e32") if k < 5 or k > 44 else (Color("1d4fa3") if k % 2 == 0 else Color("f2f2f2"))
+			o.cil("liso", Vector3(x, -0.08, -pl / 2 + 0.5 + k), 0.07, 0.07, 1.0, col, 8, Basis(Vector3.RIGHT, PI / 2))
+	# bancos de salida numerados
+	for i in 8:
+		var x := -pw / 2 + 0.5 + lw * (i + 0.5)
+		o.caja("liso", Vector3(x, 0, pl / 2 + 0.7), Vector3(0.6, 0.7, 0.7), Color("d9dde0"), true)
+		o.caja("liso", Vector3(x, 0.7, pl / 2 + 0.6), Vector3(0.62, 0.06, 0.8), Color("1d4fa3"))
+	# gradas a un lado
+	for k in 7:
+		o.caja("liso", Vector3(w / 2 - 2.0 - k * 0.0, k * 0.45, 0), Vector3(4.0 - k * 0.5, 0.45, d - 12.0), Color("8b1e2d") if k % 2 == 0 else Color("6d1824"), true)
+	# banderines y marcador
+	for k in 12:
+		o.cil("liso", Vector3(-pw / 2 - 0.5 + 0.0, 2.2, -pl / 2 + 5 + k * 0.0), 0.01, 0.01, 0.01, Color.WHITE, 3)
+	for s in [-1, 1]:
+		for k in 14:
+			o.caja("tela", Vector3(-pw / 2 + 1.0 + k * 1.5, 2.6, s * (pl / 2 - 5.0)), Vector3(0.5, 0.45, 0.02), [Color("c81e32"), Color("f2f2f2"), Color("1d4fa3")][k % 3], false, 2, Basis(Vector3.RIGHT, PI))
+		o.cil("liso", Vector3(-pw / 2, 3.05, s * (pl / 2 - 5.0)), 0.01, 0.01, pw, Color("333333"), 4, Basis(Vector3.FORWARD, -PI / 2))
+	o.caja("liso", Vector3(0, 5.0, -d / 2 + 0.15), Vector3(9.0, 3.0, 0.2), Color("111418"))
+	o.caja("luz", Vector3(0, 5.6, -d / 2 + 0.27), Vector3(8.0, 1.6, 0.02), Color("ffb347"))
+	for k in 8:
+		o.caja("tela", Vector3(-w / 2 + 0.15, 6.0, -d / 2 + 8 + k * 6.3), Vector3(0.05, 3.2, 1.6), Color("8b1e2d"), false, 2)
+	o.puerta(Vector3(0, 0, d / 2 - 0.06), 0, 2.2, 2.6)
+	for z in [-18.0, 0.0, 18.0]:
+		o.foco(Vector3(0, h - 1.5, z), Color("f4f7ff"), 2.4, 26)
+	var nodo := o.fin()
+	var agua := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(pw, pl)
+	agua.mesh = pm
+	agua.position.y = -0.12
+	var am := ShaderMaterial.new()
+	am.shader = load("res://demo/codigo/agua.gdshader")
+	am.set_shader_parameter("ruido", m.mats.pasto.get_shader_parameter("ruido"))
+	am.set_shader_parameter("hondo", Color("1f7f9a"))
+	am.set_shader_parameter("claro", Color("6fd0df"))
+	am.set_shader_parameter("cielo", Color("e6f2f5"))
+	am.set_shader_parameter("escala", 0.25)
+	am.set_shader_parameter("olas", 0.35)
+	am.set_shader_parameter("alfa", 0.72)
+	am.set_shader_parameter("lineas", 1.0)
+	agua.material_override = am
+	agua.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	nodo.add_child(agua)
+	var carriles := []
+	for i in 8:
+		carriles.append(-pw / 2 + 0.5 + lw * (i + 0.5))
+	return {"nodo": nodo, "carriles": carriles, "largo": pl, "marcas": {"entra": [Vector3(0, 0.05, d / 2 - 2.0), 0.0], "salida": [Vector3(carriles[3], 0.77, pl / 2 + 0.6), 0.0], "coach": [Vector3(carriles[5] + 1.6, 0.05, pl / 2 + 2.6), PI * 0.85]}}
+
+## El río Charles con el embarcadero: agua, orillas con árboles, un puente de arcos
+## y un cobertizo de ladrillo. Inspirado en el lugar, no lo copia.
+static func rio(m: Mundo) -> Dictionary:
+	var o := Obra.new("Rio", 31)
+	var ancho := 120.0
+	var largo := 900.0
+	# orillas
+	for s in [-1, 1]:
+		o.en(Vector3.ZERO)
+		o.caja("pasto", Vector3(s * (ancho / 2 + 30), -0.6, 0), Vector3(60, 1.2, largo), Color("9aa36a"), false, 0.15)
+		o.caja("liso", Vector3(s * (ancho / 2 + 0.8), -1.2, 0), Vector3(1.6, 1.4, largo), Color("8a8174"))
+	# cobertizo de botes en la orilla
+	o.en(Vector3(-ancho / 2 - 14, 0, -20))
+	o.caja("liso", Vector3(0, 0, 0), Vector3(18, 7, 30), Color("8a3a2a"), true)
+	for k in 3:
+		o.caja("liso", Vector3(9.05, 0.5, -9 + k * 9), Vector3(0.1, 4.0, 6.0), Color("3a2a22"))
+	for s in [-1, 1]:
+		o.caja("liso", Vector3(s * 4.5, 7.0, 0), Vector3(10.5, 0.3, 31), Color("4d5a5e"), false, 0.8, Basis(Vector3.BACK, s * -0.55))
+	o.caja("liso", Vector3(0, 7.6, 0), Vector3(1.2, 2.5, 1.2), Color("e9e4d8"))
+	o.cil("liso", Vector3(0, 10.1, 0), 0.7, 0.05, 1.6, Color("2f5d4a"), 8)
+	# muelle
+	o.en(Vector3(-ancho / 2 + 2, 0, -20))
+	o.caja("roble", Vector3(0, -0.35, 0), Vector3(6, 0.3, 26), Color("7a6650"), true)
+	# puente de arcos aguas abajo
+	o.en(Vector3(0, 0, -260))
+	for k in 5:
+		var x := -ancho / 2 + 12 + k * 24.0
+		for q in 9:
+			var a := PI * q / 8.0
+			o.caja("liso", Vector3(x + cos(a) * 10.0, sin(a) * 6.0 - 0.5, 0), Vector3(2.4, 1.2, 9.0), Color("b6a58e"), false, 0.8, Basis(Vector3.BACK, a - PI / 2))
+		o.caja("liso", Vector3(x - 12.0, -2.0, 0), Vector3(4.0, 8.4, 9.0), Color("a8977f"))
+	o.caja("liso", Vector3(0, 6.4, 0), Vector3(ancho + 10, 1.0, 9.6), Color("c3b39b"))
+	o.caja("liso", Vector3(0, 7.4, 4.6), Vector3(ancho + 10, 1.0, 0.4), Color("9a8b75"))
+	o.caja("liso", Vector3(0, 7.4, -4.6), Vector3(ancho + 10, 1.0, 0.4), Color("9a8b75"))
+	# boyas de la pista: 500 m en tres carriles
+	o.en(Vector3.ZERO)
+	for k in 26:
+		for x in [-18.0, -6.0, 6.0, 18.0]:
+			o.cil("liso", Vector3(x, -0.1, 230 - k * 20.0), 0.25, 0.25, 0.3, Color("e85d2a") if k % 5 == 0 else Color("f2f2f2"), 10)
+	var nodo := o.fin()
+	for s in [-1, 1]:
+		for k in 36:
+			m.arbol_de(nodo, Vector3(s * (ancho / 2 + 8 + (k * 7) % 22), -0.05, 420 - k * 24.0), [0.05, 0.3, 0.55, 0.2, 0.8][k % 5], 1.0 + 0.15 * (k % 3))
+	var agua := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(ancho + 2, largo)
+	agua.mesh = pm
+	agua.position.y = -0.35
+	var am := ShaderMaterial.new()
+	am.shader = load("res://demo/codigo/agua.gdshader")
+	am.set_shader_parameter("ruido", m.mats.pasto.get_shader_parameter("ruido"))
+	am.set_shader_parameter("hondo", Color("142630"))
+	am.set_shader_parameter("claro", Color("355058"))
+	am.set_shader_parameter("cielo", Color("9fb2bb"))
+	am.set_shader_parameter("causticas", 0.0)
+	am.set_shader_parameter("escala", 0.05)
+	am.set_shader_parameter("olas", 0.5)
+	am.set_shader_parameter("alfa", 1.0)
+	agua.material_override = am
+	nodo.add_child(agua)
+	return {"nodo": nodo, "carriles": [-12.0, 0.0, 12.0], "largo": 500.0, "inicio": 240.0, "marcas": {"entra": [Vector3(-ancho / 2 + 2, 0.0, -10), PI], "muelle": [Vector3(-ancho / 2 + 2, 0.0, -20), PI / 2]}}

@@ -85,7 +85,7 @@ static func hacer(id: String) -> String:
 		_salud(-3)
 	_energia(-costo)
 	if h != "":
-		_sube(h, 0.12 * r)
+		_sube(h, float(a.get("sube", 0.12)) * r)
 	if a.has("dominio"):
 		for c in cursos():
 			if c[1] == h:
@@ -141,6 +141,8 @@ static func cuota() -> float:
 
 static func puede(id: String) -> bool:
 	var a: Dictionary = datos().actividades[id]
+	if a.has("equipo") and not Partida.v.has("equipo." + a.equipo):
+		return false
 	for h in a.get("requiere", {}):
 		if hab(h) < float(a.requiere[h]):
 			return false
