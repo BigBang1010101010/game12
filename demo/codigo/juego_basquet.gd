@@ -68,8 +68,8 @@ func jugar(sem: Semestre, rivales: Array) -> Dictionary:
 	yo.queue_free()
 	balon.queue_free()
 	d.j.visible = true
-	cerrar()
 	await d.ui.fundido(1.0, 0.6)
+	cerrar()
 	return r
 
 func _preparar_tiro() -> void:
