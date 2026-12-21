@@ -76,6 +76,7 @@ func _ready() -> void:
 	bici = load("res://demo/codigo/bici.gd").crear()
 	add_child(bici)
 	bici.visible = false
+	Recorrido.crear(self)
 	c.queue_free()
 	listo = true
 	if OS.has_environment("AUTO"):

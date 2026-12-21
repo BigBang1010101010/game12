@@ -30,6 +30,7 @@ walter: ¿Y tú cómo te llamas?
     walter(sonrisa): Dilo otra vez. Despacio. No tengo prisa, las hojas no se van a ir.
 walter(sonrisa): <nombre>. Listo. Ya hay alguien aquí que te conoce.
 ! tunel-0.02
+walter: Cuando pases por la estatua de bronce, lee la base con calma. Dice tres cosas y las tres son mentira.
 walter: Anda, <nombre>. La puerta de piedra clara. Y camina por el sol, que aquí se acaba en noviembre.
 
 == walter_otra
