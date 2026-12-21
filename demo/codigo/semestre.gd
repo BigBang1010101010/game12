@@ -59,9 +59,7 @@ func _objetivo() -> void:
 func _hud() -> void:
 	hud = PanelContainer.new()
 	hud.add_theme_stylebox_override("panel", Interfaz.caja(Color("16100ecc"), 10, Color("6b5138"), 1, 12))
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var v := VBoxContainer.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(v)
 	_sem = ui.etiqueta("", 16, Interfaz.LATON)
 	v.add_child(_sem)
@@ -86,6 +84,10 @@ func _hud() -> void:
 		h.add_child(b)
 		_barras[k[0]] = b
 		v.add_child(h)
+	var tel := ui.boton("Teléfono  (T)", func(): if _panel == null and not ui.ocupado: Telefono.abrir(self), 15)
+	v.add_child(tel)
+	var plan_b := ui.boton("Planear semana  (P)", func(): if _panel == null and not ui.ocupado: planear(), 15)
+	v.add_child(plan_b)
 	ui.raiz.add_child(hud)
 	hud.position = Vector2(1280 - 260, 92)
 
@@ -99,8 +101,11 @@ func _process(_dt: float) -> void:
 	_sem.text = "Semana %d de %d%s\nCuota $%d de $%d   ·   Deuda $%d" % [int(Partida.num("semana")), int(Vida.datos().semanas), ("   ·   Promedio %.2f" % Partida.num("gpa")) if Partida.v.has("gpa") else "", Partida.num("aportado"), Vida.cuota(), Partida.num("deuda")]
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_P and _panel == null and d.j.libre and not ui.ocupado:
-		planear()
+	if ev is InputEventKey and ev.pressed and not ev.echo and _panel == null and d.j.libre and not ui.ocupado:
+		if ev.physical_keycode == KEY_P:
+			planear()
+		elif ev.physical_keycode == KEY_T:
+			Telefono.abrir(self)
 
 func _al_usar(u) -> void:
 	if u == _usos.get("estudiar"):
@@ -256,6 +261,13 @@ func planear() -> void:
 			g.add_child(b)
 			botones[f[0]].append(b)
 		v.add_child(g)
+	for c in Clubes.cenas_pendientes():
+		var cb := CheckBox.new()
+		cb.text = "Ir a la cena del %s (una noche, −25 de energía)" % c.nombre
+		cb.add_theme_font_size_override("font_size", 18)
+		cb.button_pressed = Partida.num("punch_va." + c.id) > 0
+		cb.toggled.connect(func(on): Partida.v["punch_va." + c.id] = 1 if on else 0)
+		v.add_child(cb)
 	var aviso := _texto(v, "", 16, Interfaz.GRIS)
 	aviso.text = "Café: +%d de energía, %d de salud y duermes peor. Bebida energética: +%d de energía y %d de salud." % [Vida.datos().cafe.energia, Vida.datos().cafe.salud, Vida.datos().bebida.energia, Vida.datos().bebida.salud]
 	pinta.call()
@@ -265,6 +277,7 @@ func planear() -> void:
 	vivir.name = "VivirSemana"
 	h.add_child(vivir)
 	h.add_child(ui.boton("Deportes", func(): _cerrar(); Deportes.menu(self), 18))
+	h.add_child(ui.boton("Clubes", func(): _cerrar(); Clubes.menu(self), 18))
 	h.add_child(ui.boton("Becas", func(): _cerrar(); _becas(), 18))
 	if falta > 0:
 		h.add_child(ui.boton("Pedir préstamo por $%d" % falta, func():
@@ -306,6 +319,11 @@ func _vivir() -> void:
 		if Partida.num("salud") < float(Vida.datos().enfermo_bajo) or randf() < riesgo * (1.0 - Partida.num("salud") / 120.0):
 			Partida.v.enfermo = 1
 			lineas.append("   Te sientes mal. Mañana no te vas a poder levantar.")
+	for c in Clubes.cenas_pendientes():
+		if Partida.num("punch_va." + c.id) > 0:
+			Vida._energia(-25)
+			Vida._sube("social", 0.15)
+			lineas.append("Una noche: cena del %s. Corbatas, preguntas raras, sonrisas medidas." % c.nombre)
 	# el fin de semana repone
 	Vida._energia(40)
 	Vida._salud(3)
@@ -322,8 +340,11 @@ func _vivir() -> void:
 	for c in Vida.cursos():
 		partes.append("%s %d%%" % [c[0], Partida.num("dom." + c[0])])
 	_texto(v, cur + ", ".join(partes), 17, Interfaz.GRIS)
+	Clubes.semana(self, v, sem)
+	Telefono.semana(sem)
 	if sem == int(Vida.datos().parcial) or sem == int(Vida.datos().final):
 		_examenes(v, sem == int(Vida.datos().final))
+		Telefono.publicable("Promedio %.2f en %s. Sobreviví." % [Partida.num("gpa"), "los parciales" if sem == int(Vida.datos().parcial) else "el semestre"])
 		_resolver_becas(v)
 	if sem == int(Vida.datos().final):
 		var falta := Vida.cuota() - Partida.num("aportado")
@@ -359,6 +380,26 @@ func _examenes(v: VBoxContainer, final: bool) -> void:
 	Partida.v.notas = notas
 	Partida.v.gpa = suma / Vida.cursos().size()
 	_texto(v, "Promedio: %.2f de 4.0" % Partida.v.gpa, 22, Interfaz.LATON)
+
+## Lo que te ofrecerían con lo que llevas: promedio, red, reputación, habilidades y deuda
+func perfil_empleo() -> String:
+	var g := Partida.num("gpa")
+	var red := Partida.num("red") + Partida.num("reputacion") * 0.5 + Partida.num("seguidores") / 200.0
+	var o := []
+	if g >= 3.6 and Vida.hab("ciencias") >= 5:
+		o.append("laboratorios de investigación y empresas de tecnología")
+	if g >= 3.4 and red >= 6:
+		o.append("consultoras y bancos de inversión (la red pesa tanto como el promedio)")
+	if Vida.hab("lenguaje") >= 5 or Partida.num("club.crimson") > 0:
+		o.append("medios y editoriales")
+	if Vida.hab("social") >= 5:
+		o.append("organizaciones sin fines de lucro y gobierno")
+	if o.is_empty():
+		o.append("prácticas de verano generales; todavía no destacas en nada")
+	var t := ", ".join(o) + "."
+	if Partida.num("deuda") > 3000:
+		t += " Con tu deuda, te va a pesar elegir lo que paga menos."
+	return t
 
 ## Becas externas: se piden cuando quieras y se deciden en parciales y finales
 func _becas() -> void:
@@ -415,6 +456,7 @@ func _fin() -> void:
 	if not becas.is_empty():
 		_texto(v, "Becas: " + ", ".join(becas), 18, Color("e7d3a8"))
 	_texto(v, "Llegaste con %d puntos de privilegio y economía %s." % [int(Partida.num("privilegio")), Partida.v.get("economia", "media")], 18, Interfaz.GRIS)
+	_texto(v, "Si hoy buscaras trabajo: " + perfil_empleo(), 18, Color("e7d3a8"))
 	var b := ui.boton("Volver al campus", func(): pass, 22)
 	v.add_child(b)
 	if auto:
@@ -444,12 +486,36 @@ func _auto() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var rutinas := [{"tarde": "estudiar_ciencias", "noche": "trabajar_biblioteca", "sueno": 7, "cafe": 1, "bebida": 0}, {"tarde": "estudiar_lenguaje", "noche": "estudiar_humanidades", "sueno": 6, "cafe": 2, "bebida": 1}, {"tarde": "trabajar_comedor", "noche": "estudiar_ciencias", "sueno": 8, "cafe": 0, "bebida": 0}]
 	Partida.v["pide.fundacion"] = 1
+	Partida.v.comp_activo = "crimson"
+	Partida.v["comp.crimson"] = 0.0
+	for c in Clubes.datos().finales:
+		Partida.v["punch_va." + c.id] = 1
+	Partida.v["visto.estatua"] = 1
+	Partida.v["visto.widener"] = 1
+	Partida.v["visto.memorial_hall"] = 1
+	Partida.v.amistad = 8.0
 	for dep in (OS.get_environment("SOLO_DEPORTE").split(",") if OS.has_environment("SOLO_DEPORTE") else ["natacion", "remo", "basquet", "americano"]):
 		if Deportes.equipo(dep) == "":
 			await Deportes.inscribirse(self, dep)
 			print("EQUIPO ", dep, " ", Deportes.equipo(dep), " nivel ", Vida.hab(dep))
 	while int(Partida.num("semana")) <= int(Vida.datos().semanas):
 		plan = rutinas[int(Partida.num("semana")) % 3]
+		if int(Partida.num("semana")) in [2, 3, 5, 7]:
+			plan.noche = "comp"
+		for c in Clubes.datos().finales:
+			if Partida.num("punch." + c.id) > 0:
+				Partida.v["punch_va." + c.id] = 1
+		if int(Partida.num("semana")) == 7:
+			Telefono.abrir(self)
+			await get_tree().create_timer(0.4).timeout
+			await _foto("telefono")
+			_cerrar()
+			Telefono._mensajes(self)
+			await get_tree().create_timer(0.4).timeout
+			await _foto("mensajes")
+			_cerrar()
+			if Partida.num("secreta_nota") > 0:
+				await Clubes.medianoche(self)
 		if int(Partida.num("semana")) == 1:
 			_pulsa_vivir.call_deferred()
 			await planear()

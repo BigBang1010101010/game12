@@ -94,6 +94,8 @@ static func hacer(id: String) -> String:
 	Partida.suma("amistad", float(a.get("amistad", 0)) * r)
 	if a.has("pago"):
 		cobrar(id)
+	if a.has("comp") and Clubes._comp_activo():
+		Partida.suma("comp." + str(Partida.v.comp_activo), 0.5)
 	return nota
 
 ## Las clases de la mañana: van todos los cursos un poco
@@ -142,6 +144,8 @@ static func cuota() -> float:
 static func puede(id: String) -> bool:
 	var a: Dictionary = datos().actividades[id]
 	if a.has("equipo") and not Partida.v.has("equipo." + a.equipo):
+		return false
+	if a.has("comp") and not Clubes._comp_activo():
 		return false
 	for h in a.get("requiere", {}):
 		if hab(h) < float(a.requiere[h]):

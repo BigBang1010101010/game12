@@ -18,6 +18,15 @@ Demo de unos 30 minutos. Empieza antes de nacer (apertura) y sigue con el primer
 - `tactil.gd`: palanca y botones en pantallas táctiles (para probar en PC: `TACTIL=1`).
 - Shaders: `cielo.gdshader` (nubes de una foto HDRI teñidas por la hora), `suelo.gdshader` (pasto y pisos sin repetición, hojas caídas), `piel.gdshader` (luz envolvente). La boca de quien habla sigue las vocales de la línea (`persona.gd`).
 
+## El semestre (después del primer día)
+- `semestre.gd`: plan semanal, resumen de cada semana, exámenes, becas, préstamos y el perfil de empleo. Tecla P planea, T abre el teléfono.
+- `vida.gd` + `datos/vida.json`: energía, salud, sueño, café, habilidades, cursos, cuota de trabajo, empleos, becas. Todos los números del balance están en el JSON.
+- `ventaja.gd` + `apertura/sorteo.gd`: puntos de privilegio (fácil, medio, difícil, realista en campana) y economía familiar.
+- `deportes.gd`: inscripción con tres caminos, equipos y competencias. Juegos: `carrera_nado.gd`, `carrera_remo.gd`, `juego_basquet.gd`, `juego_americano.gd` (base común `carrera.gd`, poses a mano en `nado.gd`).
+- `clubes.gd` + `datos/clubes.json`: comp, punch de final clubs (solo datos públicos con fuente) y la sociedad inventada.
+- `telefono.gd`: mensajes, la red social inventada "Patio", banco y calendario.
+- Pruebas: `EMPIEZA=semestre` (con `SOLO_DEPORTE=natacion,remo`) juega el semestre completo solo.
+
 ## Cómo se genera lo demás
 - `tools/casa.py` arma la sala con muebles de Poly Haven y hornea la luz con Cycles (tarda unos 40 min en 2 núcleos). `tools/juguetes.py`, `tools/bebe.py`, `tools/nino.py`, `tools/retratos.py` (fotos de los padres) y `tools/sonidos_apertura.py`.
 - `tools/campus.py` geometría, colisión, rutas y tipo de piso. `tools/texturas.py` texturas. `tools/personajes.py` y `tools/ropa.py` personajes. `tools/sonidos.py` sonidos y música.

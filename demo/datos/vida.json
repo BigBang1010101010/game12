@@ -179,6 +179,14 @@
    "equipo": "basquet",
    "salud": 1,
    "sube": 0.2
+  },
+  "comp": {
+   "nombre": "Trabajar en tu comp",
+   "lugar": "la redacción",
+   "costo": 24,
+   "habilidad": "lenguaje",
+   "comp": true,
+   "sube": 0.1
   }
  },
  "clase_costo": 30,

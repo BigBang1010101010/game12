@@ -89,6 +89,7 @@ static func inscribirse(s: Semestre, dep: String) -> void:
 	var r: Dictionary = await jugar(s, dep, dd.get("rivales", []), "Prueba")
 	var eq := _equipo_por(dep, r)
 	Partida.v["equipo." + dep] = eq
+	Telefono.publicable("Entré al %s de %s." % [Vida.datos().equipos[eq].to_lower(), dd.nombre.to_lower()])
 	await _resultado(s, dep, r, "Prueba para el equipo", "Entraste al %s." % Vida.datos().equipos[eq].to_lower())
 
 static func _equipo_por(dep: String, r: Dictionary) -> String:
