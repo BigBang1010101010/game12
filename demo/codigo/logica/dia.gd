@@ -9,99 +9,127 @@ const ESTRES := {"descanso": -2.0, "libre": -1.0, "estudiar": 0.55, "oficina": 0
 const LUGARES := ["estatua", "widener", "memorial_hall", "massachusetts", "tercentenary"]
 
 static func simular(v: Dictionary, d: int, rng: RandomNumberGenerator) -> Dictionary:
-	var log := []
-	var dec := []
-	var tipo := Calendario.tipo(d)
-	v.dia_actual = d
-	if tipo == "invierno":
+	if Calendario.tipo(d) == "invierno":
+		v.dia_actual = d
 		return Anio.dia_invierno(v, d, rng)
-	var desp := Agenda.despertar(v, d)
-	var dormir := Agenda.hora_dormir(v, d)
-	var enfermo := int(Datos.n(v, "cuerpo.enfermo")) > 0
-	var crisis := int(Datos.n(v, "cuerpo.crisis")) > 0
+	var e := empezar(v, d)
+	while not e.fin:
+		hora(v, e, rng)
+	return cerrar(v, e, rng)
+
+## El dia se puede vivir de corrido (simular) o por horas, con el reloj del campus. El estado `e` se
+## guarda en v.hoy para poder dejar el juego a media tarde.
+static func empezar(v: Dictionary, d: int) -> Dictionary:
+	v.dia_actual = d
 	var cafes := int(v.agenda.get("cafe", {}).get(str(Calendario.dow(d)), 0))
 	var bebidas := int(v.agenda.get("bebida", {}).get(str(Calendario.dow(d)), 0))
-	var salidas := 0.0
-	var rinde_manana := Cuerpo.rinde(v)
-	var comidas: Array = Datos.de("anio").comidas.duplicate()
-	var faltas := []
+	var e := {"d": d, "h": Agenda.despertar(v, d), "dormir": Agenda.hora_dormir(v, d), "salidas": 0.0, "manana": Cuerpo.rinde(v), "comidas": Datos.de("anio").comidas.duplicate(), "faltas": [], "log": [], "cafes": cafes, "bebidas": bebidas, "fin": false}
 	for k in cafes:
 		Cuerpo.estimulante(v, "cafe")
 	for k in bebidas:
 		Cuerpo.estimulante(v, "bebida")
-	var h := desp
-	while h < int(ceil(dormir)):
-		var rinde := Cuerpo.rinde(v)
-		var f := Agenda.fijo_en(v, d, h)
-		# comer cuando toca y hay hueco (si no, se recorre a la siguiente hora libre)
-		if not comidas.is_empty() and h >= int(comidas[0]) and f.is_empty():
-			Cuerpo.comer(v)
-			comidas.pop_front()
-			h += 1
-			continue
-		if not f.is_empty():
-			var va := true
-			if crisis:
-				va = false
-			elif enfermo and f.tipo != "clase":
-				va = rng.randf() < 0.3
-			elif enfermo:
-				va = rng.randf() < 0.5
-			elif v.agenda.get("faltar", {}).has("%d_%s" % [d, f.id]):
-				va = false
-			match f.tipo:
-				"clase":
-					Academico.clase(v, d, f.ref, va, rinde)
-					if va:
-						Cuerpo.hora(v, COSTOS.clase, ESTRES.clase, str(v.cursos[f.ref].area))
-				"turno":
-					var r := Economia.turno(v, d, f.ref, va, rinde)
-					if r.get("estudio", 0.0) > 0:
-						var u := Academico.urgente(v, d, Calendario.semestre(d))
-						if u != "":
-							Academico.estudiar(v, d, u, rinde * float(r.estudio))
-					if r.get("social", 0.0) > 0:
-						Datos.suma(v, "hab.social", 0.005, 0.0, 10.0)
-					if r.get("falta", false):
-						faltas.append(f.nombre)
-					if r.get("despido", false):
-						log.append(["trabajo", "Faltaste por tercera vez: te despidieron de %s." % f.nombre])
-						Registro.mensaje(v, d, f.nombre, "Lo sentimos, ya no podemos contar contigo este semestre.")
-				"entreno":
-					var r := Equipos.entreno(v, d, f.ref, va, rinde)
-					if r.get("falta", false):
-						faltas.append(f.nombre)
-					if r.has("baja"):
-						log.append(["deporte", "Por tus faltas, el entrenador te mandó al equipo de %s." % r.baja])
-				"club":
-					Clubes.hora_club(v, d, f.ref, va)
-					if va:
-						Cuerpo.hora(v, COSTOS.club, ESTRES.club)
-			if not va:
+	return e
+
+## Vive la hora e.h. `en_vivo`: lo que el jugador hizo de verdad, o "" para seguir la agenda.
+## En vivo, "clase:<id>", "turno", "comer"... cumplen el compromiso; cualquier otra cosa es faltar.
+static func hora(v: Dictionary, e: Dictionary, rng: RandomNumberGenerator, en_vivo := "") -> Dictionary:
+	var d: int = e.d
+	var h: int = e.h
+	var enfermo := int(Datos.n(v, "cuerpo.enfermo")) > 0
+	var crisis := int(Datos.n(v, "cuerpo.crisis")) > 0
+	var log: Array = e.log
+	var r := {"hizo": "", "falta": ""}
+	var rinde := Cuerpo.rinde(v)
+	var f := Agenda.fijo_en(v, d, h)
+	var comidas: Array = e.comidas
+	if not f.is_empty():
+		var va := true
+		if en_vivo != "":
+			va = en_vivo == "agenda" or en_vivo == str(f.id)
+			# hay compromisos que no tienen escena propia: esos se cumplen si no estabas en otra cosa
+			if not va and f.tipo != "clase":
+				va = en_vivo in ["libre", "explorar"]
+		elif crisis:
+			va = false
+		elif enfermo and f.tipo != "clase":
+			va = rng.randf() < 0.3
+		elif enfermo:
+			va = rng.randf() < 0.5
+		elif v.agenda.get("faltar", {}).has("%d_%s" % [d, f.id]):
+			va = false
+		r.hizo = f.nombre
+		match f.tipo:
+			"clase":
+				Academico.clase(v, d, f.ref, va, rinde)
+				if va:
+					Cuerpo.hora(v, COSTOS.clase, ESTRES.clase, str(v.cursos[f.ref].area))
+			"turno":
+				var t := Economia.turno(v, d, f.ref, va, rinde)
+				if t.get("estudio", 0.0) > 0:
+					var u := Academico.urgente(v, d, Calendario.semestre(d))
+					if u != "":
+						Academico.estudiar(v, d, u, rinde * float(t.estudio))
+				if t.get("social", 0.0) > 0:
+					Datos.suma(v, "hab.social", 0.005, 0.0, 10.0)
+				if t.get("falta", false):
+					e.faltas.append(f.nombre)
+				if t.get("despido", false):
+					log.append(["trabajo", "Faltaste por tercera vez: te despidieron de %s." % f.nombre])
+					Registro.mensaje(v, d, f.nombre, "Lo sentimos, ya no podemos contar contigo este semestre.")
+			"entreno":
+				var t := Equipos.entreno(v, d, f.ref, va, rinde)
+				if t.get("falta", false):
+					e.faltas.append(f.nombre)
+				if t.has("baja"):
+					log.append(["deporte", "Por tus faltas, el entrenador te mandó al equipo de %s." % t.baja])
+			"club":
+				Clubes.hora_club(v, d, f.ref, va)
+				if va:
+					Cuerpo.hora(v, COSTOS.club, ESTRES.club)
+		if not va:
+			r.falta = f.nombre
+			if en_vivo == "":
 				Cuerpo.hora(v, -2.0, 0.5)
-			h += 1
-			continue
-		var act := Agenda.plan_en(v, d, h)
-		if crisis or enfermo:
+			else:
+				e.salidas += _hacer(v, d, h, en_vivo, rinde, rng)
+	elif en_vivo == "comer" or (en_vivo in ["", "agenda"] and not comidas.is_empty() and h >= int(comidas[0])):
+		# comer cuando toca y hay hueco (si no, se recorre a la siguiente hora libre)
+		Cuerpo.comer(v)
+		if not comidas.is_empty() and h >= int(comidas[0]) - 1:
+			comidas.pop_front()
+		r.hizo = "comer"
+	else:
+		var act := en_vivo if not en_vivo in ["", "agenda"] else Agenda.plan_en(v, d, h)
+		if (crisis or enfermo) and en_vivo == "":
 			act = "descanso"
-		salidas += _hacer(v, d, h, act, rinde, rng)
-		h += 1
+		r.hizo = act
+		e.salidas += _hacer(v, d, h, act, rinde, rng)
+	e.h = h + 1
+	e.fin = e.h >= int(ceil(float(e.dormir)))
+	return r
+
+static func cerrar(v: Dictionary, e: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var d: int = e.d
+	var log: Array = e.log
+	var dec := []
+	var comidas: Array = e.comidas
 	if not comidas.is_empty():
 		v.cuerpo.sin_comer = int(v.cuerpo.sin_comer) + comidas.size()
 		Cuerpo.cambia(v, "salud", -0.7 * comidas.size())
-	if not faltas.is_empty():
-		log.append(["falta", "Faltaste a: " + ", ".join(faltas)])
+	if not e.faltas.is_empty():
+		log.append(["falta", "Faltaste a: " + ", ".join(e.faltas)])
 	# dormir hasta la hora de despertar de mañana
-	var horas := 24.0 + Agenda.despertar(v, d + 1) - dormir
-	var s := Cuerpo.dormir(v, clampf(horas, 2.0, 12.0))
+	var horas := 24.0 + Agenda.despertar(v, d + 1) - (float(e.h) if e.h > int(ceil(float(e.dormir))) else float(e.dormir))
+	Cuerpo.dormir(v, clampf(horas, 2.0, 12.0))
 	if horas < 6.0:
 		log.append(["sueno", "Dormiste %.1f horas." % horas])
 	# cierre del día de cada sistema
-	var rinde_examen := rinde_manana
-	log.append_array(Academico.fin_dia(v, d, rng, rinde_examen))
-	log.append_array(Economia.fin_dia(v, d, rng, salidas, cafes, bebidas))
+	log.append_array(Academico.fin_dia(v, d, rng, float(e.manana)))
+	log.append_array(Economia.fin_dia(v, d, rng, float(e.salidas), int(e.cafes), int(e.bebidas)))
 	log.append_array(Cuerpo.fin_del_dia(v, d, rng))
+	log.append_array(Partidos.fin_dia(v, d))
 	dec.append_array(Social.fin_dia(v, d, rng))
+	dec.append_array(Vida.fin_dia(v, d, rng))
 	dec.append_array(Clubes.fin_dia(v, d, rng))
 	for c in Equipos.competencia_hoy(v, d):
 		dec.append(Eventos.decision("competencia_%s_%d" % [c[0], d], c[1].nombre, "Hoy hay %s: %s." % [Equipos.cfg()[c[0]].nombre.to_lower(), c[1].nombre], [["Ir", {"flag.compite": c[0], "flag.compite_nombre": c[1].nombre}]], 0))
@@ -154,6 +182,10 @@ static func _hacer(v: Dictionary, d: int, h: int, act: String, rinde: float, rng
 			Cuerpo.hora(v, COSTOS.telefono, ESTRES.telefono)
 			Datos.suma(v, "social.pantalla", 1.0)
 			Telefono.hora_feed(v, d, rng)
+		"partido":
+			Cuerpo.hora(v, COSTOS.social, ESTRES.explorar)
+			Social.hora_grupo(v, d, rinde * 0.7)
+			return 1.0
 		"comp":
 			if Clubes.comp_activo(v) != "":
 				Cuerpo.hora(v, COSTOS.comp, ESTRES.comp)

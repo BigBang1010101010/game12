@@ -569,7 +569,7 @@ func cursos() -> void:
 	_texto(vb, "Promedio acumulado: %.2f   ·   Advertencias: %d" % [float(v.academico.gpa), int(v.academico.advertencias)], 17, Interfaz.LATON)
 	for id in v.cursos:
 		var c: Dictionary = v.cursos[id]
-		var nota := "   ·   final %s" % Academico.letra(c.nota) if float(c.nota) >= 0 else ""
+		var nota := "   ·   final %s" % Academico.letra_de(c) if float(c.nota) >= 0 else ""
 		var asis := "%d%%" % (100.0 * float(c.asistidas) / maxf(1.0, c.horas_clase))
 		_texto(vb, "%s  (%s)%s" % [c.nombre, "otoño" if c.semestre == "otono" else "primavera", nota], 19)
 		_texto(vb, "Dominio %d%%   ·   asistencia %s   ·   horas de oficina %d" % [c.dominio, asis, c.oficina], 15, Interfaz.GRIS)

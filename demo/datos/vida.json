@@ -1,0 +1,1497 @@
+{
+ "_nota": "Lo que les pasa a los demas y lo que ocurre en el campus sin que tu hagas nada. {n} es el nombre; <o|a> depende de la persona. En sucesos, 'juego' abre un minijuego y 'noticias' cuenta chismes.",
+ "hechos": [
+  {
+   "id": "reprobo",
+   "animo": "triste",
+   "titulo": "{n} salió mal en un parcial",
+   "noticia": "{n} sacó 41 en su parcial.",
+   "texto": "{n} te enseña el examen doblado en cuatro. Sacó 41. \"No se lo he dicho a nadie\", dice.",
+   "opciones": [
+    [
+     "Sentarte a repasar con {n}",
+     {
+      "rel.": 10,
+      "energia": -14,
+      "hab.ciencias": 0.05
+     }
+    ],
+    [
+     "Contarle de cuando a ti te fue peor",
+     {
+      "rel.": 6,
+      "estres": -2
+     }
+    ],
+    [
+     "Decirle que hay que echarle más ganas",
+     {
+      "rel.": -4
+     }
+    ]
+   ],
+   "desde": 7
+  },
+  {
+   "id": "premio",
+   "animo": "bien",
+   "titulo": "Premio para {n}",
+   "noticia": "{n} ganó un premio de su departamento.",
+   "texto": "{n} recibe un correo enfrente de ti y se queda leyendo la misma línea. Ganó un premio de su departamento.",
+   "opciones": [
+    [
+     "Organizar una cena para celebrar",
+     {
+      "rel.": 8,
+      "dinero": -18,
+      "estres": -4
+     }
+    ],
+    [
+     "Felicitar<lo|la> de corazón",
+     {
+      "rel.": 5
+     }
+    ],
+    [
+     "Pensar que tú no has ganado nada",
+     {
+      "estres": 5,
+      "rel.": -1
+     }
+    ]
+   ],
+   "desde": 6
+  },
+  {
+   "id": "enfermo",
+   "animo": "triste",
+   "titulo": "{n} tiene fiebre",
+   "noticia": "{n} está enferm<o|a>.",
+   "texto": "{n} lleva dos días en cama con gripe y tiene un ensayo para el viernes.",
+   "opciones": [
+    [
+     "Llevarle sopa y tus apuntes",
+     {
+      "rel.": 9,
+      "energia": -6,
+      "dinero": -8
+     }
+    ],
+    [
+     "Mandarle tus apuntes",
+     {
+      "rel.": 4
+     }
+    ],
+    [
+     "Mantenerte lejos para no enfermarte",
+     {
+      "rel.": -2,
+      "salud": 1
+     }
+    ]
+   ],
+   "desde": 3
+  },
+  {
+   "id": "cumple",
+   "animo": "bien",
+   "titulo": "Cumpleaños de {n}",
+   "noticia": "{n} cumple años hoy.",
+   "texto": "Nadie se ha acordado, o eso cree {n}. Es su cumpleaños.",
+   "opciones": [
+    [
+     "Armar una sorpresa en el cuarto de lavado",
+     {
+      "rel.": 12,
+      "dinero": -15,
+      "energia": -8
+     }
+    ],
+    [
+     "Comprarle un pastelito en el Square",
+     {
+      "rel.": 6,
+      "dinero": -5
+     }
+    ],
+    [
+     "Desearle feliz día",
+     {
+      "rel.": 2
+     }
+    ]
+   ],
+   "desde": 2
+  },
+  {
+   "id": "pelea",
+   "animo": "molesto",
+   "titulo": "{n} se peleó con su compañer<o|a> de cuarto",
+   "noticia": "{n} no se habla con quien comparte cuarto.",
+   "texto": "{n} toca tu puerta a las once con una almohada bajo el brazo. \"¿Tienes piso?\"",
+   "opciones": [
+    [
+     "Prestarle tu piso y escuchar",
+     {
+      "rel.": 10,
+      "energia": -10
+     }
+    ],
+    [
+     "Acompañar<lo|la> a hablarlo",
+     {
+      "rel.": 7,
+      "hab.social": 0.08
+     }
+    ],
+    [
+     "Decir que tienes clase temprano",
+     {
+      "rel.": -5
+     }
+    ]
+   ],
+   "desde": 4
+  },
+  {
+   "id": "casa",
+   "animo": "triste",
+   "titulo": "{n} extraña su casa",
+   "noticia": "{n} casi no ha salido de su cuarto.",
+   "texto": "{n} te dice que en su casa hoy hay fiesta y que por videollamada se ve chiquita y con eco.",
+   "opciones": [
+    [
+     "Cocinar algo de tu tierra para l<os|as> dos",
+     {
+      "rel.": 10,
+      "dinero": -12,
+      "estres": -5
+     }
+    ],
+    [
+     "Caminar juntos por el río",
+     {
+      "rel.": 7,
+      "energia": -5,
+      "estres": -3
+     }
+    ],
+    [
+     "Decirle que se le va a pasar",
+     {
+      "rel.": -1
+     }
+    ]
+   ],
+   "desde": 3
+  },
+  {
+   "id": "cambio",
+   "animo": "presion",
+   "titulo": "{n} quiere cambiar de carrera",
+   "noticia": "{n} está pensando en cambiar de concentración.",
+   "texto": "\"¿Y si todo esto fue la idea de alguien más?\", dice {n}. Tiene hasta el viernes para inscribirse en otra cosa.",
+   "opciones": [
+    [
+     "Preguntarle qué haría si nadie viera",
+     {
+      "rel.": 8,
+      "hab.social": 0.05
+     }
+    ],
+    [
+     "Hacer una lista de pros y contras",
+     {
+      "rel.": 5
+     }
+    ],
+    [
+     "Aconsejarle que no lo haga",
+     {
+      "rel.": -2
+     }
+    ]
+   ],
+   "desde": 8
+  },
+  {
+   "id": "trabajo",
+   "animo": "presion",
+   "titulo": "{n} trabaja demasiado",
+   "noticia": "{n} se quedó dormid<o|a> en clase.",
+   "texto": "{n} se durmió en la biblioteca con el uniforme del comedor puesto. Lleva tres turnos seguidos.",
+   "opciones": [
+    [
+     "Cubrirle un turno",
+     {
+      "rel.": 11,
+      "energia": -18,
+      "dinero": 20
+     }
+    ],
+    [
+     "Guardarle lugar y despertar<lo|la> a tiempo",
+     {
+      "rel.": 6
+     }
+    ],
+    [
+     "Dejar<lo|la> dormir y seguir",
+     {}
+    ]
+   ],
+   "desde": 5
+  },
+  {
+   "id": "idea",
+   "animo": "bien",
+   "titulo": "{n} tuvo una idea",
+   "noticia": "{n} anda juntando gente para un proyecto.",
+   "texto": "{n} dibuja una aplicación en una servilleta y te mira como si fueras a decir que no.",
+   "opciones": [
+    [
+     "Decir que sí y pasar la noche en eso",
+     {
+      "rel.": 9,
+      "energia": -15,
+      "hab.ciencias": 0.08,
+      "red": 2
+     }
+    ],
+    [
+     "Hacerle las preguntas difíciles",
+     {
+      "rel.": 4,
+      "hab.humanidades": 0.04
+     }
+    ],
+    [
+     "Decirle que ya existe",
+     {
+      "rel.": -6
+     }
+    ]
+   ],
+   "desde": 4
+  },
+  {
+   "id": "perdio",
+   "animo": "triste",
+   "titulo": "{n} perdió su lugar",
+   "noticia": "{n} no quedó en su club.",
+   "texto": "No quedó en el club por el que llevaba siete semanas trabajando. \"Me escribieron con copia a todos los demás\", dice.",
+   "opciones": [
+    [
+     "Invitar<lo|la> a caminar sin hablar del tema",
+     {
+      "rel.": 7,
+      "energia": -5
+     }
+    ],
+    [
+     "Recordarle lo bueno que hizo",
+     {
+      "rel.": 6
+     }
+    ],
+    [
+     "Decirle que esos clubes son lo mismo que nada",
+     {
+      "rel.": 3,
+      "rep": -1
+     }
+    ]
+   ],
+   "desde": 9
+  },
+  {
+   "id": "secreto",
+   "animo": "presion",
+   "titulo": "{n} te confía algo",
+   "noticia": "{n} anda muy callad<o|a>.",
+   "texto": "{n} te cuenta algo que no le ha dicho a nadie: no está segur<o|a> de querer seguir aquí el próximo año.",
+   "opciones": [
+    [
+     "Escuchar sin arreglar nada",
+     {
+      "rel.": 11,
+      "estres": 2
+     }
+    ],
+    [
+     "Contarle que tú también lo has pensado",
+     {
+      "rel.": 9,
+      "estres": -3
+     }
+    ],
+    [
+     "Contárselo al grupo para que ayuden",
+     {
+      "rel.": -14,
+      "rep": -2
+     }
+    ]
+   ],
+   "desde": 10
+  },
+  {
+   "id": "concierto",
+   "animo": "bien",
+   "titulo": "{n} se presenta hoy",
+   "noticia": "{n} se presentó en Sanders Theatre.",
+   "texto": "{n} tiene presentación esta noche y te apartó un lugar en la segunda fila.",
+   "opciones": [
+    [
+     "Ir y aplaudir de pie",
+     {
+      "rel.": 10,
+      "energia": -6,
+      "estres": -6
+     }
+    ],
+    [
+     "Ir a la mitad que alcances",
+     {
+      "rel.": 4
+     }
+    ],
+    [
+     "Decir que tienes que estudiar",
+     {
+      "rel.": -5
+     }
+    ]
+   ],
+   "desde": 6
+  },
+  {
+   "id": "dinero",
+   "animo": "presion",
+   "titulo": "{n} no completa el mes",
+   "noticia": "{n} dejó de comer fuera con el grupo.",
+   "texto": "Van a cenar todos y {n} dice que no tiene hambre. Lleva diciéndolo dos semanas.",
+   "opciones": [
+    [
+     "Proponer cenar en Annenberg todos",
+     {
+      "rel.": 9
+     }
+    ],
+    [
+     "Pagarle la cena sin decir nada",
+     {
+      "rel.": 6,
+      "dinero": -20
+     }
+    ],
+    [
+     "No notarlo",
+     {
+      "rel.": -1
+     }
+    ]
+   ],
+   "desde": 5
+  },
+  {
+   "id": "nieve",
+   "animo": "bien",
+   "titulo": "{n} nunca había visto la nieve",
+   "noticia": "{n} vio nevar por primera vez.",
+   "texto": "{n} se quedó parad<o|a> a la mitad del Yard con la lengua de fuera. Es la primera nieve de su vida.",
+   "opciones": [
+    [
+     "Lanzarle una bola de nieve",
+     {
+      "rel.": 8,
+      "estres": -7,
+      "energia": -6
+     }
+    ],
+    [
+     "Tomarle la foto",
+     {
+      "rel.": 6
+     }
+    ],
+    [
+     "Recordarle que tienen clase",
+     {
+      "rel.": -3
+     }
+    ]
+   ],
+   "desde": 11
+  }
+ ],
+ "sucesos": [
+  {
+   "id": "tour",
+   "titulo": "Un grupo de visitantes",
+   "lugar": "estatua",
+   "h": [
+    10,
+    16
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 6,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Veinte turistas rodean la estatua. La guía les dice que tocar el zapato da suerte y se forman para hacerlo.",
+   "opciones": [
+    [
+     "Contarles lo de las tres mentiras",
+     {
+      "hab.social": 0.05,
+      "rep": 1
+     },
+     "Se ríen. Una niña le quita la mano al zapato y se la limpia en el pantalón."
+    ],
+    [
+     "Tomarles la foto de grupo",
+     {
+      "estres": -2
+     },
+     "Te dan las gracias en cuatro idiomas."
+    ],
+    [
+     "Pasar por en medio de la foto",
+     {
+      "estres": -1
+     },
+     "Vas a salir en el álbum de una familia de Osaka."
+    ]
+   ]
+  },
+  {
+   "id": "acapella",
+   "titulo": "Ensayo a cappella",
+   "lugar": "widener",
+   "h": [
+    16,
+    20
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 7,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Doce personas cantan en los escalones sin un solo instrumento. Se detienen en la misma nota, seis veces.",
+   "opciones": [
+    [
+     "Quedarte a escuchar",
+     {
+      "estres": -6
+     },
+     "A la séptima les sale. Se les pone la piel chinita a ellos también."
+    ],
+    [
+     "Preguntar por las audiciones",
+     {
+      "hab.social": 0.04,
+      "red": 1
+     },
+     "Te dan una fecha y un consejo: que no cantes lo que todos cantan."
+    ],
+    [
+     "Seguir tu camino",
+     {},
+     "La canción te persigue hasta el comedor."
+    ]
+   ]
+  },
+  {
+   "id": "frisbee",
+   "titulo": "Frisbee en el pasto",
+   "lugar": "patio",
+   "h": [
+    14,
+    18
+   ],
+   "sem": [
+    1,
+    10
+   ],
+   "n": 4,
+   "anim": "Quieto",
+   "cosa": "frisbee",
+   "texto": "El disco cae junto a tus pies. Alguien levanta los brazos desde lejos.",
+   "opciones": [
+    [
+     "Jugar un rato",
+     {
+      "juego": "frisbee"
+     },
+     ""
+    ],
+    [
+     "Regresarlo y seguir",
+     {
+      "estres": -1
+     },
+     "Se va chueco. Aplauden de todos modos."
+    ]
+   ]
+  },
+  {
+   "id": "ajedrez",
+   "titulo": "Mesa de ajedrez",
+   "lugar": "entrada",
+   "h": [
+    11,
+    19
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 3,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Un señor de gorra juega cinco minutos por persona. Tiene una silla vacía enfrente.",
+   "opciones": [
+    [
+     "Sentarte a jugar",
+     {
+      "juego": "ajedrez"
+     },
+     ""
+    ],
+    [
+     "Mirar una partida",
+     {
+      "hab.ciencias": 0.02
+     },
+     "Pierde el estudiante. El señor le explica dónde, sin que se lo pida."
+    ]
+   ]
+  },
+  {
+   "id": "perdido",
+   "titulo": "Alguien de primer año, perdido",
+   "lugar": "plaza",
+   "h": [
+    8,
+    11
+   ],
+   "sem": [
+    1,
+    3
+   ],
+   "n": 1,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Tiene el mapa al revés y la clase empezó hace cuatro minutos.",
+   "opciones": [
+    [
+     "Acompañar a la puerta",
+     {
+      "energia": -3,
+      "rep": 2,
+      "hab.social": 0.04
+     },
+     "\"¿Tú también eres de primero?\", pregunta. Le dices que sí y se ríen los dos."
+    ],
+    [
+     "Señalar la dirección",
+     {
+      "rep": 1
+     },
+     "Sale corriendo. Hacia el lado contrario."
+    ]
+   ]
+  },
+  {
+   "id": "cartera",
+   "titulo": "Una cartera en el piso",
+   "lugar": "patio",
+   "h": [
+    9,
+    20
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 0,
+   "anim": "",
+   "cosa": "cartera",
+   "texto": "Hay una cartera junto a la banca. Trae sesenta dólares y una credencial de Harvard.",
+   "opciones": [
+    [
+     "Llevarla a su dueño",
+     {
+      "rep": 3,
+      "energia": -3,
+      "estres": -2,
+      "msg": [
+       "Clara W.",
+       "Me regresaron mi cartera con todo. No sé quién fuiste, pero gracias. Traía la foto de mi abuelo."
+      ]
+     },
+     "La recoge en la puerta de su dormitorio. No por el dinero: por una foto."
+    ],
+    [
+     "Quedarte el dinero y dejar la cartera",
+     {
+      "dinero": 60,
+      "estres": 7,
+      "rep": -2
+     },
+     "Compras la cena. Te sabe rara."
+    ],
+    [
+     "Dejarla donde está",
+     {},
+     "Cuando vuelves a pasar, ya no está."
+    ]
+   ]
+  },
+  {
+   "id": "perro",
+   "titulo": "Un perro sin correa",
+   "lugar": "patio",
+   "h": [
+    8,
+    18
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 1,
+   "anim": "Agacharse",
+   "cosa": "",
+   "texto": "Un golden cruza el Yard con un guante en el hocico. Atrás viene su dueña, sin un guante.",
+   "opciones": [
+    [
+     "Atrapar al perro",
+     {
+      "energia": -6,
+      "estres": -7
+     },
+     "Te tira al pasto. Es lo mejor que te ha pasado en la semana."
+    ],
+    [
+     "Hacerle señas a la dueña",
+     {
+      "estres": -2
+     },
+     "\"¡Se llama Newton!\", grita. No obedece a la gravedad."
+    ]
+   ]
+  },
+  {
+   "id": "fuego",
+   "titulo": "Alarma de incendio",
+   "lugar": "dormitorio",
+   "h": [
+    20,
+    23
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 9,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Todo el dormitorio está afuera en pijama. Alguien quemó palomitas.",
+   "opciones": [
+    [
+     "Aprovechar para conocer vecinos",
+     {
+      "hab.social": 0.08,
+      "rel.grupo": 2,
+      "energia": -4
+     },
+     "Descubres que la del 304 también es de fuera. Llevaban un mes viviendo a seis metros."
+    ],
+    [
+     "Quejarte del frío",
+     {
+      "estres": 2
+     },
+     "Hacen un círculo de quejas. Une más de lo que parece."
+    ]
+   ]
+  },
+  {
+   "id": "periodico",
+   "titulo": "Reportero del Crimson",
+   "lugar": "ciencias",
+   "h": [
+    10,
+    16
+   ],
+   "sem": [
+    2,
+    32
+   ],
+   "n": 1,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Te pide una opinión en veinte segundos: ¿te parece bien que solo una quinta parte de cada clase pueda sacar A?",
+   "opciones": [
+    [
+     "Decir que sí: así una A significa algo",
+     {
+      "rep": 1,
+      "hab.humanidades": 0.03
+     },
+     "Sales citado en la página 3. Le pusieron mal tu apellido."
+    ],
+    [
+     "Decir que no: vuelve rivales a los amigos",
+     {
+      "rep": 1,
+      "hab.humanidades": 0.03
+     },
+     "Sales citado en la página 3. Tres personas te dan la razón en el comedor."
+    ],
+    [
+     "Decir que no tienes tiempo",
+     {},
+     "Anota: \"un estudiante, con prisa\"."
+    ]
+   ]
+  },
+  {
+   "id": "mudanza",
+   "titulo": "Un sillón atorado",
+   "lugar": "dormitorio",
+   "h": [
+    10,
+    17
+   ],
+   "sem": [
+    1,
+    4
+   ],
+   "n": 3,
+   "anim": "Agacharse",
+   "cosa": "",
+   "texto": "Tres personas llevan veinte minutos tratando de meter un sillón por una puerta de 1763.",
+   "opciones": [
+    [
+     "Ayudarles a girarlo",
+     {
+      "energia": -8,
+      "rep": 2,
+      "hab.ciencias": 0.02
+     },
+     "Entra de lado y en diagonal. Te dicen que siempre tendrás dónde sentarte."
+    ],
+    [
+     "Dar indicaciones desde lejos",
+     {
+      "estres": -1
+     },
+     "Nadie las sigue."
+    ]
+   ]
+  },
+  {
+   "id": "hojas",
+   "titulo": "Montaña de hojas",
+   "lugar": "patio",
+   "h": [
+    9,
+    17
+   ],
+   "sem": [
+    5,
+    10
+   ],
+   "n": 2,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Walter juntó una montaña de hojas de casi dos metros. Hay dos personas mirándola con malas intenciones.",
+   "opciones": [
+    [
+     "Saltar",
+     {
+      "estres": -10,
+      "energia": -4
+     },
+     "Durante un segundo tienes siete años. Después ayudas a juntarlas otra vez."
+    ],
+    [
+     "Defender el trabajo de Walter",
+     {
+      "rep": 2
+     },
+     "Walter te ofrece la escoba. \"Un rato\", dice. Es una hora."
+    ]
+   ]
+  },
+  {
+   "id": "nevada",
+   "titulo": "Guerra de nieve",
+   "lugar": "patio",
+   "h": [
+    14,
+    21
+   ],
+   "sem": [
+    11,
+    25
+   ],
+   "n": 8,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Dos dormitorios se están peleando el Yard con bolas de nieve. Hay trincheras.",
+   "opciones": [
+    [
+     "Entrar a la batalla",
+     {
+      "juego": "nieve"
+     },
+     ""
+    ],
+    [
+     "Cruzar con una carpeta como escudo",
+     {
+      "estres": -2
+     },
+     "Llegas con la carpeta empapada y una sonrisa."
+    ]
+   ]
+  },
+  {
+   "id": "cafe",
+   "titulo": "Café gratis",
+   "lugar": "ciencias",
+   "h": [
+    8,
+    11
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 4,
+   "anim": "Quieto",
+   "cosa": "taza",
+   "texto": "Una marca nueva regala café a cambio de tu correo.",
+   "opciones": [
+    [
+     "Dar tu correo",
+     {
+      "energia": 14,
+      "estres": 1,
+      "salud": -1
+     },
+     "Está bueno. Te van a escribir hasta que te mueras."
+    ],
+    [
+     "Dar el correo de Theo",
+     {
+      "energia": 14,
+      "rel.theo": -2
+     },
+     "Theo te va a preguntar por qué le llegan tantas promociones."
+    ]
+   ]
+  },
+  {
+   "id": "encuesta",
+   "titulo": "Experimento de psicología",
+   "lugar": "ciencias",
+   "h": [
+    11,
+    17
+   ],
+   "sem": [
+    2,
+    32
+   ],
+   "n": 1,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Pagan quince dólares por una hora frente a una pantalla diciendo si dos caras son la misma.",
+   "opciones": [
+    [
+     "Participar",
+     {
+      "dinero": 15,
+      "energia": -6,
+      "hab.ciencias": 0.02
+     },
+     "Al final te dicen que el experimento era sobre la sala de espera."
+    ],
+    [
+     "Preguntar cuál es la hipótesis",
+     {
+      "hab.ciencias": 0.04
+     },
+     "\"Si te digo, ya no sirves\", responde. Tiene razón."
+    ]
+   ]
+  },
+  {
+   "id": "musico",
+   "titulo": "Alguien toca el piano",
+   "lugar": "memorial",
+   "h": [
+    17,
+    22
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 3,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Sale música de una ventana abierta. Se equivoca en el mismo compás y vuelve a empezar.",
+   "opciones": [
+    [
+     "Quedarte hasta que le salga",
+     {
+      "estres": -7
+     },
+     "Tarda once minutos. Aplaudes solo tú, desde la calle."
+    ],
+    [
+     "Seguir",
+     {},
+     "Lo tarareas todo el día."
+    ]
+   ]
+  },
+  {
+   "id": "ardilla",
+   "titulo": "La ardilla del Yard",
+   "lugar": "patio",
+   "h": [
+    8,
+    18
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 0,
+   "anim": "",
+   "cosa": "",
+   "texto": "Una ardilla gorda te mira como si le debieras renta.",
+   "opciones": [
+    [
+     "Darle media barra de granola",
+     {
+      "estres": -4
+     },
+     "Viene su familia. Ahora sí debes renta."
+    ],
+    [
+     "Sostenerle la mirada",
+     {
+      "estres": -3
+     },
+     "Pierdes."
+    ]
+   ]
+  },
+  {
+   "id": "poeta",
+   "titulo": "Poemas a un dólar",
+   "lugar": "entrada",
+   "h": [
+    12,
+    19
+   ],
+   "sem": [
+    1,
+    32
+   ],
+   "n": 1,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Alguien con una máquina de escribir hace poemas al momento, del tema que quieras.",
+   "opciones": [
+    [
+     "Pedir uno sobre tu casa",
+     {
+      "dinero": -1,
+      "estres": -6
+     },
+     "Son seis líneas. La última la guardas en la cartera."
+    ],
+    [
+     "Pedir uno sobre un examen",
+     {
+      "dinero": -1,
+      "estres": -3
+     },
+     "Rima \"parcial\" con \"fatal\". Cumple."
+    ]
+   ]
+  },
+  {
+   "id": "libros",
+   "titulo": "Venta de libros usados",
+   "lugar": "widener",
+   "h": [
+    10,
+    17
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 4,
+   "anim": "Leer",
+   "cosa": "",
+   "texto": "Cajas de libros a dos dólares. Algunos traen notas de gente que ya se graduó.",
+   "opciones": [
+    [
+     "Comprar uno subrayado",
+     {
+      "dinero": -2,
+      "hab.humanidades": 0.05
+     },
+     "En la página 90 alguien escribió en 1987: \"esto no lo entendí hasta que me pasó\"."
+    ],
+    [
+     "Hojear sin comprar",
+     {
+      "hab.lenguaje": 0.02
+     },
+     "Se te va media hora."
+    ]
+   ]
+  },
+  {
+   "id": "conferencia",
+   "titulo": "Conferencia en Sanders",
+   "lugar": "memorial",
+   "h": [
+    17,
+    19
+   ],
+   "sem": [
+    2,
+    32
+   ],
+   "n": 6,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Va a hablar una científica que ganó un Nobel. Quedan pocos lugares.",
+   "opciones": [
+    [
+     "Entrar",
+     {
+      "energia": -6,
+      "hab.ciencias": 0.08,
+      "estres": -3
+     },
+     "Dice que falló durante once años. Es la única parte en la que todos dejan de escribir."
+    ],
+    [
+     "Verla después en video",
+     {},
+     "No la vas a ver después en video."
+    ]
+   ]
+  },
+  {
+   "id": "voluntarios",
+   "titulo": "Colecta de abrigos",
+   "lugar": "capilla",
+   "h": [
+    10,
+    16
+   ],
+   "sem": [
+    7,
+    14
+   ],
+   "n": 3,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Juntan abrigos para un refugio de Cambridge.",
+   "opciones": [
+    [
+     "Donar ropa",
+     {
+      "rep": 3,
+      "estres": -3
+     },
+     "Alguien va a pasar mejor enero."
+    ],
+    [
+     "Ayudar una hora a clasificar",
+     {
+      "energia": -8,
+      "rep": 3,
+      "red": 1,
+      "hab.social": 0.05
+     },
+     "Platicas con una exalumna de 1974. Te da su tarjeta."
+    ]
+   ]
+  },
+  {
+   "id": "debate",
+   "titulo": "Debate en el pasto",
+   "lugar": "patio",
+   "h": [
+    13,
+    18
+   ],
+   "sem": [
+    1,
+    12
+   ],
+   "n": 5,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Discuten si se puede ser buena persona sin que nadie se entere. Ya van dos horas.",
+   "opciones": [
+    [
+     "Meterte con un argumento",
+     {
+      "hab.humanidades": 0.06,
+      "hab.social": 0.04,
+      "energia": -5
+     },
+     "Te lo desarman en dos frases y luego te invitan a cenar."
+    ],
+    [
+     "Oír un rato",
+     {
+      "hab.humanidades": 0.03
+     },
+     "Los dos lados tienen razón. Eso es lo que los tiene tan enojados."
+    ]
+   ]
+  },
+  {
+   "id": "foto",
+   "titulo": "Sesión de fotos",
+   "lugar": "widener",
+   "h": [
+    9,
+    17
+   ],
+   "sem": [
+    30,
+    34
+   ],
+   "n": 4,
+   "anim": "Saludar",
+   "cosa": "",
+   "texto": "Una familia entera, con abuela y todo, se toma fotos con la toga de alguien que se gradúa.",
+   "opciones": [
+    [
+     "Ofrecerte a tomar la foto con todos",
+     {
+      "estres": -4,
+      "rep": 1
+     },
+     "La abuela no suelta a su nieta en ninguna de las doce."
+    ],
+    [
+     "Imaginar tu propia foto",
+     {
+      "estres": -3
+     },
+     "Faltan tres años. Ya sabes quién va a llorar."
+    ]
+   ]
+  },
+  {
+   "id": "bici",
+   "titulo": "Bici sin freno",
+   "lugar": "plaza",
+   "h": [
+    8,
+    18
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 1,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Alguien viene directo hacia ti gritando que no trae frenos.",
+   "opciones": [
+    [
+     "Quitarte",
+     {
+      "estres": 2
+     },
+     "Se detiene contra un arbusto. \"¡Estoy bien!\", dice el arbusto."
+    ],
+    [
+     "Ayudar a revisarla",
+     {
+      "hab.ciencias": 0.03,
+      "energia": -3,
+      "rep": 1
+     },
+     "Era un cable suelto. Ahora te saluda todos los días."
+    ]
+   ]
+  },
+  {
+   "id": "club_nuevo",
+   "titulo": "Club de una sola persona",
+   "lugar": "plaza",
+   "h": [
+    11,
+    17
+   ],
+   "sem": [
+    1,
+    6
+   ],
+   "n": 1,
+   "anim": "Saludar",
+   "cosa": "",
+   "texto": "Hay una mesa con un letrero: \"Sociedad de Siestas de Harvard\". Un miembro. Está dormido.",
+   "opciones": [
+    [
+     "Inscribirte",
+     {
+      "salud": 1,
+      "estres": -5
+     },
+     "Primera reunión: ahora mismo, en el pasto. Duras veinte minutos."
+    ],
+    [
+     "No despertarlo",
+     {
+      "estres": -2
+     },
+     "Dejas una nota de apoyo."
+    ]
+   ]
+  },
+  {
+   "id": "musical",
+   "titulo": "Audición abierta",
+   "lugar": "memorial",
+   "h": [
+    15,
+    19
+   ],
+   "sem": [
+    2,
+    6
+   ],
+   "n": 4,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Buscan gente para la obra de otoño. \"No importa si nunca actuaste\", dice el cartel. Todos saben que sí importa.",
+   "opciones": [
+    [
+     "Leer una escena en frío",
+     {
+      "hab.lenguaje": 0.05,
+      "hab.social": 0.06,
+      "estres": 4
+     },
+     "Te dan un papel: \"Soldado 3\". Tienes una línea. La dices bien."
+    ],
+    [
+     "Quedarte a ver",
+     {
+      "estres": -2
+     },
+     "Alguien llora de verdad. O actúa muy bien."
+    ]
+   ]
+  },
+  {
+   "id": "lluvia",
+   "titulo": "Aguacero",
+   "lugar": "widener",
+   "h": [
+    10,
+    18
+   ],
+   "sem": [
+    4,
+    10
+   ],
+   "n": 5,
+   "anim": "Quieto",
+   "cosa": "",
+   "texto": "Todos se refugian bajo las columnas de Widener. Nadie se conoce y ya van quince minutos.",
+   "opciones": [
+    [
+     "Hacerle plática a quien tienes al lado",
+     {
+      "hab.social": 0.06,
+      "red": 1,
+      "estres": -3
+     },
+     "Cuando para la lluvia, nadie se va de inmediato."
+    ],
+    [
+     "Correr",
+     {
+      "salud": -2,
+      "energia": -4
+     },
+     "Llegas mojado y dos minutos antes."
+    ]
+   ]
+  },
+  {
+   "id": "trivia",
+   "titulo": "Noche de trivia",
+   "lugar": "entrada",
+   "h": [
+    19,
+    22
+   ],
+   "sem": [
+    1,
+    34
+   ],
+   "n": 6,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Hay noche de preguntas en un local del Square. A tu mesa le falta una persona.",
+   "opciones": [
+    [
+     "Entrarle",
+     {
+      "juego": "trivia"
+     },
+     ""
+    ],
+    [
+     "Otro día",
+     {},
+     "Desde afuera oyes una pregunta que sí te sabías."
+    ]
+   ]
+  },
+  {
+   "id": "chisme",
+   "titulo": "Mesa de conocidos",
+   "lugar": "plaza",
+   "h": [
+    12,
+    20
+   ],
+   "sem": [
+    2,
+    34
+   ],
+   "n": 4,
+   "anim": "Hablar",
+   "cosa": "",
+   "texto": "Te llaman desde una mesa. Están comparando lo que saben de medio campus.",
+   "opciones": [
+    [
+     "Sentarte a oír",
+     {
+      "noticias": 3,
+      "estres": -2,
+      "energia": -3
+     },
+     "Sales sabiendo cosas."
+    ],
+    [
+     "Cambiar de tema",
+     {
+      "rep": 1,
+      "hab.social": 0.03
+     },
+     "Terminan hablando de comida. Todos salen mejor."
+    ]
+   ]
+  },
+  {
+   "id": "reto_escalera",
+   "titulo": "Reto en la escalinata",
+   "lugar": "widener",
+   "h": [
+    15,
+    19
+   ],
+   "sem": [
+    1,
+    12
+   ],
+   "n": 3,
+   "anim": "Trotar",
+   "cosa": "",
+   "texto": "El equipo de remo sube y baja la escalinata de Widener. Te preguntan cuántas aguantas.",
+   "opciones": [
+    [
+     "Subir diez veces",
+     {
+      "energia": -20,
+      "hab.resistencia": 0.12,
+      "estres": -6,
+      "rep": 1
+     },
+     "A la octava ya no sientes las piernas. A la décima te chocan la mano."
+    ],
+    [
+     "Contarles las vueltas",
+     {
+      "estres": -2
+     },
+     "Pierdes la cuenta a propósito, a su favor."
+    ]
+   ]
+  },
+  {
+   "id": "profe",
+   "titulo": "Un profesor en la banca",
+   "lugar": "patio",
+   "h": [
+    11,
+    16
+   ],
+   "sem": [
+    2,
+    32
+   ],
+   "n": 1,
+   "anim": "Leer",
+   "cosa": "",
+   "texto": "Es quien da tu clase de las once. Está comiendo un sándwich solo y leyendo cómics.",
+   "opciones": [
+    [
+     "Sentarte y preguntar qué lee",
+     {
+      "red": 2,
+      "hab.social": 0.04,
+      "estres": -3
+     },
+     "Hablan media hora de todo menos del curso. Ahora sabe tu nombre."
+    ],
+    [
+     "Preguntar por el examen",
+     {
+      "red": 1,
+      "estres": 1
+     },
+     "\"Todo\", contesta. \"Va a venir todo.\""
+    ],
+    [
+     "Dejarlo comer en paz",
+     {},
+     "Te saluda con el sándwich."
+    ]
+   ]
+  }
+ ]
+}

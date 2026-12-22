@@ -7,6 +7,7 @@ class_name Anio
 ##       atraccion, genero, intereses, cursos (otoño), pais
 static func nuevo(v: Dictionary, opts: Dictionary) -> void:
 	v.version = 2
+	v.semilla = int(opts.get("semilla", randi() % 900000 + 1))
 	v.historia = opts.get("historia", "cohetes")
 	v.genero = opts.get("genero", "m")
 	v.pais = opts.get("pais", "mexico")
@@ -39,7 +40,16 @@ static func terminado(v: Dictionary) -> bool:
 ## Avanza un día. Lo que devuelve: {log, decisiones, d}
 static func dia(v: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var d := int(v.dia)
-	var r := Dia.simular(v, d, rng)
+	var r: Dictionary
+	var hoy: Dictionary = v.get("hoy", {})
+	if int(hoy.get("d", -1)) == d:
+		# el dia ya iba empezado con el reloj: se terminan las horas que faltan con la agenda
+		while not hoy.fin:
+			Dia.hora(v, hoy, rng)
+		r = Dia.cerrar(v, hoy, rng)
+	else:
+		r = Dia.simular(v, d, rng)
+	v.erase("hoy")
 	r.d = d
 	v.dia = d + 1
 	return r
@@ -177,6 +187,7 @@ static func simular(opts: Dictionary, nombre: String, semilla: int) -> Dictionar
 	var v := {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semilla
+	opts.semilla = semilla
 	nuevo(v, opts)
 	politica(v, nombre, rng)
 	var stats := {"enfermo": 0, "crisis": 0, "estres_max": 0.0, "salud_min": 100.0, "decisiones": 0, "despidos": 0, "romance": 0, "rupturas": 0, "competencias": 0}

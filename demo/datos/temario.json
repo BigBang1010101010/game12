@@ -1,0 +1,1384 @@
+{
+ "_nota": "Preguntas de estudio por curso. La primera opcion es la correcta; el juego las revuelve.",
+ "cursos": {
+  "expos20": [
+   {
+    "tema": "Tesis",
+    "p": "¿Cuál de estas frases es una tesis?",
+    "ops": [
+     "La ambición de Macbeth crece porque cada crimen le exige otro para sostenerlo",
+     "Macbeth es una obra de Shakespeare",
+     "En este ensayo hablaré de Macbeth",
+     "Macbeth es muy interesante"
+    ],
+    "por": "Una tesis afirma algo que alguien podría discutir y que el ensayo tiene que probar."
+   },
+   {
+    "tema": "Evidencia",
+    "p": "Citas una frase del texto. ¿Qué sigue?",
+    "ops": [
+     "Explicar qué muestra y cómo apoya tu idea",
+     "Pasar a la siguiente cita",
+     "Repetirla con otras palabras",
+     "Decir que es muy clara"
+    ],
+    "por": "La cita no habla sola: el análisis es tuyo."
+   },
+   {
+    "tema": "Contraargumento",
+    "p": "¿Para qué incluir la objeción más fuerte contra tu tesis?",
+    "ops": [
+     "Para afinar la tesis al responderla",
+     "Para llenar la página",
+     "Para mostrar que ambos lados están equivocados",
+     "Porque es obligatorio en el título"
+    ],
+    "por": "Responder a la mejor objeción hace más precisa tu idea."
+   },
+   {
+    "tema": "Fuentes",
+    "p": "¿Cuál es una fuente primaria para estudiar una huelga de 1912?",
+    "ops": [
+     "Un volante impreso por los huelguistas",
+     "Un libro de historia de 2010",
+     "Una enciclopedia",
+     "Una reseña de ese libro"
+    ],
+    "por": "La primaria viene de la época o de quien participó."
+   },
+   {
+    "tema": "Estructura",
+    "p": "¿Qué hace una buena primera frase de párrafo?",
+    "ops": [
+     "Dice qué idea va a sostener ese párrafo",
+     "Resume todo el ensayo",
+     "Presenta la bibliografía",
+     "Hace una pregunta sin responder"
+    ],
+    "por": "Quien lee solo esas frases debería poder seguir tu argumento."
+   },
+   {
+    "tema": "Integridad",
+    "p": "Parafraseas una idea ajena con tus palabras. ¿Hay que citarla?",
+    "ops": [
+     "Sí, porque la idea sigue siendo de alguien más",
+     "No, porque cambiaste las palabras",
+     "Solo si es larga",
+     "Solo si el autor vive"
+    ],
+    "por": "Se cita la idea, no nada más la redacción."
+   },
+   {
+    "tema": "Revisión",
+    "p": "¿Qué se revisa primero en un borrador?",
+    "ops": [
+     "Si el argumento se sostiene y en qué orden va",
+     "Las comas",
+     "El tipo de letra",
+     "El título"
+    ],
+    "por": "Corregir comas de un párrafo que vas a borrar es perder el tiempo."
+   }
+  ],
+  "cs50": [
+   {
+    "tema": "Memoria",
+    "p": "En C, ¿qué guarda un apuntador?",
+    "ops": [
+     "Una dirección de memoria",
+     "El valor más grande de un arreglo",
+     "El nombre de una variable",
+     "Una copia de un archivo"
+    ],
+    "por": "Con * se llega a lo que hay en esa dirección."
+   },
+   {
+    "tema": "Búsqueda",
+    "p": "¿Cuántos pasos, a lo más, toma la búsqueda binaria en 1,000 elementos ordenados?",
+    "ops": [
+     "10",
+     "1,000",
+     "500",
+     "100"
+    ],
+    "por": "Cada paso descarta la mitad, y 2 a la 10 es 1,024."
+   },
+   {
+    "tema": "Ordenamiento",
+    "p": "¿Qué ordenamiento crece como n log n en el peor caso?",
+    "ops": [
+     "Por mezcla (merge sort)",
+     "Burbuja",
+     "Selección",
+     "Inserción"
+    ],
+    "por": "Los otros tres crecen como n al cuadrado en el peor caso."
+   },
+   {
+    "tema": "Texto",
+    "p": "En C, ¿cuántos bytes ocupa la cadena \"HOLA\"?",
+    "ops": [
+     "5",
+     "4",
+     "8",
+     "3"
+    ],
+    "por": "Falta contar el carácter nulo que marca el final."
+   },
+   {
+    "tema": "Estructuras",
+    "p": "¿Qué estructura saca primero lo último que entró?",
+    "ops": [
+     "Una pila",
+     "Una cola",
+     "Un arreglo ordenado",
+     "Un árbol"
+    ],
+    "por": "Como los platos del comedor: el de arriba es el último que pusieron."
+   },
+   {
+    "tema": "Bases de datos",
+    "p": "¿Qué hace SELECT nombre FROM alumnos WHERE edad > 20?",
+    "ops": [
+     "Devuelve los nombres de los mayores de 20",
+     "Borra a los menores de 20",
+     "Cambia la edad a 20",
+     "Cuenta los alumnos"
+    ],
+    "por": "SELECT lee; WHERE filtra."
+   },
+   {
+    "tema": "Errores",
+    "p": "Pides memoria con malloc y nunca la liberas. ¿Cómo se llama eso?",
+    "ops": [
+     "Fuga de memoria",
+     "Desbordamiento de pila",
+     "Error de sintaxis",
+     "Recursión"
+    ],
+    "por": "Todo malloc necesita su free."
+   }
+  ],
+  "math21a": [
+   {
+    "tema": "Vectores",
+    "p": "Dos vectores distintos de cero tienen producto punto 0. ¿Qué son?",
+    "ops": [
+     "Perpendiculares",
+     "Paralelos",
+     "Iguales",
+     "Opuestos"
+    ],
+    "por": "El producto punto lleva el coseno del ángulo, y cos 90° es 0."
+   },
+   {
+    "tema": "Gradiente",
+    "p": "¿Hacia dónde apunta el gradiente de una función?",
+    "ops": [
+     "Hacia donde crece más rápido",
+     "Hacia donde no cambia",
+     "Hacia el origen",
+     "Hacia donde decrece más rápido"
+    ],
+    "por": "Y es perpendicular a las curvas de nivel."
+   },
+   {
+    "tema": "Parciales",
+    "p": "Si f(x, y) = x²y, ¿cuánto vale la derivada parcial respecto a x?",
+    "ops": [
+     "2xy",
+     "x²",
+     "2x",
+     "2y"
+    ],
+    "por": "Se trata a y como constante."
+   },
+   {
+    "tema": "Producto cruz",
+    "p": "¿Qué mide la magnitud del producto cruz de a y b?",
+    "ops": [
+     "El área del paralelogramo que forman",
+     "El ángulo entre ellos",
+     "La suma de sus longitudes",
+     "El volumen del cubo"
+    ],
+    "por": "|a × b| = |a||b| sen θ."
+   },
+   {
+    "tema": "Integrales",
+    "p": "En coordenadas polares, ¿a qué equivale dA?",
+    "ops": [
+     "r dr dθ",
+     "dr dθ",
+     "r² dr dθ",
+     "dr/r dθ"
+    ],
+    "por": "La r extra es el ancho del arco: crece al alejarte del centro."
+   },
+   {
+    "tema": "Máximos",
+    "p": "Para maximizar f sujeta a g = c, ¿qué condición usa Lagrange?",
+    "ops": [
+     "El gradiente de f es paralelo al de g",
+     "f es igual a g",
+     "Las dos derivadas son 1",
+     "El gradiente de g es cero"
+    ],
+    "por": "∇f = λ∇g en el punto buscado."
+   },
+   {
+    "tema": "Campos",
+    "p": "Un campo es conservativo en todo el plano. ¿Cuánto vale su integral en una curva cerrada?",
+    "ops": [
+     "0",
+     "1",
+     "2π",
+     "Depende de la curva"
+    ],
+    "por": "Solo importan los extremos, y aquí son el mismo punto."
+   }
+  ],
+  "physics15a": [
+   {
+    "tema": "Newton",
+    "p": "Una caja se mueve a velocidad constante. ¿Cuánto vale la fuerza neta sobre ella?",
+    "ops": [
+     "Cero",
+     "Igual a su peso",
+     "Igual a su velocidad",
+     "Depende de su masa"
+    ],
+    "por": "Sin aceleración no hay fuerza neta."
+   },
+   {
+    "tema": "Energía",
+    "p": "Si duplicas la rapidez de un auto, ¿cuánto crece su energía cinética?",
+    "ops": [
+     "Cuatro veces",
+     "Dos veces",
+     "Ocho veces",
+     "No cambia"
+    ],
+    "por": "Depende de la rapidez al cuadrado."
+   },
+   {
+    "tema": "Momento",
+    "p": "Dos patinadores en reposo se empujan. ¿Cuánto vale el momento total después?",
+    "ops": [
+     "Cero",
+     "El del más pesado",
+     "El doble",
+     "Depende del empujón"
+    ],
+    "por": "Era cero antes y nadie de afuera empujó."
+   },
+   {
+    "tema": "Rotación",
+    "p": "Una patinadora junta los brazos y gira más rápido. ¿Qué se conserva?",
+    "ops": [
+     "El momento angular",
+     "La energía cinética",
+     "La rapidez",
+     "El radio"
+    ],
+    "por": "Baja su inercia, así que sube la rapidez de giro. La energía extra la ponen sus músculos."
+   },
+   {
+    "tema": "Proyectiles",
+    "p": "Sin aire, ¿con qué ángulo llega más lejos un balón lanzado desde el piso al piso?",
+    "ops": [
+     "45°",
+     "30°",
+     "60°",
+     "90°"
+    ],
+    "por": "El alcance va con el seno de 2θ, máximo en 45°."
+   },
+   {
+    "tema": "Oscilaciones",
+    "p": "Un péndulo cuatro veces más largo tarda en ir y volver...",
+    "ops": [
+     "El doble",
+     "Cuatro veces más",
+     "Lo mismo",
+     "La mitad"
+    ],
+    "por": "El periodo va con la raíz de la longitud."
+   },
+   {
+    "tema": "Gravedad",
+    "p": "Si te alejas al doble de la distancia del centro de la Tierra, tu peso es...",
+    "ops": [
+     "La cuarta parte",
+     "La mitad",
+     "El mismo",
+     "Cero"
+    ],
+    "por": "La gravedad baja con el cuadrado de la distancia."
+   }
+  ],
+  "ls1a": [
+   {
+    "tema": "Enlaces",
+    "p": "¿Qué fuerza mantiene juntas a las moléculas de agua en el líquido?",
+    "ops": [
+     "Puentes de hidrógeno",
+     "Enlaces iónicos",
+     "Enlaces metálicos",
+     "Fuerza nuclear"
+    ],
+    "por": "Por eso el agua hierve tan alto para una molécula tan pequeña."
+   },
+   {
+    "tema": "Proteínas",
+    "p": "¿De qué están hechas las proteínas?",
+    "ops": [
+     "Aminoácidos",
+     "Nucleótidos",
+     "Ácidos grasos",
+     "Glucosa"
+    ],
+    "por": "Veinte tipos, unidos en cadena."
+   },
+   {
+    "tema": "Enzimas",
+    "p": "¿Qué hace una enzima?",
+    "ops": [
+     "Baja la energía de activación",
+     "Cambia el equilibrio de la reacción",
+     "Se consume en la reacción",
+     "Sube la temperatura"
+    ],
+    "por": "Acelera el camino, no cambia el destino."
+   },
+   {
+    "tema": "ADN",
+    "p": "En el ADN, ¿con qué base se une la guanina?",
+    "ops": [
+     "Citosina",
+     "Adenina",
+     "Timina",
+     "Uracilo"
+    ],
+    "por": "G con C por tres puentes de hidrógeno; A con T por dos."
+   },
+   {
+    "tema": "Membranas",
+    "p": "¿Qué forma la base de la membrana celular?",
+    "ops": [
+     "Una doble capa de fosfolípidos",
+     "Una pared de celulosa",
+     "Una red de ADN",
+     "Una capa de almidón"
+    ],
+    "por": "Colas hacia adentro, cabezas hacia el agua."
+   },
+   {
+    "tema": "pH",
+    "p": "Una solución de pH 4 comparada con una de pH 6 tiene...",
+    "ops": [
+     "100 veces más iones de hidrógeno",
+     "2 veces más",
+     "2 veces menos",
+     "20 veces más"
+    ],
+    "por": "Cada unidad de pH es un factor de diez."
+   },
+   {
+    "tema": "Traducción",
+    "p": "¿Dónde se arman las proteínas en la célula?",
+    "ops": [
+     "En los ribosomas",
+     "En el núcleo",
+     "En la membrana",
+     "En las vacuolas"
+    ],
+    "por": "Leen el ARN mensajero de tres en tres letras."
+   }
+  ],
+  "ec10a": [
+   {
+    "tema": "Costo de oportunidad",
+    "p": "Un concierto gratis te hace faltar a un turno de 60 dólares. ¿Cuánto te costó ir?",
+    "ops": [
+     "60 dólares",
+     "Nada",
+     "Lo del transporte solamente",
+     "No se puede saber"
+    ],
+    "por": "Cuenta lo mejor que dejaste de hacer."
+   },
+   {
+    "tema": "Oferta y demanda",
+    "p": "Una helada destruye la mitad del café. ¿Qué pasa con el precio?",
+    "ops": [
+     "Sube",
+     "Baja",
+     "No cambia",
+     "Se vuelve cero"
+    ],
+    "por": "Menos oferta con la misma demanda."
+   },
+   {
+    "tema": "Elasticidad",
+    "p": "La demanda de insulina casi no cambia con el precio. ¿Cómo es?",
+    "ops": [
+     "Inelástica",
+     "Elástica",
+     "Perfecta",
+     "Negativa"
+    ],
+    "por": "Quien la necesita la compra igual."
+   },
+   {
+    "tema": "Externalidades",
+    "p": "Una fábrica contamina el río y no paga por eso. ¿Qué es?",
+    "ops": [
+     "Una externalidad negativa",
+     "Un bien público",
+     "Un subsidio",
+     "Una ventaja comparativa"
+    ],
+    "por": "El costo cae en alguien que no decidió."
+   },
+   {
+    "tema": "Ventaja comparativa",
+    "p": "¿Quién debería producir un bien si dos países comercian?",
+    "ops": [
+     "El que lo produce con menor costo de oportunidad",
+     "El más rico",
+     "El que lo produce más rápido siempre",
+     "El más grande"
+    ],
+    "por": "Hasta quien es mejor en todo gana especializándose."
+   },
+   {
+    "tema": "Competencia",
+    "p": "En competencia perfecta y a largo plazo, ¿cuál es la ganancia económica?",
+    "ops": [
+     "Cero",
+     "La máxima posible",
+     "La mitad del precio",
+     "Infinita"
+    ],
+    "por": "Si hubiera ganancia, entrarían más empresas."
+   },
+   {
+    "tema": "Precio máximo",
+    "p": "Un tope de renta por debajo del precio de equilibrio provoca...",
+    "ops": [
+     "Escasez de departamentos",
+     "Exceso de departamentos",
+     "Nada",
+     "Que suban los sueldos"
+    ],
+    "por": "Más gente busca y menos gente ofrece."
+   }
+  ],
+  "gov20": [
+   {
+    "tema": "Sistemas",
+    "p": "En un sistema parlamentario, ¿quién elige normalmente al jefe de gobierno?",
+    "ops": [
+     "El parlamento",
+     "El voto directo de la gente",
+     "Los jueces",
+     "El ejército"
+    ],
+    "por": "Por eso puede perder el cargo si pierde la mayoría."
+   },
+   {
+    "tema": "Votos",
+    "p": "¿Qué suele producir un sistema de mayoría simple por distrito?",
+    "ops": [
+     "Pocos partidos grandes",
+     "Muchos partidos chicos",
+     "Ningún partido",
+     "Un solo partido por ley"
+    ],
+    "por": "Es la llamada ley de Duverger."
+   },
+   {
+    "tema": "Método",
+    "p": "Comparas dos países muy parecidos que terminaron distinto. ¿Qué buscas?",
+    "ops": [
+     "La diferencia que explique el resultado",
+     "Todo lo que comparten",
+     "Cuál es mejor",
+     "El más antiguo"
+    ],
+    "por": "Lo que comparten no puede explicar lo que los separa."
+   },
+   {
+    "tema": "Estado",
+    "p": "Según Max Weber, ¿qué distingue al Estado?",
+    "ops": [
+     "El monopolio de la fuerza legítima en un territorio",
+     "Tener bandera",
+     "Cobrar pocos impuestos",
+     "Tener una sola lengua"
+    ],
+    "por": "La palabra clave es legítima."
+   },
+   {
+    "tema": "Federalismo",
+    "p": "¿Qué caracteriza a un país federal?",
+    "ops": [
+     "El poder se reparte por ley entre niveles de gobierno",
+     "No tiene presidente",
+     "Tiene un solo congreso local",
+     "Todos votan por internet"
+    ],
+    "por": "Las regiones tienen facultades propias en la constitución."
+   },
+   {
+    "tema": "Causa",
+    "p": "Los países con más helado vendido tienen más ahogados. ¿Qué falta considerar?",
+    "ops": [
+     "El calor, que causa las dos cosas",
+     "Que el helado ahoga",
+     "Que los datos son falsos",
+     "El precio del helado"
+    ],
+    "por": "Correlación no es causa: busca la tercera variable."
+   }
+  ],
+  "etica": [
+   {
+    "tema": "Utilitarismo",
+    "p": "Para un utilitarista, ¿qué hace correcta una acción?",
+    "ops": [
+     "Que produzca el mayor bienestar en total",
+     "Que siga una regla sin excepción",
+     "Que la haga alguien virtuoso",
+     "Que nadie la vea"
+    ],
+    "por": "Cuentan las consecuencias para todos."
+   },
+   {
+    "tema": "Kant",
+    "p": "¿Qué prohíbe Kant?",
+    "ops": [
+     "Usar a las personas solo como medios",
+     "Mentir únicamente a los amigos",
+     "Tener deseos",
+     "Obedecer la ley"
+    ],
+    "por": "La palabra importante es solo: también son fines."
+   },
+   {
+    "tema": "Virtud",
+    "p": "Para Aristóteles, la valentía está entre...",
+    "ops": [
+     "La cobardía y la temeridad",
+     "El amor y el odio",
+     "La verdad y la mentira",
+     "La riqueza y la pobreza"
+    ],
+    "por": "Cada virtud es un punto medio entre dos excesos."
+   },
+   {
+    "tema": "Rawls",
+    "p": "¿Qué es el velo de la ignorancia?",
+    "ops": [
+     "Elegir las reglas sin saber qué lugar te tocará",
+     "No enterarte de las noticias",
+     "Ocultar tus errores",
+     "Una crítica a la educación"
+    ],
+    "por": "Si no sabes si serás rico o pobre, eliges con más cuidado."
+   },
+   {
+    "tema": "Dilemas",
+    "p": "¿Qué intuición pone a prueba el caso del tranvía?",
+    "ops": [
+     "Si dañar para salvar a más es distinto de dejar que pase",
+     "Si los trenes son seguros",
+     "Si la gente sabe contar",
+     "Si las leyes son justas"
+    ],
+    "por": "Casi todos cambian de respuesta cuando hay que empujar a alguien."
+   },
+   {
+    "tema": "Argumento",
+    "p": "\"Siempre se ha hecho así, por lo tanto está bien.\" ¿Qué falla?",
+    "ops": [
+     "Confunde lo que es con lo que debe ser",
+     "Es demasiado corto",
+     "No cita fuentes",
+     "Nada, es válido"
+    ],
+    "por": "De un hecho solo no sale un deber."
+   }
+  ],
+  "aleman": [
+   {
+    "tema": "Artículos",
+    "p": "¿Qué artículo lleva Mädchen (niña)?",
+    "ops": [
+     "das",
+     "die",
+     "der",
+     "den"
+    ],
+    "por": "Las palabras que terminan en -chen son neutras."
+   },
+   {
+    "tema": "Verbos",
+    "p": "\"Ich ___ aus Mexiko.\"",
+    "ops": [
+     "komme",
+     "kommst",
+     "kommt",
+     "kommen"
+    ],
+    "por": "Con ich, el verbo termina en -e."
+   },
+   {
+    "tema": "Orden",
+    "p": "¿Cuál está bien escrita?",
+    "ops": [
+     "Heute gehe ich in die Bibliothek",
+     "Heute ich gehe in die Bibliothek",
+     "Heute ich in die Bibliothek gehe",
+     "Gehe heute ich die Bibliothek in"
+    ],
+    "por": "El verbo va siempre en segundo lugar."
+   },
+   {
+    "tema": "Casos",
+    "p": "\"Ich sehe ___ Mann.\"",
+    "ops": [
+     "den",
+     "der",
+     "dem",
+     "das"
+    ],
+    "por": "El objeto directo masculino va en acusativo."
+   },
+   {
+    "tema": "Vocabulario",
+    "p": "¿Qué significa Heimweh?",
+    "ops": [
+     "Nostalgia del hogar",
+     "Tarea",
+     "Dolor de cabeza",
+     "Regreso"
+    ],
+    "por": "Heim es hogar y Weh es dolor."
+   },
+   {
+    "tema": "Pasado",
+    "p": "\"Ich habe das Buch ___.\"",
+    "ops": [
+     "gelesen",
+     "lesen",
+     "las",
+     "liest"
+    ],
+    "por": "El participio de lesen es gelesen y va al final."
+   },
+   {
+    "tema": "Números",
+    "p": "¿Cómo se dice 25?",
+    "ops": [
+     "fünfundzwanzig",
+     "zwanzigfünf",
+     "zweiundfünfzig",
+     "fünfzehn"
+    ],
+    "por": "Primero las unidades: cinco y veinte."
+   }
+  ],
+  "math21b": [
+   {
+    "tema": "Matrices",
+    "p": "¿Cuándo tiene inversa una matriz cuadrada?",
+    "ops": [
+     "Cuando su determinante no es cero",
+     "Cuando es simétrica",
+     "Cuando todos sus números son positivos",
+     "Siempre"
+    ],
+    "por": "Determinante cero significa que aplasta el espacio."
+   },
+   {
+    "tema": "Vectores propios",
+    "p": "Si Av = 3v, ¿qué le hace A al vector v?",
+    "ops": [
+     "Lo estira tres veces sin cambiar su dirección",
+     "Lo gira 3 grados",
+     "Lo vuelve cero",
+     "Lo refleja"
+    ],
+    "por": "3 es el valor propio de v."
+   },
+   {
+    "tema": "Rango",
+    "p": "Una matriz de 3×5 tiene rango 3. ¿Qué dimensión tiene su núcleo?",
+    "ops": [
+     "2",
+     "3",
+     "5",
+     "0"
+    ],
+    "por": "Rango más nulidad da el número de columnas."
+   },
+   {
+    "tema": "Independencia",
+    "p": "¿Cuántos vectores independientes caben, a lo más, en R⁴?",
+    "ops": [
+     "4",
+     "3",
+     "5",
+     "Infinitos"
+    ],
+    "por": "Ese número máximo es la dimensión."
+   },
+   {
+    "tema": "Proyecciones",
+    "p": "¿Qué resuelve el método de mínimos cuadrados?",
+    "ops": [
+     "La mejor aproximación cuando no hay solución exacta",
+     "El determinante más chico",
+     "La matriz con menos ceros",
+     "La inversa de cualquier matriz"
+    ],
+    "por": "Proyecta sobre el espacio de columnas."
+   },
+   {
+    "tema": "Rotaciones",
+    "p": "¿Cuánto vale el determinante de una rotación?",
+    "ops": [
+     "1",
+     "0",
+     "-1",
+     "Depende del ángulo"
+    ],
+    "por": "Conserva áreas y orientación."
+   }
+  ],
+  "physics15b": [
+   {
+    "tema": "Cargas",
+    "p": "Si duplicas la distancia entre dos cargas, la fuerza...",
+    "ops": [
+     "Baja a la cuarta parte",
+     "Baja a la mitad",
+     "No cambia",
+     "Se duplica"
+    ],
+    "por": "La ley de Coulomb va con el inverso del cuadrado."
+   },
+   {
+    "tema": "Circuitos",
+    "p": "Dos resistencias iguales en paralelo valen juntas...",
+    "ops": [
+     "La mitad de una",
+     "El doble de una",
+     "Lo mismo que una",
+     "Cero"
+    ],
+    "por": "La corriente tiene dos caminos."
+   },
+   {
+    "tema": "Campo",
+    "p": "¿Cuánto vale el campo eléctrico dentro de un conductor en equilibrio?",
+    "ops": [
+     "Cero",
+     "Infinito",
+     "Igual que afuera",
+     "Depende del color"
+    ],
+    "por": "Las cargas se acomodan hasta cancelarlo."
+   },
+   {
+    "tema": "Magnetismo",
+    "p": "Una carga quieta en un campo magnético siente...",
+    "ops": [
+     "Ninguna fuerza magnética",
+     "Una fuerza hacia el norte",
+     "Una fuerza hacia arriba",
+     "Un giro"
+    ],
+    "por": "La fuerza magnética necesita velocidad."
+   },
+   {
+    "tema": "Inducción",
+    "p": "Acercas un imán a una espira. ¿Qué aparece?",
+    "ops": [
+     "Una corriente que se opone al cambio",
+     "Una corriente que ayuda al imán",
+     "Nada",
+     "Calor solamente"
+    ],
+    "por": "Es la ley de Lenz."
+   },
+   {
+    "tema": "Potencia",
+    "p": "Un foco de 60 W conectado a 120 V, ¿cuánta corriente usa?",
+    "ops": [
+     "0.5 A",
+     "2 A",
+     "60 A",
+     "7,200 A"
+    ],
+    "por": "P = V·I, así que I = 60/120."
+   }
+  ],
+  "ls1b": [
+   {
+    "tema": "Mendel",
+    "p": "Dos padres Aa tienen un hijo. ¿Qué probabilidad hay de que sea aa?",
+    "ops": [
+     "1/4",
+     "1/2",
+     "3/4",
+     "1"
+    ],
+    "por": "De cuatro combinaciones, una es aa."
+   },
+   {
+    "tema": "Evolución",
+    "p": "¿Sobre qué actúa la selección natural?",
+    "ops": [
+     "Sobre diferencias heredables entre individuos",
+     "Sobre lo que cada quien desea",
+     "Sobre especies enteras por igual",
+     "Sobre el azar solamente"
+    ],
+    "por": "Sin variación heredable no hay nada que seleccionar."
+   },
+   {
+    "tema": "Deriva",
+    "p": "¿En qué población pesa más la deriva genética?",
+    "ops": [
+     "En una pequeña",
+     "En una enorme",
+     "En todas igual",
+     "En las de plantas"
+    ],
+    "por": "Con pocos individuos, el azar mueve mucho las frecuencias."
+   },
+   {
+    "tema": "Mutaciones",
+    "p": "¿Cuál suele cambiar más una proteína?",
+    "ops": [
+     "Quitar una sola letra del gen",
+     "Cambiar una letra sin cambiar el aminoácido",
+     "Cambiar una letra fuera del gen",
+     "Copiar el gen completo"
+    ],
+    "por": "Se recorre la lectura de tres en tres."
+   },
+   {
+    "tema": "Ligamiento",
+    "p": "Dos genes muy cercanos en un cromosoma tienden a...",
+    "ops": [
+     "Heredarse juntos",
+     "Separarse siempre",
+     "Volverse dominantes",
+     "Desaparecer"
+    ],
+    "por": "Es raro que un entrecruzamiento caiga justo en medio."
+   },
+   {
+    "tema": "Parentesco",
+    "p": "¿Qué parte de sus genes comparten en promedio dos hermanos completos?",
+    "ops": [
+     "La mitad",
+     "Una cuarta parte",
+     "Todos",
+     "Ninguna"
+    ],
+    "por": "Cada uno recibe mitades distintas de cada padre."
+   }
+  ],
+  "ec10b": [
+   {
+    "tema": "PIB",
+    "p": "¿Cuál de estas compras cuenta en el PIB de este año?",
+    "ops": [
+     "Un corte de pelo",
+     "Un auto usado",
+     "Unas acciones",
+     "Un regalo en efectivo"
+    ],
+    "por": "Solo cuenta lo que se produce este año."
+   },
+   {
+    "tema": "Inflación",
+    "p": "Tu sueldo sube 3% y los precios 5%. ¿Qué pasó?",
+    "ops": [
+     "Puedes comprar menos",
+     "Puedes comprar más",
+     "Puedes comprar lo mismo",
+     "No se puede saber"
+    ],
+    "por": "El sueldo real bajó cerca de 2%."
+   },
+   {
+    "tema": "Banco central",
+    "p": "Para enfriar la inflación, un banco central suele...",
+    "ops": [
+     "Subir la tasa de interés",
+     "Bajar la tasa de interés",
+     "Imprimir billetes",
+     "Cerrar la bolsa"
+    ],
+    "por": "Prestar sale más caro y la gente gasta menos."
+   },
+   {
+    "tema": "Desempleo",
+    "p": "Alguien dejó de buscar trabajo. ¿Cuenta como desempleado?",
+    "ops": [
+     "No, sale de la fuerza laboral",
+     "Sí, siempre",
+     "Solo si es joven",
+     "Solo un mes"
+    ],
+    "por": "Por eso la tasa puede bajar por malas razones."
+   },
+   {
+    "tema": "Crecimiento",
+    "p": "¿Qué sostiene el crecimiento a muy largo plazo?",
+    "ops": [
+     "La productividad",
+     "Trabajar más horas cada año",
+     "Gastar todo",
+     "Tener más billetes"
+    ],
+    "por": "Ideas y tecnología: producir más con lo mismo."
+   },
+   {
+    "tema": "Ahorro",
+    "p": "Regla del 72: al 6% anual, tu dinero se duplica en unos...",
+    "ops": [
+     "12 años",
+     "6 años",
+     "72 años",
+     "36 años"
+    ],
+    "por": "72 entre 6 da 12."
+   }
+  ],
+  "stat110": [
+   {
+    "tema": "Condicional",
+    "p": "Una prueba acierta 99% y la enfermedad la tiene 1 de 10,000. Das positivo. ¿Qué es más probable?",
+    "ops": [
+     "Que no la tengas",
+     "Que la tengas con 99%",
+     "Que sea mitad y mitad",
+     "No se puede saber"
+    ],
+    "por": "Entre diez mil hay unos cien falsos positivos y un enfermo."
+   },
+   {
+    "tema": "Cumpleaños",
+    "p": "¿Con cuántas personas pasa del 50% la probabilidad de que dos cumplan el mismo día?",
+    "ops": [
+     "23",
+     "183",
+     "365",
+     "50"
+    ],
+    "por": "Con 23 personas hay 253 parejas."
+   },
+   {
+    "tema": "Monty Hall",
+    "p": "Eliges una puerta, abren otra vacía y te dejan cambiar. ¿Qué conviene?",
+    "ops": [
+     "Cambiar: ganas 2 de cada 3",
+     "Quedarte: ganas 2 de cada 3",
+     "Da igual",
+     "Elegir al azar otra vez"
+    ],
+    "por": "Tu primera puerta falla dos de cada tres veces."
+   },
+   {
+    "tema": "Esperanza",
+    "p": "¿Cuál es el valor esperado de un dado justo?",
+    "ops": [
+     "3.5",
+     "3",
+     "4",
+     "6"
+    ],
+    "por": "La suma de 1 a 6 entre 6."
+   },
+   {
+    "tema": "Independencia",
+    "p": "Una moneda justa cayó cara cinco veces. ¿Probabilidad de cara en la sexta?",
+    "ops": [
+     "1/2",
+     "Menos de 1/2",
+     "Más de 1/2",
+     "1/64"
+    ],
+    "por": "La moneda no se acuerda."
+   },
+   {
+    "tema": "Varianza",
+    "p": "Multiplicas una variable por 3. ¿Qué pasa con su varianza?",
+    "ops": [
+     "Se multiplica por 9",
+     "Se multiplica por 3",
+     "No cambia",
+     "Se divide entre 3"
+    ],
+    "por": "La varianza va con el cuadrado."
+   }
+  ],
+  "cs32": [
+   {
+    "tema": "Python",
+    "p": "¿Qué imprime print(7 // 2)?",
+    "ops": [
+     "3",
+     "3.5",
+     "4",
+     "1"
+    ],
+    "por": "// es la división entera."
+   },
+   {
+    "tema": "Listas",
+    "p": "a = [1, 2]; b = a; b.append(3). ¿Cuánto vale a?",
+    "ops": [
+     "[1, 2, 3]",
+     "[1, 2]",
+     "[3]",
+     "Da error"
+    ],
+    "por": "a y b son dos nombres de la misma lista."
+   },
+   {
+    "tema": "Recursión",
+    "p": "¿Qué necesita toda función recursiva para terminar?",
+    "ops": [
+     "Un caso base",
+     "Un ciclo for",
+     "Dos parámetros",
+     "Un return vacío"
+    ],
+    "por": "Sin caso base se llama a sí misma sin fin."
+   },
+   {
+    "tema": "Diccionarios",
+    "p": "¿Para qué conviene un diccionario?",
+    "ops": [
+     "Para buscar un valor por su clave",
+     "Para ordenar números",
+     "Para guardar imágenes",
+     "Para repetir código"
+    ],
+    "por": "La búsqueda es casi inmediata aunque sea enorme."
+   },
+   {
+    "tema": "Pruebas",
+    "p": "¿Cuál es el mejor caso para probar una función que promedia una lista?",
+    "ops": [
+     "La lista vacía",
+     "Una lista de tres números",
+     "La misma lista dos veces",
+     "Una lista de 100 unos"
+    ],
+    "por": "Los errores viven en las orillas: divide entre cero."
+   },
+   {
+    "tema": "Problemas",
+    "p": "El programa falla y no sabes dónde. ¿Qué haces primero?",
+    "ops": [
+     "Reproducirlo con el caso más chico posible",
+     "Reescribir todo",
+     "Cambiar de lenguaje",
+     "Agregar más funciones"
+    ],
+    "por": "Un error que puedes repetir ya está medio resuelto."
+   }
+  ],
+  "filosofia": [
+   {
+    "tema": "Descartes",
+    "p": "¿Qué concluye Descartes que no puede dudar?",
+    "ops": [
+     "Que está pensando",
+     "Que tiene cuerpo",
+     "Que el mundo existe",
+     "Que dos más dos es cuatro"
+    ],
+    "por": "Dudar ya es pensar."
+   },
+   {
+    "tema": "Dualismo",
+    "p": "¿Qué dice el dualismo?",
+    "ops": [
+     "Que mente y cuerpo son cosas distintas",
+     "Que todo es materia",
+     "Que hay dos verdades",
+     "Que la mente no existe"
+    ],
+    "por": "Su problema: explicar cómo se tocan."
+   },
+   {
+    "tema": "Funcionalismo",
+    "p": "Para el funcionalismo, un estado mental se define por...",
+    "ops": [
+     "Lo que hace, no de qué está hecho",
+     "Las neuronas exactas",
+     "El alma",
+     "El idioma"
+    ],
+    "por": "En principio, algo sin neuronas podría tener dolor."
+   },
+   {
+    "tema": "Cuarto chino",
+    "p": "¿Qué quiere mostrar Searle con el cuarto chino?",
+    "ops": [
+     "Que seguir reglas no es lo mismo que entender",
+     "Que el chino es difícil",
+     "Que las máquinas son lentas",
+     "Que todos entendemos igual"
+    ],
+    "por": "Símbolos sin significado: sintaxis no es semántica."
+   },
+   {
+    "tema": "Mary",
+    "p": "Mary sabe todo del color pero nunca lo ha visto. ¿Qué pregunta plantea?",
+    "ops": [
+     "Si aprende algo nuevo al verlo",
+     "Si es daltónica",
+     "Si estudió bien",
+     "Si el color existe en inglés"
+    ],
+    "por": "Si aprende algo, no todo hecho era físico."
+   },
+   {
+    "tema": "Identidad",
+    "p": "Cambias una por una todas las tablas de un barco. ¿Qué rompecabezas es?",
+    "ops": [
+     "El barco de Teseo",
+     "El cuarto chino",
+     "La caverna",
+     "El genio maligno"
+    ],
+    "por": "También le pasa a tu cuerpo, célula por célula."
+   }
+  ],
+  "historia": [
+   {
+    "tema": "Orígenes",
+    "p": "¿Qué hizo posibles las primeras ciudades?",
+    "ops": [
+     "Un excedente de comida",
+     "La imprenta",
+     "El vapor",
+     "La moneda de papel"
+    ],
+    "por": "Alguien tiene que comer sin cultivar."
+   },
+   {
+    "tema": "Roma",
+    "p": "¿Qué resolvían los acueductos romanos?",
+    "ops": [
+     "Llevar agua limpia por gravedad",
+     "Mover tropas",
+     "Defender la ciudad",
+     "Generar electricidad"
+    ],
+    "por": "Una pendiente mínima durante kilómetros."
+   },
+   {
+    "tema": "Industria",
+    "p": "¿Qué transformó a Manchester en el siglo XIX?",
+    "ops": [
+     "Las fábricas de algodón",
+     "El oro",
+     "El turismo",
+     "La universidad"
+    ],
+    "por": "Creció tan rápido que nadie planeó dónde viviría la gente."
+   },
+   {
+    "tema": "Mapas",
+    "p": "John Snow dibujó un mapa del cólera en Londres en 1854. ¿Qué mostró?",
+    "ops": [
+     "Que los casos rodeaban una bomba de agua",
+     "Que venía del aire",
+     "Que solo enfermaban los ricos",
+     "Que venía de los barcos"
+    ],
+    "por": "Quitaron la manija de la bomba de Broad Street."
+   },
+   {
+    "tema": "París",
+    "p": "¿Qué cambió Haussmann en París?",
+    "ops": [
+     "Abrió grandes bulevares donde había calles estrechas",
+     "Construyó el metro",
+     "Prohibió los cafés",
+     "Movió el río"
+    ],
+    "por": "Luz, aire, y también calles difíciles de bloquear."
+   },
+   {
+    "tema": "Barrios",
+    "p": "¿Qué defendía Jane Jacobs?",
+    "ops": [
+     "Calles con usos mezclados y gente a toda hora",
+     "Autopistas por el centro",
+     "Zonas de un solo uso",
+     "Demoler lo viejo"
+    ],
+    "por": "Los ojos en la calle la hacen segura."
+   }
+  ]
+ },
+ "trivia": [
+  {
+   "p": "¿Qué edificio de Harvard es el más viejo que sigue en pie?",
+   "ops": [
+    "Massachusetts Hall",
+    "Widener",
+    "Memorial Hall",
+    "Weld Hall"
+   ]
+  },
+  {
+   "p": "¿En qué año se fundó Harvard?",
+   "ops": [
+    "1636",
+    "1776",
+    "1701",
+    "1492"
+   ]
+  },
+  {
+   "p": "¿Quién esculpió la estatua de John Harvard?",
+   "ops": [
+    "Daniel Chester French",
+    "Auguste Rodin",
+    "Miguel Ángel",
+    "Gutzon Borglum"
+   ]
+  },
+  {
+   "p": "¿Por qué existe la biblioteca Widener?",
+   "ops": [
+    "Por un exalumno que murió en el Titanic",
+    "Por una apuesta",
+    "Por un incendio",
+    "Por un premio Nobel"
+   ]
+  },
+  {
+   "p": "¿Desde qué House se lanzó Thefacebook en 2004?",
+   "ops": [
+    "Kirkland",
+    "Lowell",
+    "Eliot",
+    "Adams"
+   ]
+  },
+  {
+   "p": "¿Quién vivió en Hollis Hall?",
+   "ops": [
+    "Henry David Thoreau",
+    "Mark Twain",
+    "Abraham Lincoln",
+    "Albert Einstein"
+   ]
+  },
+  {
+   "p": "¿Cuál es el planeta más grande del sistema solar?",
+   "ops": [
+    "Júpiter",
+    "Saturno",
+    "Neptuno",
+    "Tierra"
+   ]
+  },
+  {
+   "p": "¿Cuál es el río que pasa junto a Harvard?",
+   "ops": [
+    "Charles",
+    "Hudson",
+    "Potomac",
+    "Misisipi"
+   ]
+  },
+  {
+   "p": "¿Qué elemento tiene el símbolo Na?",
+   "ops": [
+    "Sodio",
+    "Nitrógeno",
+    "Níquel",
+    "Neón"
+   ]
+  },
+  {
+   "p": "¿Quién escribió Walden?",
+   "ops": [
+    "Thoreau",
+    "Emerson",
+    "Whitman",
+    "Poe"
+   ]
+  },
+  {
+   "p": "¿Cuántos huesos tiene un adulto?",
+   "ops": [
+    "206",
+    "180",
+    "312",
+    "150"
+   ]
+  },
+  {
+   "p": "¿Qué instrumento tiene 88 teclas?",
+   "ops": [
+    "El piano",
+    "El acordeón",
+    "El clavecín",
+    "El órgano"
+   ]
+  },
+  {
+   "p": "¿Cuál es la capital de Australia?",
+   "ops": [
+    "Canberra",
+    "Sídney",
+    "Melbourne",
+    "Perth"
+   ]
+  },
+  {
+   "p": "¿En qué año llegó el ser humano a la Luna?",
+   "ops": [
+    "1969",
+    "1959",
+    "1972",
+    "1965"
+   ]
+  },
+  {
+   "p": "¿Qué universidad es rival de Harvard en The Game?",
+   "ops": [
+    "Yale",
+    "Princeton",
+    "Stanford",
+    "MIT"
+   ]
+  },
+  {
+   "p": "¿Qué pintor hizo el Guernica?",
+   "ops": [
+    "Picasso",
+    "Dalí",
+    "Goya",
+    "Miró"
+   ]
+  }
+ ]
+}
