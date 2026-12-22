@@ -64,7 +64,7 @@ func _limpia(a: Array, tope: float, n: String, sup: String) -> int:
 		if n == "f_adult_15" and m.y < tope - 0.01 and absf(m.x) < 0.11 and m.z > 0.0:
 			continue
 		# y esta una medalla
-		if n == "m_adult_06" and m.y < tope - 0.02 and absf(m.x) < 0.08 and m.z > 0.0 and (a[Mesh.ARRAY_COLOR] as PackedColorArray)[ix[t]].b > 0.5:
+		if n == "m_adult_06" and m.y < tope + 0.012 and absf(m.x) < 0.06 and m.z > 0.0 and (a[Mesh.ARRAY_COLOR] as PackedColorArray)[ix[t]].b > 0.5:
 			continue
 		if alto[raiz.call(id[ix[t]])] > tope:
 			o.append_array(PackedInt32Array([ix[t], ix[t + 1], ix[t + 2]]))
