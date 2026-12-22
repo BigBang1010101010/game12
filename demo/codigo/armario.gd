@@ -661,9 +661,10 @@ func _probador(t: Dictionary, giro: float) -> void:
 	_panel.add_theme_stylebox_override("panel", Interfaz.caja(Color("1b1311ee"), 14, Interfaz.LATON, 1, 20))
 	ui.raiz.add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	_panel.offset_left = -560
+	var orilla := Graficos.orillas(get_viewport()).y
+	_panel.offset_left = -560 - orilla
 	_panel.offset_top = 24
-	_panel.offset_right = -24
+	_panel.offset_right = -24 - orilla
 	_panel.offset_bottom = -24
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)

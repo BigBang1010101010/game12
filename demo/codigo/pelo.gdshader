@@ -42,7 +42,7 @@ void light() {
 	vec3 h = normalize(LIGHT + VIEW);
 	float a = dot(normalize(t + n * (0.12 + corr)), h);
 	float b = dot(normalize(t - n * (0.18 - corr)), h);
-	float s1 = pow(sqrt(max(0.0, 1.0 - a * a)), 140.0) * 0.045;
+	float s1 = pow(sqrt(max(0.0, 1.0 - a * a)), 140.0) * 0.010;
 	float s2 = pow(sqrt(max(0.0, 1.0 - b * b)), 28.0);
-	SPECULAR_LIGHT += (vec3(s1) + (color * 0.9 + 0.01) * s2 * 0.45) * nl * hueco * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (vec3(s1) + (color * 1.1 + 0.002) * s2 * 0.30) * nl * hueco * ATTENUATION * LIGHT_COLOR;
 }

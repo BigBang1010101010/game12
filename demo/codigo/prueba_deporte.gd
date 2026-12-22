@@ -6,7 +6,7 @@ func _ready() -> void:
 	var c := Camera3D.new(); add_child(c); c.current = true; c.near = 0.05; c.far = 650
 	for i in 3: await get_tree().process_frame
 	for ver in OS.get_environment("VER").split(","):
-		var cual: String = {"uniformes": "pista", "erg": "ergometros", "bote": "rio"}.get(ver, ver)
+		var cual: String = {"uniformes": "pista", "pelo": "pista", "erg": "ergometros", "bote": "rio"}.get(ver, ver)
 		var s: Dictionary = Callable(Interiores, cual).call(m)
 		s.nodo.position = Vector3(3000, 0, 0); add_child(s.nodo)
 		m.poner_hora({"alberca": 17.0, "erg": 16.5}.get(ver, 9.5)); m.adentro(true, "d8d4cc", 0.7)
@@ -28,6 +28,12 @@ func _ready() -> void:
 				var p := Persona.nueva(["g2", "jm2", "g5", "g7"][k]) if k == 1 else Gente.uno(["g2", "", "g5", "g7"][k], RandomNumberGenerator.new())
 				var f := CarreraErg.maquina(s.nodo, Vector3(s.maquinas[k], 0.02, 0), p, ["2f4a6e", "8b1e2d", "3d4a3c", "5a4470"][k]); f.fase = [0.2, 0.0, 0.5, 0.35][k]; fs.append(f)
 			for x in [0.0, 0.25, 0.5, 0.75]: fotos.append([Vector3(s.maquinas[1] - 2.7, 1.55, -2.5), Vector3(s.maquinas[1] + 0.35, 0.72, 0.15), 40.0, func(): fs[1].fase = x; fs.map(func(f): CarreraErg.rema(f, 0.1))])
+		elif ver == "pelo":
+			for k in 4:
+				var p := Persona.nueva("jm2"); s.nodo.add_child(p); p.position = Vector3(40.0 + k * 0.5, 0.03, 0); p.rotation.y = 0.3
+				if k > 0: p.peinar(["", "corto", "despeinado", "rizado"][k], ["", "1c1410", "6b4a30", "1c1410"][k])
+				prints(p.datos.pelo, p.datos.color_pelo)
+			fotos = [[Vector3(40.75, 2.35, 1.6), Vector3(40.75, 1.62, 0), 48.0, func(): pass], [Vector3(40.75, 1.9, -1.7), Vector3(40.75, 1.6, 0), 48.0, func(): pass]]
 		elif ver == "uniformes":
 			var q := [["g1", "pista"], ["g7", "pista"], ["g5", "remo"], ["g9", "remo"], ["jm2", "nado"], ["g6", "nado"], ["g13", "nado"]]
 			for k in q.size():

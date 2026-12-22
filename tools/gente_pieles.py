@@ -23,7 +23,7 @@ def pinta(val, blur):
     return cv2.GaussianBlur(cv2.dilate(o, np.ones((3, 3))), (0, 0), blur)
 def raiz(n): L = P[n + '_L']; i = np.concatenate([[0], np.cumsum(L)[:-1]]); return P[n + '_P'][i]
 def cerca(n, r): D, _ = cKDTree(raiz(n)).query(V); return np.clip(1.4 - D / r, 0, 1)
-cu_, ba, bi = pinta(cerca('short_hedgehog', .007), 5), pinta(cerca('wild_thick_beard', .007), 6), pinta(cerca('wild_thick_moustache', .006), 5); z = np.dstack([np.zeros_like(cu_), np.maximum(ba, bi), cu_]) * 255; g('piel_zonas.png', z)
+cu_, ba, bi = pinta(cerca('short_hedgehog', .007), 5), pinta(cerca('wild_thick_beard', .007), 6), pinta(cerca('wild_thick_moustache', .006), 5); cu_ = cv2.GaussianBlur(cv2.morphologyEx(cu_, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (cu_.shape[0] // 28 | 1,) * 2)), (0, 0), 2); z = np.dstack([np.zeros_like(cu_), np.maximum(ba, bi), cu_]) * 255; g('piel_zonas.png', z)
 for n in ('brown', 'brownlight', 'blue', 'bluegreen', 'green', 'grey', 'ice'):
     r = glob.glob(f'{S}/eyes/materials/{n}_eye.png')
     if r: cv2.imwrite(f'{OUT}/ojo_{n}.png', cv2.resize(cv2.imread(r[0], -1)[..., :3], (1024, 1024), interpolation=cv2.INTER_CUBIC))

@@ -35,3 +35,6 @@ for q, uv in zip(d['caras'], d['uv']):
         w = np.einsum('ij,jhw->ihw', np.linalg.inv(M), np.stack([X - p[0, 0], Y - p[0, 1]])); w0 = 1 - w[0] - w[1]; ok = (w0 > -.15) & (w[0] > -.15) & (w[1] > -.15) & (X < T) & (Y < T) & (X > 0) & (Y > 0)
         val = w0 * v[q[t[0]]] + w[0] * v[q[t[1]]] + w[1] * v[q[t[2]]]; im[Y[ok].astype(int), X[ok].astype(int)] = val[ok]
 cv2.imwrite(f'{OUT}/unif_gorra.png', np.round(np.clip(im, 0, 1) * 255).astype(np.uint8)); print('gorra', (im > .5).mean().round(3))
+
+# el cuero cabelludo completo del color del pelo (las raices dejan rayas de piel en la coronilla)
+z = cv2.imread(f'{OUT}/piel_zonas.png'); m = cv2.GaussianBlur(cv2.resize(np.clip((im - .62) / .25, 0, 1), z.shape[1::-1]), (0, 0), 2); z[..., 2] = np.maximum(z[..., 2], (m * 255).astype(np.uint8)); cv2.imwrite(f'{OUT}/piel_zonas.png', z)

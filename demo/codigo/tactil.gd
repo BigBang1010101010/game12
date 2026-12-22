@@ -73,7 +73,7 @@ func _process(_dt: float) -> void:
 	_base.visible = libre
 	_bolita.visible = libre
 	for k in _botones:
-		_botones[k][0].visible = libre if k != "Usar" else (d.listo and not get_tree().paused)
+		_botones[k][0].visible = libre if k != "Usar" else (d.listo and not get_tree().paused and (d.armario == null or d.armario._panel == null))
 	if not libre and _palanca >= 0:
 		_suelta()
 
