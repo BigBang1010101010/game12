@@ -69,7 +69,7 @@ bm.to_mesh(me); bm.free()
 import json; json.dump(dict(ojos=[(c.tolist(), r) for c, r in ojos]), open(OUT.replace('.glb', '.json'), 'w'))
 for p in me.polygons: p.use_smooth = True
 # orilla de los parpados = bordes abiertos cerca de cada globo
-bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); rg = np.random.default_rng(3); PV = {n: [] for n in F0}; FC = []; UVs = []
+bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); rg = np.random.default_rng(3); PV = {n: [] for n in F0}; FC = []; UVs = []; RAIZ = []
 for lado, (c, r) in enumerate(ojos):
     # borde del parpado: por cada columna de x, el punto que mas se asoma sobre el globo desde arriba y desde abajo
     D = B0 - c; di = np.linalg.norm(D, axis=1); nog = np.ones(len(B0), bool); nog[list(vs[0] | vs[1])] = False; cerca = np.where(nog & (di > .9 * r) & (di < 1.32 * r) & (D[:, 1] < -.35 * r))[0]
@@ -94,32 +94,15 @@ for lado, (c, r) in enumerate(ojos):
                 up = np.array([0, 0, 1.]) if arriba else np.array([0, 0, -1.]); d0 = fu * 1.0 + np.array([lat, 0, 0]) * .5 + up * (.05 - .55 * cie); d0 /= np.linalg.norm(d0); cur = up * ((.95 if arriba else .5) * (1 - 1.1 * cie)); an2 = (.0085 if HOM else .0115) * r * (1 if arriba else .7)
                 for j in range(5):
                     g = j / 4; pt = R - fu * .02 * r + d0 * lar * g + cur * lar * .55 * g * g; w = an2 * (1 - g) ** .8 + 1e-4; side = np.array([1., 0, 0]); PV[n] += [pt - side * w, pt + side * w]
+            RAIZ += [S[a]] * 10
             for j in range(4): q0 = base_i + 2 * j; FC.append((q0, q0 + 1, q0 + 3, q0 + 2))
 bm.free()
-def objeto(nombre, formas_, caras, uvs, mat):
-    m = bpy.data.meshes.new(nombre); m.from_pydata([tuple(p) for p in formas_['Basis']], [], caras); u = m.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', np.array([uvs[l.vertex_index] for l in m.loops], 'f').ravel()); ob = bpy.data.objects.new(nombre, m); bpy.context.scene.collection.objects.link(ob); ob.matrix_world = q.matrix_world.copy()
-    mt = bpy.data.materials.new(mat); m.materials.append(mt)
-    if len(formas_) > 1:
-        ob.shape_key_add(name='Basis')
-        for n in formas_:
-            if n != 'Basis': ob.shape_key_add(name=n).data.foreach_set('co', np.array(formas_[n], 'f').ravel())
-    for p in m.polygons: p.use_smooth = True
-    return ob
-extra = [objeto('pestanas', PV, FC, [(0, 0)] * len(PV['Basis']), 'pestana')]
-for i, (c, r) in enumerate(ojos):
-    # polo al frente (-Y); iris hundido y cornea abultada
-    for nom_, cor in (('globo', 0), ('cornea', 1)):
-        n1, n2 = 40, 64; V, U, F_ = [], [], []; iris = .46
-        for a in range(n1 + 1):
-            th = (a / n1) ** 1.25 * math.pi * (.62 if not cor else .24)
-            for b in range(n2):
-                ph = 2 * math.pi * b / n2; s_ = math.sin(th); y = -math.cos(th); rad = r * .985; bulto = 0
-                if cor: bulto = .085 * max(0, 1 - (s_ / .56) ** 2) ** 1.0 + .004
-                elif s_ < iris and th < 1.5: bulto = -.055 * (1 - (s_ / iris) ** 6)
-                p3 = c + rad * np.array([s_ * math.cos(ph), y, s_ * math.sin(ph)]) + rad * bulto * np.array([0, -1, 0]); V.append(p3); U.append((.5 + .5 * s_ * math.cos(ph) if th < math.pi / 2 else .5 + (.5 + .1) * math.cos(ph) * .83, .5 + .5 * s_ * math.sin(ph) if th < math.pi / 2 else .5 + .5 * math.sin(ph)))
-        for a in range(n1):
-            for b in range(n2): F_.append(((a + 1) * n2 + b, (a + 1) * n2 + (b + 1) % n2, a * n2 + (b + 1) % n2, a * n2 + b))
-        extra.append(objeto(f'{nom_}{i}', {'Basis': V}, F_, U, nom_))
-bpy.ops.object.select_all(action='DESELECT'); q.select_set(True); [e.select_set(True) for e in extra]; bpy.context.view_layer.objects.active = q
-bpy.ops.export_scene.gltf(filepath=OUT, use_selection=True, export_format='GLB', export_morph_normal=True, export_tangents=True, export_materials='EXPORT', export_image_format='NONE', export_skins=False, export_animations=False, export_apply=False)
-print('tri', sum(len(p.vertices) - 2 for p in me.polygons), os.path.getsize(OUT) // 1024, 'KB')
+me.calc_loop_triangles(); T=me.loop_triangles; nt=len(T); ti=np.zeros(nt*3,'i'); T.foreach_get('vertices',ti); tl=np.zeros(nt*3,'i'); T.foreach_get('loops',tl); tm=np.zeros(nt,'i'); T.foreach_get('material_index',tm)
+uvl=np.zeros(len(me.loops)*2,'f'); me.uv_layers[0].data.foreach_get('uv',uvl); uvl=uvl.reshape(-1,2)
+hue={b.name: np.array(arm.matrix_world @ b.head_local) for b in arm.data.bones if b.name in ('Bip01 Neck','Bip01 Head')}
+N0 = {k.name: np.array([k.data[i].co[:] for i in range(len(me.vertices))]) for k in me.shape_keys.key_blocks}   # indices nuevos: al quitar los globos se recorrieron
+from mathutils.kdtree import KDTree
+kd = KDTree(len(N0['Basis'])); [kd.insert(c, i) for i, c in enumerate(N0['Basis'])]; kd.balance(); RAIZ = [kd.find(B0[i])[1] for i in RAIZ]; F0 = N0; B0 = N0['Basis']
+W=np.array(q.matrix_world); e=lambda a:(np.asarray(a,'f')@W[:3,:3].T+W[:3,3]).astype('f')
+np.savez(OUT, V=e(B0), F=ti.reshape(-1,3), UV=uvl[tl].reshape(-1,3,2), M=tm, mats=np.array(mats), formas=np.array([n for n in F0 if n!='Basis']), **{'s_'+n: e(F0[n]) for n in F0 if n!='Basis'}, **{'p_'+n: e(PV[n]) for n in PV}, PF=np.array(FC), raiz=np.array(RAIZ), ojos=np.array([e(c) for c,r in ojos]), radio=np.array([np.linalg.norm(W[:3,0])*r for c,r in ojos]), cuello=hue['Bip01 Neck'], cabeza=hue['Bip01 Head'])
+print('LISTO', len(B0), nt, mats, B0.min(0), B0.max(0), [e(c) for c,r in ojos])

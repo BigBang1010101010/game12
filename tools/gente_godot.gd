@@ -7,9 +7,12 @@ func _initialize() -> void:
 	var filtro := ""
 	if OS.get_cmdline_user_args().size() > 0:
 		filtro = OS.get_cmdline_user_args()[0]
-	var arch := "meta_arboles.json" if filtro == "arbol" else "meta.json"
+	var arch := "meta_arboles.json" if filtro == "arbol" else "meta_caras.json" if filtro == "cara" else "meta.json"
 	if filtro == "arbol":
 		out = "res://demo/modelos/"
+	if filtro == "cara":
+		out = "res://demo/rostros/mallas/"
+		filtro = ""
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TMP + arch))
 	var n := 0
 	for nombre in meta.mallas:

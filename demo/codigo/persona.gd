@@ -114,7 +114,6 @@ var atuendo := {}                 # arriba, abajo, zapatos, completo, lentes, go
 var modelo: Node3D
 var cuerpo: MeshInstance3D
 var _puesto: Array[Node] = []
-var _pelo: Array[Node] = []
 var _en_cabeza: Node3D
 var _tapa: ImageTexture
 var _skin: Skin
@@ -144,27 +143,13 @@ func _armar(cambios: Dictionary) -> void:
 		var h := esqueleto.find_bone(ajustes().huesos[i])
 		_skin.add_named_bind(ajustes().huesos[i], esqueleto.get_bone_global_rest(h).affine_inverse())
 	cuerpo = _parte("cuerpo_" + genero)
-	malla = _parte("cabeza_" + id)
-	for x in [cuerpo, malla]:
-		for s in x.mesh.get_surface_count():
-			x.set_surface_override_material(s, _material(x.mesh.surface_get_name(s), datos))
+	_rostro()
 	var b := BoneAttachment3D.new()
 	b.bone_name = "head"
 	esqueleto.add_child(b)
 	_en_cabeza = Node3D.new()
 	_en_cabeza.transform = esqueleto.get_bone_global_rest(_hueso_cabeza).affine_inverse()
 	b.add_child(_en_cabeza)
-	# origen (asiatico, caucasico, africano): mezcla de los padres, solo en modelos que lo traen
-	if datos.has("raza"):
-		for k in 3:
-			var f: int = malla.find_blend_shape_by_name(["asiatico", "caucasico", "africano"][k])
-			if f >= 0:
-				malla.set_blend_shape_value(f, float(datos.raza[k]))
-	for f in malla.get_blend_shape_count():
-		var nombre := String(malla.mesh.get_blend_shape_name(f))
-		if FORMAS.has(nombre):
-			_g[nombre] = [[[malla, f]], 0.0]
-	peinar(datos.pelo, datos.color_pelo, datos.get("barba", ""))
 	var at: Dictionary = datos.get("atuendo", {}).duplicate(true)
 	# las escenas viejas piden color con "tinte" (arriba) y "pantalon" (abajo)
 	if cambios.has("tinte") and at.has("arriba"):
@@ -214,49 +199,87 @@ func _sobre_cabeza(n: String, que: String, mat: Material) -> MeshInstance3D:
 	_en_cabeza.add_child(x)
 	return x
 
-## Cambia peinado, color y barba (tambien lo usa la peluqueria)
+## Que rostro, piel, pelo y ojos lleva: del reparto, o heredados de los padres (protagonista)
+var rostro := {}
+
+func _elige_rostro() -> void:
+	if datos.has("mezcla"):
+		var x: Dictionary = datos.mezcla
+		var h := Rostro.herencia(x.madre, x.padre, genero, x.nombre)
+		var p: String = datos.get("pelo", "")
+		var todos: Dictionary = Rostro.datos().peinados[genero]
+		if not todos.has(p):
+			p = peinado_inicial(x)
+		datos.pelo = p
+		rostro = {"avatar": todos[p][0], "piel": h.piel, "pelo": h.pelo, "ojo": h.ojo, "herencia": h}
+	else:
+		var g: Array = Rostro.datos().gente.get(id, Rostro.datos().gente["g1" if genero == "m" else "g6"])
+		rostro = {"avatar": g[0], "piel": Rostro.piel_de(g), "pelo": Rostro.lineal(g[2]) if g[2] != null else null, "ojo": g[3], "herencia": null}
+	if datos.get("pelo_nuevo", "") != "":
+		rostro.pelo = Rostro.lineal(datos.pelo_nuevo)
+
+## Peinado con el que empieza el protagonista, segun el pelo de sus papas
+static func peinado_inicial(x: Dictionary) -> String:
+	var r := [0.0, 0.0, 0.0]
+	var d: Dictionary = Mundo.leer_json("res://demo/datos/padres.json")
+	for l in [d.madres, d.padres]:
+		for q in l:
+			if q.id in [x.madre, x.padre]:
+				for i in 3:
+					r[i] += float(q.raza[i]) * 0.5
+	if x.get("genero", "m") == "m":
+		return "cerrado" if r[2] > 0.62 else "chino" if r[2] > 0.3 else "peinado" if r[0] > 0.45 else "ondulado"
+	return "afro" if r[2] > 0.45 else "largo" if r[0] > 0.45 else "ondulado"
+
+func _rostro() -> void:
+	_elige_rostro()
+	if malla:
+		malla.queue_free()
+	malla = MeshInstance3D.new()
+	malla.name = "rostro"
+	malla.mesh = Rostro.mezcla(rostro.avatar, rostro.herencia) if rostro.herencia != null else Rostro.malla(rostro.avatar)
+	esqueleto.add_child(malla)
+	malla.skin = _skin
+	malla.skeleton = NodePath("..")
+	for s in malla.mesh.get_surface_count():
+		malla.set_surface_override_material(s, Rostro.material(malla.mesh.surface_get_name(s), rostro))
+	_g.clear()
+	for f in malla.mesh.get_blend_shape_count():
+		var nombre := String(malla.mesh.get_blend_shape_name(f))
+		if FORMAS.has(nombre):
+			_g[nombre] = [[[malla, f]], 0.0]
+	# el cuerpo toma la piel de este rostro
+	var av := Rostro.avatar(rostro.avatar)
+	var meta := Rostro.v3(av.cuello) / Rostro.v3(av.piel) * (rostro.piel as Vector3) * 0.88
+	var mejor := ""
+	var dif := 99.0
+	for k in Rostro.datos().cuerpos:
+		if not String(k).begins_with(genero) or "mayor" in k or "adulta" in k:
+			continue
+		var q := absf(log(Rostro.v3(Rostro.datos().cuerpos[k]).dot(Vector3.ONE) / meta.dot(Vector3.ONE)))
+		if q < dif:
+			dif = q
+			mejor = k
+	if datos.get("piel", "") in ["m_mayor", "f_mayor"]:
+		mejor = datos.piel
+	datos.piel = mejor
+	datos.tinte_piel = meta / Rostro.v3(Rostro.datos().cuerpos[mejor])
+	for s in cuerpo.mesh.get_surface_count():
+		cuerpo.set_surface_override_material(s, _material(cuerpo.mesh.surface_get_name(s), datos))
+
+## Cambia peinado y color (la peluqueria). El peinado solo cambia en el protagonista; "color" vacio = el suyo
 func peinar(estilo: String, color: String, barba := "") -> void:
-	for x in _pelo:
-		x.queue_free()
-	_pelo.clear()
+	var antes: String = rostro.avatar + str(rostro.pelo)
 	datos.pelo = estilo
 	datos.color_pelo = color
 	datos.barba = barba
-	var m := _mat("pelo" + color, func():
-		var s := ShaderMaterial.new()
-		s.shader = load("res://demo/codigo/pelo.gdshader")
-		s.set_shader_parameter("color", Color(color))
-		return s)
-	var fondo: bool = datos.get("fondo", false)
-	var capas := [["pelo_%s" % estilo, "pelo"]] if estilo != "" else []
-	if barba != "":
-		capas.append(["pelo_" + barba, "barba"])
-	for c in capas:
-		if not fondo:
-			var x := _sobre_cabeza(c[0] + "_a", c[1], m)
-			# la sombra la echa una version ligera del mismo peinado
-			x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_pelo.append(x)
-			if c[1] == "pelo":
-				var so := _sobre_cabeza(c[0] + "_c", c[1], m)
-				so.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-				_pelo.append(so)
-			continue
-		# la gente de fondo lleva menos hebras, y mas gruesas de lejos
-		var cerca := _sobre_cabeza(c[0] + "_b", c[1], m)
-		cerca.visibility_range_end = 7.0
-		cerca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var lejos := _sobre_cabeza(c[0] + "_c", c[1], m)
-		lejos.visibility_range_begin = 7.0
-		lejos.visibility_range_end = 40.0 if c[1] != "pelo" else 0.0
-		_pelo.append_array([cerca, lejos])
-	for s in malla.mesh.get_surface_count():
-		if malla.mesh.surface_get_name(s) == "ceja":
-			malla.set_surface_override_material(s, _material("ceja", datos))
-	for x in [cuerpo, malla]:
-		x.set_instance_shader_parameter("cuero", Color(color))
-		x.set_instance_shader_parameter("sombra_pelo", 0.0 if estilo == "" else 0.5 if estilo == "calva" else 0.9)
-		x.set_instance_shader_parameter("sombra_barba", 0.55 if barba != "" else float(datos.get("rasurado", 0.0)))
+	datos.pelo_nuevo = color
+	_elige_rostro()
+	if rostro.avatar + str(rostro.pelo) != antes:
+		var u: Dictionary = atuendo
+		_rostro()
+		if not u.is_empty():
+			ponerse(u)
 	_gorro_y_pelo()
 
 ## Pone un atuendo completo: {"arriba": ["sueter", "8c1f2f"], "abajo": [...], "zapatos": [...], ...}
@@ -307,23 +330,15 @@ func uniformar(que: String, a: String, b: String, tenis := false) -> void:
 	cuerpo.set_instance_shader_parameter("uni_a", Color(a))
 	cuerpo.set_instance_shader_parameter("uni_b", Color(b))
 	if que == "nado":
-		peinar("", datos.color_pelo, "")
 		malla.set_instance_shader_parameter("gorra", Color(a))
-		malla.set_instance_shader_parameter("sombra_pelo", 0.0)
-		for s in malla.mesh.get_surface_count():
-			if malla.mesh.surface_get_name(s) == "piel":
-				var mc: ShaderMaterial = malla.get_surface_override_material(s).duplicate()
-				mc.set_shader_parameter("foto_gorra", _t("unif_gorra.png"))
-				malla.set_surface_override_material(s, mc)
+		malla.set_instance_shader_parameter("gorro", 0.007)
 
 func _gorro_y_pelo() -> void:
-	# debajo de una gorra solo cabe pelo corto
+	# debajo de una gorra el pelo se aplasta
 	var con := false
 	for x in _puesto:
 		con = con or x.get_meta("que", "") == "gorro"
-	if con and datos.pelo in ["afro", "rizado", "puas", "despeinado", "rizo_corto", "corto"] and not _pelo.is_empty():
-		_pelo[0].scale = Vector3.ONE
-		_pelo[0].mesh = _malla_de("pelo_rapado_" + ("b" if datos.get("fondo", false) else "a"))
+	malla.set_instance_shader_parameter("gorro", 0.022 if con else 0.0)
 
 static var _tapas := {}
 static func _tapa_de(n: String) -> Image:
@@ -368,7 +383,7 @@ static func _material_prenda(n: String, color: String) -> Material:
 func _material(n: String, d: Dictionary) -> Material:
 	match n:
 		"piel":
-			return _mat("piel%s%s%s" % [d.piel, d.get("tono", 1.0), genero], func():
+			return _mat("piel%s%s%s" % [d.piel, d.get("tinte_piel", Vector3.ONE), genero], func():
 				var m := ShaderMaterial.new()
 				m.shader = load("res://demo/codigo/piel.gdshader")
 				m.set_shader_parameter("textura", _t("piel_%s.jpg" % d.piel))
@@ -377,7 +392,7 @@ func _material(n: String, d: Dictionary) -> Material:
 				m.set_shader_parameter("zonas", _t("piel_zonas.png"))
 				m.set_shader_parameter("arrugas", 1.0 if "mayor" in d.piel else 0.16 if genero == "m" else 0.10)
 				m.set_shader_parameter("poros", 0.4 if "mayor" in d.piel else 0.22)
-				m.set_shader_parameter("brillo", float(d.get("tono", 1.0)) * (1.25 if "oscuro" in d.piel or "adulta" in d.piel else 1.0))
+				m.set_shader_parameter("tinte_piel", d.get("tinte_piel", Vector3.ONE))
 				return m)
 		"ojo":
 			return _mat("ojo" + d.ojo, func():
@@ -469,7 +484,7 @@ func _process(delta: float) -> void:
 	_boca = lerpf(_boca, meta_boca, clampf(delta * 22.0, 0.0, 1.0))
 	_forma("boca", _boca * 0.8)
 	for n in ["sonrisa", "triste", "duda", "sorpresa"]:
-		_forma(n, lerpf(_g[n][1], 1.0 if gesto == n else 0.0, clampf(delta * 6.0, 0.0, 1.0)) if _g.has(n) else 0.0)
+		_forma(n, lerpf(_g[n][1], 1.0 if gesto == n else (0.12 if n == "sonrisa" and gesto == "" else 0.0), clampf(delta * 6.0, 0.0, 1.0)) if _g.has(n) else 0.0)
 	# la cabeza gira hacia quien le interesa, sin pasarse de lo natural
 	var meta := Vector2.ZERO
 	if mirar_a and is_instance_valid(mirar_a):

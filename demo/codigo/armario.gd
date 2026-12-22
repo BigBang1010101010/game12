@@ -97,7 +97,7 @@ static func ficha() -> Dictionary:
 	if r.has("pelo"):
 		f.pelo = r.pelo
 	if r.has("color"):
-		f.color_pelo = r.color
+		f.pelo_nuevo = r.color
 	if r.has("barba"):
 		f.barba = r.barba
 	return f
@@ -640,7 +640,7 @@ func _probador(t: Dictionary, giro: float) -> void:
 	d.j.persona.tocar("Quieto", 0.2)
 	_giro = giro
 	var r := ropa()
-	var prueba := {"at": r.puesto.duplicate(true), "pelo": r.get("pelo", d.j.persona.datos.pelo), "color": r.get("color", d.j.persona.datos.color_pelo), "barba": r.get("barba", d.j.persona.datos.get("barba", ""))}
+	var prueba := {"at": r.puesto.duplicate(true), "pelo": r.get("pelo", d.j.persona.datos.pelo), "color": r.get("color", d.j.persona.datos.get("pelo_nuevo", "")), "barba": r.get("barba", d.j.persona.datos.get("barba", ""))}
 	var peluqueria: bool = t.get("peluqueria", false)
 	# camara de frente, con el cuerpo a la izquierda del cuadro
 	var frente := Vector3(0, 0, -1).rotated(Vector3.UP, giro)

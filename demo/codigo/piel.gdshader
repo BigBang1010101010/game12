@@ -6,6 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 uniform sampler2D textura : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D detalle : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float brillo = 1.0;
+uniform vec3 tinte_piel = vec3(1.0);
 uniform vec3 sangre : source_color = vec3(0.85, 0.28, 0.2);
 uniform float poros = 0.55;
 uniform float manchas = 1.0;
@@ -40,7 +41,7 @@ void vertex() {
 
 void fragment() {
 	if (oculto > 0.995) { discard; }
-	vec3 c = texture(textura, UV).rgb * brillo;
+	vec3 c = texture(textura, UV).rgb * brillo * tinte_piel;
 	vec4 d1 = texture(detalle, UV * 7.0);
 	vec4 d2 = texture(detalle, UV * 2.3 + vec2(0.37, 0.61));
 	// un poco mas de color en zonas claras para que no se vea gris
