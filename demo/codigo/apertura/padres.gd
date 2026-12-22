@@ -97,7 +97,7 @@ func correr() -> void:
 		_tarj[quien] = t
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 12)
-		col.position = Vector2(46 if quien == "madre" else 1280 - 46 - 296, 118)
+		col.position = Vector2(46 + Graficos.orillas(a.get_viewport()).x if quien == "madre" else a.get_viewport().get_visible_rect().size.x - 46 - 296 - Graficos.orillas(a.get_viewport()).y, 118)
 		col.add_child(t.caja)
 		col.add_child(t.texto)
 		r.add_child(col)

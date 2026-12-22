@@ -435,7 +435,7 @@ func _accesorio(nino: Node3D, cuello: Node3D, cabeza: Node3D) -> void:
 func cada_cuadro(dt: float) -> void:
 	if _gateo or juguetes.is_empty() or a.cam == null or _elegido != "":
 		return
-	_mira = _mira.lerp((_raton / Vector2(1280, 720) - Vector2(0.5, 0.5)) * Vector2(-0.8, -0.45), minf(dt * 2.0, 1.0))
+	_mira = _mira.lerp((_raton / Vector2(a.get_viewport().get_visible_rect().size) - Vector2(0.5, 0.5)) * Vector2(-0.8, -0.45), minf(dt * 2.0, 1.0))
 	var t := Time.get_ticks_msec() * 0.001
 	var o: Vector3 = a._v(a.cfg.sala.ojos_nino) + Vector3(0.05 * sin(t * 0.5), 0.012 * sin(t * 1.3), 0)
 	var adelante := Vector3(0, -0.22, -1).rotated(Vector3.UP, _mira.x).normalized()

@@ -20,9 +20,10 @@ func _ready() -> void:
 			if OS.has_environment("IDS") and not x.id in OS.get_environment("IDS").split(","): k += 1; continue
 			mt.albedo_color = [Color("f4e4d0"), Color("dcecea"), Color("f0dcc4"), Color("dbe2f4"), Color("efdcd4")][k % 5]; k += 1
 			var p := Persona.nueva("p_" + x.id); add_child(p); p.gesto = "sonrisa"; p.rotation.y = 0.22 if k % 2 else -0.2; p._parpadeo = 9.0
-			var y: float = 1.50 if g == "madres" else 1.60
-			c.look_at_from_position(Vector3(0, y + 0.01, -1.55), Vector3(0, y - 0.045, 0))
-			for i in 45: await get_tree().process_frame
+			for i in 2: await get_tree().process_frame
+			var y: float = (p.esqueleto.global_transform * p.esqueleto.get_bone_global_pose(p.esqueleto.find_bone("head"))).origin.y + 0.075
+			c.look_at_from_position(Vector3(0, y + 0.01, -1.42), Vector3(0, y - 0.055, 0))
+			for i in 14: await get_tree().process_frame
 			p._parpadeo = 9.0
 			for i in 3: await get_tree().process_frame
 			await RenderingServer.frame_post_draw

@@ -177,7 +177,7 @@ func _mostrar(l: Dictionary) -> void:
 	v.add_child(ui.etiqueta("M  mapa y todo lo que has descubierto", 15, Interfaz.GRIS))
 	ui.raiz.add_child(p)
 	p.reset_size()
-	p.position = Vector2(1280 - p.size.x - 28, 150)
+	p.position = Vector2(get_viewport().get_visible_rect().size.x - p.size.x - 28 - Graficos.orillas(get_viewport()).y, 150)
 	p.modulate.a = 0.0
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.5)
 	ui.suena("papel", -10)

@@ -44,6 +44,10 @@ func correr(dir: Director, sl: Dictionary, ev_id: String, parts: Array, yo: int,
 	d.cine.fov = 50
 	_camara(0.0)
 	orden("En sus marcas…", 1.6)
+	if fondo:
+		await ensena("fondo", ["La zancada va sola. Tú decides el ritmo y la táctica.", "Ir por fuera cuesta metros, pero evita que te encierren.", "Remate: es tu último cambio. Muy temprano y te apagas antes de la meta."])
+	else:
+		await ensena("pista", ["Salida: espera el disparo. Una salida en falso descalifica.", "Zancada: toca al compás hasta la meta.", "Ritmo cambia cuánta energía gastas."], "Zancada")
 	listo = true
 	var r: Dictionary = await termino
 	return r

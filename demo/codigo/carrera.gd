@@ -46,7 +46,7 @@ func preparar(dir: Director, tit: String) -> void:
 	ui.ocupado = true
 	info = ui.etiqueta("", 22, Interfaz.CREMA)
 	ui._sombra(info)
-	info.position = Vector2(30, 24)
+	info.position = Vector2(30 + Graficos.orillas(get_viewport()).x, 24)
 	add_child(info)
 	_aviso = ui.etiqueta("", 34, Interfaz.LATON, true)
 	ui._sombra(_aviso)
@@ -59,24 +59,27 @@ func preparar(dir: Director, tit: String) -> void:
 	_orden.position.y = 180
 	add_child(_orden)
 	barra = Control.new()
-	barra.position = Vector2(390, 600)
+	var tam := get_viewport().get_visible_rect().size
+	barra.position = Vector2(tam.x * 0.5 - 250, tam.y - 120)
 	barra.size = Vector2(500, 26)
 	barra.draw.connect(_dibuja_barra)
 	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(barra)
 
 func botones(a: String, b: String, c := "") -> void:
+	var tam := get_viewport().get_visible_rect().size
+	var o := Graficos.orillas(get_viewport())
 	_b1 = ui.boton(a, func(): accion(), 26)
-	_b1.position = Vector2(1280 - 250, 560)
+	_b1.position = Vector2(tam.x - 250 - o.y, tam.y - 160)
 	_b1.custom_minimum_size = Vector2(210, 110)
 	add_child(_b1)
 	_b2 = ui.boton(b, func(): accion2(), 22)
-	_b2.position = Vector2(40, 580)
+	_b2.position = Vector2(40 + o.x, tam.y - 140)
 	_b2.custom_minimum_size = Vector2(190, 90)
 	add_child(_b2)
 	if c != "":
 		_b3 = ui.boton(c, func(): accion3(), 20)
-		_b3.position = Vector2(40, 480)
+		_b3.position = Vector2(40 + o.x, tam.y - 240)
 		_b3.custom_minimum_size = Vector2(190, 80)
 		add_child(_b3)
 
@@ -93,6 +96,73 @@ func orden(t: String, dur := 2.5) -> void:
 	var w := create_tween()
 	w.tween_interval(dur)
 	w.tween_property(_orden, "modulate:a", 0.0, 0.5)
+
+## La primera vez de cada deporte: qué hace cada botón y, si hay compás, tres toques de práctica
+func ensena(clave: String, lineas: Array, boton := "") -> void:
+	if auto or Partida.v.has("aprendio." + clave):
+		return
+	var f := ColorRect.new()
+	f.color = Color("120c0bd8")
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(f)
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.add_child(c)
+	var p := PanelContainer.new()
+	c.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	p.add_child(v)
+	v.add_child(ui.etiqueta("Antes de empezar", 34, Interfaz.LATON, true))
+	for t in lineas:
+		var x := ui.etiqueta(t, 23)
+		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		x.custom_minimum_size.x = 640
+		v.add_child(x)
+	var sigue := [false]
+	if boton == "":
+		v.add_child(ui.boton("Empezar", func(): sigue[0] = true, 26))
+		while not sigue[0]:
+			await get_tree().process_frame
+	else:
+		var z := [0.0, 0, 0.0]     # fase, aciertos, destello
+		var est := ui.etiqueta("Practica: toca tres veces cuando la marca pase por lo verde", 21, Interfaz.LATON, true)
+		v.add_child(est)
+		var m := Control.new()
+		m.custom_minimum_size = Vector2(640, 46)
+		m.draw.connect(func():
+			var w := m.size.x
+			m.draw_rect(Rect2(0, 10, w, 26), Color(0, 0, 0, 0.45))
+			m.draw_rect(Rect2(w * 0.38, 10, w * 0.24, 26), Color("4f8f5a").lerp(Color("bfe8a8"), z[2]))
+			m.draw_rect(Rect2(w * (0.5 + 0.5 * sin(z[0] * TAU)) - 3, 4, 6, 38), Interfaz.CREMA))
+		v.add_child(m)
+		var fila := HBoxContainer.new()
+		fila.add_theme_constant_override("separation", 16)
+		v.add_child(fila)
+		var salta := ui.boton("Saltar práctica", func(): sigue[0] = true, 20)
+		fila.add_child(salta)
+		var b := ui.boton(boton, func():
+			var x := 0.5 + 0.5 * sin(z[0] * TAU)
+			if absf(x - 0.5) <= 0.12:
+				z[1] += 1
+				z[2] = 1.0
+				est.text = ["", "Bien. Dos más.", "Eso. Una más.", "Listo, ya tienes el compás."][mini(z[1], 3)]
+			else:
+				est.text = "Muy pronto: espera a que entre a lo verde." if cos(z[0] * TAU) * (0.5 - x) > 0.0 else "Un poco tarde. Adelántate al borde verde."
+			, 28)
+		b.custom_minimum_size = Vector2(300, 84)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fila.add_child(b)
+		while not sigue[0] and z[1] < 3:
+			await get_tree().process_frame
+			var dt := get_process_delta_time()
+			z[0] += dt * 0.42
+			z[2] = maxf(z[2] - dt * 2.5, 0.0)
+			m.queue_redraw()
+		if not sigue[0]:
+			await get_tree().create_timer(0.7).timeout
+	Partida.v["aprendio." + clave] = 1
+	f.queue_free()
 
 ## Lo que el motor dice de tu compás: [fase 0..1, zona, energía 0..1, aire 0..1 o -1]
 func compas() -> Array:

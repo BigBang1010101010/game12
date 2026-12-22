@@ -774,7 +774,7 @@
  "p_andres": {
   "piel": "m_medio",
   "ojo": "brown",
-  "pelo": "despeinado",
+  "pelo": "rizo_corto",
   "color_pelo": "241811",
   "tono": 1.0,
   "atuendo": {
@@ -797,7 +797,7 @@
   "piel": "m_pecas",
   "ojo": "blue",
   "pelo": "corto",
-  "color_pelo": "a8763c",
+  "color_pelo": "6e5232",
   "tono": 1.0,
   "atuendo": {
    "arriba": [

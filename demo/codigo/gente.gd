@@ -77,13 +77,37 @@ func nombrar() -> void:
 		e.carrera = x[1]
 		k[e.p.genero] += 1
 
+## A donde va la gente segun la hora: clases en la manana, comida al mediodia, casa en la noche.
+## Los indices son los de destinos (director.gd): oficina, entrada, capilla, dormitorio, patio, plaza, escalinata, ciencias, comedor
+var hora := 10.0
+func _pesos() -> Array:
+	if hora < 9.0: return [2, 1, 2, 4, 2, 1, 3, 3, 5]
+	if hora < 12.0: return [2, 1, 2, 1, 3, 2, 5, 6, 1]
+	if hora < 14.5: return [1, 2, 1, 1, 3, 4, 2, 2, 8]
+	if hora < 18.0: return [1, 2, 1, 2, 5, 3, 3, 4, 1]
+	return [0, 2, 1, 6, 1, 3, 1, 1, 6]
+
+func _elige(rng: RandomNumberGenerator) -> Vector3:
+	var w := _pesos()
+	var n := mini(w.size(), destinos.size())
+	var tot := 0
+	for i in n: tot += w[i]
+	var k := rng.randi() % maxi(tot, 1)
+	for i in n:
+		k -= w[i]
+		if k < 0:
+			return destinos[i] + Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9))
+	return destinos[0]
+
 func _ruta(e: Dictionary) -> void:
-	var b: Vector3 = destinos[e.rng.randi() % destinos.size()]
+	var b := _elige(e.rng)
 	e.ruta = Rutas.camino(e.p.position, b)
 	e.i = 0
 
 func _process(dt: float) -> void:
 	_t += dt
+	if mundo:
+		hora = mundo.hora
 	var j := jugador.global_position if jugador else Vector3.ZERO
 	for e in lista:
 		var p: Persona = e.p
@@ -104,6 +128,24 @@ func _process(dt: float) -> void:
 		if e.tipo != "anda":
 			continue
 		if e.i >= e.ruta.size():
+			# al llegar se queda un rato: mira alrededor, busca algo o platica con quien este cerca
+			if not e.has("espera"):
+				e.espera = e.rng.randf_range(4.0, 16.0)
+				var otro: Persona = null
+				for x in lista:
+					if x.p != p and x.tipo == "anda" and x.has("espera") and x.p.position.distance_to(p.position) < 3.0:
+						otro = x.p
+				if otro:
+					var h2 := otro.position - p.position
+					p.rotation.y = atan2(-h2.x, -h2.z)
+					otro.rotation.y = p.rotation.y + PI
+					p.tocar("Hablar", 0.4)
+				else:
+					p.tocar("Quieto", 0.4)
+			e.espera -= dt
+			if e.espera > 0.0:
+				continue
+			e.erase("espera")
 			_ruta(e)
 			if e.ruta.is_empty():
 				p.position = destinos[0]

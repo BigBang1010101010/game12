@@ -24,6 +24,7 @@ func correr(dir: Director, nivel: float, forma: float, genero: String, tit: Stri
 	move_child(lienzo, 1)
 	botones("Jalar", "− paladas", "+ paladas")
 	orden("Cuando quieras: el monitor empieza con tu primer jalón", 2.0)
+	await ensena("erg", ["Jalar: toca al compás para que cada palada rinda.", "Con más y menos cambias las paladas por minuto.", "La barra amarilla es tu reserva. Si se vacía te quemas: guárdala para los últimos 500 metros."], "Jalar")
 	listo = true
 	var r: Dictionary = await termino
 	return r

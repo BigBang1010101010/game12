@@ -45,6 +45,7 @@ func correr(dir: Director, sl: Dictionary, ev_id: String, parts: Array, yo: int,
 	d.cine.fov = 55
 	_camara(0.0)
 	orden("Nadadores, a sus marcas…", 2.0)
+	await ensena("nado", ["Salida: espera la señal. Si te adelantas, te descalifican.", "Brazada: toca al compás de la barra. Respirar: cuando baje la barra azul. Cerca de la pared, ese mismo botón da la vuelta.", "Ritmo cambia cuánta energía gastas. Si empiezas a fondo, no llegas."], "Brazada")
 	listo = true
 	var r: Dictionary = await termino
 	return r

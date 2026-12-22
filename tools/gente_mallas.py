@@ -218,7 +218,7 @@ if quiere('pelo'):
         f = C.reshape(-1, 3); _, i = kd.query(f); b = DEF[craneo][i]; v = f - b; h = np.linalg.norm(v, axis=1, keepdims=True); m = np.clip((f[:, 2:3] - (zt - .085)) / .03, 0, 1); hh = alto * np.tanh(h / alto); return (b + v / np.maximum(h, 1e-6) * (h * (1 - m) + hh * m)).reshape(C.shape)
     for lv, es in ES.items():
         for n, gr in es.items():
-            if n == 'bigote': gr = [(c[(np.abs(c[..., 0]) < .0265).all(1)], a) for c, a in gr]
+            if n == 'bigote': gr = [(c[(np.abs(c[..., 0]) < .0265).all(1) & (c[..., 2] > 1.4815).all(1)], a) for c, a in gr]
             if n not in ('ceja', 'ceja_gruesa', 'barba', 'barba_corta', 'bigote'): gr = [(linea(c), a) for c, a in gr]
             if n in ('hombro', 'lacio'): gr = [(aplasta(c), a) for c, a in gr]
             if n in ('corto', 'despeinado', 'rapado', 'puas'): gr = [(recorta(c), a) for c, a in gr]

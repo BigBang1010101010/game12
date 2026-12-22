@@ -30,6 +30,7 @@ func correr(dir: Director, sl: Dictionary, dist: float, tipo: String, lista: Arr
 	d.cine.fov = 50
 	_camara(0.0)
 	orden("Atención…" if tipo != "head" else "Salen uno tras otro: gana el menor tiempo", 1.5)
+	await ensena("remo", ["Palada: rema al mismo compás que los otros siete. Fuera de tiempo, frenas el bote.", "El timonel grita órdenes arriba de la pantalla. Cumplirlas te gana el asiento."], "Palada")
 	listo = true
 	var r: Dictionary = await termino
 	return r

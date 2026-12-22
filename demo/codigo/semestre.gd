@@ -246,7 +246,7 @@ func _hud() -> void:
 		g.add_child(b)
 	vb.add_child(g)
 	ui.raiz.add_child(hud)
-	hud.position = Vector2(1280 - 300, 80)
+	hud.position = Vector2(d.ui.raiz.size.x - 300 - Graficos.orillas(get_viewport()).y, 80)
 
 func _libre() -> bool:
 	return _panel == null and not ui.ocupado and not _ocupado and not d.j.dentro
