@@ -16,7 +16,7 @@ const BASE := {
 const ROPA := ["7d2230", "2f4a6e", "2f5a45", "c08a2e", "e8e2d2", "23262e", "b5583a", "5a4470", "3a7a80", "c98a94", "5c4634", "8a9098", "d8b86a", "66753f", "9fb4c6"]
 const PANT := ["48566b", "7f90a6", "3a4252", "a8946f", "2a2c33", "5c4a3a", "6b6b70", "66704e"]
 const M := {"arriba": ["sudadera", "sueter", "camisa", "polo", "cuello_alto", "playera", "sueter_ochos", "nordico"], "abajo": ["jeans", "jeans", "chinos", "cargo", "corto"], "zapatos": ["tenis", "correr", "lona", "cancha", "botines", "altos"]}
-const F := {"arriba": ["sudadera", "sueter_ochos", "cuello_alto", "nordico", "playera_f", "blusa_volantes", "rayas", "sin_mangas"], "abajo": ["jeans_f", "jeans_f", "chinos_f", "lana", "falda", "falda_larga", "cargo"], "zapatos": ["tenis", "correr", "lona", "cancha", "botines_f", "flats"]}
+const F := {"arriba": ["sudadera", "sueter_ochos", "cuello_alto", "nordico", "playera_f", "rayas", "sin_mangas"], "abajo": ["jeans_f", "jeans_f", "chinos_f", "lana", "falda", "falda_larga", "cargo"], "zapatos": ["tenis", "correr", "lona", "cancha", "botines_f", "flats"]}
 const CUANTOS := 16
 var jugador: Node3D
 var mundo: Mundo
