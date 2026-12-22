@@ -1580,6 +1580,32 @@ func _ver_vida() -> void:
 			ui.cerrar_dialogo()
 			d.quitar("camila")
 			continue
+		if q == "decora":
+			campus.entrar()
+			var c := MiCuarto.conf()
+			c.pared = "8fa39a"
+			c.manta = "c08a2e"
+			for o in datos_decora(): c.puesto.append(o)
+			await d.entrar("cuarto", 17.0, "entra", ["8f8a98", 0.7])
+			await ui.fundido(0.0, 0.1)
+			d.j.visible = false
+			var e := EditorCuarto.new()
+			e.d = d
+			e.ui = ui
+			ui.raiz.add_child(e)
+			for i in 6: await get_tree().process_frame
+			for x in e.lado.get_children():
+				if x.has_meta("p") and x.get_meta("p").o == "sillon": e._elige(x)
+			for i in 3: await get_tree().process_frame
+			await _foto("decora")
+			e._vista = 1
+			e._camara()
+			e.tab = "colores"
+			e._llena()
+			for i in 4: await get_tree().process_frame
+			await _foto("decora2")
+			e.queue_free()
+			continue
 		if q == "cuarto":
 			campus.entrar()
 			await d.entrar("cuarto", 9.0, "entra", ["c9c4b8", 0.75])
@@ -1745,3 +1771,7 @@ func _piloto() -> void:
 		print("SEMANA ", Calendario.semana(int(v.dia)) - 1, " gpa ", v.academico.gpa, " E ", int(Cuerpo.get_(v, "energia")), " S ", int(Cuerpo.get_(v, "salud")), " $", int(Economia.dinero(v)))
 	print("FIN DEL AÑO ", v.academico.gpa)
 	get_tree().quit()
+
+
+func datos_decora() -> Array:
+	return [{"o": "sillon", "x": 0.95, "z": 1.2, "g": 3}, {"o": "planta_g", "x": 0.75, "z": 2.1, "g": 0}, {"o": "laptop", "x": 1.85, "z": 2.0, "g": 2}, {"o": "planta", "x": 1.42, "z": 2.18, "g": 0}, {"o": "p:cohete", "w": 0, "u": -0.05, "y": 1.75}, {"o": "p:formas", "w": 0, "u": 1.35, "y": 1.75}, {"o": "p:verano", "w": 1, "u": 1.2, "y": 1.75}, {"o": "p:mapa", "w": 1, "u": 1.75, "y": 1.75}, {"o": "serie", "w": 0, "u": -1.0, "y": 2.45}, {"o": "banderin", "w": 1, "u": 2.35, "y": 1.95}, {"o": "buro", "x": 1.45, "z": -1.8, "g": 2}, {"o": "te", "x": 1.45, "z": -1.8, "g": 0}]

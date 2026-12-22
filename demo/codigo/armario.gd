@@ -379,6 +379,7 @@ func mi_cuarto(sem: Node) -> void:
 	var u_re := d.uso(d.marca("repisa"), 1.3, "Ver tu repisa")
 	var u_ca := d.uso(d.marca("cama"), 1.3, "Dormir (vivir el día)")
 	var u_es := d.uso(d.marca("objeto"), 1.4, "Tu agenda")
+	var u_de := d.uso(d.marca("tuyo"), 1.2, "Decorar tu lado")
 	var u_sa := d.uso(d.marca("entra") + Vector3(0, 0, -0.6), 1.2, "Salir al campus")
 	var u_th = d.uso(d.actores.theo, 1.4, "Hablar con Theo") if esta else null
 	var u_es2 = d.uso(d.marca("objeto") + Vector3(0.6, 0, 0.6), 1.2, "Estudiar en tu escritorio") if vivo else null
@@ -389,6 +390,14 @@ func mi_cuarto(sem: Node) -> void:
 		var u = await d._usado
 		if u == u_ar:
 			await abrir_armario(d.marca("probador"), d.sala.marcas.probador[1])
+		elif u == u_de:
+			var cambios := await EditorCuarto.abrir(d)
+			for x in [[u_ar, "armario"], [u_ca, "cama"], [u_es, "objeto"]]:
+				x[0].n = d.marca(x[1])
+			if cambios >= 3 and esta:
+				ui.nota(MiCuarto.ambiente()[1])
+			if sem.get("historia") != null:
+				sem.historia.hecho("cuarto", cambios)
 		elif u == u_re:
 			var n := hallazgos().size()
 			await ui.titular("Tu repisa", "Todavía está vacía. Hay cosas escondidas por todo el campus." if n == 0 else "%d de %d objetos encontrados." % [n, datos().hallazgos.size()], 3.0)

@@ -42,7 +42,7 @@ func _ready() -> void:
 	_bolita = _circulo(34, Color(1, 1, 1, 0.38))
 	add_child(_base)
 	add_child(_bolita)
-	for b in [["E", "Usar", KEY_E], ["F", "Foto", KEY_F], ["M", "Mapa", KEY_M], ["⇧", "Correr", 0]]:
+	for b in [["E", "Usar", KEY_E], ["F", "Foto", KEY_F], ["M", "Mapa", KEY_M], ["⇧", "Correr", 0], ["R", "Patín", KEY_R]]:
 		var c := _circulo(38, Color(0.08, 0.06, 0.05, 0.55))
 		var l := Label.new()
 		l.text = b[0] + "\n" + b[1]
@@ -64,7 +64,7 @@ func _acomoda() -> void:
 	v.x -= o.y * 0.7
 	_base.position = _centro - _base.size * 0.5
 	_bolita.position = _centro - _bolita.size * 0.5
-	var pos := {"Usar": Vector2(v.x - 110, v.y - 120), "Foto": Vector2(v.x - 210, v.y - 70), "Mapa": Vector2(v.x - 90, 90), "Correr": Vector2(v.x - 200, v.y - 190)}
+	var pos := {"Usar": Vector2(v.x - 110, v.y - 120), "Foto": Vector2(v.x - 210, v.y - 70), "Mapa": Vector2(v.x - 90, 90), "Correr": Vector2(v.x - 200, v.y - 190), "Patín": Vector2(v.x - 300, v.y - 130)}
 	for k in _botones:
 		_botones[k][0].position = pos[k] - _botones[k][0].size * 0.5
 
@@ -74,6 +74,7 @@ func _process(_dt: float) -> void:
 	_bolita.visible = libre
 	for k in _botones:
 		_botones[k][0].visible = libre if k != "Usar" else (d.listo and not get_tree().paused and (d.armario == null or d.armario._panel == null))
+	_botones["Patín"][0].visible = libre and Patin.tengo() and not d.j.dentro
 	if not libre and _palanca >= 0:
 		_suelta()
 

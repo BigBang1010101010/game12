@@ -556,6 +556,13 @@ func _se_ve(a: Vector3, b: Vector3) -> bool:
 	return r[0] >= 0.999
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_R and listo and j.libre and not ui.ocupado and not j.dentro and Patin.tengo():
+		if j.bici_puesta:
+			j.bajar_bici()
+		else:
+			j.subir_patin()
+			son.toca("bien", -16, 1.4)
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E and listo and j.libre and not ui.ocupado:
 		if _cerca:
 			_usado.emit(_cerca)
