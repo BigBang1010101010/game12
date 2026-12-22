@@ -132,7 +132,7 @@ func _sombra(l: Label) -> void:
 
 func _hud() -> void:
 	_obj_caja = VBoxContainer.new()
-	_obj_caja.position = Vector2(34, 26)
+	_obj_caja.position = Vector2(34 + Graficos.orillas(get_viewport()).x, 26)
 	_obj_caja.add_theme_constant_override("separation", 0)
 	_obj_caja.modulate.a = 0.0
 	_obj_caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -505,7 +505,15 @@ func menu_pausa(inicio := false) -> Control:
 		pinta.call()
 		get_tree().call_group("calidad", "poner_calidad"))
 	v.add_child(cal)
-	v.add_child(etiqueta("WASD moverte   ·   Ratón o flechas mirar   ·   Shift correr\nE hablar, usar, bajar de la bici   ·   1 a 4 responder", 17, GRIS, true))
+	if Graficos.es_app():
+		var flu := boton("", func(): pass, 20)
+		var pf := func(): flu.text = "Medidor de fluidez: " + ("sí" if Partida.cfg.get("medidor", false) else "no")
+		pf.call()
+		flu.pressed.connect(func():
+			Partida.cfg.medidor = not Partida.cfg.get("medidor", false)
+			pf.call())
+		v.add_child(flu)
+	if not Tactil.activo: v.add_child(etiqueta("WASD moverte   ·   Ratón o flechas mirar   ·   Shift correr\nE hablar, usar, bajar de la bici   ·   1 a 4 responder", 17, GRIS, true))
 	if inicio:
 		v.add_child(boton("Listo", func():
 			Partida.guardar()

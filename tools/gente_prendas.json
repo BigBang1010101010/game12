@@ -362,6 +362,7 @@
  },
  "gorra": {
   "de": "toigo_maga_hat",
+  "borra": [0.37, 0.865, 0.64, 0.965, 0.25],
   "tipo": "gorro",
   "g": "u",
   "color": "tinte",

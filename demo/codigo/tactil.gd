@@ -59,7 +59,9 @@ func _ready() -> void:
 
 func _acomoda() -> void:
 	var v := get_viewport().get_visible_rect().size
-	_centro = Vector2(150, v.y - 150)
+	var o := Graficos.orillas(get_viewport())
+	_centro = Vector2(150 + o.x * 0.7, v.y - 150)
+	v.x -= o.y * 0.7
 	_base.position = _centro - _base.size * 0.5
 	_bolita.position = _centro - _bolita.size * 0.5
 	var pos := {"Usar": Vector2(v.x - 110, v.y - 120), "Foto": Vector2(v.x - 210, v.y - 70), "Mapa": Vector2(v.x - 90, 90), "Correr": Vector2(v.x - 200, v.y - 190)}

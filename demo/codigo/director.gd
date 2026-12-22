@@ -35,6 +35,9 @@ func _ready() -> void:
 	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	w.content_scale_size = Vector2i(1280, 720)
 	Graficos.ajustar_vista(get_viewport())
+	if OS.has_feature("mobile"):
+		Engine.max_fps = 60
+	add_child(Medidor.new())
 	Mundo.apagar_sistemas_viejos(get_tree())
 	if Partida.v.is_empty():
 		Partida.nueva()

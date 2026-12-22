@@ -115,6 +115,27 @@ static func ajustar_sol(l: DirectionalLight3D) -> void:
 	l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	l.light_volumetric_fog_energy = 1.0
 
+## Lo que tapan la isla y las esquinas del telefono, en unidades de la interfaz: x izquierda, y derecha
+static func orillas(v: Viewport) -> Vector2:
+	if OS.has_environment("ORILLAS"):
+		var f := float(OS.get_environment("ORILLAS")); return Vector2(f, f)
+	if not OS.has_feature("mobile"):
+		return Vector2.ZERO
+	var pan := Vector2(DisplayServer.window_get_size())
+	var seg := Rect2(DisplayServer.get_display_safe_area())
+	if pan.x < 1.0 or seg.size.x < 1.0:
+		return Vector2.ZERO
+	var k := v.get_visible_rect().size.x / pan.x
+	return Vector2(maxf(seg.position.x, 0.0), maxf(pan.x - seg.end.x, 0.0)) * k
+
+## iPhone: se dibuja por debajo de la resolucion de la pantalla y MetalFX la reconstruye
+static func escala(v: Viewport, calidad: int, extra := 1.0) -> void:
+	if OS.has_feature("ios"):
+		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
+		v.scaling_3d_scale = [0.55, 0.70, 0.85][calidad] * extra
+	else:
+		v.scaling_3d_scale = [0.67, 1.0, 1.0][calidad] * extra
+
 static func ajustar_vista(v: Viewport) -> void:
 	if not alto():
 		return

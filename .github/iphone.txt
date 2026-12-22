@@ -1,0 +1,5 @@
+prueba 1
+
+La primera palabra decide que hace la compilacion para iPhone al cambiar este archivo en la rama iphone:
+  prueba      compila la app sin firmar (no necesita cuenta de Apple)
+  testflight  firma y sube a TestFlight (necesita los cuatro secretos de Apple en el repositorio)

@@ -427,5 +427,435 @@
     ""
    ]
   }
+ },
+ "p_rosa": {
+  "piel": "f_medio",
+  "ojo": "brown",
+  "pelo": "cola",
+  "color_pelo": "2a1b14",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "playera_f",
+    "7d2230"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_adaeze": {
+  "piel": "f_oscuro",
+  "ojo": "brown",
+  "pelo": "afro",
+  "color_pelo": "15100d",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "blusa_volantes",
+    ""
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_priya": {
+  "piel": "f_moreno",
+  "ojo": "brown",
+  "pelo": "trenza",
+  "color_pelo": "15100e",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "cuello_alto",
+    "3a7a80"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_jiyeon": {
+  "piel": "f_asia",
+  "ojo": "brown",
+  "pelo": "lacio",
+  "color_pelo": "15110f",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "sin_mangas",
+    "e8e2d2"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_mariana": {
+  "piel": "f_medio",
+  "ojo": "brown",
+  "pelo": "rizado_largo",
+  "color_pelo": "33221a",
+  "tono": 1.05,
+  "atuendo": {
+   "arriba": [
+    "sueter_ochos",
+    "c08a2e"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_sarah": {
+  "piel": "f_pecas",
+  "ojo": "blue",
+  "pelo": "hombro",
+  "color_pelo": "6b4a30",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "nordico",
+    ""
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_lupe": {
+  "piel": "f_medio",
+  "ojo": "brown",
+  "pelo": "trenza",
+  "color_pelo": "17100d",
+  "tono": 0.88,
+  "atuendo": {
+   "arriba": [
+    "blusa_volantes",
+    ""
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_layla": {
+  "piel": "f_medio",
+  "ojo": "brownlight",
+  "pelo": "hombro",
+  "color_pelo": "1c130f",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "cuello_alto",
+    "5a4470"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_beatriz": {
+  "piel": "f_moreno",
+  "ojo": "brown",
+  "pelo": "rizado",
+  "color_pelo": "1c130f",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "sin_mangas",
+    "9fb4c6"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ],
+   "lentes": [
+    "lentes_finos",
+    ""
+   ]
+  }
+ },
+ "p_denise": {
+  "piel": "f_oscuro",
+  "ojo": "brown",
+  "pelo": "rizado_largo",
+  "color_pelo": "15100d",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "sudadera",
+    "2f4a6e"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_jorge": {
+  "piel": "m_medio",
+  "ojo": "brown",
+  "pelo": "corto",
+  "color_pelo": "1c1410",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "polo",
+    "2f4a6e"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  },
+  "barba": "bigote"
+ },
+ "p_emeka": {
+  "piel": "m_oscuro",
+  "ojo": "brown",
+  "pelo": "rapado",
+  "color_pelo": "120d0b",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "camisa",
+    "66753f"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_arjun": {
+  "piel": "m_moreno",
+  "ojo": "brown",
+  "pelo": "corto",
+  "color_pelo": "14100e",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "camisa",
+    "e8e2d2"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  },
+  "barba": "barba_corta"
+ },
+ "p_minho": {
+  "piel": "m_asia",
+  "ojo": "brown",
+  "pelo": "puas",
+  "color_pelo": "15110f",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "cuello_alto",
+    "23262e"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_ahmed": {
+  "piel": "m_medio",
+  "ojo": "brown",
+  "pelo": "rizo_corto",
+  "color_pelo": "17110e",
+  "tono": 0.95,
+  "atuendo": {
+   "arriba": [
+    "sueter",
+    "5c4634"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  },
+  "barba": "barba"
+ },
+ "p_lucas": {
+  "piel": "m_moreno",
+  "ojo": "brown",
+  "pelo": "rizado",
+  "color_pelo": "17100d",
+  "tono": 0.95,
+  "atuendo": {
+   "arriba": [
+    "playera",
+    "c08a2e"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "p_andres": {
+  "piel": "m_medio",
+  "ojo": "brown",
+  "pelo": "despeinado",
+  "color_pelo": "241811",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "camisa",
+    "3a7a80"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  },
+  "barba": "barba_corta"
+ },
+ "p_michael": {
+  "piel": "m_pecas",
+  "ojo": "blue",
+  "pelo": "corto",
+  "color_pelo": "a8763c",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "camisa",
+    "7d2230"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  },
+  "barba": "barba"
+ },
+ "p_vikram": {
+  "piel": "m_moreno",
+  "ojo": "brown",
+  "pelo": "corto",
+  "color_pelo": "1a1412",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "camisa_corbata",
+    "23262e"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  },
+  "barba": "bigote"
+ },
+ "p_tomas": {
+  "piel": "m_medio",
+  "ojo": "brown",
+  "pelo": "rizado",
+  "color_pelo": "1c1410",
+  "tono": 1.0,
+  "atuendo": {
+   "arriba": [
+    "playera",
+    "b5583a"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
  }
 }

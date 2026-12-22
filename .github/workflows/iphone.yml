@@ -1,0 +1,94 @@
+name: App para iPhone
+
+# Corre solo cuando cambia .github/iphone.txt en la rama iphone. No toca main ni la version web.
+on:
+  push:
+    branches: [iphone]
+    paths: [".github/iphone.txt"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+
+env:
+  VER: "4.8"
+  APP: IvyLeagueRoad
+
+jobs:
+  compilar:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Modo
+        run: |
+          M=$(head -n1 .github/iphone.txt | awk '{print $1}')
+          case "$M" in prueba|testflight) ;; *) echo "Modo desconocido"; exit 1;; esac
+          echo "MODO=$M" >> "$GITHUB_ENV"
+          sw_vers; xcodebuild -version
+
+      - name: Godot y plantillas
+        run: |
+          B=https://github.com/godotengine/godot-builds/releases/download/${VER}-stable
+          curl -fsSL -o g.zip "$B/Godot_v${VER}-stable_macos.arm64.zip"
+          curl -fsSL -o t.tpz "$B/Godot_v${VER}-stable_export_templates.tpz"
+          curl -fsSL -o sumas.txt "$B/SHA512-SUMS.txt"
+          for x in "g.zip Godot_v${VER}-stable_macos.arm64.zip" "t.tpz Godot_v${VER}-stable_export_templates.tpz"; do
+            set -- $x; test "$(shasum -a 512 $1 | cut -d' ' -f1)" = "$(grep " $2\$" sumas.txt | cut -d' ' -f1)"
+          done
+          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/t"
+          unzip -q g.zip -d "$RUNNER_TEMP/godot"; unzip -q t.tpz 'templates/ios.zip' 'templates/version.txt' -d "$RUNNER_TEMP/t"; rm g.zip t.tpz sumas.txt
+          D="$HOME/Library/Application Support/Godot/export_templates/${VER}.stable"; mkdir -p "$D"; mv "$RUNNER_TEMP"/t/templates/* "$D/"
+          echo "GODOT=$(ls -d "$RUNNER_TEMP"/godot/*.app)/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Texturas en formato del iPhone
+        run: |
+          sed -i '' -e 's/import_s3tc_bptc=true/import_s3tc_bptc=false/' -e 's/import_etc2_astc=false/import_etc2_astc=true/' -e 's/^config\/name=.*/config\/name="Ivy League Road"/' project.godot
+          sed -i '' "s/^application\/version=.*/application\/version=\"${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          "$GODOT" --headless --import 2>&1 | tail -n 40
+          du -sh .godot/imported
+
+      - name: Proyecto de Xcode
+        env:
+          EQUIPO: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$EQUIPO" ]; then sed -i '' "s/^application\/app_store_team_id=.*/application\/app_store_team_id=\"$EQUIPO\"/" export_presets.cfg; fi
+          mkdir -p build/ios
+          "$GODOT" --headless --export-release "iPhone" "build/ios/$APP.xcodeproj" 2>&1 | tee export.log | tail -n 60
+          ls -la build/ios; test -d "build/ios/$APP.xcodeproj"
+
+      - name: Compilar sin firmar
+        if: env.MODO == 'prueba'
+        run: |
+          set -o pipefail
+          xcodebuild -project "build/ios/$APP.xcodeproj" -scheme "$APP" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tail -n 60
+          du -sh build/dd/Build/Products/Release-iphoneos/*.app
+
+      - name: Firmar y subir a TestFlight
+        if: env.MODO == 'testflight'
+        env:
+          LLAVE: ${{ secrets.ASC_KEY_P8 }}
+          LLAVE_ID: ${{ secrets.ASC_KEY_ID }}
+          EMISOR: ${{ secrets.ASC_ISSUER_ID }}
+          EQUIPO: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          for v in LLAVE LLAVE_ID EMISOR EQUIPO; do if [ -z "${!v}" ]; then echo "::error::Falta un secreto de Apple"; exit 1; fi; done
+          K="$RUNNER_TEMP/llave.p8"; trap 'rm -f "$K"' EXIT; umask 077; printf '%s' "$LLAVE" > "$K"
+          A=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$LLAVE_ID" -authenticationKeyIssuerID "$EMISOR")
+          xcodebuild -project "build/ios/$APP.xcodeproj" -scheme "$APP" -configuration Release -destination 'generic/platform=iOS' -archivePath build/app.xcarchive "${A[@]}" DEVELOPMENT_TEAM="$EQUIPO" CODE_SIGN_STYLE=Automatic archive 2>&1 | tail -n 60
+          cat > build/opciones.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$EQUIPO</string>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/app.xcarchive -exportOptionsPlist build/opciones.plist -exportPath build/salida "${A[@]}" 2>&1 | tail -n 40

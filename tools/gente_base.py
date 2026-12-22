@@ -174,6 +174,8 @@ def aplana(o, ratio, mat, quitar=None, filtro=None):
 # el pelo, la ropa, la estatura (escala) y la complexion (forma "robusto").
 L.update({'g11': (1, CA, .47, .52, .6, '', '', 1), 'g12': (0, CA, .46, .5, .5, '', '', 1), 'g13': (1, AF, .47, .5, .6, '', '', 1), 'g14': (0, AS, .47, .48, .5, '', '', 1), 'g15': (1, AR, .48, .5, .5, '', '', 1), 'g16': (0, AF, .46, .44, .5, '', '', 1)})
 salida = {}
+for gg, kk in ((0, 'madres'), (1, 'padres')):   # los papas de la apertura
+    for q in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'demo', 'datos', 'padres.json')))[kk]: L['p_' + q['id']] = (gg, tuple(q['raza']), .46 + (q['edad'] - 25) / 65 * .5, .5, .5, '', '', 1)
 def suma(o):
     nv = len(o.data.vertices); kb = o.data.shape_keys.key_blocks; b = np.zeros(nv * 3); kb[0].data.foreach_get('co', b); t = b.copy()
     for k in kb[1:]:

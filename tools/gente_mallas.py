@@ -95,6 +95,7 @@ def busca(n):
 # ---------------------------------------------------------------- mezcla cuello
 SS = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); FQ, FT = triang(d['caras'], d['uv']); cu = idx_c[FQ].all(1); FQ, FT = FQ[cu], FT[cu]
 info = {}
+PAPAS = {q['id'] for q in json.load(open(f'{OUT}/../datos/padres.json'))['padres']}
 G = {}
 for g in 'mf':
     T = d[g + '_T'].astype(float); H = dict(zip(HUES, d[g + '_cabeza_hueso'])); z0 = H['neck_01'][2] + .012; z1 = H['head'][2] + .03; m = SS(z0, z1, T[:, 2]) * (np.abs(T[:, 0]) < .16); G[g] = dict(T=T, H=H, m=m[:, None], z0=z0, W=d[g + '_pesos'].astype(float), rob=d[g + '_robusto'] * (1 - m[:, None]))
@@ -123,6 +124,7 @@ if quiere('cuerpo'):
         q = G[g]; f = ~(q['m'][FQ][..., 0] > 0).any(1); escribe(f'cuerpo_{g}', [dict(mat='piel', V=q['T'], F=FQ[f], UV=FT[f], W=q['W'], N=normales(q['T'], FQ), id=np.arange(len(q['T'])), formas={'robusto': q['T'] + q['rob']})], ['robusto'])
 for k in [k for k in d if k.startswith('c_')]:
     i = k[2:]; g = i[1] if i[0] == 'j' and i[-1].isdigit() else None
+    if i.startswith('p_'): g = 'm' if i[2:] in PAPAS else 'f'
     if g is None: g = {'theo': 'm', 'walter': 'm', 'ravi': 'm'}.get(i, 'f') if i[0] != 'g' or not i[1:].isdigit() else ('m' if i in ('g1', 'g2', 'g3', 'g4', 'g5', 'g11', 'g13', 'g15') else 'f')
     C = cabeza(g, d[k].astype(float)); raz = {}; ajuste[i] = dict(g=g, **ajustes(g, C))
     for r in ('asiatico', 'caucasico', 'africano'):
@@ -164,8 +166,10 @@ for n, c in C_.items():
         if nm: q_ = lee(nm, t)[..., :3]
         else:
             h = cv2.GaussianBlur((lee(bm, t)[..., :3].mean(2) if bm else l if c.get('color') == 'tinte' else o.mean(2)).astype('f'), (0, 0), .8); f_ = c.get('relieve', 1.) * (.012 if bm else .02) * (1 if h.max() > 4 else 90); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0) * f_; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1) * f_; N_ = np.dstack([np.ones_like(gx), gy, -gx]); N_ /= np.linalg.norm(N_, axis=2, keepdims=True); q_ = ((N_ * .5 + .5) * 255).astype(np.uint8)
+        if 'borra' in c:   # letreros del modelo original: se tapan con tela del mismo relieve
+            x0, y0, x1, y1, dy = [int(v * q_.shape[0]) for v in c['borra']]; q_ = q_.copy(); q_[y0:y1, x0:x1] = q_[y0 - dy:y1 - dy, x0:x1]
         cv2.imwrite(f'{OUT}/tex/{n}_n.png', cv2.resize(q_, (min(t, 1024),) * 2, interpolation=cv2.INTER_AREA))
-json.dump({k: {a: b for a, b in c.items() if a not in ('de', 'px', 'gama', 'max', 'relieve')} for k, c in C_.items()}, open(OUT + '/prendas.json', 'w'), ensure_ascii=False, indent=0) if not SOLO else None
+json.dump({k: {a: b for a, b in c.items() if a not in ('de', 'px', 'gama', 'max', 'relieve', 'borra')} for k, c in C_.items()}, open(OUT + '/prendas.json', 'w'), ensure_ascii=False, indent=0) if not SOLO else None
 
 # ---------------------------------------------------------------- pelo de hebras
 if quiere('pelo'):
@@ -177,7 +181,8 @@ if quiere('pelo'):
         return r
     def raices(n, K): r = muestra(n, K, 2); q = r[:, 0]; nn = q - cen; nn /= np.linalg.norm(nn, axis=1, keepdims=True); return q, nn
     def rizo(n, K, largo, radio, vueltas, s, caida=0., var=.25):
-        q, nn = raices(n, K); k = len(q); t = np.linspace(0, 1, s)[None, :, None]; La = largo * (1 + var * rg.normal(size=(k, 1, 1))).clip(.55, 1.2); a = np.cross(nn, [0, 0, 1.]); a /= np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-6); b = np.cross(nn, a); f = rg.uniform(0, 6.28, (k, 1)); w = f + vueltas * 6.28 * t[..., 0] * rg.choice([-1, 1], (k, 1)); R = radio * np.minimum(1, t[..., 0] * 5)
+        q, nn = raices(n, K); k = len(q); fr = np.clip((-q[:, 1] - .045) / .06, 0, 1)[:, None] * (np.abs(q[:, :1]) < .075)   # los rizos del frente crecen hacia atras y a los lados
+        nn = nn * (1 - .55 * fr) + fr * np.concatenate([np.sign(q[:, :1] + 1e-6) * .55, np.full((k, 1), .55), np.full((k, 1), .30)], 1); nn /= np.linalg.norm(nn, axis=1, keepdims=True); t = np.linspace(0, 1, s)[None, :, None]; La = largo * (1 + var * rg.normal(size=(k, 1, 1))).clip(.55, 1.2); a = np.cross(nn, [0, 0, 1.]); a /= np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-6); b = np.cross(nn, a); f = rg.uniform(0, 6.28, (k, 1)); w = f + vueltas * 6.28 * t[..., 0] * rg.choice([-1, 1], (k, 1)); R = radio * np.minimum(1, t[..., 0] * 5)
         jit = rg.normal(size=(k, 1, 3)) * .09; return q[:, None] + (nn[:, None] + jit) * La * t + (a[:, None] * np.cos(w)[..., None] + b[:, None] * np.sin(w)[..., None]) * R[..., None] + np.array([0, 0, -1.]) * caida * t ** 2
     def estira(K, s):
         """pelo peinado hacia atras, pegado al craneo, hasta la liga"""
@@ -189,19 +194,35 @@ if quiere('pelo'):
     ES = {}   # nombre: lista de grupos (hebras K x s x 3, ancho en mm)
     for lv, k, an in (('a', 1., 1.), ('b', .42, 1.75), ('c', .10, 4.2)):
         K = lambda n: int(n * k); sg = lambda s: s if lv != 'c' else max(3, s // 2 + 1)
-        ES[lv] = dict(puas=[(muestra('short_hedgehog', K(15000), sg(4)), .85 * an)], despeinado=[(muestra('hedgehog', K(11000), sg(6)), .95 * an)], corto=[(muestra('basic_short_hair', K(12000), sg(6)), .95 * an)], rapado=[(muestra('short_hedgehog', K(17000), 2, .42), .8 * an)], calva=[(muestra('short_crown', K(9000), sg(4)), .8 * an)],
-                      hombro=[(muestra('hair_to_shoulder', K(10500), sg(12)), 1.05 * an)], lacio=[(muestra('straight_hair_to_shoulder', K(10000), sg(10)), 1.05 * an)], cola=[(estira(K(9000), sg(7)), 1.15 * an), (muestra('short_ponnytail', K(1654 * 1.) if lv == 'a' else K(3600), sg(16)), 1.5 * an)], trenza=[(estira(K(9000), sg(7)), 1.15 * an), (muestra('back_pigtail', max(K(1200), 90), 40 if lv != 'c' else 20), 2.0 * an)],
+        ES[lv] = dict(puas=[(muestra('short_hedgehog', K(15000), sg(4)), .85 * an)], despeinado=[(muestra('hedgehog', K(14000), sg(6)), .78 * an)], corto=[(muestra('basic_short_hair', K(17000), sg(6)), .72 * an)], rapado=[(muestra('short_hedgehog', K(17000), 2, .42), .8 * an)], calva=[(muestra('short_crown', K(9000), sg(4)), .8 * an)],
+                      hombro=[(muestra('hair_to_shoulder', K(14500), sg(12)), .80 * an)], lacio=[(muestra('straight_hair_to_shoulder', K(10190), sg(10)), .95 * an)], cola=[(estira(K(9000), sg(7)), 1.15 * an), (muestra('short_ponnytail', K(1654 * 1.) if lv == 'a' else K(3600), sg(16)), 1.5 * an)], trenza=[(estira(K(9000), sg(7)), 1.15 * an), (muestra('back_pigtail', max(K(1200), 90), 40 if lv != 'c' else 20), 2.0 * an)],
                       afro=[(rizo('short_hedgehog', K(11000), .046, .0038, 3.0, sg(12), 0, .14), 1.15 * an)], rizado=[(rizo('basic_short_hair', K(8500), .036, .0060, 2.0, sg(12), .02, .2), 1.15 * an)], rizo_corto=[(rizo('short_hedgehog', K(10500), .020, .0035, 1.6, sg(8)), .95 * an)], rizado_largo=[(rizo('straight_hair_to_shoulder', K(7000), .075, .0085, 4.6, 32 if lv == 'a' else sg(18), .17, .2), 1.3 * an)],
-                      ceja=[(muestra('wild_eyebrow', max(K(460), 90), 4, .5), .24 * min(an, 2.2))], ceja_gruesa=[(muestra('wild_eyebrow', max(K(800), 120), 4, .6), .28 * min(an, 2.2))], barba=[(muestra('wild_thick_beard', K(8000), 3, .30), .6 * an)], barba_corta=[(muestra('wild_beard', K(4206), 3, .16), .5 * an)], bigote=[(muestra('wild_thick_moustache', max(K(1424), 200), 5), .7 * min(an, 2.5))])
+                      ceja=[(muestra('wild_eyebrow', max(K(460), 90), 4, .5), .24 * min(an, 2.2))], ceja_gruesa=[(muestra('wild_eyebrow', max(K(800), 120), 4, .6), .28 * min(an, 2.2))], barba=[(muestra('wild_thick_beard', K(8000), 3, .30), .6 * an)], barba_corta=[(muestra('wild_beard', K(4206), 3, .16), .5 * an)], bigote=[(muestra('wild_thick_moustache', max(K(1424), 200), 4, .42), .42 * min(an, 2.5))])
     from scipy.spatial import cKDTree
     kd = cKDTree(DEF[craneo]); nc = normales(DEF, FQ)[craneo]
     zc_ = zt - .095
     def despeja(C):
         """quita las hebras que taparian la cara"""
-        t = (np.abs(C[..., 0]) < .058) & (C[..., 1] < -.075) & (C[..., 2] < zc_) & (C[..., 2] > zc_ - .20); return C[~t.any(1)]
+        t = (np.abs(C[..., 0]) < .058) & (C[..., 1] < -.075) & (C[..., 2] < zc_ + .016) & (C[..., 2] > zc_ - .20); return C[~t.any(1)]
+    def linea(C):
+        """nacimiento del pelo parejo: sin pico al centro de la frente"""
+        q = C[:, 0]; z = 1.6265 - 2.2 * q[:, 0] ** 2 + rg.normal(size=len(q)) * .0022; return C[~((q[:, 1] < -.085) & (np.abs(q[:, 0]) < .052) & (q[:, 2] < z))]
+    def recorta(C):
+        """pelo corto: la hebra termina antes de caer sobre la frente"""
+        k, s, _ = C.shape; t = (np.abs(C[..., 0]) < .060) & (C[..., 1] < -.080) & (C[..., 2] < 1.6165 + (rg.random((k, 1)) - .5) * .008); t[:, 0] = False; m = t.any(1); i = np.where(m, t.argmax(1), s - 1); D = C.copy()
+        for a in np.nonzero(m)[0]:
+            x = np.linspace(0, max(i[a] - .5, .6), s); j = np.minimum(x.astype(int), s - 2); D[a] = C[a, j] + (C[a, j + 1] - C[a, j]) * (x - j)[:, None]
+        return D
+    def aplasta(C, alto=.017):
+        """que la coronilla no se levante como techo"""
+        f = C.reshape(-1, 3); _, i = kd.query(f); b = DEF[craneo][i]; v = f - b; h = np.linalg.norm(v, axis=1, keepdims=True); m = np.clip((f[:, 2:3] - (zt - .085)) / .03, 0, 1); hh = alto * np.tanh(h / alto); return (b + v / np.maximum(h, 1e-6) * (h * (1 - m) + hh * m)).reshape(C.shape)
     for lv, es in ES.items():
         for n, gr in es.items():
-            if n in ('hombro', 'lacio', 'rizado_largo', 'rizado', 'afro', 'corto', 'despeinado'): gr = [(despeja(c), a) for c, a in gr]
+            if n == 'bigote': gr = [(c[(np.abs(c[..., 0]) < .0265).all(1)], a) for c, a in gr]
+            if n not in ('ceja', 'ceja_gruesa', 'barba', 'barba_corta', 'bigote'): gr = [(linea(c), a) for c, a in gr]
+            if n in ('hombro', 'lacio'): gr = [(aplasta(c), a) for c, a in gr]
+            if n in ('corto', 'despeinado', 'rapado', 'puas'): gr = [(recorta(c), a) for c, a in gr]
+            if n in ('hombro', 'lacio', 'rizado_largo', 'rizado', 'afro', 'rizo_corto'): gr = [(despeja(c), a) for c, a in gr]
             Pv, Nv, Tv, U, U2, Fi = [], [], [], [], [], []; b0 = 0; todo = np.concatenate([g[0].reshape(-1, 3) for g in gr]); ar = cKDTree(todo[rg.permutation(len(todo))[:20000]])
             for C, an in gr:
                 k, s, _ = C.shape; T = np.gradient(C, axis=1); T /= np.maximum(np.linalg.norm(T, axis=2, keepdims=True), 1e-9); fl = C.reshape(-1, 3); r = fl - cen; r /= np.linalg.norm(r, axis=1, keepdims=True); dd, ii = kd.query(fl); no = nc[ii] * .5 + r * .8 + rg.normal(size=fl.shape) * .12; no -= T.reshape(-1, 3) * (no * T.reshape(-1, 3)).sum(1, keepdims=True); no /= np.maximum(np.linalg.norm(no, axis=1, keepdims=True), 1e-9)

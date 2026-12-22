@@ -95,6 +95,70 @@
    "texto": "Cajera en un supermercado. Escribe cuentos en libretas que nunca le ha enseñado a nadie.",
    "ingreso": 1,
    "oficio": "cajera"
+  },
+  {
+   "id": "lupe",
+   "nombre": "Guadalupe",
+   "edad": 29,
+   "pais": "mexico",
+   "ciudad": "Oaxaca",
+   "raza": [
+    0.6,
+    0.35,
+    0.05
+   ],
+   "piel": 0.55,
+   "texto": "Teje en telar de cintura y lleva las cuentas de la cooperativa. Nadie le enseñó contabilidad; la dedujo.",
+   "ingreso": 1,
+   "oficio": "tejedora"
+  },
+  {
+   "id": "layla",
+   "nombre": "Layla",
+   "edad": 32,
+   "pais": "egipto",
+   "ciudad": "Alejandría",
+   "raza": [
+    0.1,
+    0.7,
+    0.2
+   ],
+   "piel": 0.42,
+   "texto": "Traduce manuales de barcos del inglés al árabe. Sabe el nombre de cada tornillo y nunca ha subido a uno.",
+   "ingreso": 2,
+   "oficio": "traductora"
+  },
+  {
+   "id": "beatriz",
+   "nombre": "Beatriz",
+   "edad": 35,
+   "pais": "brasil",
+   "ciudad": "São Paulo",
+   "raza": [
+    0.03,
+    0.55,
+    0.42
+   ],
+   "piel": 0.62,
+   "texto": "Cirujana de guardia. Llega cuando todos duermen y aun así revisa la tarea.",
+   "ingreso": 3,
+   "oficio": "cirujana"
+  },
+  {
+   "id": "denise",
+   "nombre": "Denise",
+   "edad": 31,
+   "pais": "eeuu",
+   "ciudad": "Detroit",
+   "raza": [
+    0,
+    0.12,
+    0.88
+   ],
+   "piel": 0.85,
+   "texto": "Maneja un autobús escolar por la mañana y estudia leyes por la noche. Le faltan dos materias.",
+   "ingreso": 1,
+   "oficio": "conductora"
   }
  ],
  "padres": [
@@ -193,6 +257,70 @@
    "texto": "Pescador. Ha visto el mundo solo desde el muelle. Quiere que su hijo lo vea desde otro lado.",
    "ingreso": 1,
    "oficio": "pescador"
+  },
+  {
+   "id": "andres",
+   "nombre": "Andrés",
+   "edad": 33,
+   "pais": "colombia",
+   "ciudad": "Cartagena",
+   "raza": [
+    0.2,
+    0.5,
+    0.3
+   ],
+   "piel": 0.5,
+   "texto": "Topógrafo. Mide montañas y dibuja mapas en las servilletas para explicar cualquier cosa.",
+   "ingreso": 2,
+   "oficio": "topógrafo"
+  },
+  {
+   "id": "michael",
+   "nombre": "Michael",
+   "edad": 38,
+   "pais": "eeuu",
+   "ciudad": "Boise, Idaho",
+   "raza": [
+    0,
+    1,
+    0
+   ],
+   "piel": 0.14,
+   "texto": "Siembra papas y arregla radios. En invierno habla con desconocidos de otros continentes por onda corta.",
+   "ingreso": 2,
+   "oficio": "agricultor"
+  },
+  {
+   "id": "vikram",
+   "nombre": "Vikram",
+   "edad": 40,
+   "pais": "india",
+   "ciudad": "Bengaluru",
+   "raza": [
+    0.2,
+    0.55,
+    0.25
+   ],
+   "piel": 0.58,
+   "texto": "Dirige una empresa de software. Perdió todo una vez, y lo cuenta más seguido que sus éxitos.",
+   "ingreso": 3,
+   "oficio": "empresario"
+  },
+  {
+   "id": "tomas",
+   "nombre": "Tomás",
+   "edad": 26,
+   "pais": "mexico",
+   "ciudad": "Hermosillo",
+   "raza": [
+    0.35,
+    0.5,
+    0.15
+   ],
+   "piel": 0.46,
+   "texto": "Bombero voluntario y albañil de oficio. Lee novelas de astronautas en la estación.",
+   "ingreso": 1,
+   "oficio": "albañil"
   }
  ]
 }

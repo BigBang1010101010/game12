@@ -583,7 +583,7 @@ func aligerar() -> bool:
 func poner_calidad() -> void:
 	var c: int = int(Partida.cfg.calidad)
 	var v := get_viewport()
-	v.scaling_3d_scale = [0.67, 1.0, 1.0][c] * escala_extra
+	Graficos.escala(v, c, escala_extra)
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c]
 	sol.shadow_enabled = c > 0
 	# el brillo alrededor de las luces cuesta varias pasadas: fuera en calidad baja
