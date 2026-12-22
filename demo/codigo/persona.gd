@@ -438,32 +438,6 @@ func _material(n: String, d: Dictionary) -> Material:
 				m.set_shader_parameter("poros", 0.4 if "mayor" in d.piel else 0.22)
 				m.set_shader_parameter("tinte_piel", d.get("tinte_piel", Vector3.ONE))
 				return m)
-		"ojo":
-			return _mat("ojo" + d.ojo, func():
-				var m := StandardMaterial3D.new()
-				m.albedo_texture = _t("ojo_%s.png" % d.ojo)
-				m.roughness = 0.06
-				m.metallic_specular = 0.45
-				return m)
-		"ceja":
-			var cual: String = {"walter": "7", "marsh": "3"}.get(id, "1" if genero == "m" else "2")
-			return _mat("ceja" + cual + d.color_pelo, func():
-				var m := StandardMaterial3D.new()
-				m.albedo_texture = _t("ceja%s.png" % cual)
-				m.albedo_color = Color(d.color_pelo).darkened(0.15)
-				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				m.cull_mode = BaseMaterial3D.CULL_DISABLED
-				m.roughness = 0.8
-				return m)
-		"pestana":
-			return _mat("pestana", func():
-				var m := StandardMaterial3D.new()
-				m.albedo_texture = _t("pestana.png")
-				m.albedo_color = Color(0.03, 0.02, 0.02)
-				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-				m.alpha_scissor_threshold = 0.35
-				m.cull_mode = BaseMaterial3D.CULL_DISABLED
-				return m)
 	return _mat(n, func():
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = _t(n + ".jpg")

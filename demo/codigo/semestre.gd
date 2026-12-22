@@ -1419,8 +1419,9 @@ func _fin_del_anio() -> void:
 func _probar_vida() -> void:
 	var t := func(q: String) -> void: print("VIDA ", q, "  hora ", snappedf(campus.hora(), 0.01) if campus.activo else -1.0, " usos ", d.usos.size(), " dentro ", d.j.dentro, " prestados ", campus._prestados.size(), " libre ", d.j.libre)
 	t.call("inicio, linea: " + campus.linea())
+	var solo := OS.get_environment("PRUEBA_VIDA")
 	var ids := Academico.actuales(v, "otono")
-	for id in ids + ["gov20"]:
+	for id in ids + ["gov20"] if solo == "1" else []:
 		var k: Dictionary = Academico.cat().cursos[id]
 		while not (Calendario.hay_clases(int(v.dia)) and Calendario.dow(int(v.dia)) in (k.dias as Array).map(func(x): return int(x))) or campus.hora() >= float(k.fin):
 			await vivir(1)
@@ -1429,6 +1430,9 @@ func _probar_vida() -> void:
 		var antes: float = v.cursos[id].asistidas if v.cursos.has(id) else 0.0
 		await EscenasVida.clase(self, id, v.cursos.has(id))
 		t.call("clase %s asistidas %s -> %s" % [id, antes, v.cursos[id].asistidas if v.cursos.has(id) else 0.0])
+	if solo != "1":
+		await _probar_gente(t, solo)
+		return
 	await vivir(1)
 	auto_ya = false
 	await EscenasVida.biblioteca(self)
@@ -1461,7 +1465,12 @@ func _probar_vida() -> void:
 	for j in ["frisbee", "nieve", "ajedrez", "trivia"]:
 		await Minijuegos.jugar(j, self)
 	t.call("minijuegos")
+	await _probar_gente(t, "")
+
+func _probar_gente(t: Callable, solo: String) -> void:
 	for id in Social.cfg().personas:
+		if solo.length() > 1 and solo != id:
+			continue
 		var x: Dictionary = Social.g(v, id)
 		x.rel = 60.0
 		for k in 3:
@@ -1473,11 +1482,13 @@ func _probar_vida() -> void:
 		x.rom = 40.0
 		for k in 5:
 			while not campus.activo:
+				await get_tree().process_frame
 				await vivir(1)
 			x.estado = "pareja" if k > 2 else "saliendo"
 			x.rom = maxf(x.rom, 79.0 if k > 2 else 40.0)
 			x.ult_cita = -9
 			var esc := Romance.escena_cita(v, id)
+			prints("  sale con", id, "dia", v.dia, "hora", campus.hora())
 			await salir_con(id)
 			prints("  cita", id, esc, "rom", snappedf(x.rom, 0.1), "sabe", x.get("sabe", {}))
 			await vivir(1)
@@ -1485,6 +1496,7 @@ func _probar_vida() -> void:
 		Social.terminar(v, int(v.dia), id, "tu")
 	t.call("romance")
 	while not campus.activo:
+		await get_tree().process_frame
 		await vivir(1)
 	for m in Misiones.todas():
 		if campus.hora() > 20.0:

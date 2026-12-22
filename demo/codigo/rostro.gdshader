@@ -48,6 +48,8 @@ void vertex() {
 float azar(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
 void fragment() {
+	// el cuello se deshace punto por punto sobre el cuerpo: sin orilla dentada
+	if (!es_boca && COLOR.g > 0.55 + 0.45 * azar(floor(FRAGCOORD.xy))) { discard; }
 	vec3 f = texture(foto, UV).rgb;
 	vec4 d = texture(datos, UV);
 	float h = es_boca ? 0.0 : d.g;
