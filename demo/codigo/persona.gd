@@ -83,113 +83,300 @@ static func nueva(i: String, cambios := {}) -> Persona:
 	p._armar(cambios)
 	return p
 
+const G := "res://demo/gente/"
+static var _ajustes := {}
+static var _prendas := {}
+static var _mallas := {}
+
+## Medidas de cada cabeza (para que pelo, lentes y gorras le queden a todos)
+static func ajustes() -> Dictionary:
+	if _ajustes.is_empty():
+		_ajustes = Mundo.leer_json(G + "ajustes.json")
+	return _ajustes
+
+## Catalogo tecnico de prendas; nombre, tienda y precio estan en demo/datos/armario.json
+static func prendas() -> Dictionary:
+	if _prendas.is_empty():
+		_prendas = Mundo.leer_json(G + "prendas.json")
+	return _prendas
+
+static func _malla_de(n: String) -> Mesh:
+	if not _mallas.has(n):
+		_mallas[n] = load(G + "mallas/" + n + ".res")
+	return _mallas[n]
+
+static func _t(n: String) -> Texture2D:
+	return load(G + "tex/" + n)
+
+var genero := "m"
+var datos := {}
+var atuendo := {}                 # arriba, abajo, zapatos, completo, lentes, gorro -> [prenda, color]
+var modelo: Node3D
+var cuerpo: MeshInstance3D
+var _puesto: Array[Node] = []
+var _pelo: Array[Node] = []
+var _en_cabeza: Node3D
+var _tapa: ImageTexture
+var _skin: Skin
+
 func _armar(cambios: Dictionary) -> void:
-	var d: Dictionary = ficha(id).duplicate()
-	d.merge(cambios, true)
-	var e: Node3D = load(DIR + id + ".glb").instantiate()
+	datos = ficha(id).duplicate(true)
+	datos.merge(cambios, true)
+	var aj: Dictionary = ajustes().cabezas[id]
+	genero = aj.g
+	modelo = load(G + "cuerpo_%s.glb" % genero).instantiate()
 	# el modelo mira hacia +Z; en el juego el frente es -Z
-	e.rotation.y = PI
-	add_child(e)
-	anim = e.find_children("*", "AnimationPlayer", true, false)[0]
-	var mallas := e.find_children("*", "MeshInstance3D", true, false)
-	malla = mallas[0]
-	esqueleto = e.find_children("*", "Skeleton3D", true, false)[0]
+	modelo.rotation.y = PI
+	modelo.scale = Vector3.ONE * float(datos.get("estatura", 1.0))
+	add_child(modelo)
+	anim = modelo.find_children("*", "AnimationPlayer", true, false)[0]
+	esqueleto = modelo.find_children("*", "Skeleton3D", true, false)[0]
+	for m in modelo.find_children("*", "MeshInstance3D", true, false):
+		m.queue_free()
 	_hueso_cabeza = esqueleto.find_bone("head")
 	for a in anim.get_animation_list():
 		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["Tomar"] else Animation.LOOP_LINEAR
 	# la carrera de origen es muy brincada (se agacha al caer y vuela entre pasos): se templa
 	if anim.has_animation("Trotar"):
 		suavizar(anim.get_animation("Trotar"), esqueleto, 0.62)
-	# un modelo con "materiales_propios" en su ficha trae sus materiales (personajes realistas);
-	# si no, los materiales se arman aqui segun el nombre de cada uno
-	for x in mallas:
+	_skin = Skin.new()
+	for i in ajustes().huesos.size():
+		var h := esqueleto.find_bone(ajustes().huesos[i])
+		_skin.add_named_bind(ajustes().huesos[i], esqueleto.get_bone_global_rest(h).affine_inverse())
+	cuerpo = _parte("cuerpo_" + genero)
+	malla = _parte("cabeza_" + id)
+	for x in [cuerpo, malla]:
 		for s in x.mesh.get_surface_count():
-			var mt: Material = x.mesh.surface_get_material(s)
-			var n: String = mt.resource_name.get_slice(".", 0) if mt else ""
-			if not d.get("materiales_propios", false) and n in MATERIALES:
-				x.set_surface_override_material(s, _material(n, d))
-		if x.get_blend_shape_count() > 0:
-			malla = x
+			x.set_surface_override_material(s, _material(x.mesh.surface_get_name(s), datos))
+	var b := BoneAttachment3D.new()
+	b.bone_name = "head"
+	esqueleto.add_child(b)
+	_en_cabeza = Node3D.new()
+	_en_cabeza.transform = esqueleto.get_bone_global_rest(_hueso_cabeza).affine_inverse()
+	b.add_child(_en_cabeza)
 	# origen (asiatico, caucasico, africano): mezcla de los padres, solo en modelos que lo traen
-	if d.has("raza"):
-		for x in mallas:
-			for k in 3:
-				var b: int = x.find_blend_shape_by_name(["asiatico", "caucasico", "africano"][k])
-				if b >= 0:
-					x.set_blend_shape_value(b, float(d.raza[k]))
-	# cada gesto mueve todas las formas que le corresponden, en cualquier malla
-	for x in mallas:
-		for b in x.get_blend_shape_count():
-			var nombre := String(x.mesh.get_blend_shape_name(b))
-			for g in FORMAS:
-				if nombre in FORMAS[g]:
-					if not _g.has(g):
-						_g[g] = [[], 0.0]
-					_g[g][0].append([x, b])
-	if OS.is_debug_build() and not _avisados.has(id):
-		_avisados[id] = 1
-		for aviso in validar(d.get("fondo", false)):
-			push_warning("Personaje %s: %s" % [id, aviso])
+	if datos.has("raza"):
+		for k in 3:
+			var f: int = malla.find_blend_shape_by_name(["asiatico", "caucasico", "africano"][k])
+			if f >= 0:
+				malla.set_blend_shape_value(f, float(datos.raza[k]))
+	for f in malla.get_blend_shape_count():
+		var nombre := String(malla.mesh.get_blend_shape_name(f))
+		if FORMAS.has(nombre):
+			_g[nombre] = [[[malla, f]], 0.0]
+	peinar(datos.pelo, datos.color_pelo, datos.get("barba", ""))
+	var at: Dictionary = datos.get("atuendo", {}).duplicate(true)
+	# las escenas viejas piden color con "tinte" (arriba) y "pantalon" (abajo)
+	if cambios.has("tinte") and at.has("arriba"):
+		at.arriba[1] = cambios.tinte
+	if cambios.has("pantalon") and at.has("abajo"):
+		at.abajo[1] = cambios.pantalon
+	ponerse(at)
 	_parpadeo = randf_range(0.5, 4.0)
 	tocar("Quieto", 0.0)
 	anim.seek(randf() * 3.0)
 
+func _parte(n: String) -> MeshInstance3D:
+	var x := MeshInstance3D.new()
+	x.name = n
+	x.mesh = _malla_de(n)
+	esqueleto.add_child(x)
+	x.skin = _skin
+	x.skeleton = NodePath("..")
+	var r := x.find_blend_shape_by_name("robusto")
+	if r >= 0:
+		x.set_blend_shape_value(r, float(datos.get("robusto", 0.0)))
+	return x
+
+static func _t3(a: Array) -> Transform3D:
+	return Transform3D(Basis(Vector3(a[0][0], a[1][0], a[2][0]), Vector3(a[0][1], a[1][1], a[2][1]), Vector3(a[0][2], a[1][2], a[2][2])), Vector3(a[0][3], a[1][3], a[2][3]))
+
+## Donde va algo de la cabeza (pelo, ceja, barba, gorro, lentes) segun la forma de esta cabeza
+func _ajuste(que: String) -> Transform3D:
+	var aj: Dictionary = ajustes().cabezas[id]
+	var t := _t3(aj[que])
+	if datos.has("raza") and aj.has("asiatico"):
+		var o := t
+		for k in 3:
+			var p := _t3(aj[["asiatico", "caucasico", "africano"][k]][que])
+			var w := float(datos.raza[k])
+			t.basis.x += (p.basis.x - o.basis.x) * w
+			t.basis.y += (p.basis.y - o.basis.y) * w
+			t.basis.z += (p.basis.z - o.basis.z) * w
+			t.origin += (p.origin - o.origin) * w
+	return t
+
+func _sobre_cabeza(n: String, que: String, mat: Material) -> MeshInstance3D:
+	var x := MeshInstance3D.new()
+	x.mesh = _malla_de(n)
+	x.material_override = mat
+	x.transform = _ajuste(que)
+	_en_cabeza.add_child(x)
+	return x
+
+## Cambia peinado, color y barba (tambien lo usa la peluqueria)
+func peinar(estilo: String, color: String, barba := "") -> void:
+	for x in _pelo:
+		x.queue_free()
+	_pelo.clear()
+	datos.pelo = estilo
+	datos.color_pelo = color
+	datos.barba = barba
+	var m := _mat("pelo" + color, func():
+		var s := ShaderMaterial.new()
+		s.shader = load("res://demo/codigo/pelo.gdshader")
+		s.set_shader_parameter("color", Color(color))
+		return s)
+	var fondo: bool = datos.get("fondo", false)
+	var capas := [["pelo_%s" % estilo, "pelo"]] if estilo != "" else []
+	if barba != "":
+		capas.append(["pelo_" + barba, "barba"])
+	for c in capas:
+		if not fondo:
+			_pelo.append(_sobre_cabeza(c[0] + "_a", c[1], m))
+			continue
+		# la gente de fondo lleva menos hebras, y mas gruesas de lejos
+		var cerca := _sobre_cabeza(c[0] + "_b", c[1], m)
+		cerca.visibility_range_end = 7.0
+		var lejos := _sobre_cabeza(c[0] + "_c", c[1], m)
+		lejos.visibility_range_begin = 7.0
+		lejos.visibility_range_end = 40.0 if c[1] != "pelo" else 0.0
+		_pelo.append_array([cerca, lejos])
+	for s in malla.mesh.get_surface_count():
+		if malla.mesh.surface_get_name(s) == "ceja":
+			malla.set_surface_override_material(s, _material("ceja", datos))
+	for x in [cuerpo, malla]:
+		x.set_instance_shader_parameter("cuero", Color(color))
+		x.set_instance_shader_parameter("sombra_pelo", 0.0 if estilo == "" else 0.5 if estilo == "calva" else 0.9)
+		x.set_instance_shader_parameter("sombra_barba", 0.55 if barba != "" else float(datos.get("rasurado", 0.0)))
+	_gorro_y_pelo()
+
+## Pone un atuendo completo: {"arriba": ["sueter", "8c1f2f"], "abajo": [...], "zapatos": [...], ...}
+func ponerse(at: Dictionary) -> void:
+	for x in _puesto:
+		x.queue_free()
+	_puesto.clear()
+	atuendo = at
+	var tapa := Image.create(128, 128, false, Image.FORMAT_L8)
+	var suela := 0.0
+	var partes := ["completo", "zapatos"] if at.has("completo") else ["abajo", "arriba", "zapatos"]
+	for k in partes + ["lentes", "gorro"]:
+		if not at.has(k) or at[k] == null or String(at[k][0]) == "":
+			continue
+		var n := String(at[k][0])
+		if k == "gorro" or k == "lentes":
+			_puesto.append(_sobre_cabeza("ropa_%s_%s" % [n, genero], k, _material_prenda(n, String(at[k][1]))))
+			_puesto[-1].set_meta("que", k)
+			continue
+		var x := _parte("ropa_%s_%s" % [n, genero])
+		x.set_surface_override_material(0, _material_prenda(n, String(at[k][1])))
+		_puesto.append(x)
+		suela = maxf(suela, float(x.mesh.get_meta("suela", 0.0)))
+		var im: Image = _tapa_de(n)
+		_junta(tapa, im)
+	_tapa = ImageTexture.create_from_image(tapa)
+	# cada quien tapa distinto: material propio solo para el cuerpo
+	var mp: ShaderMaterial = cuerpo.get_surface_override_material(0).duplicate()
+	mp.set_shader_parameter("tapa", _tapa)
+	mp.set_shader_parameter("con_tapa", true)
+	cuerpo.set_surface_override_material(0, mp)
+	modelo.position.y = suela * modelo.scale.y
+	_gorro_y_pelo()
+
+func _gorro_y_pelo() -> void:
+	# debajo de una gorra solo cabe pelo corto
+	var con := false
+	for x in _puesto:
+		con = con or x.get_meta("que", "") == "gorro"
+	if con and datos.pelo in ["afro", "rizado", "puas", "despeinado", "rizo_corto", "corto"] and not _pelo.is_empty():
+		_pelo[0].scale = Vector3.ONE
+		_pelo[0].mesh = _malla_de("pelo_rapado_" + ("b" if datos.get("fondo", false) else "a"))
+
+static var _tapas := {}
+static func _tapa_de(n: String) -> Image:
+	if not _tapas.has(n):
+		var i: Image = _t(n + "_tapa.png").get_image()
+		if i.is_compressed():
+			i.decompress()
+		i.convert(Image.FORMAT_L8)
+		_tapas[n] = i
+	return _tapas[n]
+
+static func _junta(a: Image, b: Image) -> void:
+	var x := a.get_data()
+	var y := b.get_data()
+	for i in 128 * 128:
+		if y[i] > 127:
+			x[i] = 255
+	a.set_data(128, 128, false, Image.FORMAT_L8, x)
+
+static func _material_prenda(n: String, color: String) -> Material:
+	var p: Dictionary = prendas()[n]
+	return _mat("pr%s%s" % [n, color], func():
+		if p.tipo == "lentes":
+			var g := StandardMaterial3D.new()
+			g.albedo_texture = _t(n + (".png" if p.alfa_ else ".jpg"))
+			g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if p.alfa_ else BaseMaterial3D.TRANSPARENCY_DISABLED
+			g.roughness = 0.15
+			g.cull_mode = BaseMaterial3D.CULL_DISABLED
+			return g
+		var m := ShaderMaterial.new()
+		m.shader = load("res://demo/codigo/prenda%s.gdshader" % ("_calada" if p.alfa_ else ""))
+		m.set_shader_parameter("tela", _t(n + (".png" if p.alfa_ else ".jpg")))
+		m.set_shader_parameter("relieve", _t(n + "_n.png"))
+		m.set_shader_parameter("tejido", load("res://demo/personajes/tex/tela_detalle.png"))
+		m.set_shader_parameter("tinte", Color(color) if color != "" else Color.WHITE)
+		m.set_shader_parameter("tenir", 1.0 if p.get("color", "") == "tinte" else 0.0)
+		m.set_shader_parameter("rugosidad", 0.5 if p.tipo == "zapatos" else 0.88)
+		m.set_shader_parameter("pelusa", 0.05 if p.tipo == "zapatos" else 0.3)
+		m.set_shader_parameter("hilos", 0.0 if p.tipo == "zapatos" else 34.0 if "traje" in n or n in ["camisa", "vestir"] else 24.0)
+		return m)
+
 func _material(n: String, d: Dictionary) -> Material:
 	match n:
 		"piel":
-			return _mat("piel" + d.piel, func():
+			return _mat("piel%s%s%s" % [d.piel, d.get("tono", 1.0), genero], func():
 				var m := ShaderMaterial.new()
 				m.shader = load("res://demo/codigo/piel.gdshader")
-				m.set_shader_parameter("textura", _tex("piel_%s.jpg" % d.piel))
+				m.set_shader_parameter("textura", _t("piel_%s.jpg" % d.piel))
+				m.set_shader_parameter("relieve", _t("piel_relieve.jpg"))
 				m.set_shader_parameter("detalle", _tex("piel_detalle.png"))
-				# la piel mayor tiene mas relieve; la de bebe casi nada
-				m.set_shader_parameter("poros", 0.8 if "mayor" in d.piel else 0.55)
-				m.set_shader_parameter("brillo", 0.88 * (1.45 if "oscuro" in d.piel or d.piel == "f_adulta" else 0.9 if "mayor" in d.piel else 1.02 if "claro" in d.piel or "asia" in d.piel else 1.15))
-				return m)
-		"ropa":
-			return _mat("ropa%s%s%s" % [d.ropa, d.tinte, d.pantalon], func():
-				var m := ShaderMaterial.new()
-				m.shader = load("res://demo/codigo/ropa.gdshader")
-				m.set_shader_parameter("tela", _tex(d.ropa + ".png"))
-				m.set_shader_parameter("tejido", _tex("tela_detalle.png"))
-				m.set_shader_parameter("hilos", {"sueter": 18.0, "sudadera": 22.0, "abrigo": 20.0, "traje": 34.0}.get(d.ropa, 28.0))
-				m.set_shader_parameter("tinte", Color(d.tinte))
-				m.set_shader_parameter("pantalon", Color(d.pantalon))
-				return m)
-		"pelo":
-			return _mat("pelo%s%s" % [d.pelo, d.color_pelo], func():
-				var m := StandardMaterial3D.new()
-				m.albedo_texture = _tex("pelo_%s.png" % d.pelo)
-				m.albedo_color = Color(d.color_pelo) * 1.9
-				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-				m.alpha_scissor_threshold = 0.4
-				m.cull_mode = BaseMaterial3D.CULL_DISABLED
-				# brillo de pelo: reflejo suave y borde iluminado a contraluz
-				m.roughness = 0.42
-				m.metallic_specular = 0.55
-				m.rim_enabled = true
-				m.rim = 0.35
-				m.rim_tint = 0.7
-				return m)
-		"zapato":
-			return _mat("zap%d" % int(d.zapato), func():
-				var m := StandardMaterial3D.new()
-				m.albedo_texture = _tex("zapato%d.png" % int(d.zapato))
-				m.roughness = 0.7
+				m.set_shader_parameter("zonas", _t("piel_zonas.png"))
+				m.set_shader_parameter("arrugas", 1.0 if "mayor" in d.piel else 0.16 if genero == "m" else 0.10)
+				m.set_shader_parameter("poros", 0.4 if "mayor" in d.piel else 0.22)
+				m.set_shader_parameter("brillo", float(d.get("tono", 1.0)) * (1.25 if "oscuro" in d.piel or "adulta" in d.piel else 1.0))
 				return m)
 		"ojo":
 			return _mat("ojo" + d.ojo, func():
 				var m := StandardMaterial3D.new()
-				m.albedo_texture = _tex("ojo_%s.png" % d.ojo)
-				m.roughness = 0.15
+				m.albedo_texture = _t("ojo_%s.png" % d.ojo)
+				m.roughness = 0.06
+				m.metallic_specular = 0.45
 				return m)
-	return _mat("ceja" + d.color_pelo, func():
+		"ceja":
+			var cual: String = {"walter": "7", "marsh": "3"}.get(id, "1" if genero == "m" else "2")
+			return _mat("ceja" + cual + d.color_pelo, func():
+				var m := StandardMaterial3D.new()
+				m.albedo_texture = _t("ceja%s.png" % cual)
+				m.albedo_color = Color(d.color_pelo).darkened(0.15)
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.roughness = 0.8
+				return m)
+		"pestana":
+			return _mat("pestana", func():
+				var m := StandardMaterial3D.new()
+				m.albedo_texture = _t("pestana.png")
+				m.albedo_color = Color(0.03, 0.02, 0.02)
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				m.alpha_scissor_threshold = 0.35
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				return m)
+	return _mat(n, func():
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = _tex("ceja.png")
-		m.albedo_color = Color(d.color_pelo) * 1.3
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		m.alpha_scissor_threshold = 0.3
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.albedo_texture = _t(n + ".jpg")
+		m.albedo_color = Color(0.8, 0.76, 0.7) if n == "dientes" else Color(0.7, 0.45, 0.42)
+		m.roughness = 0.25
 		return m)
 
 func tocar(n: String, mezcla := 0.25, vel := 1.0) -> void:

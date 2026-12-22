@@ -27,7 +27,7 @@ static func correr(d: Director) -> void:
 		if id != "":
 			d.poner(id, d.sala.nodo.position + a[0], a[1], "Sentado").mirar_a = d.j
 		elif rng.randf() < [0.16, 0.24, 0.34][int(Partida.cfg.calidad)]:
-			var p := Gente.uno("g%d" % (n % 10 + 1), rng)
+			var p := Gente.uno("g%d" % (n % Gente.CUANTOS + 1), rng)
 			n += 1
 			d.sala.nodo.add_child(p)
 			p.position = a[0]

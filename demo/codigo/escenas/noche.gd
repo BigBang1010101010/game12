@@ -22,7 +22,7 @@ static func correr(d: Director) -> void:
 		var f := 5.0 + 1.9 * (k % 3)
 		var p := abajo + dir_ * f + lat * ((k / 3) * 3.4 - (9.2 if k / 3 < 2 else 1.4) + (k % 3) * 0.7)
 		p.y = _altura(d, p)
-		var g := Gente.uno("g%d" % (k % 10 + 1), rng)
+		var g := Gente.uno("g%d" % (k % Gente.CUANTOS + 1), rng)
 		esc.add_child(g)
 		g.position = p
 		g.rotation.y = d.mirar_hacia(abajo + dir_ * 5, abajo) + rng.randf_range(-0.5, 0.5)

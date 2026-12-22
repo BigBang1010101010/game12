@@ -29,7 +29,7 @@ static func correr(d: Director) -> void:
 	rg.seed = 6
 	for k in [6, 10, 14][int(Partida.cfg.calidad)]:
 		var an: float = -0.5 + (k % 6) * TAU / 6.0 + rg.randf_range(-0.16, 0.16)
-		var q := Gente.uno("g%d" % (k * 3 % 10 + 1), rg)
+		var q := Gente.uno("g%d" % (k * 3 % Gente.CUANTOS + 1), rg)
 		fer.add_child(q)
 		q.position = c + Vector3(cos(an) * 6.4, 0.08, sin(an) * 4.7) + Vector3(rg.randf_range(-0.9, 0.9), 0, rg.randf_range(-0.7, 0.7))
 		q.rotation.y = atan2(-cos(an), -sin(an)) + rg.randf_range(-0.5, 0.5)

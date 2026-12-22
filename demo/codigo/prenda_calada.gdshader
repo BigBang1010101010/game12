@@ -1,0 +1,31 @@
+shader_type spatial;
+render_mode cull_disabled;
+// Prenda: textura propia (o tenida), arrugas del relieve y encima los hilos del tejido.
+uniform sampler2D tela : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D relieve : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D tejido : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 tinte : source_color = vec3(1.0);
+uniform float tenir = 1.0;
+uniform float hilos = 24.0;
+uniform float rugosidad = 0.88;
+uniform float pelusa = 0.3;
+void fragment() {
+	vec4 c = texture(tela, UV);
+	vec3 a = mix(c.rgb, c.rgb * tinte * 2.1, tenir);
+	vec3 n = texture(relieve, UV).rgb;
+	if (hilos > 0.0) {
+		vec4 t = texture(tejido, UV * hilos);
+		a *= 0.90 + t.a * 0.2;
+		n.xy += (t.xy - 0.5) * 0.45;
+	}
+	ALBEDO = a;
+	NORMAL_MAP = n;
+	NORMAL_MAP_DEPTH = 1.1;
+	ROUGHNESS = rugosidad;
+	SPECULAR = 0.3;
+	RIM = pelusa;
+	RIM_TINT = 0.8;
+	if (!FRONT_FACING) { NORMAL = -NORMAL; ALBEDO *= 0.45; }
+	ALPHA = c.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.4;
+}

@@ -6,12 +6,23 @@ class_name Graficos
 ## calidas). En PC (Forward+) ajustar_entorno() suma lo que solo existe ahi: luz global,
 ## oclusion y niebla con volumen. El juego no cambia: solo cuanto se ve.
 
-## true cuando el motor corre con Forward+ (PC con Vulkan o DirectX)
+## Metodo de dibujo: "forward_plus" (PC), "mobile" (iPhone y Android) o "gl_compatibility" (web)
+static func metodo() -> String:
+	return RenderingServer.get_current_rendering_method()
+
 static func es_pc() -> bool:
-	return RenderingServer.get_rendering_device() != null
+	return metodo() == "forward_plus"
+
+## App de telefono: mas detalle que la web, sin los efectos que solo tiene la PC
+static func es_app() -> bool:
+	return metodo() == "mobile"
+
+## Hay presupuesto para pasto 3D, texturas grandes y mas sombras
+static func alto() -> bool:
+	return metodo() != "gl_compatibility"
 
 static func perfil() -> String:
-	return "pc" if es_pc() else "web"
+	return "pc" if es_pc() else "app" if es_app() else "web"
 
 static var _lut: ImageTexture3D
 
@@ -98,14 +109,14 @@ static func ajustar_entorno(e: Environment, tipo := "exterior") -> void:
 		e.volumetric_fog_albedo = e.fog_light_color
 
 static func ajustar_sol(l: DirectionalLight3D) -> void:
-	if not es_pc():
+	if not alto():
 		return
 	l.light_angular_distance = 0.6
 	l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	l.light_volumetric_fog_energy = 1.0
 
 static func ajustar_vista(v: Viewport) -> void:
-	if not es_pc():
+	if not alto():
 		return
 	v.msaa_3d = Viewport.MSAA_4X
 	v.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA

@@ -1,0 +1,437 @@
+{
+"playera": {
+"tipo": "arriba",
+"g": "m",
+"color": "tinte",
+"nombre": "Playera básica",
+"capa": 1,
+"_n": 2068,
+"alfa_": false
+},
+"playera_f": {
+"tipo": "arriba",
+"g": "f",
+"color": "tinte",
+"nombre": "Playera básica",
+"capa": 2,
+"_n": 2068,
+"alfa_": false
+},
+"polo": {
+"tipo": "arriba",
+"g": "m",
+"color": "tinte",
+"nombre": "Polo de piqué",
+"capa": 3,
+"_n": 4106,
+"alfa_": false
+},
+"sueter": {
+"tipo": "arriba",
+"g": "m",
+"color": "tinte",
+"nombre": "Suéter de pescador",
+"capa": 4,
+"_n": 4164,
+"alfa_": false
+},
+"sueter_ochos": {
+"tipo": "arriba",
+"g": "u",
+"color": "tinte",
+"nombre": "Suéter tejido",
+"capa": 5,
+"_n": 2628,
+"alfa_": false
+},
+"cuello_alto": {
+"tipo": "arriba",
+"g": "u",
+"color": "tinte",
+"nombre": "Cuello alto",
+"capa": 5,
+"_n": 2524,
+"alfa_": false
+},
+"camisa": {
+"tipo": "arriba",
+"g": "m",
+"color": "tinte",
+"nombre": "Camisa Oxford",
+"capa": 4,
+"_n": 8056,
+"alfa_": false
+},
+"camisa_corbata": {
+"tipo": "arriba",
+"g": "m",
+"color": "tinte",
+"nombre": "Camisa con corbata",
+"capa": 2,
+"fajada": true,
+"_n": 4666,
+"alfa_": false
+},
+"sudadera": {
+"tipo": "arriba",
+"g": "u",
+"color": "tinte",
+"nombre": "Sudadera con capucha",
+"capa": 5,
+"_n": 19574,
+"alfa_": false
+},
+"nordico": {
+"tipo": "arriba",
+"g": "u",
+"color": "propio",
+"nombre": "Cárdigan nórdico",
+"capa": 5,
+"_n": 2608,
+"alfa_": false
+},
+"rayas": {
+"tipo": "arriba",
+"g": "f",
+"color": "propio",
+"nombre": "Blusa de rayas",
+"capa": 2,
+"_n": 7880,
+"alfa_": false
+},
+"sin_mangas": {
+"tipo": "arriba",
+"g": "f",
+"color": "tinte",
+"nombre": "Blusa sin mangas",
+"capa": 3,
+"_n": 3136,
+"alfa_": true
+},
+"blusa_volantes": {
+"tipo": "arriba",
+"g": "f",
+"color": "propio",
+"nombre": "Blusa estampada",
+"capa": 3,
+"_n": 2588,
+"alfa_": false
+},
+"tirantes": {
+"tipo": "arriba",
+"g": "m",
+"color": "tinte",
+"nombre": "Playera de entrenar",
+"capa": 2,
+"_n": 112004,
+"alfa_": false
+},
+"jeans": {
+"tipo": "abajo",
+"g": "m",
+"color": "tinte",
+"nombre": "Jeans clásicos",
+"capa": 2,
+"_n": 4590,
+"alfa_": false
+},
+"jeans_f": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Jeans ajustados",
+"capa": 2,
+"_n": 4216,
+"alfa_": true
+},
+"chinos": {
+"tipo": "abajo",
+"g": "m",
+"color": "tinte",
+"nombre": "Pantalón chino",
+"capa": 2,
+"_n": 3236,
+"alfa_": false
+},
+"chinos_f": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Pantalón casual",
+"capa": 2,
+"_n": 3392,
+"alfa_": false
+},
+"cargo": {
+"tipo": "abajo",
+"g": "u",
+"color": "tinte",
+"nombre": "Pantalón cargo",
+"capa": 2,
+"_n": 392,
+"alfa_": true
+},
+"lana": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Pantalón de lana",
+"capa": 2,
+"_n": 2674,
+"alfa_": false
+},
+"vestir": {
+"tipo": "abajo",
+"g": "m",
+"color": "tinte",
+"nombre": "Pantalón de vestir",
+"capa": 2,
+"_n": 3540,
+"alfa_": false
+},
+"corto": {
+"tipo": "abajo",
+"g": "m",
+"color": "tinte",
+"nombre": "Bermudas",
+"capa": 2,
+"_n": 13392,
+"alfa_": false
+},
+"corto_f": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Shorts de mezclilla",
+"capa": 2,
+"_n": 2112,
+"alfa_": true
+},
+"banador": {
+"tipo": "abajo",
+"g": "m",
+"color": "tinte",
+"nombre": "Traje de baño",
+"capa": 2,
+"_n": 728,
+"alfa_": false
+},
+"falda": {
+"tipo": "abajo",
+"g": "f",
+"color": "propio",
+"nombre": "Falda escocesa",
+"capa": 3,
+"_n": 2600,
+"alfa_": true
+},
+"falda_larga": {
+"tipo": "abajo",
+"g": "f",
+"color": "propio",
+"nombre": "Falda larga",
+"capa": 3,
+"_n": 5848,
+"alfa_": false
+},
+"traje": {
+"tipo": "completo",
+"g": "m",
+"color": "propio",
+"nombre": "Traje con corbata",
+"capa": 1,
+"_n": 16250,
+"alfa_": false
+},
+"traje_cruzado": {
+"tipo": "completo",
+"g": "m",
+"color": "propio",
+"nombre": "Traje cruzado",
+"capa": 1,
+"_n": 10062,
+"alfa_": false
+},
+"esmoquin": {
+"tipo": "completo",
+"g": "m",
+"color": "propio",
+"nombre": "Esmoquin blanco",
+"capa": 1,
+"_n": 15300,
+"alfa_": false
+},
+"traje_f": {
+"tipo": "completo",
+"g": "f",
+"color": "propio",
+"nombre": "Traje sastre",
+"capa": 1,
+"_n": 10062,
+"alfa_": false
+},
+"traje_falda": {
+"tipo": "completo",
+"g": "f",
+"color": "propio",
+"nombre": "Traje con falda",
+"capa": 1,
+"_n": 27938,
+"alfa_": true
+},
+"tenis": {
+"tipo": "zapatos",
+"g": "u",
+"color": "propio",
+"nombre": "Tenis cómodos",
+"capa": 1,
+"_n": 1556,
+"alfa_": true
+},
+"correr": {
+"tipo": "zapatos",
+"g": "u",
+"color": "propio",
+"nombre": "Tenis de correr",
+"capa": 1,
+"_n": 2792,
+"alfa_": true
+},
+"lona": {
+"tipo": "zapatos",
+"g": "u",
+"color": "propio",
+"nombre": "Botines de lona",
+"capa": 1,
+"_n": 153938,
+"alfa_": false
+},
+"altos": {
+"tipo": "zapatos",
+"g": "u",
+"color": "tinte",
+"nombre": "Tenis altos",
+"capa": 1,
+"_n": 9042,
+"alfa_": true
+},
+"cancha": {
+"tipo": "zapatos",
+"g": "u",
+"color": "propio",
+"nombre": "Tenis blancos",
+"capa": 1,
+"_n": 3340,
+"alfa_": true
+},
+"oxford": {
+"tipo": "zapatos",
+"g": "m",
+"color": "propio",
+"nombre": "Zapatos Oxford",
+"capa": 1,
+"_n": 5192,
+"alfa_": false
+},
+"oxford_f": {
+"tipo": "zapatos",
+"g": "f",
+"color": "propio",
+"nombre": "Zapatos Oxford",
+"capa": 1,
+"_n": 5192,
+"alfa_": false
+},
+"botines": {
+"tipo": "zapatos",
+"g": "m",
+"color": "propio",
+"nombre": "Botines de piel",
+"capa": 1,
+"_n": 4120,
+"alfa_": false
+},
+"botines_f": {
+"tipo": "zapatos",
+"g": "f",
+"color": "tinte",
+"nombre": "Botines de piel",
+"capa": 1,
+"_n": 4120,
+"alfa_": false
+},
+"botas": {
+"tipo": "zapatos",
+"g": "m",
+"color": "propio",
+"nombre": "Botas de invierno",
+"capa": 1,
+"_n": 30768,
+"alfa_": true
+},
+"flats": {
+"tipo": "zapatos",
+"g": "f",
+"color": "tinte",
+"nombre": "Zapatos bajos",
+"capa": 1,
+"_n": 17152,
+"alfa_": true
+},
+"lentes_pasta": {
+"tipo": "lentes",
+"g": "u",
+"color": "propio",
+"nombre": "Lentes de pasta",
+"capa": 0,
+"_n": 808,
+"alfa_": false
+},
+"lentes_finos": {
+"tipo": "lentes",
+"g": "u",
+"color": "propio",
+"nombre": "Lentes de lectura",
+"capa": 0,
+"_n": 1412,
+"alfa_": true
+},
+"aviador": {
+"tipo": "lentes",
+"g": "u",
+"color": "propio",
+"nombre": "Lentes de aviador",
+"capa": 0,
+"_n": 37550,
+"alfa_": false
+},
+"gorra": {
+"tipo": "gorro",
+"g": "u",
+"color": "tinte",
+"liso": true,
+"nombre": "Gorra carmesí",
+"capa": 4,
+"_n": 6004,
+"alfa_": false
+},
+"boina": {
+"tipo": "gorro",
+"g": "u",
+"color": "tinte",
+"liso": true,
+"nombre": "Boina de lana",
+"capa": 4,
+"_n": 996,
+"alfa_": true
+},
+"gorro_navidad": {
+"tipo": "gorro",
+"g": "u",
+"color": "propio",
+"nombre": "Gorro navideño",
+"capa": 4,
+"_n": 2016,
+"alfa_": false
+}
+}

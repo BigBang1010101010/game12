@@ -1,1 +1,431 @@
-{"jm1": {"piel": "m_claro", "ojo": "blue", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "9fb0c8", "pelo": "short02", "color_pelo": "6b4a30", "zapato": 1}, "jm2": {"piel": "m_medio", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "8fa0b8", "pelo": "short01", "color_pelo": "2a1e18", "zapato": 5}, "jm3": {"piel": "m_oscuro", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "8fa0b8", "pelo": "afro01", "color_pelo": "201815", "zapato": 5}, "jm4": {"piel": "m_asia", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "9fb0c8", "pelo": "short04", "color_pelo": "1c1715", "zapato": 6}, "jf1": {"piel": "f_claro", "ojo": "green", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "9fb0c8", "pelo": "ponytail01", "color_pelo": "8a5a34", "zapato": 5}, "jf2": {"piel": "f_medio", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "8fa0b8", "pelo": "long01", "color_pelo": "33231b", "zapato": 1}, "jf3": {"piel": "f_oscuro", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "8fa0b8", "pelo": "braid01", "color_pelo": "1e1714", "zapato": 5}, "jf4": {"piel": "f_asia", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "9fb0c8", "pelo": "long01", "color_pelo": "1c1715", "zapato": 6}, "theo": {"piel": "m_claro", "ojo": "green", "ropa": "abrigo", "tinte": "2f6b4f", "pantalon": "c9b48c", "pelo": "short02", "color_pelo": "a8763c", "zapato": 1}, "walter": {"piel": "m_mayor", "ojo": "blue", "ropa": "mezclilla", "tinte": "3f5f8a", "pantalon": "8a8a8a", "pelo": "short04", "color_pelo": "b9b5ae", "zapato": 4}, "grace": {"piel": "f_mayor", "ojo": "blue", "ropa": "blusa", "tinte": "5c8fc4", "pantalon": "ffffff", "pelo": "short01", "color_pelo": "9c8a74", "zapato": 4}, "marsh": {"piel": "f_adulta", "ojo": "brown", "ropa": "abrigo", "tinte": "a3243a", "pantalon": "5a5a60", "pelo": "short02", "color_pelo": "5c5450", "zapato": 4}, "amina": {"piel": "f_oscuro", "ojo": "brown", "ropa": "camisa", "tinte": "2f8f8a", "pantalon": "4a5568", "pelo": "braid01", "color_pelo": "1e1714", "zapato": 1}, "ravi": {"piel": "m_moreno", "ojo": "brown", "ropa": "traje", "tinte": "ffffff", "pantalon": "ffffff", "pelo": "short01", "color_pelo": "1c1614", "zapato": 4}, "camila": {"piel": "f_medio", "ojo": "brown", "ropa": "abrigo", "tinte": "e39a2a", "pantalon": "8fa0b8", "pelo": "long01", "color_pelo": "4a3020", "zapato": 1}, "jiwoo": {"piel": "f_asia", "ojo": "brown", "ropa": "sudadera", "tinte": "c0283c", "pantalon": "5a6475", "pelo": "ponytail01", "color_pelo": "1c1715", "zapato": 6}, "nour": {"piel": "f_moreno", "ojo": "brown", "ropa": "abrigo", "tinte": "6a3d8f", "pantalon": "2a2c33", "pelo": "long01", "color_pelo": "231a17", "zapato": 4}, "lucia": {"piel": "f_medio", "ojo": "brown", "ropa": "camisa", "tinte": "6fb59a", "pantalon": "8fa0b8", "pelo": "ponytail01", "color_pelo": "38261c", "zapato": 5}, "ines": {"piel": "f_moreno", "ojo": "brown", "ropa": "sudadera", "tinte": "e07a5f", "pantalon": "9fb0c8", "pelo": "ponytail01", "color_pelo": "2a1d18", "zapato": 5}, "jm0": {"piel": "m_claro", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "9fb0c8", "pelo": "short01", "color_pelo": "2a1e18", "zapato": 1}, "jf0": {"piel": "f_claro", "ojo": "brown", "ropa": "sueter", "tinte": "8f8a80", "pantalon": "9fb0c8", "pelo": "long01", "color_pelo": "2a1e18", "zapato": 5}}
+{
+ "jm1": {
+  "piel": "m_claro",
+  "ojo": "blue",
+  "pelo": "despeinado",
+  "color_pelo": "6b4a30",
+  "atuendo": {
+   "arriba": [
+    "sudadera",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans",
+    "55709a"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "jm2": {
+  "piel": "m_medio",
+  "ojo": "brown",
+  "pelo": "corto",
+  "color_pelo": "241811",
+  "ceja": "ceja_gruesa",
+  "atuendo": {
+   "arriba": [
+    "sueter",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans",
+    "4a6488"
+   ],
+   "zapatos": [
+    "cancha",
+    ""
+   ]
+  }
+ },
+ "jm3": {
+  "piel": "m_oscuro",
+  "ojo": "brown",
+  "pelo": "rizo_corto",
+  "color_pelo": "15100d",
+  "atuendo": {
+   "arriba": [
+    "sudadera",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans",
+    "3a4a66"
+   ],
+   "zapatos": [
+    "altos",
+    "c8c8c8"
+   ]
+  }
+ },
+ "jm4": {
+  "piel": "m_asia",
+  "ojo": "brown",
+  "pelo": "puas",
+  "color_pelo": "15110f",
+  "atuendo": {
+   "arriba": [
+    "cuello_alto",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "chinos",
+    "5a5148"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "jf1": {
+  "piel": "f_pecas",
+  "ojo": "green",
+  "pelo": "cola",
+  "color_pelo": "8a5a34",
+  "atuendo": {
+   "arriba": [
+    "sudadera",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans_f",
+    "55709a"
+   ],
+   "zapatos": [
+    "lona",
+    ""
+   ]
+  }
+ },
+ "jf2": {
+  "piel": "f_medio",
+  "ojo": "brown",
+  "pelo": "lacio",
+  "color_pelo": "2a1b14",
+  "atuendo": {
+   "arriba": [
+    "sueter_ochos",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans_f",
+    "4a6488"
+   ],
+   "zapatos": [
+    "cancha",
+    ""
+   ]
+  }
+ },
+ "jf3": {
+  "piel": "f_oscuro",
+  "ojo": "brown",
+  "pelo": "rizado_largo",
+  "color_pelo": "17100d",
+  "atuendo": {
+   "arriba": [
+    "sudadera",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans_f",
+    "3a4a66"
+   ],
+   "zapatos": [
+    "cancha",
+    ""
+   ]
+  }
+ },
+ "jf4": {
+  "piel": "f_asia",
+  "ojo": "brown",
+  "pelo": "lacio",
+  "color_pelo": "15110f",
+  "atuendo": {
+   "arriba": [
+    "cuello_alto",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "chinos_f",
+    "5a5148"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ },
+ "theo": {
+  "piel": "m_pecas",
+  "ojo": "green",
+  "pelo": "despeinado",
+  "color_pelo": "a8763c",
+  "estatura": 1.05,
+  "atuendo": {
+   "arriba": [
+    "camisa",
+    "2f6b4f"
+   ],
+   "abajo": [
+    "chinos",
+    "b09a78"
+   ],
+   "zapatos": [
+    "botines",
+    ""
+   ]
+  }
+ },
+ "walter": {
+  "piel": "m_mayor",
+  "ojo": "blue",
+  "pelo": "calva",
+  "color_pelo": "b9b5ae",
+  "barba": "bigote",
+  "robusto": 0.7,
+  "atuendo": {
+   "arriba": [
+    "camisa",
+    "3f5f8a"
+   ],
+   "abajo": [
+    "vestir",
+    "6b6b70"
+   ],
+   "zapatos": [
+    "oxford",
+    ""
+   ],
+   "lentes": [
+    "lentes_finos",
+    ""
+   ]
+  }
+ },
+ "grace": {
+  "piel": "f_mayor",
+  "ojo": "blue",
+  "pelo": "hombro",
+  "color_pelo": "a89a88",
+  "estatura": 0.97,
+  "robusto": 0.3,
+  "atuendo": {
+   "completo": [
+    "traje_falda",
+    ""
+   ],
+   "zapatos": [
+    "flats",
+    "2a2024"
+   ],
+   "lentes": [
+    "lentes_finos",
+    ""
+   ]
+  }
+ },
+ "marsh": {
+  "piel": "f_adulta",
+  "ojo": "brown",
+  "pelo": "rizo_corto",
+  "color_pelo": "4a4340",
+  "robusto": 0.45,
+  "atuendo": {
+   "completo": [
+    "traje_f",
+    ""
+   ],
+   "zapatos": [
+    "oxford_f",
+    ""
+   ]
+  }
+ },
+ "amina": {
+  "piel": "f_oscuro",
+  "ojo": "brown",
+  "pelo": "rizado_largo",
+  "color_pelo": "17100d",
+  "atuendo": {
+   "arriba": [
+    "cuello_alto",
+    "2f8f8a"
+   ],
+   "abajo": [
+    "chinos_f",
+    "4a5568"
+   ],
+   "zapatos": [
+    "botines_f",
+    "6b4a34"
+   ]
+  }
+ },
+ "ravi": {
+  "piel": "m_moreno",
+  "ojo": "brown",
+  "pelo": "corto",
+  "color_pelo": "14100e",
+  "ceja": "ceja_gruesa",
+  "barba": "barba_corta",
+  "atuendo": {
+   "completo": [
+    "traje",
+    ""
+   ],
+   "zapatos": [
+    "oxford",
+    ""
+   ]
+  }
+ },
+ "camila": {
+  "piel": "f_medio",
+  "ojo": "brownlight",
+  "pelo": "hombro",
+  "color_pelo": "4a2c1a",
+  "estatura": 0.98,
+  "atuendo": {
+   "arriba": [
+    "blusa_volantes",
+    ""
+   ],
+   "abajo": [
+    "jeans_f",
+    "6f8fb8"
+   ],
+   "zapatos": [
+    "botines_f",
+    "8a5a3a"
+   ]
+  }
+ },
+ "jiwoo": {
+  "piel": "f_asia",
+  "ojo": "brown",
+  "pelo": "cola",
+  "color_pelo": "14100e",
+  "estatura": 0.97,
+  "atuendo": {
+   "arriba": [
+    "sudadera",
+    "c0283c"
+   ],
+   "abajo": [
+    "cargo",
+    "6b6a50"
+   ],
+   "zapatos": [
+    "altos",
+    "d8d4cc"
+   ]
+  }
+ },
+ "nour": {
+  "piel": "f_moreno",
+  "ojo": "brown",
+  "pelo": "lacio",
+  "color_pelo": "1c130f",
+  "atuendo": {
+   "arriba": [
+    "cuello_alto",
+    "6a3d8f"
+   ],
+   "abajo": [
+    "lana",
+    "3a3a42"
+   ],
+   "zapatos": [
+    "botines_f",
+    "2a2024"
+   ]
+  }
+ },
+ "lucia": {
+  "piel": "f_medio",
+  "ojo": "brown",
+  "pelo": "trenza",
+  "color_pelo": "241710",
+  "estatura": 0.96,
+  "atuendo": {
+   "arriba": [
+    "nordico",
+    ""
+   ],
+   "abajo": [
+    "jeans_f",
+    "4f6a92"
+   ],
+   "zapatos": [
+    "lona",
+    ""
+   ]
+  }
+ },
+ "ines": {
+  "piel": "f_claro",
+  "ojo": "brown",
+  "pelo": "cola",
+  "color_pelo": "3a2418",
+  "atuendo": {
+   "arriba": [
+    "sueter_ochos",
+    "e07a5f"
+   ],
+   "abajo": [
+    "falda",
+    ""
+   ],
+   "zapatos": [
+    "botines_f",
+    "4a3024"
+   ]
+  }
+ },
+ "jm0": {
+  "piel": "m_medio",
+  "ojo": "brown",
+  "pelo": "corto",
+  "color_pelo": "2a1c14",
+  "ceja": "ceja_gruesa",
+  "atuendo": {
+   "arriba": [
+    "sueter",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans",
+    "4a6488"
+   ],
+   "zapatos": [
+    "cancha",
+    ""
+   ]
+  }
+ },
+ "jf0": {
+  "piel": "f_medio",
+  "ojo": "brown",
+  "pelo": "hombro",
+  "color_pelo": "2f1e15",
+  "atuendo": {
+   "arriba": [
+    "sueter_ochos",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans_f",
+    "4a6488"
+   ],
+   "zapatos": [
+    "cancha",
+    ""
+   ]
+  }
+ }
+}

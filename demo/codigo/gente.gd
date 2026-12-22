@@ -3,12 +3,21 @@ class_name Gente
 ## Estudiantes de fondo: caminan por rutas reales del campus o platican en
 ## grupos. Solo se mueven y animan los que estan cerca del jugador.
 
-const ROPA := ["c0283c", "2a62b8", "2f8f5a", "e3a02a", "f2ede2", "1f2430", "e0703a", "7a3fa0", "2fa3a8", "e8a4bc", "8c1f2f", "3d4f8a", "e8c44a", "6b8f3a"]
-const PANT := ["8fa0b8", "9fb0c8", "5a6475", "c9b48c", "2a2c33", "e8e2d4", "6b6b70", "7a8f5a"]
-const PELO := {"g1": "6b4a30", "g2": "201815", "g3": "1c1715", "g4": "1c1614", "g5": "2a1e18", "g6": "8a5a34", "g7": "1e1714", "g8": "1c1715", "g9": "33231b", "g10": "231a17"}
+## Cabeza, piel, ojos, peinados posibles, colores de pelo, estatura y complexion
 const BASE := {
-	"g1": ["m_claro", "blue", "abrigo", "short01", 1], "g2": ["m_oscuro", "brown", "sudadera", "afro01", 5], "g3": ["m_asia", "brown", "camisa", "short02", 6], "g4": ["m_moreno", "brown", "abrigo", "short04", 4], "g5": ["m_medio", "brown", "sueter", "short01", 5],
-	"g6": ["f_claro", "green", "abrigo", "long01", 1], "g7": ["f_oscuro", "brown", "sudadera", "braid01", 5], "g8": ["f_asia", "brown", "camisa", "ponytail01", 6], "g9": ["f_medio", "brown", "sueter", "long01", 5], "g10": ["f_moreno", "brown", "abrigo", "ponytail01", 1]}
+	"g1": ["m_claro", "blue", ["corto", "despeinado"], ["6b4a30", "3c2a1c"], 1.02, 0.1], "g2": ["m_oscuro", "brown", ["afro", "rizo_corto"], ["17110e"], 1.03, 0.0],
+	"g3": ["m_asia", "brown", ["puas", "corto"], ["15110f"], 0.98, 0.0], "g4": ["m_moreno", "brown", ["corto", "rizado"], ["15100e"], 1.0, 0.25],
+	"g5": ["m_medio", "brown", ["rizado", "corto"], ["241811"], 0.99, 0.35], "g6": ["f_claro", "green", ["hombro", "lacio"], ["8a5a34", "b98a4e"], 1.0, 0.0],
+	"g7": ["f_oscuro", "brown", ["trenza", "rizado_largo"], ["17100d"], 1.0, 0.3], "g8": ["f_asia", "brown", ["lacio", "cola"], ["14100e"], 0.96, -0.1],
+	"g9": ["f_medio", "brown", ["hombro", "cola"], ["2a1b14", "4a2c1a"], 0.97, 0.2], "g10": ["f_moreno", "brown", ["lacio", "trenza"], ["1a120e"], 0.98, 0.1],
+	"g11": ["m_pecas", "bluegreen", ["despeinado", "rizado"], ["9a4a22", "a8763c"], 1.05, 0.0], "g12": ["f_pecas", "blue", ["rizado_largo", "cola"], ["a04a20", "7a4426"], 1.02, 0.25],
+	"g13": ["m_oscuro", "brown", ["rapado", "rizo_corto"], ["130e0c"], 1.06, 0.3], "g14": ["f_asia", "brown", ["hombro", "lacio"], ["17120f", "4a3020"], 0.95, 0.15],
+	"g15": ["m_moreno", "brownlight", ["corto", "rizado"], ["17100d"], 1.01, 0.1], "g16": ["f_oscuro", "brown", ["afro", "rizado"], ["17100d"], 1.01, -0.1]}
+const ROPA := ["7d2230", "2f4a6e", "2f5a45", "c08a2e", "e8e2d2", "23262e", "b5583a", "5a4470", "3a7a80", "c98a94", "5c4634", "8a9098", "d8b86a", "66753f", "9fb4c6"]
+const PANT := ["4a6488", "6f8fb8", "3a4252", "a8946f", "2a2c33", "5c4a3a", "6b6b70", "66704e"]
+const M := {"arriba": ["sudadera", "sueter", "camisa", "polo", "cuello_alto", "playera", "sueter_ochos", "nordico"], "abajo": ["jeans", "jeans", "chinos", "cargo", "corto"], "zapatos": ["tenis", "correr", "lona", "cancha", "botines", "altos"]}
+const F := {"arriba": ["sudadera", "sueter_ochos", "cuello_alto", "nordico", "playera_f", "blusa_volantes", "rayas", "sin_mangas"], "abajo": ["jeans_f", "jeans_f", "chinos_f", "lana", "falda", "falda_larga", "cargo"], "zapatos": ["tenis", "correr", "lona", "cancha", "botines_f", "flats"]}
+const CUANTOS := 16
 var jugador: Node3D
 var lista := []
 var destinos: Array[Vector3] = []
@@ -17,15 +26,23 @@ var _t := 0.0
 
 static func uno(i: String, rng: RandomNumberGenerator) -> Persona:
 	var b: Array = BASE[i]
+	var g: Dictionary = M if String(b[0]).begins_with("m") else F
+	var de := func(l: Array): return l[rng.randi() % l.size()]
+	var gris: String = ["d8d4cc", "9a9690", "3a3a40", "7a2a30"][rng.randi() % 4]
+	var at := {"arriba": [de.call(g.arriba), de.call(ROPA)], "abajo": [de.call(g.abajo), de.call(PANT)], "zapatos": [de.call(g.zapatos), gris]}
+	if rng.randf() < 0.22:
+		at["lentes"] = [de.call(["lentes_pasta", "lentes_finos"]), ""]
+	if rng.randf() < 0.12:
+		at["gorro"] = [de.call(["gorra", "boina"]), de.call(ROPA)]
 	Persona.ficha("theo")
-	Persona._ficha[i] = {"piel": b[0], "ojo": b[1], "ropa": b[2], "pelo": b[3], "zapato": b[4], "tinte": "808080", "pantalon": "8fa0b8", "color_pelo": PELO[i], "fondo": true}
-	return Persona.nueva(i, {"tinte": ROPA[rng.randi() % ROPA.size()], "pantalon": PANT[rng.randi() % PANT.size()]})
+	Persona._ficha[i] = {"piel": b[0], "ojo": b[1], "pelo": de.call(b[2]), "color_pelo": de.call(b[3]), "estatura": b[4] * rng.randf_range(0.985, 1.015), "robusto": b[5], "rasurado": rng.randf_range(0.0, 0.35), "atuendo": at, "fondo": true}
+	return Persona.nueva(i)
 
 func poblar(n: int, grupos: Array, semilla := 7) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semilla
 	for i in n:
-		var p := uno("g%d" % (i % 10 + 1), rng)
+		var p := uno("g%d" % (i % CUANTOS + 1), rng)
 		add_child(p)
 		var a: Vector3 = destinos[rng.randi() % destinos.size()]
 		var e := {"p": p, "ruta": PackedVector3Array(), "i": 0, "v": rng.randf_range(1.25, 1.7), "rng": rng, "tipo": "anda"}
@@ -39,7 +56,7 @@ func poblar(n: int, grupos: Array, semilla := 7) -> void:
 	var k := 3
 	for g in grupos:
 		for j in int(g[1]):
-			var p := uno("g%d" % (k % 10 + 1), rng)
+			var p := uno("g%d" % (k % CUANTOS + 1), rng)
 			k += 3
 			add_child(p)
 			var an := TAU * j / float(g[1]) + 0.4
