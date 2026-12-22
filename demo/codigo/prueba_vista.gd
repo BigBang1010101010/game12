@@ -12,7 +12,7 @@ func _ready() -> void:
 	Partida.nueva()
 	m = Mundo.new(); add_child(m)
 	j = Jugador.new(); add_child(j); j.vestir(Persona.nueva("jm2", {"tinte": "8c1f2f"})); j.cam.current = true
-	var g := Gente.new(); g.jugador = j
+	var g := Gente.new(); g.jugador = j; g.mundo = m
 	for n in ["puerta_oficina", "entrada", "capilla", "puerta_dormitorio", "patio", "plaza", "escalinata_abajo"]: g.destinos.append(m.punto(n))
 	add_child(g)
 	var a := m.punto("afuera", 0.1)

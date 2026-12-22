@@ -259,6 +259,8 @@ func ponerse(at: Dictionary) -> void:
 	atuendo = at
 	var tapa := Image.create(128, 128, false, Image.FORMAT_L8)
 	var suela := 0.0
+	var bajo := 9.0
+	var pantalon: MeshInstance3D
 	var partes := ["completo", "zapatos"] if at.has("completo") else ["abajo", "arriba", "zapatos"]
 	for k in partes + ["lentes", "gorro"]:
 		if not at.has(k) or at[k] == null or String(at[k][0]) == "":
@@ -271,10 +273,15 @@ func ponerse(at: Dictionary) -> void:
 		var x := _parte("ropa_%s_%s" % [n, genero])
 		x.set_surface_override_material(0, _material_prenda(n, String(at[k][1])))
 		_puesto.append(x)
+		bajo = minf(bajo, float(x.mesh.get_meta("bajo", 9.0)))
+		if k == "abajo":
+			pantalon = x
 		suela = maxf(suela, float(x.mesh.get_meta("suela", 0.0)))
 		var im: Image = _tapa_de(n)
 		_junta(tapa, im)
 	_tapa = ImageTexture.create_from_image(tapa)
+	if pantalon:
+		pantalon.set_instance_shader_parameter("corte", bajo)
 	# cada quien tapa distinto: material propio solo para el cuerpo
 	var mp: ShaderMaterial = cuerpo.get_surface_override_material(0).duplicate()
 	mp.set_shader_parameter("tapa", _tapa)

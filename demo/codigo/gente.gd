@@ -14,11 +14,12 @@ const BASE := {
 	"g13": ["m_oscuro", "brown", ["rapado", "rizo_corto"], ["130e0c"], 1.06, 0.3], "g14": ["f_asia", "brown", ["hombro", "lacio"], ["17120f", "4a3020"], 0.95, 0.15],
 	"g15": ["m_moreno", "brownlight", ["corto", "rizado"], ["17100d"], 1.01, 0.1], "g16": ["f_oscuro", "brown", ["afro", "rizado"], ["17100d"], 1.01, -0.1]}
 const ROPA := ["7d2230", "2f4a6e", "2f5a45", "c08a2e", "e8e2d2", "23262e", "b5583a", "5a4470", "3a7a80", "c98a94", "5c4634", "8a9098", "d8b86a", "66753f", "9fb4c6"]
-const PANT := ["4a6488", "6f8fb8", "3a4252", "a8946f", "2a2c33", "5c4a3a", "6b6b70", "66704e"]
+const PANT := ["48566b", "7f90a6", "3a4252", "a8946f", "2a2c33", "5c4a3a", "6b6b70", "66704e"]
 const M := {"arriba": ["sudadera", "sueter", "camisa", "polo", "cuello_alto", "playera", "sueter_ochos", "nordico"], "abajo": ["jeans", "jeans", "chinos", "cargo", "corto"], "zapatos": ["tenis", "correr", "lona", "cancha", "botines", "altos"]}
 const F := {"arriba": ["sudadera", "sueter_ochos", "cuello_alto", "nordico", "playera_f", "blusa_volantes", "rayas", "sin_mangas"], "abajo": ["jeans_f", "jeans_f", "chinos_f", "lana", "falda", "falda_larga", "cargo"], "zapatos": ["tenis", "correr", "lona", "cancha", "botines_f", "flats"]}
 const CUANTOS := 16
 var jugador: Node3D
+var mundo: Mundo
 var lista := []
 var destinos: Array[Vector3] = []
 var alcance := 75.0
@@ -101,7 +102,7 @@ func _process(dt: float) -> void:
 			dir = (dir + dir.cross(Vector3.UP) * 1.4).normalized()
 			v *= 0.6
 		p.position += dir * v * dt
-		p.position.y = 0.06
+		p.position.y = lerpf(p.position.y, maxf(mundo.altura(p.position.x, p.position.z), 0.06) if mundo else 0.06, 0.3)
 		p.rotation.y = lerp_angle(p.rotation.y, atan2(-dir.x, -dir.z), clampf(dt * 5.0, 0, 1))
 		if ver:
 			p.tocar("Caminar", 0.2, v / 1.4)

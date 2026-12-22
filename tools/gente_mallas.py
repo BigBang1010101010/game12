@@ -36,6 +36,7 @@ def escribe(nombre, sups, formas, nota=None):
         e = dict(mat=s['mat'], v=pon(P, 'f'), n=pon(Nn, 'f'), t=pon(T, 'f'), uv=pon(uv, 'f'), i=pon(fi[:, ::-1], 'i4'))   # Godot: caras en sentido horario
         if s.get('W') is not None: j, w = pesos4(s['W'][vi]); e['b'] = pon(j, 'i4'); e['w'] = pon(w, 'f')
         if s.get('id') is not None: q = s['id'][vi]; e['uv2'] = pon(np.stack([(q % 128 + .5) / 128, (q // 128 + .5) / 128], 1), 'f')
+        elif s.get('W') is not None: e['uv2'] = pon(P[:, :2], 'f')   # altura en reposo: sirve para meter el pantalon bajo la prenda de arriba
         e['formas'] = []
         for n in formas:
             Vf = s['formas'].get(n); Vf = V if Vf is None else Vf; Nf = N + (normales(Vf, F) - normales(V, F)); e['formas'].append([pon(yup(Vf[vi]), 'f'), pon(yup(Nf[vi]), 'f')])
@@ -148,7 +149,7 @@ for n, c in C_.items():
             if c['tipo'] in ('gorro', 'lentes'): escribe(f'ropa_{n}_{g}', [dict(mat=n, V=V, F=p.F, UV=p.UV, formas={})], [], {'suela': 0}); continue
             Rb = p.pon(q['T'] + q['rob']); Rb = Rb + normales(Rb, p.F) * k; F, UV = p.F, p.UV
             if c.get('sin_calceta'): f = (V[F][..., 2] < .125).any(1); F, UV = F[f], UV[f]
-            escribe(f'ropa_{n}_{g}', [dict(mat=n, V=V, F=F, UV=UV, W=p.pesos(q['W']), formas={'robusto': Rb})], ['robusto'], {'suela': float(-V[:, 2].min()) if c['tipo'] == 'zapatos' else 0})
+            escribe(f'ropa_{n}_{g}', [dict(mat=n, V=V, F=F, UV=UV, W=p.pesos(q['W']), formas={'robusto': Rb})], ['robusto'], {'suela': float(-V[:, 2].min()) if c['tipo'] == 'zapatos' else 0, 'bajo': float(np.percentile(V[np.abs(V[:, 0]) < .12][:, 2], 1)) if c['tipo'] == 'arriba' and not c.get('fajada') else 9})
         M = np.zeros((128, 128), np.uint8); [M.__setitem__((v // 128, v % 128), 255) for v in p.quita if v < 13380]; cv2.imwrite(f'{OUT}/tex/{n}_tapa.png', M)
     if quiere('tex_' + n) or quiere('ropa_' + n):
         t = c.get('px', 1024); df = p.textura('diffuseTexture'); a = lee(df, t) if df else np.full((8, 8, 3), 200, np.uint8); al = a[..., 3] if a.shape[2] == 4 else None; b = a[..., :3].astype('f')

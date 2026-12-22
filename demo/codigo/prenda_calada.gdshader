@@ -9,9 +9,14 @@ uniform float tenir = 1.0;
 uniform float hilos = 24.0;
 uniform float rugosidad = 0.88;
 uniform float pelusa = 0.3;
+instance uniform float corte = 9.0;
+void vertex() {
+	// la parte del pantalon que queda bajo un sueter se mete para que no asome
+	VERTEX -= NORMAL * 0.016 * smoothstep(corte + 0.005, corte + 0.035, UV2.y);
+}
 void fragment() {
 	vec4 c = texture(tela, UV);
-	vec3 a = mix(c.rgb, c.rgb * tinte * 2.1, tenir);
+	vec3 a = mix(c.rgb, c.rgb * mix(vec3(dot(tinte, vec3(0.3, 0.59, 0.11))), tinte, 0.86) * 1.75, tenir);
 	vec3 n = texture(relieve, UV).rgb;
 	if (hilos > 0.0) {
 		vec4 t = texture(tejido, UV * hilos);

@@ -71,6 +71,7 @@ func _ready() -> void:
 	cine.fov = 42
 	add_child(cine)
 	gente = Gente.new()
+	gente.mundo = m
 	gente.jugador = j
 	add_child(gente)
 	for n in ["puerta_oficina", "entrada", "capilla", "puerta_dormitorio", "patio", "plaza", "escalinata_abajo", "puerta_ciencias", "puerta_comedor"]:

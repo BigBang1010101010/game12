@@ -58,6 +58,7 @@ func _ready() -> void:
 	add_child(campus)
 	_vestir(campus)
 	_colision()
+	_terreno()
 	_arboles()
 	_objetos()
 	_luz()
@@ -80,10 +81,42 @@ func _std(n: String, rug := 0.95) -> StandardMaterial3D:
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
 
+const HD := "res://demo/texturas/hd/"
+var marco := Vector4(-520, -560, 1120, 990)
+var _alt := PackedFloat32Array()
+var _tex_altura: ImageTexture
+
+## Altura del terreno (lomas suaves en el pasto; caminos y edificios quedan en cero)
+func altura(x: float, z: float) -> float:
+	var u := x - marco.x
+	var v := z - marco.y
+	var i := int(floor(u))
+	var j := int(floor(v))
+	var an := int(marco.z)
+	if i < 0 or j < 0 or i >= an - 1 or j >= int(marco.w) - 1:
+		return 0.0
+	var fu := u - i
+	var fv := v - j
+	var k := j * an + i
+	return lerpf(lerpf(_alt[k], _alt[k + 1], fu), lerpf(_alt[k + an], _alt[k + an + 1], fu), fv)
+
+func _hd(n: String) -> Texture2D:
+	return load(HD + n + ".jpg")
+
 func _materiales() -> void:
-	for n in ["pasto", "adoquin", "grava", "asfalto", "losa", "pizarra", "corteza", "tela", "roble"]:
+	var m := leer_json("res://demo/datos/altura.json") as Dictionary
+	marco = Vector4(m.x0, m.z0, m.an, m.al)
+	var bytes := FileAccess.get_file_as_bytes("res://demo/datos/altura.bin")
+	_alt = bytes.to_float32_array()
+	var im := Image.create_from_data(int(m.an), int(m.al), false, Image.FORMAT_RF, bytes)
+	im.convert(Image.FORMAT_RH)
+	_tex_altura = ImageTexture.create_from_image(im)
+	for n in ["tela", "roble"]:
 		mats[n] = _std(n)
-	mats.pizarra.roughness = 0.7
+	var cor := _std("", 0.9)
+	cor.albedo_texture = _hd("corteza")
+	cor.albedo_color = Color(1.25, 1.2, 1.2)
+	mats.corteza = cor
 	var ruido := NoiseTexture2D.new()
 	ruido.width = 256
 	ruido.height = 256
@@ -93,33 +126,52 @@ func _materiales() -> void:
 	fn.frequency = 0.012
 	fn.fractal_octaves = 4
 	ruido.noise = fn
-	# tono claro, tono oscuro, manchas, cantidad de manchas, variacion
+	mats["_ruido"] = ruido
+	# tono claro, tono oscuro, metros que cubre la foto, relieve, hojas, mezcla de escalas
 	var suelos := {
-		"pasto": ["bfdc8a", "7f9e4e", "a8481a", 0.75, 0.4],
-		"asfalto": ["ddd6cf", "8c8682", "a0501e", 0.45, 0.34],
-		"adoquin": ["e8d0c0", "b09080", "b8642a", 0.25, 0.25],
-		"grava": ["e6dccb", "b5a892", "a85a26", 0.3, 0.25],
-		"losa": ["e4e0da", "b0aca6", "9c5226", 0.2, 0.2]}
+		"pasto": ["86a050", "5f7a38", 2.2, 1.0, 1.0, 0.6],
+		"asfalto": ["f4eee6", "cfc8c0", 3.0, 0.8, 0.35, 0.5],
+		"adoquin": ["ffe2d2", "e0b8a4", 1.9, 1.2, 0.5, 0.0],
+		"grava": ["fff4e4", "ddd2c0", 2.1, 0.9, 0.55, 0.5],
+		"losa": ["f4f6fa", "d2d4d8", 2.2, 0.8, 0.4, 0.4],
+		"pizarra": ["f2f2f6", "c8ccd6", 2.4, 1.0, 0.0, 0.0]}
 	for k in suelos:
 		var s := ShaderMaterial.new()
 		s.shader = load("res://demo/codigo/suelo.gdshader")
-		s.set_shader_parameter("color", _tex(k))
+		var foto: String = "concreto" if k == "losa" else k
+		s.set_shader_parameter("color", _hd(foto))
+		s.set_shader_parameter("nr", _hd(foto + "_nr"))
+		s.set_shader_parameter("hojas", _hd("hojarasca"))
+		s.set_shader_parameter("hojas_nr", _hd("hojarasca_nr"))
 		s.set_shader_parameter("ruido", ruido)
-		s.set_shader_parameter("tono_a", Color(suelos[k][0]))
-		s.set_shader_parameter("tono_b", Color(suelos[k][1]))
-		s.set_shader_parameter("manchas", Color(suelos[k][2]))
-		s.set_shader_parameter("cantidad_manchas", suelos[k][3])
-		s.set_shader_parameter("variacion", suelos[k][4])
-		s.set_shader_parameter("relieve", {"pasto": 1.2, "asfalto": 0.9, "adoquin": 2.2, "grava": 1.8, "losa": 1.4}[k])
-		s.set_shader_parameter("rugosidad", {"asfalto": 0.82, "losa": 0.8}.get(k, 0.95))
+		s.set_shader_parameter("donde_hojas", load("res://demo/datos/hojarasca_mascara.png"))
+		s.set_shader_parameter("altura", _tex_altura)
+		s.set_shader_parameter("marco", marco)
+		s.set_shader_parameter("tono_a", Color(suelos[k][0]) * (1.6 if k in ["pasto", "losa"] else 1.15))
+		s.set_shader_parameter("tono_b", Color(suelos[k][1]) * (1.6 if k in ["pasto", "losa"] else 1.15))
+		s.set_shader_parameter("metros", suelos[k][2])
+		s.set_shader_parameter("relieve", suelos[k][3])
+		s.set_shader_parameter("cantidad_hojas", suelos[k][4])
+		s.set_shader_parameter("mezcla", suelos[k][5])
 		mats[k] = s
-	mats.liso = _std("", 0.85)
-	mats.liso.vertex_color_is_srgb = true
+	mats["_terreno"] = mats.pasto.duplicate()
+	mats["_terreno"].set_shader_parameter("terreno", true)
+	var li := ShaderMaterial.new()
+	li.shader = load("res://demo/codigo/liso.gdshader")
+	li.set_shader_parameter("grano", _hd("liso"))
+	li.set_shader_parameter("nr", _hd("liso_nr"))
+	li.set_shader_parameter("ruido", ruido)
+	mats.liso = li
 	var f := ShaderMaterial.new()
 	f.shader = load("res://demo/codigo/fachada.gdshader")
 	f.set_shader_parameter("color", _tex("fachadas"))
 	f.set_shader_parameter("luz", _tex("fachadas_luz"))
 	f.set_shader_parameter("relieve", _tex("fachadas_normal"))
+	f.set_shader_parameter("muro", load(HD + "fachadas_muro.png"))
+	f.set_shader_parameter("ruido", ruido)
+	for k in ["ladrillo", "piedra", "arenisca", "concreto"]:
+		f.set_shader_parameter(k, _hd(k))
+		f.set_shader_parameter(k + "_nr", _hd(k + "_nr"))
 	mats.fachadas = f
 	var r := _std("reja")
 	r.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -127,7 +179,7 @@ func _materiales() -> void:
 	mats.reja = r
 	var h := ShaderMaterial.new()
 	h.shader = load("res://demo/codigo/hojas.gdshader")
-	h.set_shader_parameter("hojas", _tex("hojas"))
+	h.set_shader_parameter("hojas", load(HD + "ramitas.png"))
 	mats.hojas = h
 	var l := StandardMaterial3D.new()
 	l.albedo_color = Color(1, 0.93, 0.78)
@@ -136,11 +188,99 @@ func _materiales() -> void:
 	l.emission_energy_multiplier = 0.0
 	mats.luz = l
 
+## Pasto: placas que toman su relieve en la tarjeta grafica, colision a la misma altura y matas 3D cerca
+func _terreno() -> void:
+	var cerca := PlaneMesh.new()
+	cerca.size = Vector2(56, 55)
+	cerca.subdivide_width = 55
+	cerca.subdivide_depth = 54
+	var lejos := PlaneMesh.new()
+	lejos.size = Vector2(56, 55)
+	lejos.subdivide_width = 13
+	lejos.subdivide_depth = 13
+	for i in int(marco.z / 56.0):
+		for j in int(marco.w / 55.0):
+			for k in 2:
+				var n := MeshInstance3D.new()
+				n.mesh = [cerca, lejos][k]
+				n.material_override = mats["_terreno"]
+				n.position = Vector3(marco.x + 28 + i * 56, 0, marco.y + 27.5 + j * 55)
+				n.custom_aabb = AABB(Vector3(-28, 0, -27.5), Vector3(56, 1.3, 55))
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				n.visibility_range_end = 85.0 if k == 0 else 0.0
+				n.visibility_range_begin = 85.0 if k == 1 else 0.0
+				add_child(n)
+	var hm := HeightMapShape3D.new()
+	hm.map_width = int(marco.z)
+	hm.map_depth = int(marco.w)
+	hm.map_data = _alt
+	var b := StaticBody3D.new()
+	b.name = "Lomas"
+	var c := CollisionShape3D.new()
+	c.shape = hm
+	c.position = Vector3(marco.x + (marco.z - 1) * 0.5, 0, marco.y + (marco.w - 1) * 0.5)
+	b.add_child(c)
+	add_child(b)
+	if Graficos.alto():
+		_hierba()
+
+func _hierba() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	for i in 13:
+		var o := Vector3(rng.randf_range(-0.10, 0.10), 0, rng.randf_range(-0.10, 0.10))
+		var g := rng.randf() * TAU
+		var d := Vector3(cos(g), 0, sin(g))
+		var l := Vector3(-d.z, 0, d.x) * rng.randf_range(0.0028, 0.0045)
+		var al := rng.randf_range(0.035, 0.085)
+		var dob := d * rng.randf_range(0.01, 0.055)
+		var p := [o, o + dob * 0.35 + Vector3(0, al * 0.6, 0), o + dob + Vector3(0, al, 0)]
+		st.set_normal(d)
+		for v in [[p[0] - l, 0.0], [p[1] - l * 0.8, 0.6], [p[0] + l, 0.0], [p[0] + l, 0.0], [p[1] - l * 0.8, 0.6], [p[1] + l * 0.8, 0.6], [p[1] - l * 0.8, 0.6], [p[2], 1.0], [p[1] + l * 0.8, 0.6]]:
+			st.set_normal(d)
+			st.set_uv(Vector2(0, v[1]))
+			st.add_vertex(v[0])
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = st.commit()
+	mm.instance_count = 24000 if Graficos.es_app() or Graficos.es_pc() else 9000
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+	var m := ShaderMaterial.new()
+	m.shader = load("res://demo/codigo/hierba.gdshader")
+	m.set_shader_parameter("mascara", load("res://demo/datos/pasto_mascara.png"))
+	m.set_shader_parameter("altura", _tex_altura)
+	m.set_shader_parameter("donde_hojas", load("res://demo/datos/hojarasca_mascara.png"))
+	m.set_shader_parameter("ruido", mats["_ruido"])
+	m.set_shader_parameter("marco", marco)
+	var n := MultiMeshInstance3D.new()
+	n.name = "Hierba"
+	n.multimesh = mm
+	n.material_override = m
+	n.custom_aabb = AABB(Vector3(-600, -10, -600), Vector3(1300, 40, 1200))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+
+func _nada() -> Material:
+	if not mats.has("_nada"):
+		var sh := Shader.new()
+		sh.code = "shader_type spatial; void vertex() { VERTEX = vec3(0.0, -50.0, 0.0); }"
+		mats["_nada"] = ShaderMaterial.new()
+		mats["_nada"].shader = sh
+	return mats["_nada"]
+
 func _vestir(n: Node) -> void:
 	if n is MeshInstance3D:
 		for i in n.mesh.get_surface_count():
 			var o: Material = n.mesh.surface_get_material(i)
-			if o and mats.has(o.resource_name):
+			if o and o.resource_name == "pasto":
+				# el pasto plano original se cambia por el terreno con relieve
+				n.mesh.surface_set_material(i, _nada())
+			elif o and mats.has(o.resource_name):
 				n.mesh.surface_set_material(i, mats[o.resource_name])
 		var nom := String(n.name)
 		if nom.begins_with("sc"):
@@ -209,8 +349,17 @@ func _grupo(malla: Mesh, ts: Array, desde: float, hasta: float, sombra: bool, ex
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(n)
 
+func _arbol_hd(n: String) -> Mesh:
+	var a: Mesh = load("res://demo/modelos/%s.res" % n)
+	for i in a.get_surface_count():
+		a.surface_set_material(i, mats[a.surface_get_name(i)])
+	return a
+
 func _arboles() -> void:
 	var m := _mallas("res://demo/modelos/objetos.glb")
+	for i in 3:
+		for x in ["", "_lejos"]:
+			m["arbol%d%s" % [i, x]] = _arbol_hd("arbol%d%s" % [i, x])
 	var g := {}
 	var tronco := StaticBody3D.new()
 	var cil := CylinderShape3D.new()
@@ -221,7 +370,7 @@ func _arboles() -> void:
 		var alto: float = clampf(4.5 + d * 0.5, 5.0, 21.0)
 		var anc: float = clampf(0.5 + d * 0.045, 0.6, 1.9)
 		var b := Basis(Vector3.UP, a[4] * TAU).scaled(Vector3(anc, alto / 10.0, anc))
-		var t := Transform3D(b, Vector3(a[0], 0, a[1]))
+		var t := Transform3D(b, Vector3(a[0], altura(a[0], a[1]) - 0.05, a[1]))
 		var v: int = int(a[4] * 97) % 3
 		var k := [floori(a[0] / 62.0), floori(a[1] / 62.0), v]
 		if not g.has(k):
@@ -243,7 +392,7 @@ func _arboles() -> void:
 		if not h.has(k):
 			h[k] = [[], []]
 		var s := 0.5 + 0.5 * fposmod(a[0] * 7.3, 1.0)
-		h[k][0].append(Transform3D(Basis(Vector3.UP, a[0] * 5.0).scaled(Vector3(s, 1, s)), Vector3(a[0], 0.075 + 0.03 * fposmod(a[1] * 3.1, 1.0), a[1])))
+		h[k][0].append(Transform3D(Basis(Vector3.UP, a[0] * 5.0).scaled(Vector3(s, 1, s)), Vector3(a[0], altura(a[0], a[1]) + 0.075 + 0.03 * fposmod(a[1] * 3.1, 1.0), a[1])))
 		h[k][1].append(Color(float(a[2]) * 0.25, 0.5, 1, 0))
 	for k in h:
 		_grupo(m["hoja_suelo"], h[k][0], 0.0, 70.0, false, h[k][1])
@@ -261,7 +410,7 @@ func _objetos() -> void:
 			var k := [n, floori(o[0] / 60.0), floori(o[1] / 60.0)]
 			if not g.has(k):
 				g[k] = []
-			g[k].append(Transform3D(Basis(Vector3.UP, o[2]), Vector3(o[0], 0.05, o[1])))
+			g[k].append(Transform3D(Basis(Vector3.UP, o[2]), Vector3(o[0], maxf(altura(o[0], o[1]), 0.05), o[1])))
 			if tipo != "silla":
 				var c := CollisionShape3D.new()
 				var s := BoxShape3D.new()
@@ -332,7 +481,7 @@ const CLAVES := [
 	[8.6, 24.0, 118.0, "ffd49c", 2.15, "8eb0ea", 0.6, "2a6ad2", "cde2f4", "b8a585", 0.0],
 	[12.0, 40.0, 172.0, "fff4e2", 2.3, "93b6ee", 0.6, "1e60cc", "bcd8f4", "aea688", 0.0],
 	[15.5, 24.0, 232.0, "ffd292", 2.2, "8cace8", 0.58, "2866c4", "e4dcc2", "bca283", 0.0],
-	[17.4, 8.0, 252.0, "ffa055", 1.75, "8a8ccc", 0.55, "3a5ca8", "ffb07a", "c98c66", 0.35],
+	[17.4, 8.0, 252.0, "ffa860", 1.9, "98a2c4", 0.55, "3a66ac", "ffc592", "c98c66", 0.35],
 	[18.6, 3.0, 262.0, "ff6a48", 0.7, "6a70bc", 0.36, "22387a", "e2766e", "6f5a80", 0.8],
 	[20.5, 38.0, 150.0, "9db6ff", 0.18, "4258a6", 0.15, "0a1432", "24386e", "182448", 1.0],
 	[24.0, 45.0, 170.0, "9db6ff", 0.15, "3a4e98", 0.13, "070e22", "1e2c58", "141d3c", 1.0]]
@@ -408,7 +557,7 @@ func arbol_de(padre: Node3D, p: Vector3, color: float, s := 1.0) -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.use_colors = true
-	mm.mesh = mats["_m"]["arbol%d" % (int(color * 10) % 3)]
+	mm.mesh = _arbol_hd("arbol%d" % (int(color * 10) % 3))
 	mm.instance_count = 1
 	mm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, color * 9.0).scaled(Vector3.ONE * s), Vector3.ZERO))
 	mm.set_instance_custom_data(0, Color(color, 0.4, 0, 0))

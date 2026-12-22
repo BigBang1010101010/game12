@@ -2,12 +2,15 @@ extends SceneTree
 ## PASO 4: vuelve recursos de Godot los binarios de gente_mallas.py (con niveles de detalle y gestos).
 ## Uso: godot --headless --script tools/gente_godot.gd -- [filtro]
 const TMP := "/tmp/gente_bin/"
-const OUT := "res://demo/gente/mallas/"
+var out := "res://demo/gente/mallas/"
 func _initialize() -> void:
 	var filtro := ""
 	if OS.get_cmdline_user_args().size() > 0:
 		filtro = OS.get_cmdline_user_args()[0]
-	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TMP + "meta.json"))
+	var arch := "meta_arboles.json" if filtro == "arbol" else "meta.json"
+	if filtro == "arbol":
+		out = "res://demo/modelos/"
+	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TMP + arch))
 	var n := 0
 	for nombre in meta.mallas:
 		if filtro != "" and not filtro in nombre:
@@ -49,6 +52,13 @@ func _una(nombre: String, m: Dictionary) -> void:
 		a[Mesh.ARRAY_TEX_UV] = _v2(_f(b, s.uv))
 		if s.has("uv2"):
 			a[Mesh.ARRAY_TEX_UV2] = _v2(_f(b, s.uv2))
+		if s.has("c"):
+			var cc := _f(b, s.c)
+			var pc := PackedColorArray()
+			pc.resize(cc.size() / 4)
+			for i in pc.size():
+				pc[i] = Color(cc[i * 4], cc[i * 4 + 1], cc[i * 4 + 2], cc[i * 4 + 3])
+			a[Mesh.ARRAY_COLOR] = pc
 		if s.has("b"):
 			a[Mesh.ARRAY_BONES] = _i(b, s.b)
 			a[Mesh.ARRAY_WEIGHTS] = _f(b, s.w)
@@ -62,13 +72,14 @@ func _una(nombre: String, m: Dictionary) -> void:
 			x[Mesh.ARRAY_TANGENT] = a[Mesh.ARRAY_TANGENT]
 			bs.append(x)
 		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, bs, {}, null, s.mat)
-	if not nombre.begins_with("pelo_"):
+	if not nombre.begins_with("pelo_") and not nombre.begins_with("arbol"):
 		im.generate_lods(60, 25, [])
 	var am := im.get_mesh()
 	for i in am.get_surface_count():
 		am.surface_set_name(i, m.sups[i].mat)
 	am.set_meta("suela", float(m.nota.get("suela", 0.0)))
+	am.set_meta("bajo", float(m.nota.get("bajo", 9.0)))
 	if nombre.begins_with("pelo_"):
 		# las hebras se ensanchan en el shader: la caja lleva margen
 		am.custom_aabb = am.get_aabb().grow(0.03)
-	ResourceSaver.save(am, OUT + nombre + ".res", ResourceSaver.FLAG_COMPRESS)
+	ResourceSaver.save(am, out + nombre + ".res", ResourceSaver.FLAG_COMPRESS)

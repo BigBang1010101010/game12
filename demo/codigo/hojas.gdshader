@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+render_mode cull_disabled, diffuse_lambert_wrap;
 uniform sampler2D hojas : source_color, filter_linear_mipmap, repeat_disable;
 varying flat vec3 dato;
 void vertex() {
@@ -16,7 +16,10 @@ void fragment() {
 	vec4 c = texture(hojas, u);
 	ALBEDO = c.rgb * COLOR.rgb * (0.82 + 0.4 * dato.g);
 	ALPHA = c.a;
-	ALPHA_SCISSOR_THRESHOLD = 0.35;
-	ROUGHNESS = 1.0;
+	ALPHA_SCISSOR_THRESHOLD = 0.4;
+	ROUGHNESS = 0.62;
+	SPECULAR = 0.22;
+	// a contraluz la hoja se enciende
+	BACKLIGHT = c.rgb * COLOR.rgb * 0.55;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 }
