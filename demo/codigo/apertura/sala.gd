@@ -21,14 +21,16 @@ func correr() -> void:
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
-	env.glow_intensity = 0.5
+	env.glow_intensity = 0.25
 	env.glow_hdr_threshold = 0.9
 	a._nuevo_mundo(env)
+	# la sala ya viene horneada con su luz: sin la gradacion de color encima
+	env.adjustment_enabled = false
 	a.cam.fov = 62.0
-	a.post.set_shader_parameter("sueno", 0.85)
+	a.post.set_shader_parameter("sueno", 0.55)
 	a.post.set_shader_parameter("vineta", 0.5)
-	a.post.set_shader_parameter("calor", Color(1.06, 0.98, 0.86))
-	a.post.set_shader_parameter("contraste", 1.18)
+	a.post.set_shader_parameter("calor", Color(1.0, 0.97, 0.92))
+	a.post.set_shader_parameter("contraste", 1.0)
 	a.post.set_shader_parameter("blanco", 0.0)
 	var casa: Node3D = load("res://demo/apertura/casa.glb").instantiate()
 	a.mundo.add_child(casa)
@@ -46,7 +48,7 @@ func correr() -> void:
 	# el sol de la tarde que entra por la ventana (el mismo con el que se horneo la sala)
 	var sol := DirectionalLight3D.new()
 	sol.light_color = Color(1.0, 0.82, 0.62)
-	sol.light_energy = 1.1
+	sol.light_energy = 0.7
 	sol.shadow_enabled = true
 	sol.directional_shadow_max_distance = 8.0
 	sol.look_at_from_position(Vector3.ZERO, Vector3(0.42, -0.62, 1.0))
@@ -300,7 +302,7 @@ func _revelar() -> void:
 	a.cam.look_at_from_position(o, mira)
 	var w2 := a.create_tween()
 	w2.tween_property(a.post, "shader_parameter/blanco", 0.0, 1.2)
-	w2.parallel().tween_property(a.post, "shader_parameter/sueno", 0.7, 1.2)
+	w2.parallel().tween_property(a.post, "shader_parameter/sueno", 0.4, 1.2)
 	var fin := nino.position + a._v(a.cfg.sala.camara_revelar_hasta)
 	a.cam.create_tween().tween_method(func(t: float): a.cam.look_at_from_position(o.lerp(fin, t), mira), 0.0, 1.0, 6.0)
 	await a._espera(1.4 if not a.auto else 0.4)

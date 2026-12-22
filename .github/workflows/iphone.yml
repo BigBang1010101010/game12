@@ -45,12 +45,25 @@ jobs:
           D="$HOME/Library/Application Support/Godot/export_templates/${VER}.stable"; mkdir -p "$D"; mv "$RUNNER_TEMP"/t/templates/* "$D/"
           echo "GODOT=$(ls -d "$RUNNER_TEMP"/godot/*.app)/Contents/MacOS/Godot" >> "$GITHUB_ENV"
 
+      - name: Recuperar texturas ya convertidas
+        uses: actions/cache/restore@v4
+        with:
+          path: .godot
+          key: tex-${{ env.VER }}-${{ github.sha }}
+          restore-keys: tex-${{ env.VER }}-
+
       - name: Texturas en formato del iPhone
         run: |
           sed -i '' -e 's/import_s3tc_bptc=true/import_s3tc_bptc=false/' -e 's/import_etc2_astc=false/import_etc2_astc=true/' -e 's/^config\/name=.*/config\/name="Ivy League Road"/' project.godot
           sed -i '' "s/^application\/version=.*/application\/version=\"${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
           "$GODOT" --headless --import 2>&1 | tail -n 40
           du -sh .godot/imported
+
+      - name: Guardar texturas convertidas
+        uses: actions/cache/save@v4
+        with:
+          path: .godot
+          key: tex-${{ env.VER }}-${{ github.sha }}
 
       - name: Proyecto de Xcode
         env:
