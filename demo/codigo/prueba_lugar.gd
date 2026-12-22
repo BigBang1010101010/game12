@@ -15,7 +15,7 @@ func _ready() -> void:
 		c.look_at_from_position(a, b); c.fov = float(t[4]); j.global_position = Vector3(a.x, 40, a.z); j.fijo = true; j.cam.current = false; c.current = true
 		if t.size() > 5: j.global_position = Vector3(t[5][0], m.altura(t[5][0], t[5][1]) + 0.05, t[5][1]); j.cuerpo.rotation.y = t[5][2]
 		m.seguir(a)
-		for i in 40: await get_tree().process_frame
+		for i in (int(OS.get_environment("CUADROS")) if OS.has_environment("CUADROS") else 40): await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("/tmp/cap_t_%s.jpg" % t[0], 0.93)
 	get_tree().quit()
