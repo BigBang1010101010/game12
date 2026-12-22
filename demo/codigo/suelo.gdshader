@@ -22,6 +22,9 @@ uniform sampler2D orilla : filter_linear, repeat_disable;
 uniform sampler2D pasto : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sueltas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float detalle = 0.0;
+global uniform float nieve;
+global uniform float hojarasca;
+global uniform float verde;
 varying vec3 mundo;
 varying vec3 nor_mundo;
 
@@ -79,7 +82,9 @@ void fragment() {
 	vec2 rel = (r.xy - 0.5) * 2.0 * relieve;
 	float rug = r.z;
 	float cerca = 1.0 - smoothstep(28.0, 60.0, length(VERTEX));
-	float dh = texture(donde_hojas, (mundo.xz - marco.xy) / marco.zw).r;
+	float dh = texture(donde_hojas, (mundo.xz - marco.xy) / marco.zw).r * hojarasca;
+	if (terreno) { c *= mix(vec3(1.0), vec3(0.72, 1.12, 0.62), verde); }
+	float limpio = 0.0;   // caminos: la pala pasa y queda nieve en las orillas
 	if (detalle > 0.5 && abs(n.y) > 0.6) {
 		float sd = (texture(orilla, (mundo.xz - marco.xy) / marco.zw).r - 0.5) * 4.0;
 		float dien = (texture(ruido, q * 0.55).r - 0.5) * 0.75 + (g3 - 0.5) * 0.5;
@@ -98,6 +103,7 @@ void fragment() {
 			c = mix(c, c * vec3(0.80, 0.74, 0.64), polvo * 0.6);
 			c = mix(c, mix(tierra, pa * vec3(1.05, 1.25, 0.5), step(0.62, t)), smoothstep(0.35, 0.6, t));
 			rug = mix(rug, 0.95, smoothstep(0.3, 0.6, t));
+			limpio = smoothstep(0.1, 0.9, -sd + dien * 0.8);
 			// manchas de humedad y paso de la gente
 			float h2 = smoothstep(0.58, 0.72, texture(ruido, q * 0.031 + 0.3).r);
 			c *= 1.0 - 0.28 * h2;
@@ -105,7 +111,7 @@ void fragment() {
 		}
 	}
 	// hojarasca
-	float d = texture(donde_hojas, (mundo.xz - marco.xy) / marco.zw).r * cantidad_hojas;
+	float d = texture(donde_hojas, (mundo.xz - marco.xy) / marco.zw).r * cantidad_hojas * hojarasca;
 	if (d > 0.02) {
 		vec4 h = texture(hojas, q / 1.9);
 		vec3 hn = texture(hojas_nr, q / 1.9).rgb;
@@ -118,7 +124,7 @@ void fragment() {
 	}
 	if (detalle > 0.5 && cerca > 0.01 && abs(n.y) > 0.6) {
 		vec2 dx = dFdx(q), dy = dFdy(q);
-		float cu = clamp(0.05 + dh * 0.85, 0.0, 0.9) * cerca;
+		float cu = clamp(0.05 * hojarasca + dh * 0.85, 0.0, 0.9) * cerca;
 		for (int i = 0; i < 2; i++) {
 			float ce = i == 0 ? 0.31 : 0.23;
 			vec4 so = hoja_en(q + vec2(0.012, 0.016) + float(i) * 7.3, ce, cu, float(i) * 17.0, dx, dy);
@@ -129,7 +135,21 @@ void fragment() {
 			rug = mix(rug, 0.6, ho.a);
 		}
 	}
-	ALBEDO = c * COLOR.rgb;
+	vec3 tinte = COLOR.rgb;
+	if (nieve > 0.01) {
+		float grueso = nieve * (1.0 - 0.93 * limpio) - (1.0 - g3) * 0.35 * (1.0 - nieve);
+		float ms = smoothstep(0.38, 0.62, grueso + (g2 - 0.5) * 0.35) * smoothstep(0.35, 0.65, n.y);
+		// azulada en las hondonadas, limpia arriba; lomitas del viento y pisadas
+		float lom = texture(ruido, q * vec2(0.09, 0.16) + 0.2).r;
+		vec3 nv = mix(vec3(0.30, 0.355, 0.45), vec3(0.50, 0.52, 0.55), smoothstep(0.3, 0.65, lom * 0.6 + g3 * 0.4));
+		c = mix(c * (1.0 - 0.35 * nieve * limpio), nv, ms);
+		tinte = mix(tinte, vec3(1.0), ms);
+		float e2 = 0.05;
+		vec2 gr = vec2(texture(ruido, q * 0.21 + vec2(e2, 0.0)).r - g3, texture(ruido, q * 0.21 + vec2(0.0, e2)).r - g3);
+		rel = mix(rel, -gr * 2.2, ms);
+		rug = mix(mix(rug, 0.45, nieve * limpio), 0.82, ms);
+	}
+	ALBEDO = c * tinte;
 	vec3 t = abs(n.y) > 0.6 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-n.z, 0.0, n.x) + 1e-5);
 	vec3 b = abs(n.y) > 0.6 ? vec3(0.0, 0.0, -1.0) : vec3(0.0, 1.0, 0.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n + t * rel.x + b * rel.y), 0.0)).xyz);

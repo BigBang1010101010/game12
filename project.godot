@@ -156,6 +156,25 @@ SleepController="*res://scripts/sleep_controller.gd"
 ActivitiesScreen="*res://scripts/ui/activities_ui_toggle.gd"
 GiftShopScreen="*res://scripts/ui/gift_shop_screen.gd"
 
+[shader_globals]
+
+nieve={
+"type": "float",
+"value": 0.0
+}
+follaje={
+"type": "float",
+"value": 1.0
+}
+verde={
+"type": "float",
+"value": 0.0
+}
+hojarasca={
+"type": "float",
+"value": 1.0
+}
+
 [rendering]
 
 ; La version web sin hilos no dibuja nada si hay mas de 1000 objetos y el

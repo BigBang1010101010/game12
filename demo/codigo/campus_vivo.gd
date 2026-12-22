@@ -58,7 +58,33 @@ func amanecer() -> void:
 	haciendo = "explorar"
 	_avisado = ""
 	d.m.poner_hora(clampf(hora(), 6.5, 24.0))
+	var est := Calendario.estacion(di)
+	d.m.estacion(est, est.nieve > 0.5 and Vida.azar(di, 71) < 0.4)
+	_abrigar(est.nieve > 0.3)
 	repartir()
+
+var _abrigados := false
+
+## Con nieve nadie anda en bermudas
+func _abrigar(si: bool) -> void:
+	if si == _abrigados:
+		return
+	_abrigados = si
+	for e in d.gente.lista:
+		var p: Persona = e.p
+		if not si:
+			if e.has("ligero"):
+				p.ponerse(e.ligero)
+			continue
+		e.ligero = p.atuendo.duplicate(true)
+		var at: Dictionary = p.atuendo.duplicate(true)
+		if at.has("abajo") and at.abajo[0] in ["corto", "corto_f", "falda", "falda_larga"]:
+			at.abajo = ["jeans" if p.genero == "m" else "jeans_f", "3a4252"]
+		if at.has("arriba") and at.arriba[0] in ["playera", "playera_f", "polo", "sin_mangas", "rayas"]:
+			at.arriba = [["sudadera", "cuello_alto"][hash(p.name) % 2], at.arriba[1] if at.arriba[1] != "" else "5a4470"]
+		if not at.has("gorro") and hash(e.ligero) % 3 == 0:
+			at.gorro = ["boina", "7d2230"]
+		p.ponerse(at)
 
 func corre() -> bool:
 	return activo and _pausa == 0 and d.j.libre and not d.ui.ocupado and not d.ui.en_pausa and s._panel == null and not s._ocupado

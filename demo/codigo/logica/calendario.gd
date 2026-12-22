@@ -41,5 +41,21 @@ static func frio(d: int) -> bool:
 	var r: Array = Datos.de("anio").invierno_frio
 	return semana(d) >= int(r[0]) and semana(d) <= int(r[1])
 
+## Como se ve el campus ese dia: {nieve, follaje, verde, hojarasca}, de 0 a 1, cambiando poco a poco
+static func estacion(d: int) -> Dictionary:
+	const T := {"septiembre": [0.0, 1.0, 0.45, 0.25], "octubre": [0.0, 1.0, 0.0, 0.8], "noviembre": [0.0, 0.42, 0.0, 1.0], "diciembre": [0.85, 0.03, 0.0, 0.3], "enero": [1.0, 0.0, 0.0, 0.0],
+		"febrero": [1.0, 0.0, 0.0, 0.0], "marzo": [0.45, 0.02, 0.2, 0.1], "abril": [0.0, 0.6, 0.85, 0.0], "mayo": [0.0, 1.0, 1.0, 0.0]}
+	var a: Array = T.get(mes(d), T.octubre)
+	var b: Array = T.get(mes(mini(d + 14, ultimo_dia())), a)
+	# en las ultimas dos semanas del mes ya se nota el que sigue
+	var k := 0.0
+	while k < 14.0 and mes(mini(d + 14 - int(k), ultimo_dia())) != mes(d):
+		k += 1.0
+	var t := k / 14.0 * 0.6
+	var o := []
+	for i in 4:
+		o.append(lerpf(a[i], b[i], t))
+	return {"nieve": o[0], "follaje": o[1], "verde": o[2], "hojarasca": o[3]}
+
 static func nombre(d: int) -> String:
 	return "%s, semana %d (%s)" % [Datos.de("anio").dias[dow(d)].capitalize(), semana(d), mes(d)]

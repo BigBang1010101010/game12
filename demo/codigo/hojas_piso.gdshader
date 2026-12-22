@@ -6,6 +6,7 @@ uniform sampler2D donde_hojas : filter_linear, repeat_disable;
 uniform sampler2D orilla : filter_linear, repeat_disable;
 uniform sampler2D sueltas : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 marco = vec4(-520.0, -560.0, 1120.0, 990.0);
+global uniform float hojarasca;
 uniform float lado = 18.0;
 varying flat vec2 cual;
 void vertex() {
@@ -16,7 +17,7 @@ void vertex() {
 	float hj = textureLod(donde_hojas, u, 0.0).r;
 	float sd = textureLod(orilla, u, 0.0).r;
 	float d = distance(c, cam);
-	float hay = step(INSTANCE_CUSTOM.w, 0.05 + hj * 0.95) * (1.0 - smoothstep(lado * 0.36, lado * 0.49, d));
+	float hay = step(INSTANCE_CUSTOM.w, (0.05 + hj * 0.95) * hojarasca - 0.001) * (1.0 - smoothstep(lado * 0.36, lado * 0.49, d));
 	vec3 v = VERTEX * mix(0.75, 1.2, fract(INSTANCE_CUSTOM.w * 37.0));
 	float g = INSTANCE_CUSTOM.z * 6.283;
 	// ladeada, como cae: unas de canto sobre el pasto

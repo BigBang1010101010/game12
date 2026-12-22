@@ -307,7 +307,7 @@ func ver() -> void:
 			if p.dep != "básquetbol":
 				_animo = 1.4 if j[1] == 0 else 0.4
 			if p.dep != "básquetbol" or k % 5 == 0 or l[k][0] > 54.0:
-				ui.flota("%s de %s   %d a %d" % [str(j[3]).capitalize(), "Harvard" if j[1] == 0 else p.rival, m[0], m[1]], 0.5, 0.2, Color("f2c9c0") if j[1] == 0 else Interfaz.GRIS, 1.4, 28)
+				ui.flota("%s de %s   %d a %d" % [Semestre._mayus(str(j[3])), "Harvard" if j[1] == 0 else p.rival, m[0], m[1]], 0.5, 0.2, Color("f2c9c0") if j[1] == 0 else Interfaz.GRIS, 1.4, 28)
 				s.d.son.toca("toque", -4)
 			k += 1
 		if int(minu * 2.0) != int(antes * 2.0):

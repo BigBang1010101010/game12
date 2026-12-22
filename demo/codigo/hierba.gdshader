@@ -8,6 +8,9 @@ uniform sampler2D donde_hojas : filter_linear, repeat_disable;
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform vec4 marco = vec4(-520.0, -560.0, 1120.0, 990.0);
 uniform float lado = 24.0;
+global uniform float nieve;
+global uniform float hojarasca;
+global uniform float verde;
 varying float punta;
 varying vec3 tono;
 void vertex() {
@@ -19,7 +22,7 @@ void vertex() {
 	float d = distance(c, cam);
 	float g = textureLod(ruido, c * 0.07, 0.0).r;
 	float hj = textureLod(donde_hojas, u, 0.0).r;
-	float e = step(0.5, hay) * (1.0 - smoothstep(lado * 0.33, lado * 0.49, d)) * (0.65 + 0.7 * g) * (1.0 - 0.55 * hj);
+	float e = step(0.5, hay) * (1.0 - smoothstep(lado * 0.33, lado * 0.49, d)) * (0.65 + 0.7 * g) * (1.0 - 0.55 * hj * hojarasca) * (1.0 - 0.72 * nieve);
 	vec3 v = VERTEX;
 	float cs = cos(INSTANCE_CUSTOM.z * 6.283);
 	float sn = sin(INSTANCE_CUSTOM.z * 6.283);
@@ -34,7 +37,7 @@ void vertex() {
 	tono = mix(vec3(0.075, 0.125, 0.022), vec3(0.15, 0.165, 0.045), smoothstep(0.35, 0.75, g + (INSTANCE_CUSTOM.w - 0.5) * 0.35));
 }
 void fragment() {
-	ALBEDO = tono * mix(0.45, 1.35, punta);
+	ALBEDO = mix(tono * mix(vec3(1.0), vec3(0.8, 1.25, 0.7), verde), vec3(0.45, 0.44, 0.38), nieve * 0.6) * mix(0.45, 1.35, punta);
 	ROUGHNESS = 0.75;
 	SPECULAR = 0.25;
 	BACKLIGHT = tono * 0.5;
