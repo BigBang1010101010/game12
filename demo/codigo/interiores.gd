@@ -914,6 +914,15 @@ static func aula(m: Mundo) -> Dictionary:
 	return {"nodo": nodo, "asientos": asientos, "pizarra": pz, "marcas": {"entra": [Vector3(w / 2 - 1.1, 0.05, -5.2), PI / 2], "sale": [Vector3(w / 2 - 0.7, 0.05, -5.2), PI / 2], "profe": [Vector3(-0.9, 0.19, -6.35), PI], "atras": [Vector3(6.4, 1.0, 6.4), 0.0]}}
 
 ## Sala de lectura de Widener: boveda de casetones, columnas, mesas largas con lampara y miles de libros.
+static func salon(m: Mundo) -> Dictionary:
+	return InterioresCap.salon(m)
+
+static func fiesta(m: Mundo) -> Dictionary:
+	return InterioresCap.fiesta(m)
+
+static func centro(m: Mundo) -> Dictionary:
+	return InterioresCap.centro(m)
+
 static func biblioteca(m: Mundo) -> Dictionary:
 	var o := Obra.new("Biblioteca", 81)
 	var w := 14.0

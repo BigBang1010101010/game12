@@ -20,7 +20,7 @@ static func clase(s: Semestre, curso: String, mia: bool) -> void:
 	var v := s.v
 	var di := c.dia()
 	var k: Dictionary = Academico.cat().cursos[curso]
-	var tarde := int((c.hora() - float(k.ini)) * 60.0)
+	var tarde := int((c.hora() - float(k.ini)) * 60.0) if c.hora() < float(k.fin) else 0
 	c.haciendo = "clase_" + curso if mia else "explorar"
 	c.entrar()
 	await d.entrar("aula", c.hora(), "entra", ["d9d0c0", 0.95])
@@ -65,6 +65,7 @@ static func clase(s: Semestre, curso: String, mia: bool) -> void:
 	d.ui.objetivo("")
 	if u == u_s:
 		await _leccion(s, curso, mia, mio, q, quienes, tarde)
+		s.historia.hecho("clase")
 	d.usos.clear()
 	c.haciendo = "explorar"
 	var p := c.punto_edificio(CampusVivo.edificio(curso))
@@ -286,6 +287,7 @@ static func comedor(s: Semestre) -> void:
 				await s._aviso("Comes solo un rato", "Luego %s, de %s, pregunta si está ocupada la silla. No lo estaba." % [a.nombre, a.carrera])
 				Datos.suma(v, "social.red", 0.4)
 		await c.pasar(1, "comer", true)
+		s.historia.hecho("comer")
 		break
 	d.usos.clear()
 	if not c.activo or v.hoy.fin:

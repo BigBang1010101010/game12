@@ -76,7 +76,7 @@ func ambientes(d: Dictionary, t := 1.5) -> void:
 			w.tween_callback(_amb[n].stop)
 
 func musica(n: String, db := -13.0, ciclo := true, t := 1.5) -> void:
-	if n == _mus_n:
+	if n == _mus_n and (n == "" or _mus.playing):
 		return
 	_mus_n = n
 	var w := create_tween()

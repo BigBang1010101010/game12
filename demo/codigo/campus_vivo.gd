@@ -116,7 +116,7 @@ func _caminar_juntos(dt: float) -> void:
 func _process(dt: float) -> void:
 	if acompana != "" and activo:
 		_caminar_juntos(dt)
-	if not corre() or not v.has("hoy"):
+	if not corre() or not v.has("hoy") or (s.historia and s.historia.frena()):
 		return
 	frac += dt / SEG_HORA * float(OS.get_environment("RELOJ") if OS.has_environment("RELOJ") else "1")
 	_t_luz += dt
@@ -146,6 +146,8 @@ func _cumple_hora(que: String) -> void:
 		return
 	if not d.j.dentro:
 		repartir()
+		if int(hora()) % 2 == 0:
+			s.poner_musica()
 	else:
 		_reacomodar_sala()
 
@@ -162,7 +164,7 @@ func pasar(n: int, que: String, con_fundido := true) -> void:
 	if con_fundido:
 		await d.ui.fundido(1.0, 0.35)
 	for i in n:
-		if v.hoy.fin:
+		if v.hoy.fin or (s.historia and s.historia.frena()):
 			break
 		var r := Dia.hora(v, v.hoy, s.rng, que)
 		if r.falta != "":
@@ -297,7 +299,7 @@ func _conocidos() -> void:
 	for id in Social.cfg().personas:
 		var a := Vida.por_id(v, id)
 		var l: String = Vida.donde(v, a, dia(), int(hora())).lugar
-		if not puntos.has(l) or _amigos.size() >= 4 or id == acompana:
+		if not puntos.has(l) or _amigos.size() >= 4 or id == acompana or (s.historia and id in s.historia.ocupa):
 			continue
 		var k := int(n.get(l, 0))
 		if k >= puntos[l].size():
@@ -525,6 +527,7 @@ func salir(p: Vector3, mira: Vector3) -> void:
 	s.registrar_usos()
 	haciendo = "explorar"
 	repartir()
+	s.poner_musica()
 	await d.ui.fundido(0.0, 0.6)
 	d.libre(true)
 

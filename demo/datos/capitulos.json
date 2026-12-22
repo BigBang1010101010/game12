@@ -68,13 +68,117 @@
     {"id": "c3_final", "obl": true, "t": "La noche de la sopa", "hace": "escena:final", "en": "sever", "uso": "Entrar a la Casa de la Tarde", "h": 17}]}],
  "premio": [["p:remo"], ["o:tira", "p:verano"], ["o:sillon"]]}],
 "contactos": {
- "eleanor": {"nombre": "Eleanor Ashworth", "que": "Dirige el club de consultoría", "sirve": "Te consigue una entrevista. Una."},
- "rosario": {"nombre": "Rosario Medina", "que": "La Casa de la Tarde", "sirve": "Conoce a todas las personas que de verdad resuelven algo en Cambridge."},
- "whitcomb": {"nombre": "Señor Whitcomb", "que": "Fundación Whitcomb", "sirve": "Contesta el teléfono en marzo."},
- "zara": {"nombre": "Zara", "que": "Tu equipo, y la radio", "sirve": "Te debe una papa. Y algo más."},
- "mateo": {"nombre": "Mateo", "que": "Quince años, 60% en tiros libres", "sirve": "Te dice la verdad. No es poco."},
- "grace": {"nombre": "Grace Lindqvist", "que": "Admisiones", "sirve": "La puerta abre a las ocho."},
- "julian": {"nombre": "Julian Ashworth", "que": "Durmió en tu cama", "sirve": "Sabe lo que pasa después."},
- "kai": {"nombre": "Kai", "que": "Arregla lo que nadie quiere", "sirve": "Taller abierto a cualquier hora."},
- "camila": {"nombre": "Camila", "que": "Once países en una mesa", "sirve": "Siempre hay lugar."}}
+ "eleanor": {
+  "nombre": "Eleanor Ashworth",
+  "que": "Dirige el club de consultoría",
+  "sirve": "Te consigue una entrevista. Una.",
+  "favor": [
+   "Te hace una llamada. Una. Al día siguiente te escriben para una entrevista de verano que ni sabías que existía.",
+   {
+    "rep": 3,
+    "red": 4,
+    "hab.negocios": 0.15
+   }
+  ]
+ },
+ "rosario": {
+  "nombre": "Rosario Medina",
+  "que": "La Casa de la Tarde",
+  "sirve": "Conoce a todas las personas que de verdad resuelven algo en Cambridge.",
+  "favor": [
+   "\"¿Estás comiendo?\", es lo primero que dice. Te manda con alguien que busca quien traduzca los sábados. Pagan bien y pagan ese día.",
+   {
+    "dinero": 90,
+    "estres": -6
+   }
+  ]
+ },
+ "whitcomb": {
+  "nombre": "Señor Whitcomb",
+  "que": "Fundación Whitcomb",
+  "sirve": "Contesta el teléfono en marzo.",
+  "favor": [
+   "Contesta al segundo timbre. \"Le dije que yo sí contesto\", dice. Escribe una carta de media página. No usa la palabra potencial.",
+   {
+    "rep": 8,
+    "red": 6
+   }
+  ],
+  "desde": 175,
+  "espera": "Contesta en marzo"
+ },
+ "zara": {
+  "nombre": "Zara",
+  "que": "Tu equipo, y la radio",
+  "sirve": "Te debe una papa. Y algo más.",
+  "favor": [
+   "Llega a tu cuarto con dos papas de la cafetería y ningún consejo. Se queda hasta que se te pasa.",
+   {
+    "estres": -18,
+    "rel.zara": 5
+   }
+  ]
+ },
+ "mateo": {
+  "nombre": "Mateo",
+  "que": "Quince años, 60% en tiros libres",
+  "sirve": "Te dice la verdad. No es poco.",
+  "favor": [
+   "\"¿Quieres la verdad?\" La quieres. \"Te estás haciendo bolas con lo que no importa.\" Tiene quince años y tiene razón.",
+   {
+    "estres": -10,
+    "energia": 10
+   }
+  ]
+ },
+ "grace": {
+  "nombre": "Grace Lindqvist",
+  "que": "Admisiones",
+  "sirve": "La puerta abre a las ocho.",
+  "favor": [
+   "Grace mueve una fecha que no se podía mover. \"No se acostumbre\", dice.",
+   {
+    "estres": -12,
+    "energia": 8
+   }
+  ]
+ },
+ "julian": {
+  "nombre": "Julian Ashworth",
+  "que": "Durmió en tu cama",
+  "sirve": "Sabe lo que pasa después.",
+  "favor": [
+   "Te contesta en la madrugada. Tres páginas a mano sobre cómo se sobrevive a los parciales, sin una sola frase motivacional.",
+   {
+    "estres": -8,
+    "hab.social": 0.1,
+    "rep": 1
+   }
+  ]
+ },
+ "kai": {
+  "nombre": "Kai",
+  "que": "Arregla lo que nadie quiere",
+  "sirve": "Taller abierto a cualquier hora.",
+  "favor": [
+   "Te arregla la laptop con un clip. Dice que el clip ya era tuyo.",
+   {
+    "dinero": 60
+   }
+  ]
+ },
+ "camila": {
+  "nombre": "Camila",
+  "que": "Once países en una mesa",
+  "sirve": "Siempre hay lugar.",
+  "favor": [
+   "Te aparta un plato con tu nombre toda la semana. En la etiqueta dice: \"NO TOCAR, ES FAMILIA\".",
+   {
+    "energia": 18,
+    "salud": 4,
+    "estres": -6
+   }
+  ]
+ }
+}
 }

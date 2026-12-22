@@ -105,6 +105,7 @@ static func sesion(s: Semestre, curso: String) -> void:
 		return
 	var r := await jugar(s, "Práctica: " + str(c.nombre).split(":")[0], elegir(c, curso, 5, s.rng))
 	Brujula.gusto(s.v, "practica_" + curso)
+	s.historia.hecho("practica")
 	var g := Academico.practica(s.v, di, curso, r.aciertos, r.temas)
 	Cuerpo.hora(s.v, 9.0, 0.3, str(c.area))
 	var flojos := []

@@ -14,6 +14,8 @@ static func _cumple(v: Dictionary, si: String) -> bool:
 			return Datos.n(v, "flag.abrigo") < 1
 		"grupo":
 			return true
+		"sin_historia":
+			return v.get("hist", {}).get("fin", true)
 		"trabaja":
 			return v.eco.empleos.values().any(func(e): return e.activo)
 		"pareja":

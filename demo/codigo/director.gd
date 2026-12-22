@@ -62,7 +62,7 @@ func _ready() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	Guion.escenas = {}
-	Guion.cargar(["dia", "origen", "amor"])
+	Guion.cargar(["dia", "origen", "amor", "capitulos"])
 	cartas = Mundo.leer_json("res://demo/datos/cartas.json")
 	m = Mundo.new()
 	add_child(m)

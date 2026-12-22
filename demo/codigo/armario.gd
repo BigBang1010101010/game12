@@ -386,8 +386,12 @@ func mi_cuarto(sem: Node) -> void:
 	if not esta:
 		ui.nota("Theo no está: %s." % str(Vida.donde(Partida.v.anio, Vida.por_id(Partida.v.anio, "theo"), sem.campus.dia(), int(h)).hace))
 	var sigue := ""
+	if sem.get("historia") != null:
+		await sem.historia.en_cuarto()
 	while sigue == "":
 		var u = await d._usado
+		if sem.get("historia") != null:
+			await sem.historia.uso_cuarto(u)
 		if u == u_ar:
 			await abrir_armario(d.marca("probador"), d.sala.marcas.probador[1])
 		elif u == u_de:
@@ -396,8 +400,8 @@ func mi_cuarto(sem: Node) -> void:
 				x[0].n = d.marca(x[1])
 			if cambios >= 3 and esta:
 				ui.nota(MiCuarto.ambiente()[1])
-			if sem.get("historia") != null:
-				sem.historia.hecho("cuarto", cambios)
+			if sem.get("historia") != null and cambios > 0:
+				sem.historia.hecho("deco", cambios)
 		elif u == u_re:
 			var n := hallazgos().size()
 			await ui.titular("Tu repisa", "Todavía está vacía. Hay cosas escondidas por todo el campus." if n == 0 else "%d de %d objetos encontrados." % [n, datos().hallazgos.size()], 3.0)
@@ -664,6 +668,14 @@ func abrir_armario(p: Vector3, giro: float) -> void:
 signal _cerrado
 var _frase_v := ""
 func _probador(t: Dictionary, giro: float) -> void:
+	var como := str(d.j.persona.atuendo) + str(d.j.persona.datos.get("pelo", "")) + str(d.j.persona.datos.get("color_pelo", ""))
+	await _probador_abre(t, giro)
+	if como != str(d.j.persona.atuendo) + str(d.j.persona.datos.get("pelo", "")) + str(d.j.persona.datos.get("color_pelo", "")):
+		var sem = d.get_node_or_null("Semestre")
+		if sem and sem.historia:
+			sem.historia.hecho("ropa")
+
+func _probador_abre(t: Dictionary, giro: float) -> void:
 	d.libre(false)
 	ui.ocupado = true
 	d.j.fijo = true

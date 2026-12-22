@@ -96,7 +96,14 @@ static func bailar(s: Semestre) -> float:
 	s.ui.raiz.add_child(c)
 	_pinta_txt(s, c, "Un, dos, y lo que te salga", 28, Interfaz.CREMA, Vector2(50, 30))
 	_pinta_txt(s, c, "Toca la izquierda, el centro o la derecha cuando el círculo llegue abajo.", 17, Color("ffe3a8"), Vector2(50, 70))
+	# al compas de la cancion que ya esta sonando
+	if s.d.son._mus.playing:
+		var paso := 60.0 / 112.0
+		c.t = -paso * 4.0 + fposmod(s.d.son._mus.get_playback_position(), paso)
 	if s.auto:
+		c.t = 3.0
+		await s.get_tree().create_timer(0.25).timeout
+		await s._foto("baile")
 		c.t = 60.0
 		c.puntos = 30.0
 	await c.fin
@@ -391,6 +398,7 @@ static func horario(s: Semestre, nombres: Array, puede: Array, maneja: Array, di
 static func presentar(s: Semestre, publico: Array, rondas: Array, ventaja: float) -> Dictionary:
 	var ui := s.ui
 	var nivel := {}
+	var arrep := false
 	for p in publico:
 		nivel[p[0]] = 0.35 + ventaja * 0.12
 	var caja := HBoxContainer.new()
@@ -413,23 +421,410 @@ static func presentar(s: Semestre, publico: Array, rondas: Array, ventaja: float
 		caja.add_child(v)
 		bs[p[0]] = b
 	for r in rondas:
-		if not s.auto:
-			await ui.decir(r[0], Partida.texto(r[1]))
-		var i := 0
-		if not s.auto:
-			i = await ui.elegir(r[2].map(func(o): return Partida.texto(o[0])))
+		await ui.decir(r[0], Partida.texto(r[1]))
+		var i: int = await ui.elegir(r[2].map(func(o): return Partida.texto(o[0])))
 		var o: Array = r[2][i]
 		for k in o[1]:
+			if k == "_arrepiente":
+				arrep = true
+				continue
 			nivel[k] = clampf(nivel[k] + float(o[1][k]), 0.0, 1.0)
 			bs[k].create_tween().tween_property(bs[k], "value", nivel[k], 0.6)
 			(bs[k].get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color("7fb069") if nivel[k] > 0.65 else (Color("c4573f") if nivel[k] < 0.3 else Color("e0b24a"))
-		if not s.auto and str(o[2]) != "":
-			await ui.decir(r[0] if r[0] != "yo" else "voz", Partida.texto(str(o[2])))
+		await ui.decir("yo", Partida.texto(o[0]))
+		if s.auto:
+			await s._foto("presentar")
+		if str(o[2]) != "":
+			await ui.decir(r[0], Partida.texto(str(o[2])))
 	var t := 0.0
 	for k in nivel:
 		t += nivel[k] / nivel.size()
 	await s.get_tree().create_timer(0.4).timeout
-	if s.auto:
-		await s._foto("presentar")
 	caja.queue_free()
-	return {"r": t, "nivel": nivel}
+	return {"r": t, "nivel": nivel, "arrepiente": arrep}
+
+# ------------------------------------------------------------------ el problema cuatro: escalones
+
+## De cuantas maneras se sube una escalera de n peldanos dando pasos de 1 o de 2. Se descubren subiendo.
+class Escalera extends Control:
+	var n := 3
+	var va := []
+	var halladas := []
+	var ui
+	var brinco := 0.0
+	var repite := 0.0
+	var de := 0
+	signal nueva
+	signal repetida
+	func _process(dt: float) -> void:
+		brinco = maxf(0.0, brinco - dt * 4.0)
+		repite = maxf(0.0, repite - dt)
+		queue_redraw()
+	func en() -> int:
+		var t := 0
+		for x in va:
+			t += x
+		return t
+	func paso(k: int) -> void:
+		if en() + k > n:
+			return
+		de = en()
+		va.append(k)
+		brinco = 1.0
+		if en() == n:
+			var c := "".join(va.map(func(x): return str(x)))
+			if c in halladas:
+				repite = 1.4
+				repetida.emit()
+			else:
+				halladas.append(c)
+				nueva.emit()
+			var z := va
+			va = []
+			await get_tree().create_timer(0.45).timeout
+			z.clear()
+	func _pos(k: int) -> Vector2:
+		var a := minf(size.x / (n + 2), 96.0)
+		var al := minf(size.y * 0.72 / (n + 1), 58.0)
+		return Vector2(40 + a * (k + 0.5), size.y - 40 - al * k)
+	func _draw() -> void:
+		var a := minf(size.x / (n + 2), 96.0)
+		var al := minf(size.y * 0.72 / (n + 1), 58.0)
+		for k in n + 1:
+			var p := Vector2(40 + a * k, size.y - 40 - al * k)
+			draw_rect(Rect2(p.x, p.y, a, size.y - p.y), Color("5a3b2a").lightened(k * 0.035))
+			draw_rect(Rect2(p.x, p.y, a, 7), Color("c9a06a"))
+		var q := 0
+		for x in va:
+			var p0 := _pos(q)
+			var p1 := _pos(q + x)
+			var pts := PackedVector2Array()
+			for i in 13:
+				var u := i / 12.0
+				pts.append(p0.lerp(p1, u) - Vector2(0, 34 + sin(u * PI) * 34))
+			draw_polyline(pts, Color("ffd36b"), 4, true)
+			q += x
+		var pj := _pos(en())
+		if brinco > 0.0 and not va.is_empty():
+			pj = _pos(de).lerp(_pos(en()), 1.0 - brinco) - Vector2(0, sin(brinco * PI) * 34)
+		draw_circle(pj - Vector2(0, 46), 12, Color("f1d3b3"))
+		draw_rect(Rect2(pj.x - 11, pj.y - 34, 22, 27), Color("8c1f2f"))
+		draw_line(pj - Vector2(5, 8), pj - Vector2(5, 0), Color("2a3242"), 6)
+		draw_line(pj - Vector2(-5, 8), pj - Vector2(-5, 0), Color("2a3242"), 6)
+
+static func escalones(s: Semestre) -> float:
+	var cuantas := [0, 1, 2, 3, 5, 8]
+	var pts := 0.0
+	for n in [3, 4]:
+		var vb := s._velo()
+		s._texto(vb, "El problema cuatro", 28)
+		s._texto(vb, "¿De cuántas maneras se suben %d escalones, si cada paso es de uno o de dos? Súbelos y encuéntralas todas." % n, 18, Color("e9dcc4"))
+		var c := Escalera.new()
+		c.n = n
+		c.ui = s.ui
+		c.custom_minimum_size = Vector2(800, 330)
+		vb.add_child(c)
+		var l := s.ui.etiqueta("Encontradas: ninguna todavía", 19, Interfaz.LATON)
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 14)
+		hb.add_child(s.ui.boton("Paso de uno", func(): c.paso(1), 22))
+		hb.add_child(s.ui.boton("Paso de dos", func(): c.paso(2), 22))
+		var fin := [false]
+		var ya := s.ui.boton("Creo que son todas", func(): fin[0] = true, 18)
+		hb.add_child(ya)
+		vb.add_child(hb)
+		vb.add_child(l)
+		var pon := func() -> void:
+			l.text = "Encontradas: " + ",   ".join(c.halladas.map(func(x): return "+".join(Array(str(x).split(""))))) + ("      Esa ya la tenías." if c.repite > 0.0 else "")
+		c.nueva.connect(func():
+			s.d.son.toca("bien", -12, 1.0 + c.halladas.size() * 0.07)
+			pon.call()
+			if c.halladas.size() >= cuantas[n]:
+				fin[0] = true)
+		c.repetida.connect(func():
+			s.ui.suena("mal", -16)
+			pon.call())
+		if s.auto:
+			for k in [1, 1, 1, 1]:
+				if c.en() < n:
+					c.paso(k)
+			await s.get_tree().create_timer(0.3).timeout
+			await s._foto("escalones")
+			for z in ["12", "21", "112", "121", "211", "22", "111"]:
+				if c.halladas.size() < cuantas[n]:
+					c.halladas.append(z)
+			fin[0] = true
+		while not fin[0]:
+			await s.get_tree().process_frame
+		await s.get_tree().create_timer(0.1 if s.auto else 0.8).timeout
+		pts += 0.25 * minf(1.0, float(c.halladas.size()) / cuantas[n])
+		var bien: bool = c.halladas.size() >= cuantas[n]
+		s._cerrar()
+		if not bien:
+			await s._aviso("Casi", "Faltaban. Eran %d. Lucía encuentra la que se te fue y no dice nada, solo la escribe." % cuantas[n])
+	var i := await s.pregunta("Con tres son 3. Con cuatro son 5.", "¿Y con cinco escalones? Sin subirlos.", ["8", "7", "10", "25"])
+	pts += 0.25 if i == 0 else 0.0
+	var j := await s.pregunta("Son 8", "Jiwoo pregunta lo único que importa: ¿por qué?" if i == 0 else "Eran 8. Jiwoo pregunta lo único que importa: ¿por qué?", ["Porque el último paso fue de uno o de dos: sumas las formas de llegar a esos dos escalones.", "Porque cada vez se duplica y se le resta algo.", "Porque los números impares siempre dan más."])
+	pts += 0.25 if j == 0 else 0.0
+	await s._aviso("El problema cuatro", "3 + 5 = 8. Para llegar arriba, vienes del escalón de antes o del de antes de ese. Nada más. Ravi se queda mirando la hoja como si le hubiera hablado." if j == 0 else "Era más simple: para llegar arriba, vienes del escalón de antes o del de antes de ese. Por eso 3 + 5 son 8.")
+	return pts
+
+# ------------------------------------------------------------------ ritmo: la pala entra al agua
+
+class Pala extends Control:
+	var t := -1.6
+	var ciclo := 1.7
+	var n := 8
+	var hechos := []
+	var ult := ""
+	var ult_t := 0.0
+	var puntos := 0.0
+	var usados := {}
+	var ui
+	signal fin
+	func _process(dt: float) -> void:
+		t += dt
+		ult_t -= dt
+		if t > n * ciclo + 0.5:
+			set_process(false)
+			fin.emit()
+		queue_redraw()
+	func toca() -> void:
+		var k := roundi(t / ciclo)
+		if k < 0 or k >= n or usados.has(k):
+			return
+		usados[k] = 1
+		var e := absf(t - k * ciclo)
+		puntos += 1.0 if e < 0.11 else (0.6 if e < 0.24 else 0.0)
+		ult = "Limpio" if e < 0.11 else ("Bien" if e < 0.24 else "Salpicaste")
+		ult_t = 0.7
+	func _gui_input(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed:
+			toca()
+	func _unhandled_key_input(ev: InputEvent) -> void:
+		if ev.pressed and not ev.echo and ev.physical_keycode in [KEY_SPACE, KEY_E]:
+			toca()
+	func _draw() -> void:
+		var w := size
+		var y := w.y * 0.66
+		draw_rect(Rect2(0, y, w.x, w.y - y), Color(0.12, 0.30, 0.40, 0.72))
+		for i in 26:
+			var x := fposmod(i * 71.0 - t * 150.0, w.x + 80) - 40
+			draw_line(Vector2(x, y + 22 + (i * 37) % 120), Vector2(x + 38, y + 22 + (i * 37) % 120), Color(1, 1, 1, 0.16), 3)
+		var f := fposmod(t / ciclo, 1.0)
+		var an := -0.1 + sin(f * TAU + PI * 0.5) * 0.42
+		var c := Vector2(w.x * 0.36, y - 60)
+		var punta := c + Vector2(cos(an) * w.x * 0.3, 30 + sin(f * TAU + PI * 0.5) * 48)
+		draw_line(c - Vector2(120, 18), punta, Color("d9b27a"), 9, true)
+		draw_circle(punta, 21, Color("a51c30"))
+		draw_circle(punta, 13, Color("c9404f"))
+		var cerca := absf(fposmod(t + ciclo * 0.5, ciclo) - ciclo * 0.5)
+		draw_arc(Vector2(w.x * 0.68, y), 30 + cerca * 110, 0, TAU, 48, Color(1, 0.9, 0.6, 0.9 - cerca * 0.6), 5, true)
+		draw_arc(Vector2(w.x * 0.68, y), 30, 0, TAU, 48, Color("ffd36b"), 4, true)
+		if ult_t > 0.0:
+			draw_string(ui.serif, Vector2(w.x * 0.68 - 70, y - 70), ult, HORIZONTAL_ALIGNMENT_CENTER, 140, 34, Color("ffe9c0"))
+		draw_string(ui.serif, Vector2(w.x - 170, 60), "%d de %d" % [clampi(int(t / ciclo) + 1, 1, n), n], HORIZONTAL_ALIGNMENT_RIGHT, 130, 24, Color("ffe3a8"))
+
+static func ritmo(s: Semestre, titulo: String, ayuda: String, n: int, por_min: float) -> float:
+	s.d.libre(false)
+	s.ui.ocupado = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var c := Pala.new()
+	c.ui = s.ui
+	c.n = n
+	c.ciclo = 60.0 / por_min
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	s.ui.raiz.add_child(c)
+	_pinta_txt(s, c, titulo, 28, Interfaz.CREMA, Vector2(50, 30))
+	_pinta_txt(s, c, ayuda, 17, Color("ffe3a8"), Vector2(50, 70))
+	if s.auto:
+		c.t = 3.2
+		await s.get_tree().create_timer(0.2).timeout
+		await s._foto("ritmo")
+		c.puntos = n * 0.8
+		c.t = 999.0
+	await c.fin
+	var r := clampf(c.puntos / n, 0.0, 1.0)
+	c.queue_free()
+	return r
+
+# ------------------------------------------------------------------ apretar sin barrer
+
+class Tuerca extends Control:
+	var f := 0.0
+	var ap := false
+	var ui
+	var meta := 0.74
+	signal fin
+	func _process(dt: float) -> void:
+		if ap:
+			f += dt * (0.30 + f * 0.55)
+			if f >= 1.0:
+				f = 1.0
+				ap = false
+				set_process(false)
+				fin.emit()
+		queue_redraw()
+	func pon(si: bool) -> void:
+		if ap and not si:
+			set_process(false)
+			queue_redraw()
+			fin.emit()
+		ap = si
+	func _gui_input(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and is_processing():
+			pon(ev.pressed)
+	func _draw() -> void:
+		var c := size * 0.5 + Vector2(0, 10)
+		var pts := PackedVector2Array()
+		for i in 7:
+			pts.append(c + Vector2.from_angle(i * TAU / 6.0 + f * 9.0) * 62.0)
+		draw_circle(c, 92, Color("3a3d42"))
+		draw_colored_polygon(pts.slice(0, 6), Color("b9bcc0"))
+		draw_polyline(pts, Color("6d7075"), 4, true)
+		draw_circle(c, 24, Color("55585d"))
+		draw_arc(c, 132, -PI * 0.75, PI * 0.75, 64, Color(1, 1, 1, 0.14), 18, true)
+		draw_arc(c, 132, -PI * 0.75 + PI * 1.5 * (meta - 0.08), -PI * 0.75 + PI * 1.5 * (meta + 0.08), 24, Color("7fb069"), 18, true)
+		draw_arc(c, 132, -PI * 0.75 + PI * 1.5 * 0.94, PI * 0.75, 16, Color("c4573f"), 18, true)
+		var a := -PI * 0.75 + PI * 1.5 * f
+		draw_line(c + Vector2.from_angle(a) * 112, c + Vector2.from_angle(a) * 154, Color("ffe3a8"), 7, true)
+
+static func apretar(s: Semestre) -> float:
+	s.d.libre(false)
+	s.ui.ocupado = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var fondo := ColorRect.new()
+	fondo.color = Color("0d0a09c8")
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	s.ui.raiz.add_child(fondo)
+	var c := Tuerca.new()
+	c.ui = s.ui
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fondo.add_child(c)
+	_pinta_txt(s, fondo, "Apriétalo, pero no tanto", 28, Interfaz.CREMA, Vector2(50, 30))
+	_pinta_txt(s, fondo, "Mantén apretado y suelta en lo verde. Cada vez gira más rápido.", 17, Color("ffe3a8"), Vector2(50, 70))
+	if s.auto:
+		c.f = 0.72
+		await s.get_tree().create_timer(0.2).timeout
+		await s._foto("apretar")
+		c.ap = true
+		c.pon.call_deferred(false)
+	await c.fin
+	s.d.son.toca("bien" if absf(c.f - c.meta) < 0.08 else "mal", -10)
+	await s.get_tree().create_timer(0.7).timeout
+	var r := clampf(1.0 - absf(c.f - c.meta) * 4.0, 0.0, 1.0)
+	fondo.queue_free()
+	return r
+
+# ------------------------------------------------------------------ explicar porcentajes con pelotas
+
+class Pelotas extends Control:
+	var a := 12
+	var b := 20
+	var g := 0
+	var t := 0.0
+	func _process(dt: float) -> void:
+		t = minf(1.0, t + dt * 2.2)
+		queue_redraw()
+	func _sitio(i: int) -> Vector2:
+		if g == 0:
+			return Vector2(46 + (i % 10) * 52, 46 + (i / 10) * 56)
+		# los tiros metidos se reparten parejo entre los grupos
+		var k := i / g
+		var ancho := size.x / maxi(1, ceili(float(b) / g))
+		var col := mini(g, 5)
+		var u := i % g
+		var esp := minf(44.0, (ancho - 26.0) / col)
+		return Vector2(ancho * k + 13 + esp * 0.5 + (u % col) * esp, 46 + (u / col) * 48)
+	func _draw() -> void:
+		var gr := 0 if g == 0 else ceili(float(b) / g)
+		for k in gr:
+			var an := size.x / gr
+			var lleno: bool = (k + 1) * g <= b
+			draw_rect(Rect2(an * k + 4, 8, an - 8, 122), Color(1, 1, 1, 0.07) if lleno else Color(0.8, 0.25, 0.2, 0.25))
+		for i in b:
+			var p0 := Vector2(46 + (i % 10) * 52, 46 + (i / 10) * 56)
+			var p := p0.lerp(_sitio(i), ease(t, 0.3))
+			var dentro := i < a
+			if g > 0:
+				# en cada grupo, los primeros a*g/b son canastas
+				dentro = (i % g) < int(round(float(a) * g / b)) if a * g % b == 0 else i < a
+			var r := 18.0 if g == 0 or size.x / maxi(1, gr) > 150 else 13.0
+			draw_circle(p, r, Color("e07a2f") if dentro else Color("4a4038"))
+			draw_arc(p, r, 0, TAU, 24, Color("2a1a10") if dentro else Color("6b5f55"), 2, true)
+			if dentro:
+				draw_line(p - Vector2(r, 0), p + Vector2(r, 0), Color("2a1a10"), 2)
+				draw_line(p - Vector2(0, r), p + Vector2(0, r), Color("2a1a10"), 2)
+
+static func explicar(s: Semestre, cual: int) -> float:
+	var ej: Array = [[[12, 20, [10, 5, 7]], [9, 12, [4, 5, 7]]], [[14, 20, [10, 3, 8]], [15, 25, [5, 4, 10]]]][cual]
+	var pts := 0.0
+	for e in ej:
+		var a: int = e[0]
+		var b: int = e[1]
+		var vb := s._velo()
+		s._texto(vb, "Mateo metió %d de %d" % [a, b], 30)
+		s._texto(vb, "Enséñaselo sin decirle la fórmula. ¿En grupos de cuántos tiros se ve más claro?", 18, Color("e9dcc4"))
+		var c := Pelotas.new()
+		c.a = a
+		c.b = b
+		c.custom_minimum_size = Vector2(800, 160)
+		vb.add_child(c)
+		var dice := s._texto(vb, "\"Son muchas\", dice Mateo.", 19, Interfaz.LATON)
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 12)
+		vb.add_child(hb)
+		var r := [0]
+		var ops: Array = e[2].duplicate()
+		ops.sort()
+		for g in ops:
+			hb.add_child(s.ui.boton("De %d en %d" % [g, g], func(): r[0] = g, 20))
+		var fallos := 0
+		while true:
+			if s.auto:
+				await s.get_tree().create_timer(0.2).timeout
+				r[0] = e[2][0]
+			while r[0] == 0:
+				await s.get_tree().process_frame
+			c.g = r[0]
+			c.t = 0.0
+			s.ui.suena("toque", -8)
+			if b % r[0] == 0 and (a * r[0]) % b == 0:
+				dice.text = "\"En cada montón hay %d de %d. En todos igual.\" Se endereza en la silla." % [a * r[0] / b, r[0]]
+				s.d.son.toca("bien", -12)
+				break
+			fallos += 1
+			dice.text = "\"Me sobran\", dice. Y sí: con %d no salen parejos. Prueba otro." % r[0]
+			r[0] = 0
+		pts += maxf(0.0, 0.25 - fallos * 0.12)
+		if s.auto:
+			await s.get_tree().create_timer(0.6).timeout
+			await s._foto("explicar")
+		for x in hb.get_children():
+			x.queue_free()
+		await s.get_tree().create_timer(0.1 if s.auto else 1.0).timeout
+		s._texto(vb, "Entonces, si tirara 100, ¿cuántas metería?", 20)
+		var hb2 := HBoxContainer.new()
+		hb2.add_theme_constant_override("separation", 12)
+		vb.add_child(hb2)
+		var bueno := int(round(100.0 * a / b))
+		var os := [bueno, a * 10 if a * 10 != bueno and a * 10 < 200 else bueno + 8, bueno - 15, 100 - (b - a)]
+		os.sort()
+		var z := [-1]
+		for o in os:
+			hb2.add_child(s.ui.boton(str(o), func(): z[0] = o, 22))
+		if s.auto:
+			z[0] = bueno
+		while z[0] < 0:
+			await s.get_tree().process_frame
+		if z[0] == bueno:
+			pts += 0.25
+			s.d.son.toca("destello", -12)
+			dice.text = "\"%d. O sea que %d por ciento es eso. De cada cien.\" Lo dice bajito, como si fuera de él." % [bueno, bueno]
+		else:
+			dice.text = "Mateo hace la cuenta con los dedos. \"%d\", dice. \"Tú dijiste %d.\" Tiene razón él." % [bueno, z[0]]
+			s.ui.suena("mal", -14)
+		await s.get_tree().create_timer(0.1 if s.auto else 2.4).timeout
+		s._cerrar()
+	s.d.libre(false)
+	return pts

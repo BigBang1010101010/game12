@@ -75,6 +75,7 @@ static func abrir(s: Semestre, app := "") -> void:
 		"casa": _casa(s, c)
 		"banco": _banco(s, c)
 		"brujula": _brujula(s, c)
+		"contactos": _contactos(s, c)
 		_:
 			if app.begins_with("de:"):
 				_chat(s, c, app.substr(3))
@@ -106,7 +107,7 @@ static func _inicio(s: Semestre, c: Control) -> void:
 	g.add_theme_constant_override("v_separation", 12)
 	c.add_child(g)
 	var nuevos: int = v.get("mensajes", []).filter(func(m): return int(m[2]) >= int(v.dia) - 1).size()
-	for x in [["Mensajes", "mensajes", Color("3f8f5a"), nuevos], ["Llamar a casa", "casa", Color("b0533c"), 0], ["Patio", "patio", Color("8a4a8f"), 0], ["Banco", "banco", Color("2f6d7a"), 0], ["Brújula", "brujula", Color("b58a35"), 0], ["Agenda", "*agenda", Color("4b5f94"), 0]]:
+	for x in [["Mensajes", "mensajes", Color("3f8f5a"), nuevos], ["Llamar a casa", "casa", Color("b0533c"), 0], ["Patio", "patio", Color("8a4a8f"), 0], ["Banco", "banco", Color("2f6d7a"), 0], ["Contactos", "contactos", Color("b58a35"), 0], ["Agenda", "*agenda", Color("4b5f94"), 0]]:
 		var b := Button.new()
 		b.text = x[0] + ("\n(%d)" % x[3] if x[3] > 0 else "")
 		b.custom_minimum_size = Vector2(118, 96)
@@ -236,6 +237,7 @@ static func llamar(s: Semestre, q: String) -> void:
 	await s._aviso("Mamá" if q == "madre" else "Papá", r)
 	s.d.son.musica("")
 	s.poner_musica()
+	s.historia.hecho("llamada")
 	Partida.guardar()
 
 static func _banco(s: Semestre, c: Control) -> void:
@@ -265,3 +267,22 @@ static func _brujula(s: Semestre, c: Control) -> void:
 			_t(s, t, str(p), 15, Interfaz.CREMA, 340)
 		_t(s, t, "Fuera del juego: " + str(x.accion), 15, Color("bcd3a8"), 340)
 	_t(s, c, "No es una prueba vocacional. Es un espejo de lo que hiciste aquí.", 14, TENUE)
+
+## La gente que te contesta. Cada quien te debe un favor, y solo uno.
+static func _contactos(s: Semestre, c: Control) -> void:
+	_t(s, c, "Contactos", 26)
+	var l: Dictionary = s.v.hist.contactos
+	if l.is_empty():
+		_t(s, c, "Todavía nadie te contestaría a las once de la noche. Se arregla conociendo gente, no juntando tarjetas.", 16, TENUE)
+		return
+	for id in l:
+		var x: Dictionary = Historia.datos().contactos[id]
+		var t := _tarjeta(c)
+		_t(s, t, x.nombre, 19, Interfaz.CREMA, 340)
+		_t(s, t, x.que, 15, TENUE, 340)
+		_t(s, t, x.sirve, 15, Color("d9c9a0"), 340)
+		if x.has("favor"):
+			var puede: bool = int(l[id].favor) < 1 and int(s.v.dia) >= int(x.get("desde", 0))
+			var b := s.ui.boton("Pedirle el favor" if puede else ("Ya te lo hizo" if int(l[id].favor) > 0 else x.get("espera", "Todavía no")), func(): s.historia.pedir_favor(id), 16)
+			b.disabled = not puede
+			t.add_child(b)
