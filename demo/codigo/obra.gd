@@ -8,6 +8,8 @@ var T := Transform3D.IDENTITY
 var st := {}
 var cuerpo: StaticBody3D
 var rng := RandomNumberGenerator.new()
+## sillas y sillones puestos: [posicion, giro, tipo]; el Director sienta a la gente con esto
+var asientos := []
 
 static func mat(n: String) -> Material:
 	if mats.has(n):
@@ -123,6 +125,7 @@ func cil(m: String, c: Vector3, r0: float, r1: float, h: float, col := Color.WHI
 					s.add_vertex(T * q)
 
 func fin() -> Node3D:
+	raiz.set_meta("asientos", asientos)
 	for m in st:
 		st[m].index()
 		st[m].generate_tangents()
@@ -226,6 +229,7 @@ func cuarto(w: float, d: float, h: float, norte := [], este := [], sur := [], oe
 # ------------------------------------------------------------------ muebles (origen al piso, frente hacia -Z)
 
 func silla(p: Vector3, g := 0.0, c := Color("7a5238"), asiento := Color("7a2231")) -> void:
+	asientos.append([p, g, "silla"])
 	en(p, g)
 	for x in [-0.19, 0.19]:
 		for z in [-0.18, 0.19]:
@@ -235,6 +239,7 @@ func silla(p: Vector3, g := 0.0, c := Color("7a5238"), asiento := Color("7a2231"
 		caja("roble", Vector3(0, 0.6 + i * 0.13, 0.19), Vector3(0.38, 0.05, 0.02), c)
 
 func sillon(p: Vector3, g := 0.0, c := Color("6d2430")) -> void:
+	asientos.append([p, g, "sillon"])
 	en(p, g)
 	caja("tela", Vector3(0, 0.1, 0), Vector3(0.86, 0.33, 0.78), c.darkened(0.15), true, 2)
 	caja("tela", Vector3(0, 0.41, -0.04), Vector3(0.58, 0.1, 0.62), c.lightened(0.05), false, 2)

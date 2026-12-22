@@ -53,6 +53,30 @@ static func _mat(clave: String, f: Callable) -> Material:
 		_cache[clave] = f.call()
 	return _cache[clave]
 
+## Acerca cada hueso a su pose de pie (la de reposo del esqueleto): k = cuanto conserva del
+## movimiento original. Piernas y cadera se templan juntas, asi los pies siguen en el piso.
+## Se hace una sola vez por animacion.
+static func suavizar(a: Animation, sk: Skeleton3D, k: float) -> void:
+	if a.has_meta("suave"):
+		return
+	a.set_meta("suave", true)
+	for t in a.get_track_count():
+		var hueso := sk.find_bone(String(a.track_get_path(t).get_concatenated_subnames()))
+		if hueso < 0:
+			continue
+		var reposo := sk.get_bone_rest(hueso)
+		match a.track_get_type(t):
+			Animation.TYPE_ROTATION_3D:
+				var r := reposo.basis.get_rotation_quaternion()
+				for i in a.track_get_key_count(t):
+					var q: Quaternion = a.track_get_key_value(t, i)
+					a.track_set_key_value(t, i, r.slerp(q, k))
+			Animation.TYPE_POSITION_3D:
+				for i in a.track_get_key_count(t):
+					var v: Vector3 = a.track_get_key_value(t, i)
+					# todos los ejes: en estos esqueletos lo vertical de la cadera es Z, no Y
+					a.track_set_key_value(t, i, reposo.origin + (v - reposo.origin) * k)
+
 static func nueva(i: String, cambios := {}) -> Persona:
 	var p := Persona.new()
 	p.id = i
@@ -73,6 +97,9 @@ func _armar(cambios: Dictionary) -> void:
 	_hueso_cabeza = esqueleto.find_bone("head")
 	for a in anim.get_animation_list():
 		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["Tomar"] else Animation.LOOP_LINEAR
+	# la carrera de origen es muy brincada (se agacha al caer y vuela entre pasos): se templa
+	if anim.has_animation("Trotar"):
+		suavizar(anim.get_animation("Trotar"), esqueleto, 0.62)
 	# un modelo con "materiales_propios" en su ficha trae sus materiales (personajes realistas);
 	# si no, los materiales se arman aqui segun el nombre de cada uno
 	for x in mallas:

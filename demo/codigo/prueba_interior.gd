@@ -10,6 +10,8 @@ func _ready() -> void:
 		for k in v[4]:
 			if not d.marcas.has(k[1]): continue
 			var p := Persona.nueva(k[0]); n.add_child(p); p.position = d.marcas[k[1]][0]; p.rotation.y = d.marcas[k[1]][1]; p.tocar(k[2], 0.0)
+			if k[2].begins_with("Sentado"):
+				var t := Director.acomodar_asiento(n, n.position + d.marcas[k[1]][0], d.marcas[k[1]][1]); p.position = t[0] - n.position; p.rotation.y = t[1]
 		var i := 0
 		for c in v[5]:
 			cam.fov = c[2]

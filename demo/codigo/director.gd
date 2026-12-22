@@ -144,7 +144,38 @@ func marca(n: String) -> Vector3:
 	return sala.nodo.position + sala.marcas[n][0]
 
 func poner_en(id: String, n: String, an := "Quieto") -> Persona:
+	if an.begins_with("Sentado"):
+		var t := al_asiento(marca(n), sala.marcas[n][1])
+		return poner(id, t[0], t[1], an)
 	return poner(id, marca(n), sala.marcas[n][1], an)
+
+## La pose de sentado deja la cadera 27 cm detras de los pies del personaje. Si hay una silla o un
+## sillon cerca de la marca, se acomoda para que la cadera caiga en el asiento y la espalda y los
+## brazos no atraviesen el respaldo. Regresa [posicion, giro].
+func al_asiento(p: Vector3, giro: float) -> Array:
+	if sala.is_empty():
+		return [p, giro]
+	return Director.acomodar_asiento(sala.nodo, p, giro)
+
+static func acomodar_asiento(nodo: Node3D, p: Vector3, giro: float) -> Array:
+	if not nodo.has_meta("asientos"):
+		return [p, giro]
+	var o: Vector3 = nodo.position
+	var mejor = null
+	var dmin := 0.8
+	for a in nodo.get_meta("asientos"):
+		var q: Vector3 = o + a[0]
+		var dd := Vector2(q.x - p.x, q.z - p.z).length()
+		if dd < dmin:
+			dmin = dd
+			mejor = a
+	if mejor == null:
+		return [p, giro]
+	var g: float = mejor[1]
+	# silla: la espalda toca el respaldo delgado; sillon: el cojin del respaldo es mas grueso
+	var adelante := 0.17 if mejor[2] == "silla" else 0.2
+	var c: Vector3 = o + mejor[0] + Basis(Vector3.UP, g) * Vector3(0, 0, -adelante)
+	return [Vector3(c.x, p.y, c.z), g]
 
 func quitar(id := "") -> void:
 	for k in actores.keys():
@@ -459,7 +490,7 @@ func _se_ve(a: Vector3, b: Vector3) -> bool:
 	if _barrido == null:
 		_barrido = PhysicsShapeQueryParameters3D.new()
 		var c := CapsuleShape3D.new()
-		c.radius = 0.22
+		c.radius = 0.3
 		c.height = 1.2
 		_barrido.shape = c
 		_barrido.collision_mask = 1
@@ -507,8 +538,9 @@ func comenzar() -> void:
 
 func _sentar(n: String) -> void:
 	j.fijo = true
-	j.global_position = marca(n)
-	j.cuerpo.rotation.y = sala.marcas[n][1]
+	var t := al_asiento(marca(n), sala.marcas[n][1])
+	j.global_position = t[0]
+	j.cuerpo.rotation.y = t[1]
 	j.persona.tocar("Sentado", 0.0)
 
 func _ruta_clase(c: String) -> Array:
