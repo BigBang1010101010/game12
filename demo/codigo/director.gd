@@ -539,6 +539,14 @@ func _se_ve(a: Vector3, b: Vector3) -> bool:
 	var largo := dir.length()
 	if largo < 0.9:
 		return true
+	# de lejos no se ve nada derecho, y barrer medio campus de un golpe congela el juego
+	if not j.dentro and largo > 60.0:
+		return false
+	# primero un rayo, que casi no cuesta: si ya estorba algo, no hace falta barrer el cuerpo
+	var fin_r := ini + dir * ((largo - 0.7) / largo)
+	var q := PhysicsRayQueryParameters3D.create(ini, fin_r, 1, [j.get_rid()])
+	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return false
 	# se deja libre el final: la meta misma (banca, escritorio) no estorba
 	var tramo := dir * ((largo - 0.7) / largo)
 	_barrido.transform = Transform3D(Basis(), ini)
