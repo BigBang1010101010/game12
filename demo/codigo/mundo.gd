@@ -153,6 +153,10 @@ func _materiales() -> void:
 		s.set_shader_parameter("relieve", suelos[k][3])
 		s.set_shader_parameter("cantidad_hojas", suelos[k][4])
 		s.set_shader_parameter("mezcla", suelos[k][5])
+		s.set_shader_parameter("orilla", load("res://demo/datos/orilla.png"))
+		s.set_shader_parameter("pasto", _hd("pasto"))
+		s.set_shader_parameter("sueltas", load(HD + "hojas_sueltas.png"))
+		s.set_shader_parameter("detalle", 0.0 if k == "pizarra" or not Graficos.alto() else 1.0)
 		mats[k] = s
 	mats["_terreno"] = mats.pasto.duplicate()
 	mats["_terreno"].set_shader_parameter("terreno", true)
@@ -223,6 +227,44 @@ func _terreno() -> void:
 	add_child(b)
 	if Graficos.alto():
 		_hierba()
+		_hojas_piso()
+
+func _hojas_piso() -> void:
+	# una hoja curva de 3 x 3 cuadros
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 3:
+		for j in 3:
+			for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				var u := Vector2(i + q[0], j + q[1]) / 3.0
+				var p := (u - Vector2(0.5, 0.5)) * 0.115
+				st.set_uv(u)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(Vector3(p.x, 4.5 * p.x * p.x + 2.5 * p.y * p.y * signf(p.y), p.y))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = st.commit()
+	mm.instance_count = 5200
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+	var m := ShaderMaterial.new()
+	m.shader = load("res://demo/codigo/hojas_piso.gdshader")
+	m.set_shader_parameter("altura", _tex_altura)
+	m.set_shader_parameter("donde_hojas", load("res://demo/datos/hojarasca_mascara.png"))
+	m.set_shader_parameter("orilla", load("res://demo/datos/orilla.png"))
+	m.set_shader_parameter("sueltas", load(HD + "hojas_sueltas.png"))
+	m.set_shader_parameter("marco", marco)
+	var n := MultiMeshInstance3D.new()
+	n.name = "HojasPiso"
+	n.multimesh = mm
+	n.material_override = m
+	n.custom_aabb = AABB(Vector3(-600, -10, -600), Vector3(1300, 40, 1200))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
 
 func _hierba() -> void:
 	var st := SurfaceTool.new()
@@ -387,7 +429,7 @@ func _arboles() -> void:
 		_grupo(m["arbol%d" % k[2]], g[k][0], 0.0, 80.0, true, g[k][1])
 		_grupo(m["arbol%d_lejos" % k[2]], g[k][0], 80.0, 420.0, false, g[k][1])
 	var h := {}
-	for a in datos.hojas:
+	for a in ([] if Graficos.alto() else datos.hojas):
 		var k := [floori(a[0] / 40.0), floori(a[1] / 40.0)]
 		if not h.has(k):
 			h[k] = [[], []]

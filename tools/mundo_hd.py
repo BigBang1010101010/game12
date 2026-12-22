@@ -37,6 +37,9 @@ pinta(pa, 255)
 for k in ('adoquin', 'asfalto', 'grava', 'losa', 'pizarra', 'fachadas'): pinta(T[k], 0)
 li = T['liso']; pinta(li[(li[..., 1].min(1) < .5)], 0)
 m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); cv2.imwrite(f'{O}/../../datos/pasto_mascara.png', m); print('pasto %', (m > 0).mean())
+# ---- distancia a la orilla del pasto (+ dentro del pasto, - en el camino), 2 m a cada lado: con ella el borde sale irregular
+sd = np.where(m > 0, cv2.distanceTransform(m, cv2.DIST_L2, 5), -cv2.distanceTransform(255 - m, cv2.DIST_L2, 5)) / E; sd = cv2.GaussianBlur(sd.astype('f'), (0, 0), 1.2)
+cv2.imwrite(f'{D}/datos/orilla.png', np.clip(127.5 + sd / 2 * 127.5, 0, 255).astype(np.uint8))
 # ---- relieve: lomas suaves que nacen en la orilla del camino
 d = cv2.distanceTransform(m, cv2.DIST_L2, 5) / E; rg = np.random.default_rng(3); ru = lambda n, s: cv2.GaussianBlur(cv2.resize(rg.random((H // n + 2, W // n + 2)).astype('f'), (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), s)
 r1, r2 = ru(56, 14), ru(20, 5); r1 = (r1 - r1.min()) / np.ptp(r1); r2 = (r2 - r2.min()) / np.ptp(r2); ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1)); h = ss(d / 7) * (.10 + .75 * r1 ** 1.5 + .16 * r2) + np.minimum(d * .25, .05) * (m > 0); h = cv2.GaussianBlur(h, (0, 0), 1.6) * (m > 0)

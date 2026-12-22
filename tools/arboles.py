@@ -17,19 +17,28 @@ def hoja(c1, c2, c3, t=256, sem=0):
     for x, y in ((0, .95), (.42, .74), (-.42, .74), (.56, .42), (-.56, .42)): linea(b, ((x * .78 + .5) * t, (1 - (y * .84 + .13)) * t), 2, 1)
     ven = cv2.GaussianBlur(ven, (0, 0), .8)[..., None]; col = col * (1 - ven * .35) + np.array(c1) * 1.25 * ven * .35; l = 1 + .10 * np.sin((xx + yy) * 14 + sem)[..., None]; col = col * l
     cv2.line(m, (t // 2, int(.86 * t)), (int(t * .5 + r.uniform(-8, 8)), t - 2), 255, 3, cv2.LINE_AA); return np.dstack([np.clip(col, 0, 1) * 255, m]).astype(np.uint8)
-PAL = [[(.86, .60, .12), (.92, .74, .22), (.55, .30, .06)], [(.80, .33, .08), (.90, .50, .14), (.52, .12, .05)], [(.36, .46, .13), (.58, .60, .18), (.62, .38, .08)], [(.55, .08, .06), (.78, .20, .08), (.32, .04, .05)]]
+PAL = [[(.72, .52, .14), (.80, .66, .26), (.50, .30, .08)], [(.66, .30, .10), (.76, .44, .16), (.45, .14, .07)], [(.30, .38, .13), (.48, .50, .19), (.52, .36, .12)], [(.46, .11, .08), (.64, .22, .11), (.30, .07, .06)]]
 T = 1024; atlas = np.zeros((T, T * 4, 4), np.uint8); suelta = np.zeros((256, 1024, 4), np.uint8)
 def pega(base, h, cx, cy, tam, ang, som):
     s = tam / h.shape[0]; M = cv2.getRotationMatrix2D((h.shape[1] / 2, h.shape[0] * .9), ang, s); M[:, 2] += [cx - h.shape[1] / 2, cy - h.shape[0] * .9]; w = cv2.warpAffine(h, M, (base.shape[1], base.shape[0]), flags=cv2.INTER_AREA); a = w[..., 3:].astype('f') / 255; base[..., :3] = np.where(a > .02, np.clip(base[..., :3] * (1 - a) + w[..., :3] * som * a, 0, 255), base[..., :3]).astype(np.uint8); base[..., 3] = np.maximum(base[..., 3], w[..., 3])
 for c, p in enumerate(PAL):
-    q = [tuple(np.array(x)[::-1]) for x in p]; H = [hoja(*[tuple(np.clip(np.array(x) * rg.uniform(.8, 1.15), 0, 1)) for x in q], sem=c * 20 + i) for i in range(6)]; suelta[:, c * 256:c * 256 + 256] = H[0]
+    q = [tuple(np.array(x)[::-1]) for x in p]; H = [hoja(*[tuple(np.clip(np.array(x) * rg.uniform(.72, 1.22), 0, 1)) for x in q], sem=c * 20 + i) for i in range(10)]; suelta[:, c * 256:c * 256 + 256] = H[0]; H = [cv2.resize(h, (128, 128), interpolation=cv2.INTER_AREA) for h in H]
     b = np.zeros((T, T, 4), np.uint8); med = (np.mean(q, 0) * 200).astype(np.uint8); b[..., :3] = med
-    ram = [((512, 1000), (512, 430))] + [((512, y), (512 + s * L, y - L * .55)) for y, s, L in ((820, 1, 300), (760, -1, 320), (600, 1, 260), (560, -1, 250), (470, 1, 150))]
-    for i, (a, z) in enumerate(ram): cv2.line(b, a, tuple(int(v) for v in z), (38, 52, 70, 255), 9 if i == 0 else 5, cv2.LINE_AA)
-    pts = [(np.array(a) + (np.array(z) - a) * f, math.degrees(math.atan2(-(z[1] - a[1]), z[0] - a[0])) - 90) for a, z in ram for f in ((.35, .55, .7, .85, 1.) if a[1] == 1000 else (.45, .75, 1.))]; pts = pts * 3; rg.shuffle(pts)
-    for i, (o, an) in enumerate(pts): pega(b, H[rg.integers(6)], *o, rg.uniform(165, 235), an + rg.uniform(-80, 80), .45 + .55 * i / len(pts))
+    ram = [((512, 1012), (512, 120))] + [((512, y), (512 + s * L, y - L * .62)) for y, s, L in ((900, 1, 330), (850, -1, 370), (740, 1, 390), (690, -1, 380), (580, 1, 350), (530, -1, 330), (420, 1, 270), (370, -1, 250), (270, 1, 170), (240, -1, 150))]
+    for i, (a, z) in enumerate(ram): cv2.line(b, a, tuple(int(v) for v in z), (38, 52, 70, 255), 6 if i == 0 else 3, cv2.LINE_AA)
+    pts = [(np.array(a) + (np.array(z) - a) * f, math.degrees(math.atan2(-(z[1] - a[1]), z[0] - a[0])) - 90) for a, z in ram for f in ((.35, .55, .7, .85, 1.) if a[1] == 1000 else (.45, .75, 1.))]; pts = pts[:0]
+    # ramitas finas de verdad: cada rama se divide y las hojas (11 cm) cuelgan de las puntas
+    for a, z in ram:
+        a = np.array(a, float); z = np.array(z, float); L = np.linalg.norm(z - a); an = math.atan2(z[1] - a[1], z[0] - a[0])
+        for f in np.arange(.16, 1.02, 42 / L):
+            o = a + (z - a) * f
+            for sg in (-1, 1):
+                l2 = rg.uniform(40, 125) * (1.1 - .45 * f); a2 = an + sg * rg.uniform(.5, 1.15); e = o + l2 * np.array([math.cos(a2), math.sin(a2)]); cv2.line(b, tuple(int(v) for v in o), tuple(int(v) for v in e), (40, 54, 72, 255), 2, cv2.LINE_AA)
+                for g in ((.35, .7, 1.) if l2 > 70 else (.5, 1.)): pts.append((o + (e - o) * g, -math.degrees(a2) - 90 + sg * rg.uniform(-10, 60)))
+    rg.shuffle(pts)
+    for i, (o, an) in enumerate(pts): pega(b, H[rg.integers(6)], *o, rg.uniform(58, 88), an + rg.uniform(-55, 55), .45 + .55 * i / len(pts))
     b[:, :6, 3] = 0; b[:, -6:, 3] = 0; b[:6, :, 3] = 0; atlas[:, c * T:c * T + T] = b
-cv2.imwrite(f'{OUT}/ramitas.png', cv2.resize(atlas, (3072, 768), interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{OUT}/hojas_sueltas.png', suelta)
+cv2.imwrite(f'{OUT}/ramitas.png', atlas); cv2.imwrite(f'{OUT}/hojas_sueltas.png', suelta)
 # ---- arboles (10 m de alto; el juego los escala)
 meta = {'mallas': {}}
 class Malla:
