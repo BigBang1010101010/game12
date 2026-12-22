@@ -114,10 +114,10 @@ class Disco extends Control:
 	func montar(s: Semestre) -> void:
 		esc = Minijuegos.escenario(s)
 		cam = s.d.cine
-		quien = s.d.poner("mini_a", esc.to_global(Vector3(-1.6, 0, -13.0)), 0.0, "Quieto", "kai")
+		quien = s.d.poner("mini_a", esc.to_global(Vector3(-1.5, 0, -9.5)), 0.0, "Quieto", CampusVivo._cuerpo("kai"))
 		quien.position.y = s.d.m.altura(quien.position.x, quien.position.z)
 		quien.rotation.y = s.d.mirar_hacia(quien.position, esc.global_position)
-		var q := s.d.poner("mini_b", esc.to_global(Vector3(3.4, 0, -11.0)), 0.0, "Hablar", "zara")
+		var q := s.d.poner("mini_b", esc.to_global(Vector3(2.7, 0, -9.0)), 0.0, "Hablar", CampusVivo._cuerpo("zara"))
 		q.position.y = s.d.m.altura(q.position.x, q.position.z)
 		q.rotation.y = s.d.mirar_hacia(q.position, esc.global_position)
 		disco = Node3D.new()
@@ -224,7 +224,7 @@ class Nieve extends Control:
 				x.global_position = _sitio(k) + esc.global_basis * Vector3((q - 2) * 0.32, 0.22 + 0.12 * (q % 2), 0.55 + 0.08 * (q % 3))
 				x.scale = Vector3(0.95, 0.95 + 0.25 * Vida.azar(k, q), 0.75)
 		for i in 4:
-			var p := s.d.poner("mini_%d" % i, _sitio(i) + Vector3(0, -2.4, 0), 0.0, "Quieto", ["theo", "camila", "ravi", "lucia"][i])
+			var p := s.d.poner("mini_%d" % i, _sitio(i) + Vector3(0, -2.4, 0), 0.0, "Quieto", CampusVivo._cuerpo(["theo", "camila", "ravi", "lucia"][i]))
 			p.mirar_a = null
 			p.rotation.y = s.d.mirar_hacia(p.position, esc.global_position)
 			var at: Dictionary = p.atuendo.duplicate(true)

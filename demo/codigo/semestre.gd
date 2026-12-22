@@ -1563,7 +1563,7 @@ func _ver_vida() -> void:
 				d.j.llevar(campus._libre(Vector3(-62, 0, 14)), -0.6)
 				d.libre(true)
 				ui.ocupado = false
-				for i in 30: await get_tree().process_frame
+				for i in 6: await get_tree().process_frame
 				await _foto(q)
 			continue
 		if q == "platica":

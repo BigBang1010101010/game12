@@ -22,7 +22,7 @@ void fragment() {
 	vec3 col = c.rgb * COLOR.rgb * (0.80 + 0.35 * dato.g);
 	ALBEDO = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 0.90);
 	// primavera y verano: la hoja verde se come el rojo; cada arbol con su tono
-	vec3 vd = vec3(0.16, 0.30, 0.06) * (0.5 + 1.5 * dot(c.rgb, vec3(0.5))) * (0.8 + 0.5 * dato.g);
+	vec3 vd = vec3(0.21, 0.31, 0.045) * (0.5 + 1.5 * dot(c.rgb, vec3(0.5))) * (0.8 + 0.5 * dato.g);
 	ALBEDO = mix(ALBEDO, vd, verde);
 	// se van cayendo por ramas completas
 	vec3 id = floor(lugar * 1.6);

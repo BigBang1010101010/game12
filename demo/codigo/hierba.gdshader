@@ -37,7 +37,7 @@ void vertex() {
 	tono = mix(vec3(0.075, 0.125, 0.022), vec3(0.15, 0.165, 0.045), smoothstep(0.35, 0.75, g + (INSTANCE_CUSTOM.w - 0.5) * 0.35));
 }
 void fragment() {
-	ALBEDO = mix(tono * mix(vec3(1.0), vec3(0.8, 1.25, 0.7), verde), vec3(0.45, 0.44, 0.38), nieve * 0.6) * mix(0.45, 1.35, punta);
+	ALBEDO = mix(tono * 1.55 * mix(vec3(1.0), vec3(0.8, 1.25, 0.7), verde), vec3(0.45, 0.44, 0.38), nieve * 0.6) * mix(0.45, 1.35, punta);
 	ROUGHNESS = 0.75;
 	SPECULAR = 0.25;
 	BACKLIGHT = tono * 0.5;
