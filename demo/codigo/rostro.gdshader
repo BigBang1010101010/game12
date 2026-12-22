@@ -12,7 +12,7 @@ uniform vec3 pelo_d = vec3(0.02);
 uniform vec3 pelo = vec3(0.02);
 uniform bool es_boca = false;
 uniform bool mezcla = false;
-uniform sampler2D regiones : filter_linear;
+uniform sampler2D regiones : filter_linear_mipmap;
 uniform sampler2D foto_p : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D foto_m : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D datos_p : filter_linear_mipmap;
@@ -22,6 +22,7 @@ uniform vec3 piel_m = vec3(0.5);
 uniform vec4 zonas = vec4(0.5);
 uniform vec4 fuerza_p = vec4(1.0);
 uniform vec4 fuerza_m = vec4(1.0);
+uniform float bigote_p = 0.0;
 // barba tomada de otra foto (misma textura base) y pecas
 uniform sampler2D foto_b : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 piel_b = vec3(0.4);
@@ -36,6 +37,8 @@ varying float alto;
 void vertex() {
 	vpelo = COLOR.b;
 	alto = VERTEX.y;
+	// la orilla del cuello queda por encima del cuerpo, no revuelta con el
+	VERTEX += NORMAL * 0.0026 * smoothstep(0.25, 1.0, COLOR.g);
 	// bajo una gorra el pelo se aplasta
 	if (gorro > 0.0) {
 		VERTEX -= NORMAL * gorro * COLOR.b;
@@ -50,13 +53,23 @@ void fragment() {
 	float h = es_boca ? 0.0 : d.g;
 	vec3 c = f / piel_d;
 	if (mezcla) {
-		vec4 r = texture(regiones, UV);
+		vec4 r = textureLod(regiones, UV, 0.0);
 		vec4 z = vec4(r.rgb, max(0.0, 1.0 - r.r - r.g - r.b));
 		float wp = dot(z, zonas);
 		float a = wp * dot(z, fuerza_p) * (1.0 - clamp(textureLod(datos_p, UV, 2.0).g * 1.7, 0.0, 1.0));
 		float b = (1.0 - wp) * dot(z, fuerza_m) * (1.0 - clamp(textureLod(datos_m, UV, 2.0).g * 1.7, 0.0, 1.0));
-		vec3 cm = texture(foto_p, UV).rgb / piel_p * a + texture(foto_m, UV).rgb / piel_m * b + c * (1.0 - a - b);
-		c = mix(c, cm, r.a * (1.0 - h));
+		// de cada papa se toma el dibujo (cejas, arrugas, labios) y no la luz de su foto: asi no se nota
+		// donde empieza una cara y termina la otra
+		vec3 gb = textureLod(foto, UV, 6.0).rgb / piel_d;
+		vec3 fp = texture(foto_p, UV).rgb;
+		vec3 fm = texture(foto_m, UV).rgb;
+		vec3 cpa = mix(fp / piel_p, fp / max(textureLod(foto_p, UV, 6.0).rgb, vec3(0.02)) * gb, 0.72);
+		vec3 cma = mix(fm / piel_m, fm / max(textureLod(foto_m, UV, 6.0).rgb, vec3(0.02)) * gb, 0.72);
+		// el bigote de un papa no se hereda
+		a *= 1.0 - bigote_p * smoothstep(0.352, 0.368, UV.y) * exp(-pow(abs(UV.x - 0.5) / 0.13, 6.0));
+		vec3 cm = cpa * a + cma * b + c * (1.0 - a - b);
+		float suave = min(smoothstep(0.35, 1.0, textureLod(regiones, UV, 3.6).a), textureLod(regiones, UV, 1.5).a);
+		c = mix(c, cm, suave * (1.0 - h));
 	}
 	// al oscurecer la piel, labios y sombras se comprimen un poco (la foto venia de piel mas clara)
 	float cambio = clamp(dot(piel_d, vec3(0.333)) / max(dot(piel, vec3(0.333)), 0.01) - 1.0, 0.0, 3.0);
@@ -110,3 +123,26 @@ void fragment() {
 	SSS_STRENGTH = es_boca ? 0.0 : 0.20 * (1.0 - h);
 #endif
 }
+
+#if CURRENT_RENDERER != RENDERER_FORWARD_PLUS
+// En el telefono no hay dispersion bajo la piel: se imita aqui. La luz envuelve la cara, el rojo llega
+// mas lejos que el azul en la orilla de la sombra, y el brillo tiene dos capas (poro y grasa).
+float ggx(float nh, float a) { float a2 = a * a; float f = (nh * a2 - nh) * nh + 1.0; return a2 / (PI * f * f); }
+void light() {
+	float nl = dot(NORMAL, LIGHT);
+	vec3 envuelve = mix(vec3(0.27, 0.15, 0.10), vec3(0.10), clamp(vpelo, 0.0, 1.0));
+	vec3 d = clamp((vec3(nl) + envuelve) / (vec3(1.0) + envuelve), 0.0, 1.0);
+	d = d * d * (3.0 - 2.0 * d) * 0.35 + d * 0.65;
+	vec3 at = pow(vec3(clamp(ATTENUATION, 0.0001, 1.0)), vec3(0.80, 0.97, 1.03)) * step(0.0005, ATTENUATION);
+	at = LIGHT_IS_DIRECTIONAL ? at : vec3(ATTENUATION);
+	DIFFUSE_LIGHT += d * at * LIGHT_COLOR / PI;
+	vec3 h = normalize(LIGHT + VIEW);
+	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
+	float vh = clamp(dot(VIEW, h), 0.0, 1.0);
+	float f = 0.028 + 0.972 * pow(1.0 - vh, 5.0);
+	float r = ROUGHNESS;
+	float lob = mix(ggx(nh, r * r), ggx(nh, r * r * 0.42), 0.22);
+	float gv = 0.25 / max(0.18, mix(clamp(nl, 0.0, 1.0), 1.0, 0.3) * mix(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.0, 0.3));
+	SPECULAR_LIGHT += vec3(lob * f * gv * clamp(nl, 0.0, 1.0)) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT * mix(vec3(1.0), ALBEDO * 3.0, clamp(vpelo, 0.0, 1.0));
+}
+#endif

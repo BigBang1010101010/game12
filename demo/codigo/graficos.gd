@@ -67,9 +67,11 @@ static func vivo(e: Environment, tipo := "exterior") -> void:
 		e.adjustment_contrast = 1.03
 		e.adjustment_color_correction = lut()
 		return
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_exposure = {"exterior": 1.05, "interior": 1.2, "cine": 1.0}[tipo]
-	e.tonemap_white = 6.0
+	# AgX conserva el color de la piel en la luz fuerte y en la sombra; la curva anterior la volvia
+	# naranja arriba y negra abajo
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_agx_contrast = 1.42
+	e.tonemap_exposure = {"exterior": 1.45, "interior": 1.35, "cine": 1.0}[tipo]
 	e.glow_enabled = true
 	e.glow_normalized = true
 	e.glow_intensity = 0.55 if tipo != "cine" else 0.9
@@ -82,9 +84,9 @@ static func vivo(e: Environment, tipo := "exterior") -> void:
 		e.set_glow_level(i, [0.0, 0.0, 1.0, 1.0, 1.0, 0.6, 0.0][i])
 	e.adjustment_enabled = true
 	e.adjustment_brightness = 1.0
-	e.adjustment_contrast = 1.04
-	e.adjustment_saturation = 1.12 if tipo != "cine" else 1.1
-	e.adjustment_color_correction = lut()
+	e.adjustment_contrast = 1.05
+	e.adjustment_saturation = 1.15
+	e.adjustment_color_correction = null
 
 ## tipo: "exterior" (campus), "interior" (cuartos) o "cine" (vientre y sala, ya iluminados)
 static func ajustar_entorno(e: Environment, tipo := "exterior") -> void:

@@ -38,7 +38,7 @@ for c, p in enumerate(PAL):
     rg.shuffle(pts)
     for i, (o, an) in enumerate(pts): pega(b, H[rg.integers(6)], *o, rg.uniform(58, 88), an + rg.uniform(-55, 55), .45 + .55 * i / len(pts))
     b[:, :6, 3] = 0; b[:, -6:, 3] = 0; b[:6, :, 3] = 0; atlas[:, c * T:c * T + T] = b
-cv2.imwrite(f'{OUT}/ramitas.png', atlas); cv2.imwrite(f'{OUT}/hojas_sueltas.png', suelta)
+cv2.imwrite(f'{OUT}/hojas_sueltas.png', suelta)
 # ---- arboles (10 m de alto; el juego los escala)
 meta = {'mallas': {}}
 class Malla:
@@ -62,11 +62,11 @@ def arbol(nom, sem, forma, lejos=False):
             g = .28 + .72 * j / 6; x = g * 5; k = min(int(x), 4); q = b[k] + (b[k + 1] - b[k]) * (x - k); e = (b[k + 1] - b[k]) / np.linalg.norm(b[k + 1] - b[k]) * .7 + r.normal(0, .62, 3) + [0, .18, 0]; s, _ = curva(q, e, L * r.uniform(.26, .46) * (1.15 - .4 * g), 3, .16, .06)
             if not lejos: tubo(T_, s, [rb * .30, rb * .22, rb * .14, rb * .05], 4)
             punta += [(np.array(s[m]), i) for m in (1, 2, 3)]
-    C = np.mean([p for p, _ in punta], 0); ext = np.percentile([np.linalg.norm((p - C) * [1, 1.15, 1]) for p, _ in punta], 92); rep = 1 if lejos else 4
+    C = np.mean([p for p, _ in punta], 0); ext = np.percentile([np.linalg.norm((p - C) * [1, 1.15, 1]) for p, _ in punta], 92); rep = 1 if lejos else 3
     if lejos: punta = [punta[i] for i in range(0, len(punta), 2)]
     for p, _ in punta:
         for k in range(rep):
-            q = p + r.normal(0, .24 if not lejos else .1, 3) * H * .1; s = (r.uniform(.40, .62) if not lejos else r.uniform(.85, 1.15)) * H * .1; dr = q - C; pr = np.clip(np.linalg.norm(dr * [1, 1.15, 1]) / ext, 0, 1.1); dr /= np.linalg.norm(dr) + 1e-6; n = dr * .6 + r.normal(0, .55, 3) + [0, .25, 0]; n /= np.linalg.norm(n); up = dr * .7 + r.normal(0, .5, 3) - [0, .15, 0]; up -= n * up.dot(n); up /= np.linalg.norm(up); rt = np.cross(up, n); N = dr * .8 + n * .25 + [0, .3, 0]; N /= np.linalg.norm(N); so = .38 + .62 * np.clip(pr * .85 + dr[1] * .18, 0, 1); az = r.random()
+            q = p + r.normal(0, .24 if not lejos else .1, 3) * H * .1; s = (r.uniform(.62, .92) if not lejos else r.uniform(1.15, 1.5)) * H * .1; dr = q - C; pr = np.clip(np.linalg.norm(dr * [1, 1.15, 1]) / ext, 0, 1.1); dr /= np.linalg.norm(dr) + 1e-6; n = dr * .6 + r.normal(0, .55, 3) + [0, .25, 0]; n /= np.linalg.norm(n); up = dr * .7 + r.normal(0, .5, 3) - [0, .15, 0]; up -= n * up.dot(n); up /= np.linalg.norm(up); rt = np.cross(up, n); N = dr * .8 + n * .25 + [0, .3, 0]; N /= np.linalg.norm(N); so = .38 + .62 * np.clip(pr * .85 + dr[1] * .18, 0, 1); az = r.random()
             do = n * s * .22; P = np.array([q - rt * s - do, q + rt * s - do, q - rt * s + up * s * 1 + do * .5, q + rt * s + up * s + do * .5, q - rt * s + up * 2 * s - do, q + rt * s + up * 2 * s - do]); H_.pon(P, np.tile(N, (6, 1)), np.array([(0, 1), (1, 1), (0, .5), (1, .5), (0, 0), (1, 0)], float), np.tile([so, so, so, az], (6, 1)), [(0, 2, 1), (1, 2, 3), (2, 4, 3), (3, 4, 5)])
     f = open(f'{TMP}/{nom}.bin', 'wb'); su = []
     def pon(a, t): a = np.ascontiguousarray(a, t); o = f.tell(); f.write(a.tobytes()); return [o, a.size]

@@ -12,5 +12,15 @@ void fragment() {
 	ALBEDO = c * mix(0.50, 1.0, som) * mix(vec3(1.0), vec3(0.74, 0.70, 0.68), smoothstep(0.95, 1.15, ri));
 	ROUGHNESS = 0.45;
 	SPECULAR = 0.25;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 	SSS_STRENGTH = 0.12 * smoothstep(0.95, 1.2, ri);
+#endif
 }
+
+#if CURRENT_RENDERER != RENDERER_FORWARD_PLUS
+void light() {
+	// el globo es redondo y translucido: la luz lo rodea
+	float d = clamp((dot(NORMAL, LIGHT) + 0.45) / 1.45, 0.0, 1.0);
+	DIFFUSE_LIGHT += d * mix(ATTENUATION, sqrt(ATTENUATION), 0.35) * LIGHT_COLOR / PI;
+}
+#endif

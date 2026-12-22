@@ -264,6 +264,7 @@ static func material(sup: String, r: Dictionary) -> Material:
 					m.set_shader_parameter("piel_" + q[0], v3(avatar(q[1]).piel))
 				var z: Array = h.zonas
 				m.set_shader_parameter("zonas", Vector4(z[0], z[1], z[2], z[3]))
+				m.set_shader_parameter("bigote_p", 1.0 if avatar(h.padre).barba else 0.0)
 				# barba del padre y maquillaje de la madre no se heredan
 				m.set_shader_parameter("fuerza_p", Vector4(1.0 if hombre else 0.45, 1.0, 0.0 if avatar(h.padre).barba else (0.9 if hombre else 0.25), 0.0 if avatar(h.padre).barba or not hombre else 0.9))
 				m.set_shader_parameter("fuerza_m", Vector4(0.55 if hombre else 1.0, 1.0, 0.35 if hombre else 0.95, 0.8 if hombre else 1.0))
@@ -292,6 +293,10 @@ static func material(sup: String, r: Dictionary) -> Material:
 		m.roughness = 0.6
 		m.metallic_specular = 0.2
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		# de lejos cada pestana mide menos de un pixel y solo ensucia el ojo
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		m.distance_fade_min_distance = 2.6
+		m.distance_fade_max_distance = 1.5
 		return m)
 
 static func _m(clave: String, f: Callable) -> Material:

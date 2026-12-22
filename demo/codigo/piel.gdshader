@@ -7,7 +7,6 @@ uniform sampler2D textura : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D detalle : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float brillo = 1.0;
 uniform vec3 tinte_piel = vec3(1.0);
-uniform vec3 sangre : source_color = vec3(0.85, 0.28, 0.2);
 uniform float poros = 0.55;
 uniform float manchas = 1.0;
 uniform sampler2D relieve : hint_normal, filter_linear_mipmap_anisotropic;
@@ -31,6 +30,7 @@ varying float oculto;
 void vertex() {
 	// lo que queda debajo de la ropa no se dibuja (UV2 dice que vertice del cuerpo es)
 	oculto = con_tapa ? step(0.5, textureLod(tapa, UV2, 0.0).r) : 0.0;
+	VERTEX -= NORMAL * 0.010 * oculto;
 	uni = vec2(0.0);
 	if (con_uniforme) {
 		uni = textureLod(uniforme, UV2, 0.0).rg;
@@ -81,15 +81,23 @@ void fragment() {
 	}
 }
 
+// Igual que en rostro.gdshader, para que cuello y cara sean la misma piel. En el telefono no hay dispersion bajo la piel: se imita aqui. La luz envuelve la cara, el rojo llega
+// mas lejos que el azul en la orilla de la sombra, y el brillo tiene dos capas (poro y grasa).
+float ggx(float nh, float a) { float a2 = a * a; float f = (nh * a2 - nh) * nh + 1.0; return a2 / (PI * f * f); }
 void light() {
-	float ndl = dot(NORMAL, LIGHT);
-	float envuelve = clamp((ndl + 0.35) / 1.35, 0.0, 1.0);
-	float borde = clamp(1.0 - abs(ndl - 0.05) * 3.0, 0.0, 1.0);
-	vec3 d = vec3(envuelve) + sangre * borde * 0.25;
-	DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI;
+	float nl = dot(NORMAL, LIGHT);
+	vec3 envuelve = vec3(0.27, 0.15, 0.10);
+	vec3 d = clamp((vec3(nl) + envuelve) / (vec3(1.0) + envuelve), 0.0, 1.0);
+	d = d * d * (3.0 - 2.0 * d) * 0.35 + d * 0.65;
+	vec3 at = pow(vec3(clamp(ATTENUATION, 0.0001, 1.0)), vec3(0.80, 0.97, 1.03)) * step(0.0005, ATTENUATION);
+	at = LIGHT_IS_DIRECTIONAL ? at : vec3(ATTENUATION);
+	DIFFUSE_LIGHT += d * at * LIGHT_COLOR / PI;
 	vec3 h = normalize(LIGHT + VIEW);
-	float nh = max(dot(NORMAL, h), 0.0);
-	float brillo_piel = mix(12.0, 70.0, 1.0 - ROUGHNESS);
-	float s = pow(nh, brillo_piel) * (0.03 + (1.0 - ROUGHNESS) * 0.085) * step(0.0, ndl);
-	SPECULAR_LIGHT += s * ATTENUATION * LIGHT_COLOR;
+	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
+	float vh = clamp(dot(VIEW, h), 0.0, 1.0);
+	float f = 0.028 + 0.972 * pow(1.0 - vh, 5.0);
+	float r = ROUGHNESS;
+	float lob = mix(ggx(nh, r * r), ggx(nh, r * r * 0.42), 0.22);
+	float gv = 0.25 / max(0.18, mix(clamp(nl, 0.0, 1.0), 1.0, 0.3) * mix(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.0, 0.3));
+	SPECULAR_LIGHT += vec3(lob * f * gv * clamp(nl, 0.0, 1.0)) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT * 1.0;
 }

@@ -11,6 +11,7 @@ var ui: Interfaz
 var son: Sonido
 var gente: Gente
 var cine: Camera3D
+var retrato: LuzRetrato
 var bici: Node3D
 var actores := {}
 var usos := []            # cosas que se pueden usar con E
@@ -76,6 +77,8 @@ func _ready() -> void:
 	cine.far = 650
 	cine.fov = 42
 	add_child(cine)
+	retrato = LuzRetrato.poner(self, null)
+	retrato.mundo = m
 	gente = Gente.new()
 	gente.mundo = m
 	gente.jugador = j
@@ -210,6 +213,7 @@ func libre(si: bool) -> void:
 	j.libre = si
 	j.mirar_libre = si
 	if si:
+		retrato.sujeto = null
 		j.fijo = false
 		ui.cerrar_dialogo()
 		j.cam.current = true
@@ -390,6 +394,7 @@ func _camara_dialogo(q: String, g: String) -> void:
 		break
 	cine.fov = 36
 	cine.current = true
+	retrato.sujeto = a
 
 func orden(t: String) -> void:
 	var a := Partida.texto(t).split(" ")

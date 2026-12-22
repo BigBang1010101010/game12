@@ -8,6 +8,7 @@ func _ready() -> void:
 	for n in ["puerta_oficina", "entrada", "capilla", "puerta_dormitorio", "patio", "plaza", "escalinata_abajo"]: g.destinos.append(m.punto(n))
 	add_child(g); g.poblar(30, m.puntos.zonas_gente.map(func(z): return [Vector3(z[0], 0.06, z[1]), int(z[2])]))
 	var c := Camera3D.new(); add_child(c); c.current = true; c.far = 650; c.near = 0.05
+	LuzRetrato.poner(self, c).mundo = m
 	for t in JSON.parse_string(OS.get_environment("TOMAS")):
 		m.poner_hora(float(t[1]))
 		var a := Vector3(t[2][0], t[2][1], t[2][2]); a.y += m.altura(a.x, a.z)

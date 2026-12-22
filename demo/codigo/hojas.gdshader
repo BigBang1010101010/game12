@@ -14,16 +14,13 @@ void vertex() {
 void fragment() {
 	vec2 u = vec2(clamp(UV.x, 0.01, 0.99) * 0.25 + dato.r, UV.y);
 	vec4 c = texture(hojas, u);
-	vec3 col = c.rgb * COLOR.rgb * (0.82 + 0.4 * dato.g);
+	vec3 col = c.rgb * COLOR.rgb * (0.80 + 0.35 * dato.g);
 	ALBEDO = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 0.90);
-	// de lejos las hojas chicas se perderian al reducir la textura: se compensa para que la copa no se vacie
-	vec2 tx = u * vec2(4096.0, 1024.0);
-	float lod = max(0.0, 0.5 * log2(max(dot(dFdx(tx), dFdx(tx)), dot(dFdy(tx), dFdy(tx)))));
-	ALPHA = c.a * (1.0 + lod * 0.28);
+	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.22;
 	// a contraluz la hoja se enciende
-	BACKLIGHT = c.rgb * COLOR.rgb * 0.55;
+	BACKLIGHT = c.rgb * COLOR.rgb * 0.42;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 }

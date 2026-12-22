@@ -583,7 +583,7 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_SKY
 	# adentro la luz es la del cuarto, no la del cielo
 	e.ambient_light_sky_contribution = 0.0 if si else 0.55
-	e.tonemap_exposure = 1.0 if si else 1.05
+	e.tonemap_exposure = 1.3 if si else 1.45
 	if Graficos.es_pc():
 		e.sdfgi_enabled = not si
 		e.volumetric_fog_enabled = not si
@@ -597,7 +597,7 @@ func al_aire() -> void:
 	e.fog_enabled = true
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.ambient_light_sky_contribution = 0.55
-	e.tonemap_exposure = 1.05
+	e.tonemap_exposure = 1.45
 	sol.directional_shadow_max_distance = 95.0
 	poner_hora(hora)
 

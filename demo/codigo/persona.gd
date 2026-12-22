@@ -77,6 +77,24 @@ static func suavizar(a: Animation, sk: Skeleton3D, k: float) -> void:
 					# todos los ejes: en estos esqueletos lo vertical de la cadera es Z, no Y
 					a.track_set_key_value(t, i, reposo.origin + (v - reposo.origin) * k)
 
+## Pega los brazos al cuerpo (la pose original los trae abiertos, como de muneco). Una vez por animacion.
+static func bajar_brazos(a: Animation, sk: Skeleton3D, grados: float) -> void:
+	if a.has_meta("brazos"):
+		return
+	a.set_meta("brazos", true)
+	for t in a.get_track_count():
+		if a.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var n := String(a.track_get_path(t).get_concatenated_subnames())
+		if not n.begins_with("upperarm_"):
+			continue
+		var b := sk.find_bone(n)
+		var pq := sk.get_bone_global_rest(sk.get_bone_parent(b)).basis.get_rotation_quaternion()
+		var s := -1.0 if sk.get_bone_global_rest(b).origin.x > 0.0 else 1.0
+		var r := pq.inverse() * Quaternion(Vector3(0, 0, 1), s * deg_to_rad(grados)) * pq
+		for i in a.track_get_key_count(t):
+			a.track_set_key_value(t, i, r * (a.track_get_key_value(t, i) as Quaternion))
+
 static func nueva(i: String, cambios := {}) -> Persona:
 	var p := Persona.new()
 	p.id = i
@@ -138,6 +156,9 @@ func _armar(cambios: Dictionary) -> void:
 	# la carrera de origen es muy brincada (se agacha al caer y vuela entre pasos): se templa
 	if anim.has_animation("Trotar"):
 		suavizar(anim.get_animation("Trotar"), esqueleto, 0.62)
+	for q in ["Quieto", "Caminar", "Timido"]:
+		if anim.has_animation(q):
+			bajar_brazos(anim.get_animation(q), esqueleto, 9.0 if q != "Caminar" else 6.0)
 	_skin = Skin.new()
 	for i in ajustes().huesos.size():
 		var h := esqueleto.find_bone(ajustes().huesos[i])
@@ -160,6 +181,7 @@ func _armar(cambios: Dictionary) -> void:
 	_parpadeo = randf_range(0.5, 4.0)
 	tocar("Quieto", 0.0)
 	anim.seek(randf() * 3.0)
+	_capas()
 
 func _parte(n: String) -> MeshInstance3D:
 	var x := MeshInstance3D.new()
@@ -298,6 +320,11 @@ func heredar(rasgos: Dictionary) -> void:
 	_rostro()
 	ponerse(u)
 
+## Las personas estan en dos capas: la 2 es la que ve la luz de retrato
+func _capas() -> void:
+	for x in modelo.find_children("*", "GeometryInstance3D", true, false):
+		x.layers = 1 | LuzRetrato.CAPA
+
 ## Pone un atuendo completo: {"arriba": ["sueter", "8c1f2f"], "abajo": [...], "zapatos": [...], ...}
 func ponerse(at: Dictionary) -> void:
 	for x in _puesto:
@@ -334,6 +361,7 @@ func ponerse(at: Dictionary) -> void:
 	mp.set_shader_parameter("tapa", _tapa)
 	mp.set_shader_parameter("con_tapa", true)
 	cuerpo.set_surface_override_material(0, mp)
+	_capas()
 	modelo.position.y = suela * modelo.scale.y
 	_gorro_y_pelo()
 
