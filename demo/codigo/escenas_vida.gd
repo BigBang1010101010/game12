@@ -124,6 +124,8 @@ static func _leccion(s: Semestre, curso: String, mia: bool, asiento: Array, q: D
 			Datos.suma(v, "hab." + str(k.area), 0.02, 0.0, 10.0)
 		await c.pasar(1, "clase_" + curso if mia else "explorar", false)
 	d.ui.cerrar_dialogo()
+	if not mia:
+		Brujula.gusto(v, "oyente_" + curso)
 	# al final, alguien del grupo te habla
 	var cand := quienes.filter(func(a): return a.id == "")
 	if mia and not cand.is_empty():
@@ -136,6 +138,7 @@ static func _leccion(s: Semestre, curso: String, mia: bool, asiento: Array, q: D
 		if i == 0:
 			v.cursos[curso].dominio = minf(100.0, v.cursos[curso].dominio + 1.2)
 			Datos.suma(v, "social.red", 0.6)
+			Brujula.gusto(v, "ensena")
 			d.ui.nota("Al explicarlo te diste cuenta de lo que te faltaba.")
 		elif i == 1:
 			Datos.suma(v, "social.red", 1.0)

@@ -237,6 +237,14 @@ func elegir_cursos(a: Dictionary, sem: String) -> Array:
 
 # ================================================================ HUD
 
+## Musica del campus: cambia con la hora y la estacion, y calla a ratos para que se oiga el lugar
+func poner_musica() -> void:
+	if campus == null or not campus.activo or d.j.dentro:
+		return
+	var h := campus.hora()
+	var n := "musica_noche" if h >= 18.5 else ("musica_invierno" if Calendario.estacion(int(v.dia)).nieve > 0.4 else "musica_tarde" if h >= 12.0 else "musica_manana")
+	d.son.musica(n, -21.0, false, 2.5)
+
 func _hud() -> void:
 	hud = PanelContainer.new()
 	hud.add_theme_stylebox_override("panel", Interfaz.caja(Color("16100ecc"), 10, Color("6b5138"), 1, 12))
@@ -636,6 +644,8 @@ func charla(id: String) -> void:
 	var i := await pregunta(p.nombre, txt, ops.map(func(o): return o[0]))
 	match ops[i][1]:
 		"como":
+			if str(Vida.estado(v).animo.get(id, [""])[0]) in ["triste", "presion", "molesto"]:
+				Brujula.gusto(v, "cuida")
 			Social.cambia(v, di, id, 1.2)
 			Cuerpo.cambia(v, "estres", -1.0)
 			var a := Vida.por_id(v, id)
@@ -1362,23 +1372,7 @@ func _resultados(t: Dictionary, r: Dictionary) -> void:
 # ================================================================ teléfono
 
 func telefono() -> void:
-	var vb := _velo()
-	_texto(vb, "Tu teléfono", 34)
-	_texto(vb, "%d seguidores en Patio (red social inventada)   ·   %d horas de pantalla" % [Datos.n(v, "social.seguidores"), Datos.n(v, "social.pantalla")], 16, Interfaz.LATON)
-	var pub: Array = v.get("publicables", [])
-	if not pub.is_empty():
-		_fila(vb, ["Publicar en Patio", "\"%s\"" % pub[0]], [ui.boton("Publicar", func():
-			var g := Telefono.publicar(v, int(v.dia), rng)
-			ui.titular("+%d seguidores" % g)
-			telefono(), 15)])
-	_texto(vb, "Mensajes", 22, Interfaz.LATON)
-	var ms: Array = v.get("mensajes", [])
-	if ms.is_empty():
-		_texto(vb, "Nadie te ha escrito todavía.", 16, Interfaz.GRIS)
-	for m in ms.slice(0, 14):
-		_texto(vb, "%s  ·  %s" % [m[0], Calendario.nombre(int(m[2]))], 14, Interfaz.LATON)
-		_texto(vb, str(m[1]), 17, Color("e9dcc4"))
-	_volver(vb)
+	PantallaTelefono.abrir(self)
 
 # ================================================================ fin del año
 
