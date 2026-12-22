@@ -251,14 +251,21 @@ func objetivo(t: String, meta = null, hora := "") -> void:
 func hud(ver: bool) -> void:
 	_hud_on = ver
 
+var _fund := 0
+
+## El ultimo fundido manda: si dos se encimaban, la pantalla se quedaba a oscuras
 func fundido(a: float, t := 0.8) -> void:
+	_fund += 1
+	var mio := _fund
 	var m: ShaderMaterial = tunel.material
 	var de: float = m.get_shader_parameter("fundido") if m.get_shader_parameter("fundido") != null else 0.0
 	if t <= 0.0:
 		m.set_shader_parameter("fundido", a)
 		return
 	var w := create_tween()
-	w.tween_method(func(x): m.set_shader_parameter("fundido", x), de, a, t)
+	w.tween_method(func(x):
+		if mio == _fund:
+			m.set_shader_parameter("fundido", x), de, a, t)
 	await w.finished
 
 func titular(a: String, b := "", t := 2.6) -> void:

@@ -1528,6 +1528,38 @@ func _ver_vida() -> void:
 	var que := OS.get_environment("VER_VIDA").split(",")
 	hud.visible = false
 	for q in que:
+		if q == "platica":
+			v.dia = 8
+			v.erase("hoy")
+			campus.amanecer()
+			v.hoy.h = 12
+			campus.repartir()
+			var c := campus._libre(CampusVivo.LUGAR.patio + Vector3(6, 0, 6))
+			d.j.llevar(c, 0.0)
+			d.poner("camila", c + Vector3(0.1, 0, -1.35), PI, "Quieto", "camila")
+			d.actores.camila.rotation.y = d.mirar_hacia(d.actores.camila.position, c)
+			await ui.fundido(0.0, 0.1)
+			ui.decir("camila", "¿Sabes qué extraño? El ruido. Aquí a las diez ya nadie grita en la calle.")
+			for i in 30: await get_tree().process_frame
+			await _foto(q)
+			ui.decir("yo", "Yo tampoco puedo dormir con tanto silencio. Pongo un ventilador.")
+			for i in 30: await get_tree().process_frame
+			await _foto("platica_tu")
+			ui.cerrar_dialogo()
+			d.quitar("camila")
+			continue
+		if q == "cuarto":
+			campus.entrar()
+			await d.entrar("cuarto", 9.0, "entra", ["c9c4b8", 0.75])
+			d.poner_en("theo", "theo_silla", "Sentado")
+			await ui.fundido(0.0, 0.1)
+			var oo: Vector3 = d.sala.nodo.position
+			d.cine.look_at_from_position(oo + Vector3(-0.7, 1.75, -2.1), oo + Vector3(0.7, 0.8, 1.0))
+			d.cine.fov = 72
+			d.cine.current = true
+			for i in 12: await get_tree().process_frame
+			await _foto(q)
+			continue
 		var h := 13
 		var di := 21
 		match q:
@@ -1543,6 +1575,9 @@ func _ver_vida() -> void:
 		if q == "campus":
 			d.m.poner_hora(12.3)
 			campus.repartir()
+			hud.visible = true
+			d.j.llevar(campus._libre(Vector3(-62, 0, 14)), -0.6)
+			await ui.fundido(0.0, 0.1)
 			d.libre(true)
 			ui.ocupado = false
 			for i in 40: await get_tree().process_frame

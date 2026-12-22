@@ -111,6 +111,8 @@ func camina(si: bool) -> void:
 func _process(dt: float) -> void:
 	t += dt
 	_esp -= dt
+	if OS.has_environment("DEPURA") and int(t) % 10 == 0 and int(t) != int(t - dt):
+		prints("  t", int(t), "fps", Engine.get_frames_per_second(), "pos", d.j.global_position.snappedf(0.1) if d.j else null, "libre", d.j.libre if d.j else null, "ocupado", d.ui.ocupado, "meta", d.ui._meta, "obj", d.ui._obj.text, "proc ms", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000, 0.1), "fis ms", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000, 0.1), "nav", snappedf(Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000, 0.1), "nodos", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "vis", d.gente.lista.filter(func(e): return e.p.visible).size())
 	if _adios:
 		return
 	if d.escena_actual != _esc:
@@ -178,6 +180,10 @@ func _menus() -> void:
 	if OS.has_environment("EMPIEZA") and _esc == "":
 		var h: String = cfg[0]
 		Partida.v = {"escena": OS.get_environment("EMPIEZA"), "nombre": cfg[2], "pais": cfg[1], "genero": "m", "cuerpo": "jm2", "historia": h, "tunel": 0.3, "tienes": Partida.historias[h].tienes, "llama": Partida.historias[h].llama, "clase1": "puente", "clase2": "testimonio", "comio": "camila", "dijo": "mentira", "sabe.grace.error": 1, "sabe.walter.creo": 1, "bici": 1}
+		if OS.has_environment("PAPAS"):
+			var pp := OS.get_environment("PAPAS").split("+")
+			Partida.v.merge({"raza": [0.3, 0.4, 0.3], "madre": pp[0], "padre": pp[1], "genero": pp[2]})
+			if OS.get_environment("EMPIEZA") != "llegada": Partida.v.rasgos = {}
 		_esc = "-"
 		d.ui.raiz.get_children().filter(func(x): return x is VBoxContainer and x != d.ui._obj_caja).map(func(x): x.queue_free())
 		d.get_children().filter(func(x): return x.get_script() and "maleta" in x.get_script().resource_path).map(func(x): x._orbita = false)

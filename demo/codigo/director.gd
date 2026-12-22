@@ -509,10 +509,13 @@ func _guiar(dt: float) -> void:
 		if dg > 3.0 and _se_ve(desde, Vector3(gv.x, alto, gv.z)):
 			return
 	var g: Vector3 = r[1]
+	# cada comprobacion barre el cuerpo entero: afuera se prueban a lo mas unos diez puntos, cada 4 m
+	var previo := 999.0
 	for k in range(r.size() - 1, 0, -1):
 		var dk := Vector2(r[k].x - desde.x, r[k].z - desde.z).length()
-		if not j.dentro and (dk > 45.0 or dk < 4.0):
+		if not j.dentro and (dk > 45.0 or dk < 4.0 or absf(dk - previo) < 4.0):
 			continue
+		previo = dk
 		if _se_ve(desde, Vector3(r[k].x, alto, r[k].z)):
 			g = r[k]
 			break
