@@ -19,6 +19,12 @@ var _u := 1.0
 var medio := Vector2(7.0, 13.0)
 var minu := 0.0
 var _apoyo := 0
+var _tiro := -1.0        # segundos desde que salio el tiro
+var _arco := Vector3.ZERO
+var _anota := 0
+var _animo := 0.0
+var _lejos: ShaderMaterial
+var letrero: Label
 
 func preparar(sem: Semestre, partido: Dictionary) -> void:
 	s = sem
@@ -28,7 +34,9 @@ func preparar(sem: Semestre, partido: Dictionary) -> void:
 	var pool := s.d.gente.lista.duplicate()
 	var aqui: Array = Vida.en(s.v, "partido:" + str(p.id), s.campus.dia(), int(s.campus.hora()))
 	var por := 5 if duela else 7
-	# jugadores
+	# jugadores: equipo de mujeres o de hombres, no revueltos
+	var gen: String = "m" if p.dep == "fútbol americano" or hash(str(p.id)) % 2 == 0 else "f"
+	pool = pool.filter(func(e): return e.p.genero == gen) + pool.filter(func(e): return e.p.genero != gen)
 	for i in por * 2:
 		if pool.is_empty():
 			break
@@ -56,6 +64,7 @@ func preparar(sem: Semestre, partido: Dictionary) -> void:
 		q.tocar("SentadoHablar" if k % 3 == 1 else "Sentado", 0.0)
 		q.anim.seek(Vida.azar(k, 3) * 3.0)
 		k += 1
+	_publico(duela)
 	balon = MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.125 if duela else 0.13
@@ -69,7 +78,7 @@ func preparar(sem: Semestre, partido: Dictionary) -> void:
 	tablero = Label3D.new()
 	tablero.font = s.ui.serif
 	tablero.font_size = 160
-	tablero.pixel_size = 0.006 if duela else 0.018
+	tablero.pixel_size = 0.0036 if duela else 0.0125
 	tablero.outline_size = 0
 	tablero.modulate = Color("ffcf7a")
 	tablero.position = Vector3(-14.6, 6.4, 0) if duela else Vector3(-44.0, 19.5, -6)
@@ -87,6 +96,44 @@ func preparar(sem: Semestre, partido: Dictionary) -> void:
 	minu = Partidos.minuto(p, s.campus.hora())
 	_pinta()
 	s.d.ui.nota("%s. Hay %d de tu generación en las gradas." % [p.titulo, aqui.size()])
+
+## La grada de enfrente: gente retratada (publico.png), cientos en un solo dibujo
+func _publico(duela: bool) -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2(1.125, 1.5)
+	q.center_offset = Vector3(0, 0.75, 0)
+	_lejos = ShaderMaterial.new()
+	_lejos.shader = load("res://demo/codigo/publico.gdshader")
+	_lejos.set_shader_parameter("gente", load("res://demo/texturas/publico.png"))
+	q.material = _lejos
+	var l := []
+	var filas := 8 if duela else 20
+	var largo := 25.0 if duela else 104.0
+	# llena mas o menos segun el partido (el rival de siempre llena el estadio)
+	var lleno := 0.94 if p.rival == "Yale" else 0.55 + 0.3 * Vida.azar(int(p.get("dia", 1)), 77)
+	for f in range(1, filas):
+		var n := int(largo / 0.62)
+		for i in n:
+			var a := Vida.azar(f * 400 + i, 11, 5)
+			# hay huecos por grupos, no parejos
+			if a > lleno * (0.75 + 0.5 * Vida.azar(f * 40 + i / 5, 12, 5)):
+				continue
+			var z := -largo / 2 + i * 0.62 + a * 0.2
+			var x := -(9.0 + f * 0.7) if duela else -(31.0 + f * 0.8)
+			var y := f * 0.42 if duela else f * 0.55
+			l.append([Vector3(x + (0.55 if duela else 0.6), y - 0.02, z + (0.0 if duela else 10.0)), Vida.azar(f * 400 + i, 13, 5), Vida.azar(f * 400 + i, 14, 5)])
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = q
+	mm.instance_count = l.size()
+	for i in l.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.95 + 0.08 * l[i][2])), l[i][0]))
+		mm.set_instance_custom_data(i, Color(l[i][1], l[i][2], 0, 0))
+	var g := MultiMeshInstance3D.new()
+	g.multimesh = mm
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(g)
 
 func _presta(e: Dictionary) -> Persona:
 	var q: Persona = e.p
@@ -115,8 +162,24 @@ func recoger() -> void:
 			q.tocar("Quieto", 0.0)
 	_prest.clear()
 
+## Un tiro que entra (basquetbol)
+func tirar(eq: int) -> void:
+	if _tiro >= 0.0 or p.sala != "cancha":
+		return
+	for i in jug.size():
+		if jug[i].eq == eq:
+			var z0: float = -13.7 if eq == 0 else 13.7
+			if absf(jug[i].n.position.z - z0) < 9.0:
+				_ini = jug[i].n.position + Vector3(0, 2.0, 0)
+				_arco = Vector3(0, 3.05, z0)
+				_anota = eq
+				_tiro = 0.0
+				return
+
 func _pinta() -> void:
 	var m := Partidos.marcador(s.v, p, minu)
+	if letrero:
+		letrero.text = "Harvard  %d     %s  %d" % [m[0], p.rival, m[1]]
 	tablero.text = "HARVARD  %d    %s  %d\n%s" % [m[0], str(p.rival).to_upper(), m[1], Partidos.estado(p, float(p.h) + minu / 60.0 * float(p.dura))]
 
 func _process(dt: float) -> void:
@@ -126,7 +189,9 @@ func _process(dt: float) -> void:
 	if jug.is_empty():
 		return
 	var duela: bool = p.sala == "cancha"
-	if _pase <= 0.0:
+	_animo = maxf(0.0, _animo - dt * 0.35)
+	_lejos.set_shader_parameter("animo", minf(1.0, _animo))
+	if _pase <= 0.0 and _tiro < 0.0:
 		# otro toma la pelota y los demas se mueven con la jugada
 		_pase = 1.1 + Vida.azar(int(_t * 10.0), 4) * 1.5
 		_ini = balon.position
@@ -161,17 +226,39 @@ func _process(dt: float) -> void:
 	if p.dep == "futbol":
 		mano.y = 0.16
 	_fin = mano
-	balon.position = _ini.lerp(_fin, _u) + Vector3(0, sin(_u * PI) * _alto, 0) if _u < 1.0 else _fin
+	if _tiro >= 0.0:
+		# el tiro que vale: sube al aro, cae por la red y saca el otro equipo
+		_tiro += dt
+		var k := minf(1.0, _tiro / 0.95)
+		balon.position = _ini.lerp(_arco, k) + Vector3(0, sin(k * PI) * 1.7, 0)
+		if _tiro > 0.95:
+			balon.position = _arco + Vector3(0, -5.0 * pow(_tiro - 0.95, 2.0) * 1.4, 0)
+			balon.position.y = maxf(balon.position.y, 0.13)
+			if _animo < 0.3 and _anota == 0:
+				_animo = 1.3
+		if _tiro > 1.9:
+			_tiro = -1.0
+			for i in jug.size():
+				if jug[i].eq != _anota:
+					_due = i
+					break
+			_ini = balon.position
+			_u = 0.0
+			_alto = 0.6
+			_pase = 1.4
+	else:
+		balon.position = _ini.lerp(_fin, _u) + Vector3(0, sin(_u * PI) * _alto, 0) if _u < 1.0 else _fin
 	# camara desde la grada, siguiendo la jugada con calma
 	var cam := s.d.cine
 	var o: Vector3 = get_parent().position
-	var ojo := Vector3(10.6, 3.6, 4.6) if duela else Vector3(33.5, 6.4, 6.0)
-	var mira := o + Vector3(balon.position.x * 0.35, 1.0, balon.position.z * 0.72)
+	var ojo := Vector3(10.4, 3.3, 0.0) if duela else Vector3(33.0, 6.4, 0.0)
+	var mira := o + Vector3(balon.position.x * 0.35 - (1.5 if duela else 0.0), 1.15, balon.position.z * 0.86)
 	if cam.has_meta("mira"):
 		mira = (cam.get_meta("mira") as Vector3).lerp(mira, clampf(dt * 1.6, 0, 1))
 	cam.set_meta("mira", mira)
+	ojo.z = (mira.z - o.z) * 0.62
 	cam.look_at_from_position(o + ojo, mira)
-	cam.fov = 52 if duela else 38
+	cam.fov = 40 if duela else 24
 
 ## Corre el partido hasta el final (o hasta que te vayas). Un minuto de juego dura un poco mas de un segundo.
 func ver() -> void:
@@ -186,12 +273,25 @@ func ver() -> void:
 	var irse := [false]
 	var b1 := ui.boton("Gritar por Harvard", func():
 		_apoyo += 1
+		_animo = maxf(_animo, 0.9)
 		s.d.son.toca("toque", -2)
 		if _apoyo % 4 == 1:
 			ui.flota(["¡Vamos, Crimson!", "¡De-fen-sa!", "¡Eso!", "¡Otra, otra!"][(_apoyo / 4) % 4], 0.5, 0.7, Color("e39a8e"), 0.9, 30), 19)
 	var b2 := ui.boton("Irte", func(): irse[0] = true, 19)
 	caja.add_child(b1)
 	caja.add_child(b2)
+	letrero = Label.new()
+	letrero.add_theme_font_override("font", ui.serif)
+	letrero.add_theme_font_size_override("font_size", 30)
+	letrero.add_theme_color_override("font_color", Color("f6e7c8"))
+	letrero.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	letrero.add_theme_constant_override("shadow_outline_size", 6)
+	letrero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	letrero.size = Vector2(ui.raiz.size.x, 40)
+	letrero.position = Vector2(0, 22)
+	letrero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.raiz.add_child(letrero)
+	_pinta()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var antes := minu
 	var hora0 := int(s.v.hoy.h)
@@ -203,6 +303,9 @@ func ver() -> void:
 		while k < l.size() and l[k][0] <= minu:
 			var j: Array = l[k]
 			var m := Partidos.marcador(s.v, p, l[k][0])
+			tirar(j[1])
+			if p.dep != "básquetbol":
+				_animo = 1.4 if j[1] == 0 else 0.4
 			if p.dep != "básquetbol" or k % 5 == 0 or l[k][0] > 54.0:
 				ui.flota("%s de %s   %d a %d" % [str(j[3]).capitalize(), "Harvard" if j[1] == 0 else p.rival, m[0], m[1]], 0.5, 0.2, Color("f2c9c0") if j[1] == 0 else Interfaz.GRIS, 1.4, 28)
 				s.d.son.toca("toque", -4)
@@ -219,6 +322,8 @@ func ver() -> void:
 	if s.auto:
 		await s._foto("partido")
 	caja.queue_free()
+	letrero.queue_free()
+	letrero = null
 	if int(s.v.hoy.h) == hora0 and not s.v.hoy.fin:
 		Dia.hora(s.v, s.v.hoy, s.rng, "partido")
 	s.campus.frac = 0.1

@@ -704,7 +704,7 @@ static func cancha(m: Mundo) -> Dictionary:
 		# arco de tres puntos aproximado
 		for k in 24:
 			var a := PI * k / 23.0
-			o.caja("liso", Vector3(cos(a) * 6.75, 0.041, s * (14.0 - 1.575 - sin(a) * 6.75)), Vector3(0.9, 0.005, 0.06), blanco, false, 0.8, Basis(Vector3.UP, a + PI / 2))
+			o.caja("liso", Vector3(cos(a) * 6.75, 0.041, s * (14.0 - 1.575 - sin(a) * 6.75)), Vector3(0.95, 0.005, 0.06), blanco, false, 0.8, Basis(Vector3.UP, atan2(s * cos(a), -sin(a))))
 	o.caja("liso", Vector3(0, 0.041, 0), Vector3(15.0, 0.005, 0.06), blanco)
 	o.cil("liso", Vector3(0, 0.041, 0), 1.8, 1.8, 0.004, Color("8b1e2d"), 32)
 	# tableros
