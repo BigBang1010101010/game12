@@ -22,7 +22,7 @@ func _ready() -> void:
 			if v[1][i].size() > 3: q.gesto = v[1][i][3]
 			if v[1][i].size() > 4: q.rotation_degrees.y = v[1][i][4]
 		cam.look_at_from_position(Vector3(0, v[2][1], -v[2][0]), Vector3(0, v[2][2], 0))
-		for i in 50: await get_tree().process_frame
+		for i in (int(OS.get_environment("CUADROS")) if OS.has_environment("CUADROS") else 50): await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("/tmp/cap_%s.jpg" % v[0], 0.92)
 		for q in l: q.queue_free()

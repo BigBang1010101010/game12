@@ -10,7 +10,7 @@ static func correr(d: Director) -> void:
 	d.poner("walter", d.m.punto("walter", 0.06), PI / 2 + 0.5)
 	d.actores.walter.mano(d.cosa("escoba"), Vector3(0, 0.09, 0.03), Vector3(PI, 0, 0))
 	await d.ui.fundido(0.0, 1.6)
-	await d.ui.titular(Partida.UNIVERSIDAD, "Massachusetts. Un lunes de octubre.", 2.4)
+	await d.ui.titular(Partida.UNIVERSIDAD, "Massachusetts. Un viernes de septiembre.", 2.4)
 	await d.platica("reja")
 	d.ui.objetivo("Cruza la reja", d.m.punto("reja_objetivo", 2.4), "8:24")
 	d.ui.nota("W A S D para caminar. El ratón para mirar. Shift para correr.")

@@ -11,7 +11,7 @@ voz: La escribiste hace tres años. La has llevado a todas partes.
 voz: A todas, menos a donde iba.
 
 == reja
-voz: El semestre empezó hace un mes. Tu lugar se confirmó hace nueve días.
+voz: Todos llegaron hace dos semanas. Tu lugar se confirmó hace nueve días.
 voz: Eres <el primero|la primera> de tu familia en llegar a una universidad. Y llegas tarde.
 
 == walter_1
@@ -23,7 +23,7 @@ walter: ¿Buscas a alguien o ya eres de aquí?
     walter: Edificio de piedra clara, derecho por el camino. No hay pierde.
 * (No dices nada.) {sabe.walter.callado=1}
     walter: Está bien. Yo tampoco hablaba mi primera semana. Y de eso hace treinta y un años.
-walter: Yo soy Walter. Barro hojas. En octubre es trabajo de tiempo completo.
+walter: Yo soy Walter. Barro hojas. En otoño es trabajo de tiempo completo.
 walter: ¿Y tú cómo te llamas?
 * <nombre>. {sabe.walter.nombre=1}
 * <nombre>. Pero nadie lo pronuncia bien. {sabe.walter.nombre=1}
@@ -97,7 +97,7 @@ grace: Y coma algo. Nadie entiende nada con el estómago vacío.
 == theo_1
 theo(sonrisa): ¡Hey! ¿<nombre>? Dime que sí, porque ya saludé a tres personas que no eran.
 * Sí. ¿Y tú eres...?
-    theo: Theo. Theo Whitcomb. Tu roommate. El mes pasado dormí junto a una cama vacía, no sabes qué raro.
+    theo: Theo. Theo Whitcomb. Tu roommate. Llevo una semana durmiendo junto a una cama vacía, no sabes qué raro.
 * Depende. ¿Debo dinero? {sabe.theo.humor=1, tunel-0.03}
     theo(sonrisa): ¡Ja! No. Pero me caíste bien. Soy Theo, tu roommate.
 theo: Vermont. Mucha vaca, mucha nieve. ¿Y tú de dónde vienes?
@@ -297,9 +297,9 @@ nota: Guardas el sobre. Alguien te pasa el pan sin preguntar más.
 ! sabe.<comio>.objeto=1
 
 == comedor_fin
-[comio=camila] camila: En la tarde hay feria de clubes en la plaza. Pasa por mi mesa. Es la que huele a comida.
-[comio=theo] theo: En la tarde hay feria de clubes en la plaza. ¡Hay donas de sidra!
-[comio=ravi] ravi: En la tarde hay feria de clubes. Voy a fingir que no te quiero reclutar.
+[comio=camila] camila: En la tarde ponen mesas de clubes en la plaza. Pasa por mi mesa. Es la que huele a comida.
+[comio=theo] theo: En la tarde ponen mesas de clubes en la plaza. ¡Hay donas de sidra!
+[comio=ravi] ravi: En la tarde hay mesas de clubes, el ensayo de la feria grande. Voy a fingir que no te quiero reclutar.
 [comio=camila] camila: ¿A qué clase vas ahorita?
 [comio=theo] theo: ¿Y ahorita a qué clase vas?
 [comio=ravi] ravi: ¿Tienes otra clase?
@@ -526,7 +526,7 @@ theo: ¿Y? ¿Sobreviviste?
     theo(sonrisa): "Creo que sí" es el lema de esta universidad. Está en latín en algún lado.
 * Todavía no sé. {verdad+1}
     theo: Justo. Pregúntame a mí en mayo.
-theo: Oye. Pon tus cosas. Llevo un mes viendo ese escritorio vacío.
+theo: Oye. Pon tus cosas. Llevo una semana viendo ese escritorio vacío.
 
 == cuarto_theo_muestra
 theo(duda): ¿Qué es eso?

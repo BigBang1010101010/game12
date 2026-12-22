@@ -1,0 +1,632 @@
+# Capitulos 1 a 3 del primer ano. Maximo 140 letras por linea.
+# Claves: ja = cuanto sabes de Julian Ashworth. club.pts = como te va en el club. dato = que hiciste con el dato incomodo.
+
+== c1_cuarto
+theo(sonrisa): ¡Llegaron tus cajas! Bueno, tu caja. Las otras dos creo que son de lámparas.
+theo: Ese lado es tuyo. Haz lo que quieras, menos pintar el techo. Lo del techo ya lo intentaron.
+voz: Debajo de la cama hay una caja que no es tuya. Tiene dos letras con plumón: J. A.
+* Preguntarle a Theo. {ja+1, sabe.theo.caja=1}
+    theo(duda): Ah. Eso. Era de Julian. El que iba a dormir ahí. Digo, durmió ahí, una semana y media.
+    theo: Un día llegué y ya no estaba. No dejó recado. Dejó eso y una planta que se murió por mi culpa.
+* Abrirla sin decir nada. {ja+1, abrio=1}
+    voz: Un gafete de tutor. Una libreta. Un sobre cerrado que dice "Para quien duerma aquí".
+    theo: Iba a decirte que no era tuya. Pero, eh. Ya vi que lo notaste.
+* Empujarla más adentro. No es tu asunto. {ja_no=1}
+    theo: Buena política. Yo llevo dos semanas fingiendo que no la veo.
+theo: Bueno. Saca lo tuyo. Los cuartos vacíos me ponen nervioso.
+
+== c1_sobre
+[sobre] voz: Ya lo leíste. "No es un error que estés aquí. El error fue mío, y no tiene que ver contigo. J."
+[sobre] fin
+voz: El sobre dice "Para quien duerma aquí". Hoy, quien duerme aquí eres tú.
+* Abrirlo. {sobre=1, ja+1}
+    voz: "No es un error que estés aquí. El error fue mío, y no tiene que ver contigo. Cuida la libreta. J."
+    voz: La libreta tiene nombres de niños. Junto a cada uno, una hora y un número de camión.
+* Dejarlo cerrado un día más. {}
+    voz: Lo pones debajo de la lámpara. Ahí se nota menos. No es cierto, se nota igual.
+
+== c1_patin
+kai: ¿Lo miras o lo compras? Nadie mira un scooter tanto rato sin querer comprarlo.
+kai: Pide cuarenta y cinco. Bueno, yo pido cuarenta y cinco. Él no pide nada, es un scooter.
+* ¿Qué tiene de malo? {regateo+2}
+    kai(sonrisa): Buena pregunta. El freno rechina. Lo rechina con dignidad, pero rechina.
+    kai: Por preguntar antes de regatear, treinta.
+* Te doy veinte. {regateo+1}
+    kai: Veinte es una falta de respeto. Treinta y cinco, y te enseño a doblarlo.
+* Está bien, cuarenta y cinco. {}
+    kai(sorpresa): ¿Así nada más? Me siento culpable. Te regalo el candado.
+kai: Era de un amigo que se fue. Le iba a cambiar el color. Tú escoge, tengo pintura para ocho.
+
+== c1_patin_fin
+kai: Listo. Se dobla con el pie, se saca donde sea. Adentro de los edificios no. Lo aprendí con una alfombra.
+kai: Y no corras en la bajada de Widener. Nadie te va a decir por qué. Yo tampoco.
+
+== c1_foto
+voz: Desde aquí se ve todo lo que en tu casa solo han visto en la computadora.
+nota: Acomódate, mira a la cámara o hacia otro lado, y toma la foto. Luego la puedes colgar en tu cuarto.
+
+== c1_pset
+ravi: Bienvenid<o|a> al grupo de sufrimiento. Nos juntamos los viernes. Traigo jugo.
+lucia: El problema cuatro no sale. Llevamos una hora y media. Ravi ya lo insultó en dos idiomas.
+jiwoo: Tres.
+voz: Nadie te conoce lo suficiente para saber si eres buen<o|a>. Tú tampoco.
+* Decir que tú tampoco lo entiendes. {pset+2, verdad+1}
+    lucia(sonrisa): Gracias. Pensé que yo era la única. Llevo una hora diciendo "ajá".
+    ravi: Yo llevo una hora y media.
+* Proponer empezar por el caso más chico. {pset+3}
+    jiwoo: Eso. Con uno. Luego con dos. Mi entrenadora dice lo mismo de todo.
+* Decir que ya casi lo tienes. {pset-1, mintio=1}
+    lucia: ¿Sí? A ver, explícame.
+    voz: Hay silencios que duran más que otros.
+
+== c1_pset_bien
+lucia(sorpresa): Sale. SALE.
+ravi: Lo voy a enmarcar. No la respuesta, el borrón. El borrón es donde pensamos.
+jiwoo: Viernes. Misma mesa. Trae lápiz de verdad, no eso.
+voz: Te dieron un viernes. Fijo. No sabes por qué eso pesa tanto.
+
+== c1_pset_mal
+ravi: No salió. Registremos que no salió. Se intentó con honor.
+lucia: El lunes hay horas de oficina. Podemos ir los cuatro. Da menos pena en bola.
+jiwoo: Viernes, misma mesa. Con o sin respuesta.
+voz: No salió y aun así te dieron un viernes. Eso no lo viste venir.
+
+== c1_walter
+walter: <nombre>. ¿Ya encontró dónde se rompe la regadera?
+[ja] walter: ¿La caja de Julian? Sí, lo conocí. Barría conmigo. Nadie se lo pidió.
+[ja] walter: Decía que en su casa siempre hubo quien barriera, y que ya le daba pena no saber.
+[ja] walter: Los jueves salía por esa reja con una pelota bajo el brazo. A dónde, no le pregunté.
+[ja] ! ja+1, sabe.walter.julian=1
+[!ja] walter: Nada más le aviso: en ese cuarto siempre se queda algo de quien estuvo antes. Revise debajo de la cama.
+[!ja] ! ja+1
+walter: Aquí la gente se va por dos razones. O porque no pudo, o porque ya no quiso. Él no era de los que no pueden.
+
+== c1_fiesta
+voz: Tres cuartos con la puerta abierta y tres canciones distintas. En el pasillo gana la peor.
+theo(sonrisa): ¡Viniste! Rápido, finge que me estabas contando algo importantísimo.
+* Y entonces el juez se quitó la peluca. {sabe.theo.humor=1, fiesta+2}
+    theo: ¡LA PELUCA! Perfecto. Ya nos están viendo. Somos interesantes.
+* No sé fingir. {fiesta+1, verdad+1}
+    theo: Yo tampoco. Por eso me tiembla el vaso. Es agua mineral, por cierto.
+* ¿Quién es toda esta gente? {fiesta+1}
+    theo: No tengo idea. Creo que tres no estudian aquí.
+nota: Habla con quien quieras. Cuando te canses, la puerta está donde la dejaste.
+
+== c1_f_zara
+zara(sonrisa): Tú eres <el|la> del cuarto de Julian. No pongas esa cara, aquí todo se sabe en cuatro horas.
+* ¿Qué se dice de él? {ja+1, sabe.zara.julian=1}
+    zara: Que lo tenía todo hecho. Apellido, hermana en la mesa directiva del club de consultoría. Todo.
+    zara: Y que un martes entregó una hoja y se fue. Yo digo que hizo algo. O que le hicieron.
+* Soy <nombre>. El cuarto es mío. {fiesta+2, sabe.zara.nombre=1}
+    zara: ...Okay, <nombre>. Me gustas más que el chisme.
+* ¿Y de mí qué se dice? {fiesta+1}
+    zara: Que llegaste tarde y que Walter te saluda por tu nombre. A mí me tomó un año.
+
+== c1_f_eleanor
+voz: Hay una chava junto a la ventana que no baila, no platica y no se va. Te mira como si trajeras puesto algo suyo.
+eleanor: Habitación catorce.
+* Sí. ¿Nos conocemos? {}
+    eleanor: No. Conozco el cuarto.
+* [ja>1] ¿Tú eres su hermana? {ja+1, sabe.eleanor.supo=1}
+    eleanor: ...Vaya. Cuatro días aquí y ya preguntas bien.
+* ¿Quieres pasar por la caja? {ofrecio=1, sabe.eleanor.caja=1}
+    voz: Tarda demasiado en contestar.
+    eleanor: No. Todavía no. Pero gracias por no decir "sus cosas".
+eleanor: Eleanor Ashworth. El lunes de la feria voy a estar en una mesa sin dulces. Es a propósito.
+eleanor: Ven si quieres que te digan que no. Es más útil de lo que suena.
+
+== c1_f_daniel
+daniel(sonrisa): Necesito a alguien que no conozca la canción. Los que la conocen la bailan igual.
+* Enséñame. {baila=1, fiesta+1}
+    daniel: Es un, dos, y luego lo que te salga. La gente cree que hay un tres.
+* Yo no bailo. {}
+    daniel: Nadie baila. Nos movemos con música y le ponemos nombre.
+
+== c1_f_baile_bien
+daniel: ¡Eso! ¿Ves? No había tres.
+zara: Alguien grabó eso. Fui yo.
+
+== c1_f_baile_mal
+daniel: Fue... valiente. Fue lo más valiente que he visto hoy.
+voz: Se ríen todos. Tardas un segundo en darte cuenta de que tú también.
+
+== c1_cierre
+voz: Sábado, dos de la mañana. Theo ronca con las botas puestas.
+[sobre] voz: En la libreta de Julian, el último jueves tiene un nombre subrayado dos veces: Mateo.
+[!sobre] voz: El sobre sigue debajo de la lámpara. Ya no se nota. Mentira, se nota.
+voz: Sobreviviste la primera semana. Nadie te dio un papel que lo diga.
+
+== c2_abre
+theo: ¿List<o|a>? Hoy es LA feria. La de la plaza era un ensayo. Aquí hay más de cuatrocientas.
+theo: Regla uno: no des tu correo de verdad. Regla dos: ya di mi correo de verdad.
+
+== c2_m_consultoria
+eleanor: Llegaste. Sin folder. Bien, los que traen folder me dan sueño.
+eleanor: Esto es consultoría. Empresas y fundaciones reales nos dan un problema y tres semanas.
+eleanor: El año pasado se apuntaron trescientos doce. Entraron diecinueve.
+* ¿Y qué hacen los diecinueve? {interes.con+2}
+    eleanor: Encontrar qué está mal y decirlo en una hoja. La parte de decirlo es la difícil.
+* ¿Por qué tan pocos? {interes.con+1}
+    eleanor: Porque el "no" es lo único que no podemos fingir.
+* ¿Y a quién le sirve lo que hacen? {interes.con+1, incomoda=1}
+    voz: Por primera vez, no contesta de inmediato.
+    eleanor: Depende de quién lea la hoja.
+eleanor: Miércoles, once de la mañana, café de la plaza. Si vienes, trae preguntas, no halagos.
+
+== c2_m_servicio
+rosario(sonrisa): Agárrame esta mesa tantito, que cojea. Así. Ya eres voluntari<o|a>, felicidades.
+rosario: Soy Rosario. Llevo la Casa de la Tarde: tarea, merienda y un lugar donde no hace frío. Sesenta y cuatro muchachos.
+rosario: No tengo folleto bonito. Tengo una camioneta vieja y me faltan manos.
+* ¿Qué hay que saber hacer? {interes.ser+1}
+    rosario: Llegar. Y luego llegar otra vez. Con eso le ganas a la mitad.
+* [ja>1] ¿Conoció a Julian? {interes.ser+2, ja+1, sabe.rosario.julian=1}
+    rosario: ...¿Tú de dónde sacas ese nombre, <mijo|mija>?
+    rosario: Los jueves venía. Nunca faltó un jueves. Hasta que faltó.
+* ¿Y esto sirve para algo después? {}
+    rosario: ¿Después de qué?
+rosario: Miércoles en la mañana estoy en la plaza cargando cajas. Pásate. No es entrevista, es que pesan.
+
+== c2_m_radio
+zara(sonrisa): Radio. Nadie nos oye, y por eso ponemos lo que se nos da la gana.
+zara: Prueba de ingreso: di algo al micrófono. Lo que sea. Nadie te oye.
+* Son las once y hace frío. {fiesta+1}
+    zara: El reporte del clima más honesto del año.
+* (Te quedas callad<o|a>.) {}
+    zara: Cuatro segundos de silencio. En radio eso es arte o despido.
+* Mamá, si me oyes, ya comí. {llora=1}
+    voz: Zara no se ríe. Baja el micrófono y te da una calcomanía.
+
+== c2_m_remo
+jiwoo: Agarra el remo. No. Así. Ahora imagina que otros siete dependen de que no estornudes.
+* ¿A qué hora entrenan? {}
+    jiwoo: A la hora en que tú sueñas.
+* ¿Por qué te gusta? {sabe.jiwoo.gusta=1}
+    jiwoo: Porque es el único lugar donde si yo no hablo, no pasa nada raro.
+
+== c2_m_crimson
+nour: Ayudo en la mesa del periódico porque me prometieron una silla. ¿Te gusta escribir?
+nour: A ver. Encabezado: "Estudiante dice que comida es mala". ¿Qué le falta?
+* Quién, cuándo y cuántos. {escribe=1}
+    nour(sonrisa): Contratad<o|a>. No tengo autoridad, pero contratad<o|a>.
+* Que no es noticia. {escribe=1}
+    nour: Eso. La mitad del trabajo es saber eso.
+* Una foto de la comida. {}
+    nour: Sería cruel. Me gusta.
+
+== c2_m_teatro
+daniel: Teatro. Hoy audicionamos árboles. Es en serio, necesitamos dos árboles.
+* Ser un árbol. {arbol=1, fiesta+1}
+    voz: Eres un árbol durante doce segundos. Un señor te aplaude.
+    daniel(sonrisa): Tienes presencia de roble.
+* Yo mejor aplaudo. {}
+    daniel: Sin ti no hay nada. En serio, el año pasado no hubo nadie.
+
+== c2_m_cohetes
+theo: ¡Mi mesa! Bueno, media mesa. La otra media se quemó el año pasado.
+[historia=cohetes] theo: Este tornillo. Tú sabes para qué es este tornillo. Lo vi en tu cara.
+[historia=cohetes] * Para que se suelte a tiempo. {theo_sabe=1}
+    theo(sorpresa): Nadie. NADIE contesta eso a la primera.
+[historia=cohetes] * Ni idea. {}
+    theo: Mm. Ajá. Claro.
+[!historia=cohetes] theo: ¿Quieres apretar algo? Todo el que pasa aprieta algo. Así nos queda firme.
+
+== c2_m_comida
+camila(sonrisa): ¡Llegaste! Prueba esto. No preguntes qué es, lo hicimos entre once países.
+[sabe.camila.plato] camila: El domingo toca <plato>. Yo no me olvido. Tú pones la receta y la culpa.
+* Está buenísimo. {}
+    camila: Mientes con educación. Quédate.
+* Le falta sal. {verdad+1}
+    camila(sorpresa): ¡Gracias! Llevo tres horas diciéndolo.
+
+== c2_camila
+camila: Emergencia. Las cajas de comida están regadas por medio campus y la gente llega en diez minutos.
+[scooter] camila: ¡Tienes scooter! Eres mi persona favorita. ¿Me ayudas? Son cinco cajas.
+[!scooter] camila: Son cinco cajas. ¿Corres? Dime que corres.
+* Voy. {ayuda_camila=1}
+    camila: ¡Te amo! Digo. Gracias. Ve, ve, ve.
+* Ahorita no puedo. {}
+    camila: No pasa nada. Bueno, sí pasa, pero no es tu culpa.
+
+== c2_camila_bien
+camila(sonrisa): ¡Las cinco! Y ninguna aplastada. Bueno, esa sí, pero ya venía así.
+camila: Guardé esto para quien me salvara. Es una planta. Dicen que no se mueren. Todas dicen eso.
+
+== c2_camila_mal
+camila: Llegaron tarde pero llegaron. Como yo a todo. Siéntate, te ganaste el primer plato.
+
+== c2_elige
+voz: Cuatrocientas organizaciones caben en una bolsa de papel. Dos no te dejan en paz.
+voz: Consultoría: casi todos dicen que no entras. Si entras, te van a deber llamadas.
+voz: La Casa de la Tarde: nadie te va a decir que no. Nadie te va a dar un diploma tampoco.
+nota: Puedes conocer a las dos personas, pero la prueba de tres semanas solo cabe una vez en tu agenda.
+
+== c2_cafe_con
+eleanor: Llegaste a tiempo. Diecinueve de veinte llegan antes y me cuentan que llegaron antes.
+nota: No está midiendo lo que sabes. Está midiendo qué preguntas.
+* ¿Cuál fue el proyecto que salió mal? {cafe+3}
+    voz: La taza se queda a medio camino.
+    eleanor: Uno. El que mejor calificación sacó. Pregúntame otra cosa.
+* ¿Qué hacen los que sí entran? {cafe+1}
+    eleanor: Lo mismo que los que no, pero no se quejan del formato.
+* Admiro muchísimo lo que hacen. {cafe-1}
+    eleanor: Todavía no sabes lo que hacemos.
+eleanor: Un cliente te dice: "se me van los clientes". ¿Qué preguntas primero?
+* ¿Cuáles se van? ¿Los nuevos o los de siempre? {cafe+3}
+    eleanor(sonrisa): Eso. "Los clientes" no existen. Existen unos clientes.
+* ¿Cuánto dinero pierde? {cafe+1}
+    eleanor: Útil. Pero ya sabe cuánto. No sabe por qué.
+* ¿Quién es su competencia? {cafe+1}
+    eleanor: Vas directo a la calle de enfrente. Primero revisa tu puerta.
+eleanor: Última. ¿Por qué quieres esto?
+* Porque quiero que me tomen en serio. {cafe+2, verdad+1, porque=serio}
+    eleanor: Es la respuesta más peligrosa y la única que creo.
+* Porque quiero contactos. {cafe+1, porque=contactos}
+    eleanor: Los contactos son gente. Dilo así y suena distinto, ¿verdad?
+* Porque puedo servir. {cafe+2, porque=servir}
+    eleanor: Mi hermano decía eso. Con esas palabras.
+    ! ja+1
+eleanor: Viernes a las tres. Tribunal de práctica. Ponte algo que no te apriete al pensar.
+
+== c2_cafe_ser
+rosario: Esa caja, <mijo|mija>. No, la otra. La que pesa.
+nota: No está midiendo cuánto cargas. Está viendo si te quedas callad<o|a> o preguntas.
+* ¿Cómo empezó la Casa? {cafe+2}
+    rosario: Con una mesa. Mi hijo hacía la tarea ahí y luego trajo a otro. Y ese a otro.
+* ¿Cuántos van a la universidad después? {cafe+1}
+    rosario: Algunos. Otros aprenden un oficio y me arreglan la camioneta. Los dos cuentan.
+* ¿A quién hay que hablarle para el trámite? {}
+    rosario: A mí. Ya me hablaste. El trámite es la caja.
+rosario: Un muchacho te dice que la escuela no sirve para nada. ¿Tú qué le dices?
+* Le pregunto qué sí sirve. {cafe+3}
+    rosario(sonrisa): Mira nada más. Y luego te callas y oyes. ¿Verdad?
+* Le cuento cómo entré yo. {cafe+1}
+    rosario: Se vale una vez. A la segunda ya no te creen.
+* Le digo que se equivoca. {cafe-1}
+    rosario: Y ya lo perdiste. Pero bueno, eso se quita.
+rosario: ¿Y tú qué ganas?
+* No sé. Extraño sentirme útil. {cafe+3, verdad+1, porque=servir}
+    rosario: Ándale. Eso sí es una razón. Las otras se acaban en noviembre.
+* Quiero devolver algo. {cafe+2, porque=devolver}
+    rosario: Bueno. Pero no vengas a pagar. Aquí nadie te está cobrando.
+* Se ve bien en el currículum. {cafe+1, verdad+1, porque=curriculum}
+    rosario(sonrisa): Por lo menos lo dices. El anterior tardó dos meses.
+rosario: Viernes a las tres vente a la Casa. Te voy a presentar a alguien que no quiere conocerte.
+
+== c2_grace
+grace: <nombre>. Pase. ¿Hoy sí está todo bien o es de los días de "todo bien"?
+* Quiero saber por qué se abrió mi lugar. {pregunto_lugar=1}
+    grace: Porque alguien renunció al suyo. Por escrito y con fecha. No es común.
+    [ja] grace: Usted ya sabe el nombre. Lo que no sabe es que él pidió que lo ocupara alguien de la lista, no un apellido.
+    [!ja] grace: El nombre no me toca decírselo. Pero duerme usted en su cama.
+    ! ja+2, sabe.grace.lugar=1
+    voz: Alguien te hizo un hueco. No se cayó de la lista. Se bajó.
+* Nada más pasaba a saludar. {}
+    grace(sonrisa): Eso también es motivo. Llévese una galleta. Son de verdad, no de oficina.
+
+== c2_practica
+zara: ¿Vas a lo de consultoría? Yo también. Mi mamá cree que es una enfermedad.
+zara: Practiquemos. ¿Cuántas pizzas se comen aquí un viernes? No busques. Piensa en voz alta.
+
+== c2_practica_ser
+lucia: ¿Vas a la Casa de la Tarde? Yo di clases ahí en el verano. ¿Quieres un consejo o dos?
+* Dos. {cafe+1, mateo+1}
+    lucia: Uno: nunca digas "es fácil". Si es fácil y no me sale, ¿qué soy?
+    lucia: Dos: si te preguntan de dónde eres, contesta de verdad. Se dan cuenta.
+* Uno. {cafe+1}
+    lucia: Nunca digas "es fácil". Si es fácil y no me sale, ¿qué soy?
+
+== c2_ent_con
+eleanor: Siéntate. Él es Daniel, toma notas y no se ríe. Bueno, intenta.
+eleanor: Un café cerca de aquí pierde dinero. El dueño dice que está lleno. Las dos cosas son ciertas.
+eleanor: Primero, el tamaño del problema. Sin teléfono. Con tu cabeza.
+
+== c2_ent_con_2
+eleanor: Bien. Ahora lo que importa. Está lleno y pierde. ¿Qué miras?
+* Cuánto tiempo se queda cada quien. {ent+3}
+    eleanor: ...Sigue.
+    yo: Si una persona pide un café y se queda cuatro horas, la silla está llena y la caja no.
+* Cuánto le cuesta cada café. {ent+2}
+    eleanor: Razonable. El costo está normal. ¿Qué más estaría lleno y vacío a la vez?
+* Si le están robando. {ent+1}
+    daniel: Me encanta. Es la primera acusación de hoy.
+    eleanor: No. Pero al menos dudas.
+eleanor: El dueño oye tu respuesta y se ofende. "Mis clientes son mi familia". ¿Qué haces?
+* Enseñarle el número y callarme. {ent+2}
+    eleanor: Frío. Funciona seis de cada diez veces.
+* Preguntarle qué café quiere tener. {ent+3}
+    voz: Eleanor deja de escribir. Daniel empieza.
+* Darle la razón. {ent-1, callo=1}
+    eleanor: Entonces no te necesita. Ya tiene quien se la dé.
+
+== c2_ent_con_bien
+eleanor: Estás dentro de la prueba. Tres semanas, un cliente de verdad, cuatro personas por equipo.
+eleanor: No te emociones. De la prueba sale la mitad.
+[ofrecio] eleanor: Y, <nombre>. La caja. Guárdamela un poco más.
+
+== c2_ent_con_mal
+eleanor: No fue la mejor de hoy. Tampoco la peor, y la peor trae apellido.
+eleanor: Entras a la prueba en el último lugar. No es un favor. Alguien tiene que ir al último.
+voz: Último lugar de una lista en la que no pensabas estar. Se siente raro. Se siente bien.
+
+== c2_ent_ser
+rosario: Este es Mateo. Mateo, <nombre>. Es nuev<o|a>. No l<o|a> muerdas el primer día.
+mateo: Hola.
+voz: Quince años. Trae la capucha puesta adentro y una pelota debajo de la silla.
+mateo: ¿Tú eres el nuevo Julian?
+* No. Soy <nombre>. {mateo+2}
+    mateo: Bueno. Él también decía que se iba a quedar.
+* ¿Lo conocías? {mateo+1, ja+1}
+    mateo: Los jueves. Un jueves dijo "nos vemos el jueves". Ya sabes.
+* Voy a intentar ser mejor. {mateo-1}
+    mateo: No te pregunté eso.
+rosario: Los dejo. Tienen media hora y un problema de porcentajes. Suerte a los tres.
+
+== c2_ent_ser_bien
+mateo: ¿Vienes el próximo?
+* El jueves aquí estoy. {mateo+1, prometio=1}
+    mateo: Todos dicen el jueves.
+* No te lo voy a prometer. Voy a venir. {mateo+3}
+    voz: Se quita la capucha. Nada más tantito.
+rosario: Ya. Con eso. El lunes empiezas en forma. Tres semanas y hablamos.
+
+== c2_ent_ser_mal
+mateo: Ya entendí. O sea, no. Pero ya entendí que tú sí.
+rosario: Se te fue. A todos se les va el primero. ¿Regresas?
+* Regreso. {mateo+1}
+    rosario: Entonces ya pasaste. Lunes a las cuatro.
+
+== c2_cierre
+voz: Viernes en la noche. Tu bolsa de la feria sigue junto a la puerta, llena de cosas a las que dijiste que no.
+[club=con] voz: Te toca el equipo tres. El cliente es una fundación. El expediente dice: la Casa de la Tarde.
+[club=ser] voz: Rosario te da la llave de la Casa. En el llavero hay una cinta con dos letras: J. A.
+voz: Tres semanas.
+
+== c3_abre_con
+eleanor: La Fundación Whitcomb paga la mitad de un programa para muchachos. Quiere saber si seguir pagando.
+eleanor: Tienen un año de datos y tres semanas. Yo no los ayudo. Yo leo la última hoja.
+daniel(sonrisa): Whitcomb. ¿Como Theo?
+zara: Como el edificio donde comimos ayer. Sí. Como Theo.
+nota: Los promedios ya los tienes. Sal a preguntar lo que un promedio no dice.
+
+== c3a_rosario
+rosario: ¿Y ahora tú vienes a contarme los muchachos?
+* Vengo a preguntarle qué no sale en los datos. {club.pts+2, pista.dias=1}
+    rosario: ...Siéntate. El promedio dice que viene menos de la mitad. Ven un lunes. Luego ven un martes.
+    rosario: Lunes, miércoles y viernes hay camioneta. Martes y jueves, no. Haz tú la cuenta.
+* Necesito la lista de asistencia. {club.pts+1, pista.dias=1}
+    rosario: Ahí está. Por día, no por mes. Por mes no se entiende nada.
+* Nada más estoy haciendo mi trabajo. {}
+    rosario: Eso dijo el otro. Era muy educado también.
+    rosario: Ten la lista. Por día.
+    ! pista.dias=1, ja+1
+
+== c3a_lucia
+lucia: Sí, di clases ahí en el verano. ¿Qué quieres saber, si les va mejor o si me caen bien?
+* Si les va mejor. {pista.notas=1}
+    lucia: De los que van tres veces por semana, siete de cada diez pasan matemáticas. En su escuela, cuatro.
+    lucia: No es magia. Es que alguien se sienta junto a ellos.
+* Las dos cosas. {pista.notas=1, club.pts+1}
+    lucia(sonrisa): Me caen pésimo y les va mejor. Siete de cada diez pasan matemáticas. En su escuela, cuatro.
+
+== c3a_ines
+ines: ¿La camioneta de la Casa? Sí, aquí se tramita el permiso. Novecientos al mes, tres días a la semana.
+ines: Pedían cinco días. Se los negaron el año pasado. "Baja asistencia", decía la carta.
+* ¿Quién firmó la carta? {pista.costo=1, ja+1}
+    ines: No era una firma. Era un reporte. De ustedes, creo. De los del club.
+* Gracias. Novecientos, tres días. {pista.costo=1}
+    ines: De nada. Si va a ir, abríguese. Allá no sirve la calefacción.
+
+== c3a_reporte
+voz: Piso D. Reportes de clubes, año pasado. Uno tiene la portada rota.
+voz: "Recomendación: cerrar la sede norte de la Casa de la Tarde. Asistencia promedio, 41%". Autor: J. Ashworth.
+voz: Nota al pie, letra mínima: "No se desglosó por día". Alguien la marcó con pluma roja. Tres veces. Fuerte.
+! ja+3, pista.julian=1, club.pts+2
+voz: Él la escribió. Él la marcó. En medio, se enteró de algo.
+
+== c3a_julian_ser
+voz: Detrás del pizarrón hay una hoja pegada con cinta. "Los de la sede norte: Ana, Luis, Tomás, Bea... 23."
+voz: Abajo, otra letra, la misma que en tu libreta: "Yo escribí la hoja que la cerró. No sabía que eran ellos."
+! ja+3, pista.julian=1, club.pts+2
+rosario: Déjala ahí. Yo no la quito. Él tampoco pudo.
+
+== c3b_equipo
+zara: Tenemos nueve datos y una hoja. Alguien tiene que matar seis.
+daniel: Yo mato con gusto. Díganme a cuáles.
+nota: Escoge los tres datos que explican qué pasa y qué hacer. Los demás son verdad, pero no ayudan.
+
+== c3b_equipo_bien
+zara: Eso. Nadie dice "no quieren venir". Dice "no pueden llegar".
+daniel: Es otra pregunta completa. Me dio escalofrío. ¿Siempre es así esto?
+
+== c3b_equipo_mal
+zara: Es verdad todo. Pero si yo fuera el señor Whitcomb, no sabría qué firmar.
+daniel: Lo dejamos reposar. Mañana lo vemos feo y lo arreglamos.
+
+== c3b_zara
+zara(triste): No es por el caso. Mi beca pide promedio de tres cinco y el parcial me salió en dos nueve.
+zara: Si entro, no duermo. Si no duermo, pierdo la beca. ¿Ves lo bonito del problema?
+* Repartirnos tu parte esta semana. {club.pts+1, zara_ayuda=1, rel_zara+1}
+    zara: No tienes que hacer eso.
+    yo: Ya sé.
+    zara: ...Se me va a olvidar que me debes una papa de la cafetería. Estamos a mano.
+* ¿Y si lo dejas? {verdad+1}
+    zara: Lo he pensado cada noche a las dos. A las tres ya se me pasó.
+* Hay que aguantar tres semanas. {}
+    zara: Sí. Eso me digo yo. Con tu voz suena peor.
+
+== c3c_eleanor
+eleanor: Leí su borrador. Está bien escrito. Quita la lámina de los días.
+yo: Es la que explica todo.
+eleanor: Es la que dice que el reporte del año pasado estaba mal. El que lleva mi apellido.
+eleanor: El señor Whitcomb no paga por enterarse de que ya se equivocó. Con el promedio basta. Es verdad.
+[pista.julian] eleanor: Sí. Ya sé que lo encontraste. Se nota en cómo me estás viendo.
+* La lámina se queda. {dato=dicho, club.pts+1, valor=1}
+    eleanor: Entonces preséntala tú. Y no digas que no te avisé.
+    voz: Sale. En la puerta se detiene un segundo, de espaldas. Luego sigue.
+* La quito. {dato=callado, club.pts+2}
+    eleanor: Bien. Se aprende rápido cuando se quiere entrar.
+    voz: Son ocho clics. Te sorprende que sean tan pocos.
+* [ja>3] ¿Qué haría Julian? {dato=dicho, valor=1, ja+1, sabe.eleanor.julian=1}
+    voz: Es la primera vez que la ves sentarse.
+    eleanor: Julian hizo lo que yo te estoy pidiendo. Yo se lo pedí. Y luego fue un jueves a dar clase.
+    eleanor: Era el último jueves de la sede. Ahí se enteró de lo que había firmado.
+    eleanor: Deja la lámina.
+
+== c3c_theo
+theo: ¿Whitcomb? Sí. Es mi abuelo. No te dije porque nadie me vuelve a tratar igual después.
+* A mí me da lo mismo. ¿Cómo es él? {sabe.theo.abuelo=1, pista.abuelo=1}
+    theo: Construyó puentes. Le puedes decir lo que sea si se lo dices una vez y sin adornos.
+    theo: Y odia que le digan "potencial". No sé por qué. Creo que se lo decían a él.
+* ¿Puedes hablar con él? {favor_theo=1}
+    theo(duda): Puedo. Pero entonces ya no sería tu trabajo. Sería mi apellido.
+    theo: No me lo pidas dos veces, porque voy a decir que sí.
+
+== c3d_pres
+whitcomb: Tengo veinte minutos y mala cadera. Empiece por el final.
+
+== c3d_fin_dicho
+whitcomb: Entonces el año pasado cerré una casa llena de muchachos porque nadie me dijo que no había camión.
+voz: Nadie contesta. Eleanor mira la mesa. Rosario te mira a ti.
+whitcomb: Cinco días de camioneta. Y la calefacción. Señorita Ashworth, ¿usted sabía esto?
+eleanor: Sí, señor. Desde ayer lo sé en voz alta.
+whitcomb: Bueno. Más vale. <nombre>, ¿verdad? Llámeme en marzo. Yo sí contesto.
+
+== c3d_fin_tibio
+whitcomb: Hay algo ahí. No me lo supo decir, pero hay algo ahí. No voy a cerrar.
+whitcomb: Tampoco voy a pagar más hasta entenderlo. Seis meses. Tráigame otra hoja.
+rosario: Seis meses son seis meses. Yo he hecho milagros con tres.
+
+== c3d_fin_callado
+whitcomb: Cuarenta y tres por ciento. Está claro. Lástima. Firmo el viernes.
+voz: Rosario junta sus papeles. No se enoja. Eso es lo que no te esperabas.
+rosario: Gracias por la merienda, <mijo|mija>.
+eleanor: Felicidades. Estás dentro.
+voz: Diecinueve lugares. Uno es tuyo. Alguien te da la mano y no sientes cuál.
+
+== c3_carta
+voz: En la noche hay un sobre debajo de tu puerta. La letra ya la conoces.
+[dato=dicho] voz: "Me contó mi hermana. Es la primera vez que me llama desde agosto. Hiciste lo que yo hice tarde."
+[dato=dicho] voz: "La cama era buena. El lado de la ventana es frío en enero. J."
+[dato=callado] voz: "Me contó mi hermana. No te juzgo, yo escribí la primera hoja. Solo te aviso cómo se siente después."
+[dato=callado] voz: "Los jueves son lo peor. Si un día quieres arreglarlo, yo todavía estoy intentando. J."
+[club=ser] voz: "Rosario dice que Mateo volvió a dejar la pelota en la entrada. Conmigo nunca la dejó. J."
+[club=ser] voz: "El lado de la ventana es frío en enero. Quédate de todos modos."
+
+== c3_abre_ser
+rosario: Llave, trapeador, muchachos. En ese orden. La camioneta llega a las cuatro. Bueno, hoy. Mañana no hay.
+rosario: Un señor de una fundación paga la mitad de esto. Y manda a unos estudiantes a contarnos. Cada año.
+rosario: Tú a lo tuyo. Mateo ya preguntó si venías. No le digas que te dije.
+
+== c3s_1
+mateo: Metí doce de veinte. ¿Eso es bueno? Mi primo mete nueve de doce y dice que es mejor.
+* ¿Tú qué crees que se compara? {mateo+2, aprende+2}
+    mateo: ¿...Cuántos meto si los dos tiramos lo mismo?
+    mateo: O sea, él de veinte metería quince. Me lleva tres. Qué coraje. Pero ya entendí.
+* Es sesenta por ciento contra setenta y cinco. {aprende+1}
+    mateo: ¿Cómo lo sacaste tan rápido? No, no me digas. Bueno, sí dime.
+* Es fácil, divide. {mateo-2}
+    mateo: Ah. Fácil.
+    voz: Se vuelve a poner la capucha.
+mateo: En la escuela me dieron este. "Un camión pasa cada doce minutos y otro cada dieciocho". ¿Cuándo pasan juntos?
+* Dibujemos una línea de tiempo. {mateo+1, aprende+2}
+    mateo: Doce, veinticuatro, treinta y seis. Dieciocho, treinta y seis. ¡Treinta y seis!
+    mateo: Oye, es el mínimo ese. El común. ¿Por qué no nos dijeron que era de camiones?
+* Busca el mínimo común múltiplo. {aprende+1}
+    mateo: Eso dice el libro. Con esas mismas palabras. Y tampoco le entendí.
+* Treinta y seis. {}
+    mateo: Okay. Lo apunto. Mañana en el examen te llamo para que me digas el otro.
+mateo: El martes no vengo. No hay camioneta. Son cincuenta minutos caminando y ya es de noche.
+! pista.dias=1, club.pts+2
+
+== c3s_kai
+kai: Me dijeron que aquí hay una computadora que prende cuando quiere. Me ofendí en su nombre.
+* Ayudarle. {club.pts+2, compu=1}
+    voz: Entre los dos la abren. Adentro hay polvo, un clip y una moneda de 1998.
+    kai: La moneda la dejo. Se ve que es de ahí.
+* Dejarlo trabajar. {club.pts+1, compu=1}
+    kai: Gracias. La mayoría me platica. La computadora también se distrae.
+
+== c3s_horario
+rosario: Seis voluntarios, cinco días, y todos "pueden cuando sea" hasta que les digo cuándo.
+rosario: Dos personas diarias, y uno tiene que saber manejar los días de camioneta. ¿Me lo armas?
+
+== c3s_horario_bien
+rosario(sorpresa): ¿Ya? ¿Completo? Yo llevo tres domingos llorando con ese papel.
+rosario: Lo voy a pegar en la puerta. Con tu nombre. Para que te reclamen a ti.
+
+== c3s_horario_mal
+rosario: Le falta, pero ya se parece a algo. Yo acabo de cuadrarlo. Gracias, de veras.
+
+== c3s_falta
+rosario: No vino. Ni ayer. En la escuela dicen que sí va. Aquí nada.
+rosario: No es de los que se van sin decir. Bueno. Eso dije del otro.
+* Yo lo busco. {busca=1, mateo+1}
+    rosario: No lo regañes. Si lo encuentras, dile que hay sopa.
+rosario: Ji-woo rema cerca de su casa. A lo mejor ella lo vio.
+
+== c3s_f_jiwoo
+jiwoo: ¿Un chavo con capucha y pelota? Sí. Hace la tarea en los escalones de la biblioteca. En la noche. Con frío.
+jiwoo: Pensé que era de aquí. Le di mi gorro. No me lo ha devuelto, está bien.
+
+== c3s_f_walter
+walter: El muchacho de la pelota. Sí. Se sienta ahí porque hay luz hasta tarde.
+walter: A las ocho cruza a la plaza. Le ayuda a una señora con el carrito del café. Es su tía.
+
+== c3s_f_mateo
+mateo: ¿Quién te dijo?
+* Nadie. Pregunté. {mateo+1}
+* Rosario dice que hay sopa. {mateo+2}
+    mateo: ...Eso no se vale.
+mateo: Mi tía necesita ayuda en las noches. Y la Casa la van a cerrar, ¿no? Como la otra. Mejor me acostumbro.
+* No sé si la van a cerrar. No te voy a mentir. {mateo+3, valor=1}
+    mateo: Los otros decían "claro que no". Tú eres <el primero|la primera> que dice que no sabe.
+    mateo: El jueves tengo examen. De porcentajes. ¿Puedes o también tienes cosas?
+* Claro que no la cierran. {mateo-1, mintio=1}
+    mateo: Eso mismo dijo él. Casi con esa cara.
+* Ayúdame a que no la cierren. {mateo+2, mateo_habla=1}
+    mateo: ¿Yo? ¿Y qué hago, meto doce de veinte?
+    yo: Cuéntales lo de los cincuenta minutos.
+yo: ¿Me das un café?
+mateo(sonrisa): Dos cincuenta. No hay descuento por saber sumar.
+
+== c3s_tutor2
+mateo: Pasó de diez a cuatro los que faltaron. ¿Es cuarenta por ciento menos?
+* ¿Cuánto bajó, comparado con cuántos eran? {mateo+1, aprende+2}
+    mateo: Bajó seis. Eran diez. ¡Sesenta! Sesenta por ciento menos.
+* Son sesenta. {aprende+1}
+    mateo: ¿Por qué? ...Ah, porque bajó seis, no cuatro. Okay. Okay, ya.
+
+== c3s_noche
+rosario: Ya llegó el señor. Y los estudiantes que cuentan. Traen láminas. Yo traje sopa.
+[mateo_habla] mateo: Me puse camisa. No digas nada.
+voz: Nadie te pidió hablar. Nadie más va a hacerlo.
+
+== c3s_fin_dicho
+whitcomb: ¿Cincuenta minutos a pie? ¿De noche?
+[mateo_habla] mateo: Cincuenta y cinco si hay hielo, señor.
+whitcomb: Y a mí me dijeron que no querían venir.
+voz: Una de las estudiantes se levanta. Es Eleanor Ashworth. Cierra su propia lámina.
+eleanor: Se los dijimos nosotros, señor. El año pasado. Estaba mal.
+whitcomb: Cinco días de camioneta. Y que alguien me arregle esa calefacción, por el amor de Dios.
+whitcomb: ¿Usted cómo se llama? <nombre>. Llámeme en marzo. Yo sí contesto.
+
+== c3s_fin_tibio
+whitcomb: No entendí todos los números. Entendí la sopa. No voy a cerrar.
+whitcomb: Seis meses, señora. Y tráigame a est<e|a>, que por lo menos no lee sus láminas.
+rosario: Seis meses. Yo he hecho milagros con tres.
+
+== c3s_fin_mal
+whitcomb: Le agradezco. Voy a pensarlo.
+rosario: "Voy a pensarlo" es un no con corbata. Ni modo. Hay sopa para tres días.
+mateo: ¿Vienes el jueves igual?
+* Aquí estoy. {mateo+2}
+    mateo: Okay.
+    voz: Deja la pelota en la entrada. No abajo de la silla. En la entrada.
+
+== c3_cierre
+voz: Octubre se acaba. En ocho semanas nadie te ha dicho que fuiste un error. Tú lo dijiste menos.
+[club=con & dato=dicho] voz: Entraste al club. Casi no dormiste. Eleanor te manda un mensaje: "la caja, el domingo".
+[club=con & dato=callado] voz: Entraste al club. En la lista de diecinueve hay una marca de goma donde iba otro nombre.
+[club=ser] voz: Rosario ya no te presenta. Dice "ya conocen a <nombre>" y sigue sirviendo.
+[theo_sabe] voz: Theo volvió a preguntar por el tornillo. Vas a tener que contarle.
+voz: Falta casi todo el año.

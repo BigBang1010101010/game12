@@ -857,5 +857,9 @@
     ""
    ]
   }
- }
+ },
+ "eleanor": {"piel": "f_claro", "ojo": "green", "pelo": "lacio", "color_pelo": "5a3a22", "estatura": 1.03, "atuendo": {"arriba": ["cuello_alto", "20242c"], "abajo": ["lana", "5b5048"], "zapatos": ["oxford_f", ""]}},
+ "mateo": {"piel": "m_medio", "ojo": "brown", "pelo": "rizo_corto", "color_pelo": "1a120d", "estatura": 0.91, "atuendo": {"arriba": ["sudadera", "4b5a6b"], "abajo": ["jeans", "3a4252"], "zapatos": ["altos", "d8d4cc"]}},
+ "rosario": {"piel": "f_adulta", "ojo": "brown", "pelo": "cola", "color_pelo": "4a3a32", "estatura": 0.95, "robusto": 0.55, "atuendo": {"arriba": ["sueter_ochos", "c8673a"], "abajo": ["jeans_f", "48566b"], "zapatos": ["tenis", ""], "lentes": ["lentes_pasta", ""]}},
+ "whitcomb": {"piel": "m_mayor", "ojo": "blue", "pelo": "corto", "color_pelo": "d8d4cc", "barba": "", "robusto": 0.35, "atuendo": {"completo": ["traje", ""], "zapatos": ["oxford", ""], "lentes": ["lentes_finos", ""]}}
 }
