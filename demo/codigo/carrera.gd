@@ -38,6 +38,8 @@ func preparar(dir: Director, tit: String) -> void:
 	ui = d.ui
 	titulo = tit
 	auto = OS.has_environment("AUTO")
+	if auto and OS.has_environment("SOLO_DEPORTE"):
+		dir.get_viewport().disable_3d = false
 	rng.randomize()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

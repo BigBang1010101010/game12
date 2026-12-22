@@ -99,6 +99,9 @@ func _ready() -> void:
 		Partida.nueva()
 		load("res://demo/codigo/apertura.gd").new().abrir(self)
 		return
+	if OS.has_environment("PRUEBA_ROPA"):
+		armario.probar_todo()
+		return
 	if OS.has_environment("VER_ARMARIO"):
 		armario.ver()
 		return

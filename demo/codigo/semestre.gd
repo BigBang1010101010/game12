@@ -30,6 +30,8 @@ static func empezar(dir: Director) -> void:
 
 func _arrancar() -> void:
 	auto = OS.has_environment("AUTO")
+	if auto and OS.has_environment("SOLO_DEPORTE"):
+		get_viewport().disable_3d = true   # hasta que empiece la carrera
 	rng.randomize()
 	if auto:
 		rng.seed = 7
@@ -1057,6 +1059,15 @@ func _piloto() -> void:
 		await get_tree().create_timer(0.3).timeout
 		await _foto("pantalla_" + p)
 		_cerrar()
+	if OS.has_environment("PRUEBA_CUARTO"):
+		_ir_a_cuarto()
+		await get_tree().create_timer(6.0).timeout
+		print("CUARTO usos ", d.usos.size(), " dentro ", d.j.dentro)
+		for k in 3:
+			d._usado.emit(d.usos[[-6, -5, -2][k]])   # armario, repisa, salir
+			await get_tree().create_timer(5.0).timeout
+		await get_tree().create_timer(3.0).timeout
+		print("SALIO dentro ", d.j.dentro, " libre ", d.j.libre, " usos ", d.usos.size())
 	var dias := int(OS.get_environment("DIAS")) if OS.has_environment("DIAS") else 999
 	while not Anio.terminado(v) and dias > 0:
 		await vivir(7 - Calendario.dow(int(v.dia)))

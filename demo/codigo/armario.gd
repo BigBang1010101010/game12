@@ -457,6 +457,81 @@ func ver() -> void:
 		await foto.call("cuarto_b")
 	get_tree().quit()
 
+## Desarrollo: PRUEBA_ROPA=1 compra en cada tienda, recoge todos los objetos y revisa el suelo
+func probar_todo() -> void:
+	get_viewport().disable_3d = true
+	Engine.time_scale = 6.0
+	Partida.nueva()
+	Partida.v.nombre = "Eli"
+	if OS.get_environment("GENERO") == "f":
+		Partida.v.genero = "f"
+		Partida.v.cuerpo = "jf0"
+	Partida.v.bolsillo = 900.0
+	d.vestir_jugador()
+	await ui.fundido(0.0, 0.0)
+	d.libre(true)
+	var mal := []
+	var plaza: Vector3 = d.m.punto("plaza")
+	for u in _u.keys():
+		var q: Array = _u[u]
+		if q[0] != "tienda":
+			continue
+		var ruta := Rutas.camino(plaza, u)
+		var fin: float = ruta[-1].distance_to(Vector3(u.x, ruta[-1].y, u.z)) if ruta.size() else 999.0
+		if fin > 2.4:
+			mal.append("no se llega a %s (%.1f m)" % [q[1].id, fin])
+		var plata := dinero()
+		var tenia: int = ropa().tengo.size()
+		_abrir_tienda(q[1], q[2])
+		for i in 4: await get_tree().process_frame
+		if q[1].get("peluqueria", false):
+			probando[0].pelo = "rizado"
+			probando[2].call()
+		else:
+			for v in q[1].vende:
+				if le_queda(v[0]) and not "%s|%s" % [v[0], v[2][-1]] in ropa().tengo:
+					probando[0].at = combinar(probando[0].at, v[0], v[2][-1])
+					break
+			probando[1].call()
+		var b: Array = _panel.find_children("*", "Button", true, false).filter(func(x): return x.text.begins_with("Comprar") or x.text.begins_with("Listo"))
+		b[0].pressed.emit()
+		for i in 4: await get_tree().process_frame
+		print("  ", q[1].id, " ruta ", ruta.size(), " pago ", plata - dinero(), " prendas +", ropa().tengo.size() - tenia, " panel cerrado ", _panel == null, " libre ", d.j.libre)
+		if plata == dinero() or _panel != null or not d.j.libre:
+			mal.append("compra en " + String(q[1].id))
+	for h in datos().hallazgos:
+		if not _objetos.has(h.id):
+			continue
+		var p: Vector3 = _objetos[h.id][0].position
+		var ruta := Rutas.camino(plaza, p)
+		var fin := Vector2(ruta[-1].x - p.x, ruta[-1].z - p.z).length() if ruta.size() else 999.0
+		if fin > 1.9:
+			mal.append("objeto %s a %.1f m del camino" % [h.id, fin])
+		await _recoger(h)
+	print("  hallazgos ", hallazgos().size(), " de ", datos().hallazgos.size(), "  dinero ", dinero())
+	# el suelo que se pisa contra el que se ve
+	var esp := get_viewport().world_3d.direct_space_state
+	var peor := 0.0
+	var sin_piso := 0
+	for i in 60:
+		for k in 40:
+			var x := -170.0 + i * 5.0
+			var z := -90.0 + k * 5.0
+			var r := PhysicsRayQueryParameters3D.create(Vector3(x, 0.9, z), Vector3(x, -3, z))
+			var c := esp.intersect_ray(r)
+			if c.is_empty():
+				sin_piso += 1
+			elif c.position.y < 0.85:
+				peor = maxf(peor, d.m.altura(x, z) - c.position.y)
+	print("  suelo: hundimiento peor ", snappedf(peor, 0.01), " m, puntos sin piso ", sin_piso)
+	var antes := JSON.stringify(Partida.v.ropa)
+	Partida.guardar()
+	Partida.cargar(true)
+	if JSON.stringify(Partida.v.get("ropa", {})) != antes:
+		mal.append("la ropa no se guardo igual")
+	print("PRUEBA ROPA ", "BIEN" if mal.is_empty() else mal)
+	get_tree().quit()
+
 # ------------------------------------------------------------------ la gente que te conoce
 
 func _process(dt: float) -> void:
