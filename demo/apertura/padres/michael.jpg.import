@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b15dh38wgo2xj"
-path="res://.godot/imported/blusa.png-3a3bbfa4a54a10a39a57f7f5e88b7db0.ctex"
+uid="uid://cwu11s1gtf8c7"
+path="res://.godot/imported/michael.jpg-0356346c40ea2b36e9354eee6be9ed58.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://demo/personajes/tex/blusa.png"
-dest_files=["res://.godot/imported/blusa.png-3a3bbfa4a54a10a39a57f7f5e88b7db0.ctex"]
+source_file="res://demo/apertura/padres/michael.jpg"
+dest_files=["res://.godot/imported/michael.jpg-0356346c40ea2b36e9354eee6be9ed58.ctex"]
 
 [params]
 

@@ -19,7 +19,7 @@ func correr() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(1.0, 0.86, 0.72)
 	env.ambient_light_energy = 0.55
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
 	env.glow_intensity = 0.5
 	env.glow_hdr_threshold = 0.9
@@ -46,7 +46,7 @@ func correr() -> void:
 	# el sol de la tarde que entra por la ventana (el mismo con el que se horneo la sala)
 	var sol := DirectionalLight3D.new()
 	sol.light_color = Color(1.0, 0.82, 0.62)
-	sol.light_energy = 1.4
+	sol.light_energy = 1.1
 	sol.shadow_enabled = true
 	sol.directional_shadow_max_distance = 8.0
 	sol.look_at_from_position(Vector3.ZERO, Vector3(0.42, -0.62, 1.0))
@@ -341,17 +341,21 @@ func _vestir_nino(nino: Node3D) -> void:
 		var tex: Texture2D = m.albedo_texture if m is StandardMaterial3D else null
 		if mi.name == "Cuerpo":
 			var s := ShaderMaterial.new()
-			s.shader = load("res://demo/codigo/piel_bebe.gdshader")
-			s.set_shader_parameter("melanina", mel)
-			s.set_shader_parameter("traslucido", 0.25)
-			if tex:
-				s.set_shader_parameter("textura", tex)
-				s.set_shader_parameter("con_textura", true)
+			s.shader = load("res://demo/codigo/piel.gdshader")
+			var gx := String(Partida.v.genero)
+			var cual := "asia" if float(r[0]) > 0.6 and mel < 0.4 else "claro" if mel < 0.25 else "medio" if mel < 0.52 else "moreno" if mel < 0.75 else "oscuro"
+			s.set_shader_parameter("textura", load("res://demo/gente/tex/piel_%s_%s.jpg" % [gx, cual]))
+			s.set_shader_parameter("relieve", load("res://demo/gente/tex/piel_relieve.jpg"))
+			s.set_shader_parameter("detalle", load("res://demo/personajes/tex/piel_detalle.png"))
+			s.set_shader_parameter("zonas", load("res://demo/gente/tex/piel_zonas.png"))
+			s.set_shader_parameter("arrugas", 0.0)
+			s.set_shader_parameter("poros", 0.08)
 			mi.material_override = s
 		elif mi.name == "Clothes":
 			var s := ShaderMaterial.new()
 			s.shader = load("res://demo/codigo/ropa.gdshader")
 			s.set_shader_parameter("tela", tex)
+			s.set_shader_parameter("tejido", load("res://demo/personajes/tex/tela_detalle.png"))
 			s.set_shader_parameter("tinte", tinte)
 			s.set_shader_parameter("pantalon", Color(0.45, 0.5, 0.6))
 			mi.material_override = s

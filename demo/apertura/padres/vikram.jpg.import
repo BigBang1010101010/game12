@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5ri5dp1mp75w"
-path="res://.godot/imported/zapato1.png-ef2d2cd93c456b31cf4be7dd9d4935d3.ctex"
+uid="uid://bpm12yy4nsvde"
+path="res://.godot/imported/vikram.jpg-5c6fd924d73498f9a78e51b2cd922788.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://demo/personajes/tex/zapato1.png"
-dest_files=["res://.godot/imported/zapato1.png-ef2d2cd93c456b31cf4be7dd9d4935d3.ctex"]
+source_file="res://demo/apertura/padres/vikram.jpg"
+dest_files=["res://.godot/imported/vikram.jpg-5c6fd924d73498f9a78e51b2cd922788.ctex"]
 
 [params]
 

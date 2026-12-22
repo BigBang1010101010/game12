@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ba3xe5ws1dq8g"
-path="res://.godot/imported/ojo_blue.png-15696d97cb9c8a49a5f36659a536448f.ctex"
+uid="uid://d1un112kwpx0t"
+path="res://.godot/imported/tomas.jpg-ddc307a0e16976fb310ff1bc369dc7ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://demo/personajes/tex/ojo_blue.png"
-dest_files=["res://.godot/imported/ojo_blue.png-15696d97cb9c8a49a5f36659a536448f.ctex"]
+source_file="res://demo/apertura/padres/tomas.jpg"
+dest_files=["res://.godot/imported/tomas.jpg-ddc307a0e16976fb310ff1bc369dc7ef.ctex"]
 
 [params]
 

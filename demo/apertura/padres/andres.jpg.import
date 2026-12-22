@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://w51dko8i62he"
-path="res://.godot/imported/traje.png-8ff4884c017112051e9aa8e8bc057233.ctex"
+uid="uid://bex3wbgb7gtgg"
+path="res://.godot/imported/andres.jpg-bb0eb40a3f8db132333539a45b85a9b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://demo/personajes/tex/traje.png"
-dest_files=["res://.godot/imported/traje.png-8ff4884c017112051e9aa8e8bc057233.ctex"]
+source_file="res://demo/apertura/padres/andres.jpg"
+dest_files=["res://.godot/imported/andres.jpg-bb0eb40a3f8db132333539a45b85a9b1.ctex"]
 
 [params]
 
