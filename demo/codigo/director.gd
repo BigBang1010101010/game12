@@ -390,9 +390,9 @@ func _camara_dialogo(q: String, g: String) -> void:
 			if a.distance_to(p) < 0.7 and s > 0:
 				continue
 		# quien habla en un tercio del cuadro y con la cara arriba del texto
-		cine.look_at_from_position(p, a + Vector3(0, -0.2, 0) - lado * s * 0.16)
+		cine.look_at_from_position(p, a + Vector3(0, -0.17, 0) - lado * s * 0.13)
 		break
-	cine.fov = 36
+	cine.fov = 28
 	cine.current = true
 	retrato.sujeto = a
 

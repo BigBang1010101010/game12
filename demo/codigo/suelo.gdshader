@@ -101,7 +101,7 @@ void fragment() {
 			float t = 1.0 - smoothstep(0.03, 0.22, -sd + dien * 0.55);
 			float polvo = 1.0 - smoothstep(0.0, 1.1, -sd + dien);
 			c = mix(c, c * vec3(0.80, 0.74, 0.64), polvo * 0.6);
-			c = mix(c, mix(tierra, pa * vec3(1.05, 1.25, 0.5), step(0.62, t)), smoothstep(0.35, 0.6, t));
+			c = mix(c, mix(tierra, pa * vec3(0.78, 0.98, 0.40), step(0.62, t)), smoothstep(0.35, 0.6, t));
 			rug = mix(rug, 0.95, smoothstep(0.3, 0.6, t));
 			limpio = smoothstep(0.1, 0.9, -sd + dien * 0.8);
 			// manchas de humedad y paso de la gente
