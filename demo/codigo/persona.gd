@@ -233,11 +233,19 @@ func peinar(estilo: String, color: String, barba := "") -> void:
 		capas.append(["pelo_" + barba, "barba"])
 	for c in capas:
 		if not fondo:
-			_pelo.append(_sobre_cabeza(c[0] + "_a", c[1], m))
+			var x := _sobre_cabeza(c[0] + "_a", c[1], m)
+			# la sombra la echa una version ligera del mismo peinado
+			x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_pelo.append(x)
+			if c[1] == "pelo":
+				var so := _sobre_cabeza(c[0] + "_c", c[1], m)
+				so.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				_pelo.append(so)
 			continue
 		# la gente de fondo lleva menos hebras, y mas gruesas de lejos
 		var cerca := _sobre_cabeza(c[0] + "_b", c[1], m)
 		cerca.visibility_range_end = 7.0
+		cerca.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var lejos := _sobre_cabeza(c[0] + "_c", c[1], m)
 		lejos.visibility_range_begin = 7.0
 		lejos.visibility_range_end = 40.0 if c[1] != "pelo" else 0.0

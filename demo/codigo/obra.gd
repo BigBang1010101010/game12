@@ -11,9 +11,36 @@ var rng := RandomNumberGenerator.new()
 ## sillas y sillones puestos: [posicion, giro, tipo]; el Director sienta a la gente con esto
 var asientos := []
 
+const HD := "res://demo/texturas/hd/"
+## material: [foto, escala, fuerza de la veta, relieve, brillo, pelusa]
+const FOTOS := {
+	"liso": ["liso", 0.7, 0.45, 0.35, 1.25, 0.0], "yeso": ["yeso", 1.1, 0.35, 0.55, 1.0, 0.0], "piso": ["parquet", 0.66, 0.9, 0.7, 1.75, 0.0], "tablones": ["tablones", 1.3, 0.85, 0.8, 1.5, 0.0],
+	"roble": ["roble", 0.62, 0.95, 0.6, 1.5, 0.0], "roble_claro": ["roble", 0.62, 0.8, 0.6, 1.3, 0.0], "nogal": ["nogal", 0.62, 0.95, 0.6, 1.6, 0.0], "tela": ["tela", 3.2, 0.35, 0.9, 0.9, 0.25], "manta": ["terciopelo", 1.0, 0.6, 1.0, 0.9, 0.4], "piel": ["piel", 1.2, 0.9, 1.0, 1.3, 0.05],
+	"losa": ["concreto", 0.8, 0.8, 0.5, 1.7, 0.0], "marmol": ["marmol", 1.0, 0.9, 0.3, 2.6, 0.0], "azulejo": ["azulejo", 0.9, 0.9, 0.8, 2.0, 0.0], "alfombra": ["alfombra", 1.4, 0.8, 1.2, 0.8, 0.3], "pasto": ["pasto", 0.9, 0.9, 1.0, 1.0, 0.0], "ladrillo": ["ladrillo", 1.1, 1.0, 1.0, 1.0, 0.0], "pizarra": ["pizarra", 1.0, 0.8, 0.8, 1.0, 0.0], "corteza": ["corteza", 1.0, 1.0, 1.0, 1.0, 0.0]}
+static var _medias := {}
+
 static func mat(n: String) -> Material:
 	if mats.has(n):
 		return mats[n]
+	if FOTOS.has(n):
+		if _medias.is_empty():
+			_medias = Mundo.leer_json(HD + "medias.json")
+		var f: Array = FOTOS[n]
+		var x := ShaderMaterial.new()
+		x.shader = load("res://demo/codigo/obra.gdshader")
+		if n == "tela":
+			var sh := Shader.new()
+			sh.code = x.shader.code.replace("cull_back", "cull_disabled")
+			x.shader = sh
+		x.set_shader_parameter("foto", load(HD + f[0] + ".jpg"))
+		x.set_shader_parameter("nr", load(HD + f[0] + "_nr.jpg"))
+		var md: Array = _medias[f[0]]
+		var c := Color(md[0], md[1], md[2]).srgb_to_linear()
+		x.set_shader_parameter("media", Vector3(c.r, c.g, c.b))
+		for i in 5:
+			x.set_shader_parameter(["escala", "fuerza", "relieve", "brillo", "pelusa"][i], f[i + 1])
+		mats[n] = x
+		return x
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
@@ -21,31 +48,52 @@ static func mat(n: String) -> Material:
 	m.metallic_specular = 0.3
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	match n:
-		"liso": pass
 		"laton":
-			m.metallic = 0.75
-			m.roughness = 0.38
+			m.metallic = 0.85
+			m.roughness = 0.3
 			m.metallic_specular = 0.6
 		"metal":
-			m.metallic = 0.4
-			m.roughness = 0.45
+			m.metallic = 0.6
+			m.roughness = 0.35
 		"luz":
 			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.albedo_color = Color(1.6, 1.6, 1.6)
 		"vidrio":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.roughness = 0.1
-			m.metallic_specular = 0.6
-		"tela":
-			m.albedo_texture = load("res://demo/texturas/tela_n.png")
-			m.roughness = 1.0
-			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.roughness = 0.05
+			m.metallic_specular = 0.7
 		_:
-			m.albedo_texture = load("res://demo/texturas/%s.png" % (n + "_n" if n in ["piso", "roble", "roble_claro"] else n))
-			if n in ["piso", "roble", "roble_claro"]:
-				m.roughness = 0.55
-				m.metallic_specular = 0.4
+			m.albedo_texture = load("res://demo/texturas/%s.png" % n)
 	mats[n] = m
 	return m
+
+## Junta triangulos rapido (mismas llamadas que SurfaceTool)
+class Acopio:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var u := PackedVector2Array()
+	var c := PackedColorArray()
+	var _n := Vector3.UP
+	var _u := Vector2.ZERO
+	var _c := Color.WHITE
+	func set_color(x: Color) -> void: _c = x
+	func set_normal(x: Vector3) -> void: _n = x
+	func set_uv(x: Vector2) -> void: _u = x
+	func add_vertex(x: Vector3) -> void:
+		v.append(x)
+		n.append(_n)
+		u.append(_u)
+		c.append(_c)
+	func malla() -> ArrayMesh:
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = n
+		a[Mesh.ARRAY_TEX_UV] = u
+		a[Mesh.ARRAY_COLOR] = c
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		return m
 
 func _init(nombre: String, semilla := 1) -> void:
 	raiz = Node3D.new()
@@ -58,10 +106,9 @@ func en(p: Vector3, giro := 0.0) -> Obra:
 	T = Transform3D(Basis(Vector3.UP, giro), p)
 	return self
 
-func _st(m: String) -> SurfaceTool:
+func _st(m: String) -> Acopio:
 	if not st.has(m):
-		st[m] = SurfaceTool.new()
-		st[m].begin(Mesh.PRIMITIVE_TRIANGLES)
+		st[m] = Acopio.new()
 	return st[m]
 
 func cara(m: String, p: Array, c: Color, uv: Array) -> void:
@@ -79,7 +126,17 @@ func caja(m: String, c: Vector3, t: Vector3, col := Color.WHITE, solida := false
 	var v := func(x: float, y: float, z: float) -> Vector3: return c + b * Vector3(x * h.x, y * h.y, z * h.z)
 	var g := T.basis * Vector3(c.x, c.y, c.z) * 0.37
 	var o := Vector2(g.x + g.z, g.y)
-	var q := func(w: float, a: float) -> Array: return [o + Vector2(0, a) * esc, o + Vector2(w, a) * esc, o + Vector2(w, 0) * esc, o]
+	# la veta de la madera corre a lo largo de la pieza
+	var veta: bool = m.begins_with("roble") or m == "nogal"
+	var q := func(w: float, a: float) -> Array:
+		if veta and w > a:
+			return [o + Vector2(a, 0) * esc, o + Vector2(a, w) * esc, o + Vector2(0, w) * esc, o]
+		return [o + Vector2(0, a) * esc, o + Vector2(w, a) * esc, o + Vector2(w, 0) * esc, o]
+	if minf(t.x, minf(t.y, t.z)) >= 0.032 and maxf(t.x, maxf(t.y, t.z)) < 3.0 and m != "yeso" and m != "luz":
+		_bisel(m, c, h, col, b, q, 0.022 if m in ["tela", "manta", "piel"] else 0.006)
+		if solida:
+			tope(c, t, b)
+		return
 	cara(m, [v.call(-1, 0, 1), v.call(1, 0, 1), v.call(1, 1, 1), v.call(-1, 1, 1)], col, q.call(t.x, t.y))
 	cara(m, [v.call(1, 0, -1), v.call(-1, 0, -1), v.call(-1, 1, -1), v.call(1, 1, -1)], col, q.call(t.x, t.y))
 	cara(m, [v.call(1, 0, 1), v.call(1, 0, -1), v.call(1, 1, -1), v.call(1, 1, 1)], col, q.call(t.z, t.y))
@@ -88,6 +145,129 @@ func caja(m: String, c: Vector3, t: Vector3, col := Color.WHITE, solida := false
 	cara(m, [v.call(-1, 0, -1), v.call(1, 0, -1), v.call(1, 0, 1), v.call(-1, 0, 1)], col.darkened(0.2), q.call(t.x, t.z))
 	if solida:
 		tope(c, t, b)
+
+## Caja con cantos redondeados: el filo atrapa la luz y deja de verse como bloque
+func _bisel(m: String, c: Vector3, h: Vector3, col: Color, b: Basis, q: Callable, r: float) -> void:
+	r = minf(r, minf(h.x, minf(h.y * 0.5, h.z)) * 0.6)
+	var s := _st(m)
+	var ce := c + b * Vector3(0, h.y * 0.5, 0)
+	var hh := Vector3(h.x, h.y * 0.5, h.z)
+	var ejes := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+	# cada cara encogida, con su normal; luego los cantos y las esquinas usan las normales de sus caras
+	var esq := {}
+	for e in 3:
+		for sg in [-1.0, 1.0]:
+			var n: Vector3 = ejes[e] * sg
+			var u: Vector3 = ejes[(e + 1) % 3]
+			var w: Vector3 = ejes[(e + 2) % 3]
+			var hu: float = hh[(e + 1) % 3] - r
+			var hw: float = hh[(e + 2) % 3] - r
+			var p := []
+			for k in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+				var x: Vector3 = n * hh[e] + u * hu * k[0] + w * hw * k[1]
+				p.append(x)
+				esq[Vector4(e * 2 + (1 if sg > 0 else 0), signf(x.x), signf(x.y), signf(x.z))] = x
+			var uv: Array = q.call(hw * 2.0, hu * 2.0)
+			var uvp := [uv[3], uv[0], uv[1], uv[2]]
+			_tri(s, ce, b, [p[0], p[1], p[2]], [n, n, n], [uvp[0], uvp[1], uvp[2]], col)
+			_tri(s, ce, b, [p[0], p[2], p[3]], [n, n, n], [uvp[0], uvp[2], uvp[3]], col)
+	var z := Vector2.ZERO
+	for e in 3:
+		var a1 := (e + 1) % 3
+		var a2 := (e + 2) % 3
+		for s1 in [-1.0, 1.0]:
+			for s2 in [-1.0, 1.0]:
+				var g := func(cara_e: int, cs: float, lado: float) -> Vector3:
+					var v := Vector3.ZERO
+					v[e] = lado
+					v[a1] = s1
+					v[a2] = s2
+					return esq[Vector4(cara_e * 2 + (1 if cs > 0 else 0), v.x, v.y, v.z)]
+				var n1: Vector3 = ejes[a1] * s1
+				var n2: Vector3 = ejes[a2] * s2
+				var p := [g.call(a1, s1, -1.0), g.call(a1, s1, 1.0), g.call(a2, s2, 1.0), g.call(a2, s2, -1.0)]
+				_tri(s, ce, b, [p[0], p[1], p[2]], [n1, n1, n2], [z, z, z], col)
+				_tri(s, ce, b, [p[0], p[2], p[3]], [n1, n2, n2], [z, z, z], col)
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				_tri(s, ce, b, [esq[Vector4(1 if sx > 0 else 0, sx, sy, sz)], esq[Vector4(3 if sy > 0 else 2, sx, sy, sz)], esq[Vector4(5 if sz > 0 else 4, sx, sy, sz)]], [Vector3(sx, 0, 0), Vector3(0, sy, 0), Vector3(0, 0, sz)], [z, z, z], col)
+
+func _tri(s: Acopio, ce: Vector3, b: Basis, p: Array, n: Array, uv: Array, col: Color) -> void:
+	var tb := T.basis * b
+	var o := T * ce
+	# orden de los vertices segun hacia donde mira
+	var gira: bool = (p[1] - p[0]).cross(p[2] - p[0]).dot(n[0] + n[1] + n[2]) > 0.0
+	for i in ([0, 2, 1] if gira else [0, 1, 2]):
+		s.set_color(col)
+		s.set_normal((tb * n[i]).normalized())
+		s.set_uv(uv[i])
+		s.add_vertex(o + tb * p[i])
+
+## Mueble escaneado (demo/muebles). giro 0 = de frente a -Z, como los demas muebles.
+## medida: ancho en metros si hay que ajustarlo; choca: si estorba el paso
+static var _cajas := {}
+func pieza(id: String, p: Vector3, g := 0.0, medida := 0.0, choca := false, tinte := Color.WHITE) -> Node3D:
+	var x: Node3D = load("res://demo/muebles/%s/%s.gltf" % [id, id]).instantiate()
+	if not _cajas.has(id):
+		var bb := AABB()
+		var primera := true
+		for m in x.find_children("*", "MeshInstance3D", true, false):
+			var t := Transform3D.IDENTITY
+			var q: Node = m
+			while q != x:
+				t = q.transform * t
+				q = q.get_parent()
+			var a: AABB = t * m.get_aabb()
+			bb = a if primera else bb.merge(a)
+			primera = false
+		_cajas[id] = bb
+	var bb: AABB = _cajas[id]
+	var e := medida / bb.size.x if medida > 0.0 else 1.0
+	var mm := Transform3D(Basis(Vector3.UP, g + PI).scaled(Vector3.ONE * e), p)
+	# centrado en su base
+	x.transform = mm * Transform3D(Basis.IDENTITY, -Vector3(bb.get_center().x, bb.position.y, bb.get_center().z)) * x.transform
+	raiz.add_child(x)
+	if tinte != Color.WHITE:
+		for m in x.find_children("*", "MeshInstance3D", true, false):
+			for i in m.mesh.get_surface_count():
+				var mt: BaseMaterial3D = m.mesh.surface_get_material(i).duplicate()
+				mt.albedo_color = tinte
+				m.set_surface_override_material(i, mt)
+	if p.y < 0.1:
+		sombra(p, g, bb.size.x * e, bb.size.z * e)
+	if choca:
+		en(p, g)
+		tope(Vector3.ZERO, bb.size * e)
+	return x
+
+## Sombra de contacto: lo que esta en el piso se ve apoyado
+static var _sombra_mat: StandardMaterial3D
+func sombra(p: Vector3, g: float, w: float, d: float, k := 0.42) -> void:
+	if _sombra_mat == null:
+		var im := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for i in 64:
+			for j in 64:
+				var x := maxf(absf(i - 31.5) / 32.0 - 0.45, 0.0) / 0.55
+				var y := maxf(absf(j - 31.5) / 32.0 - 0.45, 0.0) / 0.55
+				im.set_pixel(i, j, Color(0.02, 0.012, 0.01, pow(clampf(1.0 - Vector2(x, y).length(), 0.0, 1.0), 1.6)))
+		im.generate_mipmaps()
+		_sombra_mat = StandardMaterial3D.new()
+		_sombra_mat.albedo_texture = ImageTexture.create_from_image(im)
+		_sombra_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_sombra_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_sombra_mat.vertex_color_use_as_albedo = true
+		_sombra_mat.render_priority = -1
+	var q := QuadMesh.new()
+	q.orientation = PlaneMesh.FACE_Y
+	q.size = Vector2(w + 0.34, d + 0.34)
+	var n := MeshInstance3D.new()
+	n.mesh = q
+	n.material_override = _sombra_mat
+	n.transparency = 1.0 - k
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.transform = Transform3D(Basis(Vector3.UP, g), Vector3(p.x, maxf(p.y, 0.0) + 0.045, p.z))
+	raiz.add_child(n)
 
 func tope(c: Vector3, t: Vector3, b := Basis.IDENTITY) -> void:
 	var cs := CollisionShape3D.new()
@@ -127,14 +307,30 @@ func cil(m: String, c: Vector3, r0: float, r1: float, h: float, col := Color.WHI
 func fin() -> Node3D:
 	raiz.set_meta("asientos", asientos)
 	for m in st:
-		st[m].index()
-		st[m].generate_tangents()
 		var mi := MeshInstance3D.new()
-		mi.mesh = st[m].commit()
+		mi.mesh = st[m].malla()
 		mi.material_override = mat(m)
 		if m in ["vidrio", "luz"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		raiz.add_child(mi)
+	if Graficos.alto() and st.size() > 0:
+		# reflejos del propio cuarto en pisos encerados, vidrios y metales
+		var bb := AABB()
+		var pr := true
+		for x in raiz.get_children():
+			if x is MeshInstance3D and x.mesh is ArrayMesh:
+				bb = x.mesh.get_aabb() if pr else bb.merge(x.mesh.get_aabb())
+				pr = false
+		if bb.size.length() < 60.0:
+			var rp := ReflectionProbe.new()
+			rp.size = bb.size + Vector3(0.4, 0.4, 0.4)
+			rp.position = bb.get_center()
+			rp.origin_offset = Vector3(0, minf(1.7, bb.size.y * 0.6) - bb.get_center().y, 0)
+			rp.box_projection = true
+			rp.interior = true
+			rp.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
+			rp.max_distance = 60.0
+			raiz.add_child(rp)
 	st = {}
 	return raiz
 
@@ -228,28 +424,41 @@ func cuarto(w: float, d: float, h: float, norte := [], este := [], sur := [], oe
 
 # ------------------------------------------------------------------ muebles (origen al piso, frente hacia -Z)
 
+## Que silla y que sillon usa este cuarto
+var tipo_silla := "madera"
+var tipo_sillon := "ArmChair_01"
+
 func silla(p: Vector3, g := 0.0, c := Color("7a5238"), asiento := Color("7a2231")) -> void:
 	asientos.append([p, g, "silla"])
+	match tipo_silla:
+		"piel":
+			pieza("dining_chair_02", p, g)
+			return
+		"escuela":
+			pieza("SchoolChair_01", p, g, 0.5)
+			return
 	en(p, g)
+	sombra(p, g, 0.4, 0.4, 0.45)
 	for x in [-0.19, 0.19]:
 		for z in [-0.18, 0.19]:
-			caja("roble", Vector3(x, 0, z), Vector3(0.04, 0.44 if z < 0 else 0.95, 0.04), c)
-	caja("tela", Vector3(0, 0.44, 0), Vector3(0.44, 0.05, 0.42), asiento, false, 2)
+			caja("roble", Vector3(x, 0, z), Vector3(0.036, 0.44 if z < 0 else 0.95, 0.036), c)
+	caja("roble", Vector3(0, 0.40, 0), Vector3(0.42, 0.045, 0.40), c)
+	caja("tela", Vector3(0, 0.445, 0), Vector3(0.43, 0.05, 0.41), asiento, false, 2)
 	for i in 3:
-		caja("roble", Vector3(0, 0.6 + i * 0.13, 0.19), Vector3(0.38, 0.05, 0.02), c)
+		caja("roble", Vector3(0, 0.6 + i * 0.13, 0.19), Vector3(0.38, 0.055, 0.02), c)
+	for x in [-0.19, 0.19]:
+		caja("roble", Vector3(x, 0.18, 0), Vector3(0.022, 0.03, 0.36), c.darkened(0.1))
 
 func sillon(p: Vector3, g := 0.0, c := Color("6d2430")) -> void:
 	asientos.append([p, g, "sillon"])
+	pieza(tipo_sillon, p, g)
 	en(p, g)
-	caja("tela", Vector3(0, 0.1, 0), Vector3(0.86, 0.33, 0.78), c.darkened(0.15), true, 2)
-	caja("tela", Vector3(0, 0.41, -0.04), Vector3(0.58, 0.1, 0.62), c.lightened(0.05), false, 2)
-	caja("tela", Vector3(0, 0.4, 0.31), Vector3(0.8, 0.6, 0.18), c, false, 2, Basis(Vector3.RIGHT, 0.12))
-	for s in [-1, 1]:
-		caja("tela", Vector3(s * 0.36, 0.4, -0.02), Vector3(0.15, 0.22, 0.72), c, false, 2)
-		caja("roble", Vector3(s * 0.34, 0, -0.3), Vector3(0.06, 0.1, 0.06), Color("4a3020"))
+	tope(Vector3(0, 0, 0.08), Vector3(0.7, 0.42, 0.6))
 
 func mesa(p: Vector3, g: float, w: float, d: float, h := 0.75, c := Color("8a6246"), m := "roble", solida := true) -> void:
 	en(p, g)
+	if p.y < 0.1:
+		sombra(p, g, w, d, 0.4)
 	caja(m, Vector3(0, h - 0.05, 0), Vector3(w, 0.05, d), c)
 	caja(m, Vector3(0, h - 0.14, 0), Vector3(w - 0.16, 0.09, d - 0.16), c.darkened(0.15))
 	for x in [-1, 1]:
@@ -260,6 +469,7 @@ func mesa(p: Vector3, g: float, w: float, d: float, h := 0.75, c := Color("8a624
 
 func escritorio(p: Vector3, g: float, w := 1.6, d := 0.8, c := Color("6f4a32")) -> void:
 	en(p, g)
+	sombra(p, g, w, d, 0.4)
 	caja("roble", Vector3(0, 0.72, 0), Vector3(w, 0.05, d), c.lightened(0.05))
 	for s in [-1, 1]:
 		caja("roble", Vector3(s * (w / 2 - 0.22), 0, 0), Vector3(0.4, 0.72, d - 0.08), c)
@@ -286,6 +496,7 @@ func libros(p: Vector3, w: float, alto := 0.26) -> void:
 
 func librero(p: Vector3, g: float, w := 1.2, h := 2.1, c := Color("6f4a32")) -> void:
 	en(p, g)
+	sombra(p, g, w, 0.34, 0.6)
 	for s in [-1, 1]:
 		caja("roble", Vector3(s * (w / 2 - 0.02), 0, 0), Vector3(0.04, h, 0.3), c)
 	caja("roble", Vector3(0, 0, 0.13), Vector3(w, h, 0.02), c.darkened(0.25))
@@ -299,6 +510,7 @@ func librero(p: Vector3, g: float, w := 1.2, h := 2.1, c := Color("6f4a32")) -> 
 
 func cama(p: Vector3, g: float, manta := Color("3b4a63"), c := Color("8a6246"), largo := 2.0, w := 0.98) -> void:
 	en(p, g)
+	sombra(p, g, w, largo, 0.42)
 	var mb := "roble" if c.r > c.b * 1.15 else "metal"
 	caja(mb, Vector3(0, 0.22, 0), Vector3(w, 0.14, largo), c)
 	caja(mb, Vector3(0, 0, largo / 2), Vector3(w, 0.95, 0.05), c)
@@ -310,7 +522,17 @@ func cama(p: Vector3, g: float, manta := Color("3b4a63"), c := Color("8a6246"), 
 
 func cuadro(p: Vector3, g: float, w: float, h: float, tipo := 0) -> void:
 	en(p, g)
+	var antes_n: int = _st("laton").v.size()
 	caja("laton", Vector3(0, 0, 0), Vector3(w + 0.1, h + 0.1, 0.03), Color("a97f3c"))
+	var _ultimo: int = _st("laton").v.size() - antes_n
+	if tipo == 0 and w > 0.5:
+		# paisaje enmarcado de verdad, ajustado al hueco
+		st["laton"].v.resize(st["laton"].v.size() - _ultimo)
+		for z in [st["laton"].n, st["laton"].u, st["laton"].c]:
+			z.resize(z.size() - _ultimo)
+		var x := pieza("fancy_picture_frame_01", T * Vector3(0, 0.05, 0), g + PI, w + 0.12)
+		x.position.y -= 0.0
+		return
 	if tipo == 0:
 		var b := [Color("9fb3bd"), Color("d8b98a"), Color("7f93a5")][rng.randi() % 3] as Color
 		caja("liso", Vector3(0, 0.05, 0.006), Vector3(w, h, 0.03), b)
@@ -331,7 +553,7 @@ func lampara_mesa(p: Vector3, luz := 1.2) -> void:
 	cil("laton", p + Vector3(0, 0.02, 0), 0.012, 0.012, 0.3, Color("b88a3f"), 8)
 	cil("luz", p + Vector3(0, 0.28, 0), 0.15, 0.09, 0.17, Color("ffe1ab"), 14)
 	if luz > 0:
-		foco(p + Vector3(0, 0.45, 0), Color("ffc27a"), luz, 4.5)
+		foco(p + Vector3(0, 0.45, 0), Color("ffd2a0"), luz * 0.75, 4.5)
 
 func lampara_techo(p: Vector3, r := 0.22, cad := 0.6, luz := 1.5, rango := 8.0) -> void:
 	en(Vector3.ZERO)

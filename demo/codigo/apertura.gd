@@ -118,7 +118,8 @@ func _nuevo_mundo(env: Environment) -> void:
 	if vista:
 		vista.queue_free()
 	vista = SubViewport.new()
-	vista.size = Vector2i(1280, 720)
+	var ven := Vector2(get_window().size)
+	vista.size = Vector2i(ven * clampf(1920.0 / maxf(ven.x, 1.0), 0.5, 1.0)) if Graficos.alto() else Vector2i(1280, 720)
 	vista.own_world_3d = true
 	vista.msaa_3d = Viewport.MSAA_2X
 	vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -242,6 +243,7 @@ func _guardar_eleccion() -> void:
 	Partida.v.melanina = m
 	var g := "jm" if Partida.v.genero == "m" else "jf"
 	Partida.v.cuerpo = g + ("4" if float(r[0]) > 0.5 else ("3" if m > 0.72 else ("2" if m > 0.3 else "1")))
+	Partida.v.erase("ropa")
 	Partida.v.tinte = ["8c1f2f", "2a62b8", "2f8f5a", "e3a02a", "f2ede2", "e0703a"][randi() % 6]
 
 # ------------------------------------------------------------------ 3. la sala, a los tres años

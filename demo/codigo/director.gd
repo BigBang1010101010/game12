@@ -14,6 +14,8 @@ var cine: Camera3D
 var bici: Node3D
 var actores := {}
 var usos := []            # cosas que se pueden usar con E
+var fijos := []           # lo que siempre esta en el campus: tiendas, objetos escondidos, gente
+var armario: Armario
 var sala := {}
 var cartas: Dictionary
 var listo := false
@@ -77,6 +79,8 @@ func _ready() -> void:
 	for n in ["puerta_oficina", "entrada", "capilla", "puerta_dormitorio", "patio", "plaza", "escalinata_abajo", "puerta_ciencias", "puerta_comedor"]:
 		gente.destinos.append(m.punto(n))
 	gente.poblar([14, 22, 30][int(Partida.cfg.calidad)], m.puntos.zonas_gente.map(func(z): return [Vector3(z[0], 0.06, z[1]), int(z[2])]))
+	gente.nombrar()
+	armario = Armario.crear(self)
 	bici = load("res://demo/codigo/bici.gd").crear()
 	add_child(bici)
 	bici.visible = false
@@ -91,6 +95,9 @@ func _ready() -> void:
 	if OS.has_environment("APERTURA"):
 		Partida.nueva()
 		load("res://demo/codigo/apertura.gd").new().abrir(self)
+		return
+	if OS.has_environment("VER_ARMARIO"):
+		armario.ver()
 		return
 	load("res://demo/codigo/maleta.gd").new().abrir(self)
 
@@ -115,6 +122,9 @@ func ficha_jugador() -> Array:
 		id = "j%s0" % g
 		var tono := "asia" if float(r[0]) > 0.5 else ("claro" if mel < 0.28 else ("medio" if mel < 0.5 else ("moreno" if mel < 0.72 else "oscuro")))
 		c.merge({"raza": r, "piel": "%s_%s" % [g, tono], "ojo": "brown" if mel > 0.25 or float(r[0]) > 0.4 else "green", "color_pelo": "1e1612" if mel > 0.3 or float(r[0]) > 0.4 else "5a3a22"}, true)
+	# lo que compraste y como te peinaste
+	c.merge(Armario.ficha(), true)
+	c.erase("tinte")
 	return [id, c]
 
 func poner(id: String, p: Vector3, giro: float, an := "Quieto") -> Persona:
@@ -406,7 +416,7 @@ func _process(_dt: float) -> void:
 	_cerca = null
 	if j.libre and not ui.ocupado:
 		var mejor := INF
-		for u in usos:
+		for u in usos + ([] if j.dentro else fijos):
 			var p: Vector3 = u.n.global_position if u.n is Node3D else u.n
 			var d := Vector2(p.x - j.global_position.x, p.z - j.global_position.z).length()
 			if d < u.r and d < mejor:
@@ -522,6 +532,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 # ------------------------------------------------------------------ el dia
 
 func comenzar() -> void:
+	armario.refrescar()
 	vestir_jugador()
 	if Partida.v.get("escena", "") == "semestre":
 		Semestre.empezar(self)

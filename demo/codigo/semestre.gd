@@ -46,13 +46,18 @@ func _arrancar() -> void:
 	await d.afuera(d.m.punto("patio", 0.1), 0.4, 8.4)
 	await ui.fundido(0.0, 1.0)
 	d.libre(true)
-	_usos.estudiar = d.uso(d.m.punto("escalinata_abajo", 0.0), 6.0, "Widener: ver tus cursos")
-	_usos.comer = d.uso(d.m.punto("puerta_comedor", 0.0), 6.0, "Annenberg: comer")
-	_usos.deportes = d.uso(d.m.punto("patio", 0.0) + Vector3(5, 0, 5), 4.0, "Complejo deportivo")
+	registrar_usos()
 	d._usado.connect(_al_usar)
 	ui.objetivo("Espacio: vivir el día   ·   P: agenda   ·   T: teléfono", null, "")
 	if auto:
 		_piloto.call_deferred()
+
+## Lugares del campus donde se puede hacer algo (al volver de un interior hay que ponerlos otra vez)
+func registrar_usos() -> void:
+	_usos.cuarto = d.uso(d.m.punto("puerta_dormitorio", 0.0), 4.0, "Entrar a tu cuarto")
+	_usos.estudiar = d.uso(d.m.punto("escalinata_abajo", 0.0), 6.0, "Widener: ver tus cursos")
+	_usos.comer = d.uso(d.m.punto("puerta_comedor", 0.0), 6.0, "Annenberg: comer")
+	_usos.deportes = d.uso(d.m.punto("patio", 0.0) + Vector3(5, 0, 5), 4.0, "Complejo deportivo")
 
 # ================================================================ arranque del año
 
@@ -235,7 +240,7 @@ func _hud() -> void:
 		vb.add_child(h)
 	var g := GridContainer.new()
 	g.columns = 2
-	for x in [["Vivir el día", func(): vivir(1)], ["Hasta el domingo", func(): vivir(7 - Calendario.dow(int(v.dia)))], ["Agenda (P)", func(): agenda()], ["Teléfono (T)", func(): telefono()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]]:
+	for x in [["Vivir el día", func(): vivir(1)], ["Hasta el domingo", func(): vivir(7 - Calendario.dow(int(v.dia)))], ["Tu cuarto", func(): if not d.j.dentro: _ir_a_cuarto()], ["Agenda (P)", func(): agenda()], ["Teléfono (T)", func(): telefono()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]]:
 		var b := ui.boton(x[0], func(): if _libre(): x[1].call(), 14)
 		b.name = "hud_" + str(x[0]).split(" ")[0]
 		g.add_child(b)
@@ -244,7 +249,7 @@ func _hud() -> void:
 	hud.position = Vector2(1280 - 300, 80)
 
 func _libre() -> bool:
-	return _panel == null and not ui.ocupado and not _ocupado
+	return _panel == null and not ui.ocupado and not _ocupado and not d.j.dentro
 
 func _process(_dt: float) -> void:
 	if hud == null or v.is_empty():
@@ -271,7 +276,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 		KEY_T:
 			telefono()
 
+func _ir_a_cuarto() -> void:
+	_usos.clear()
+	hud.modulate.a = 0.0
+	await d.armario.mi_cuarto(self)
+	hud.modulate.a = 1.0
+
 func _al_usar(u) -> void:
+	if u == _usos.get("cuarto"):
+		_ir_a_cuarto()
+		return
 	if u == _usos.get("estudiar"):
 		cursos()
 	elif u == _usos.get("comer"):

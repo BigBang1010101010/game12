@@ -14,10 +14,10 @@ func correr() -> void:
 	env.background_color = Color(0.05, 0.005, 0.004)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.16, 0.12)
-	env.ambient_light_energy = 0.22
+	env.ambient_light_energy = 0.16
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.35, 0.05, 0.03)
-	env.fog_density = 0.3
+	env.fog_density = 0.07
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.1
 	env.glow_enabled = true
@@ -47,6 +47,9 @@ func correr() -> void:
 	a.bebe = b.find_children("*", "MeshInstance3D", true, false)[0]
 	a.piel = ShaderMaterial.new()
 	a.piel.shader = load("res://demo/codigo/piel_bebe.gdshader")
+	a.piel.set_shader_parameter("foto", load("res://demo/gente/tex/piel_m_claro.jpg"))
+	a.piel.set_shader_parameter("detalle", load("res://demo/personajes/tex/piel_detalle.png"))
+	a.piel.set_shader_parameter("ruido", a._ruido(0.012))
 	a.bebe.material_override = a.piel
 	b.rotation.x = -0.25
 	_cordon()
@@ -60,13 +63,13 @@ func correr() -> void:
 	var l2 := OmniLight3D.new()
 	l2.position = Vector3(-0.5, -0.4, 0.6)
 	l2.light_color = Color(0.9, 0.25, 0.2)
-	l2.light_energy = 0.5
+	l2.light_energy = 0.25
 	l2.omni_range = 2.0
 	a.mundo.add_child(l2)
 	var l3 := OmniLight3D.new()
 	l3.position = Vector3(-0.25, 0.35, -0.55)
 	l3.light_color = Color(1.0, 0.75, 0.65)
-	l3.light_energy = 1.4
+	l3.light_energy = 0.8
 	l3.omni_range = 1.2
 	a.mundo.add_child(l3)
 	pared.set_shader_parameter("hacia_luz", luz_v.position)
@@ -118,29 +121,32 @@ func _bloque(lineas: Array, max_t: float, abajo := false) -> void:
 
 func _cordon() -> void:
 	var c := Curve3D.new()
-	for p in [Vector3(0.0, -0.07, 0.05), Vector3(0.06, -0.16, 0.14), Vector3(0.32, -0.08, 0.1), Vector3(0.5, 0.1, -0.2), Vector3(0.7, 0.35, -0.55), Vector3(0.9, 0.55, -0.7)]:
+	for p in [Vector3(0.0, -0.05, 0.02), Vector3(0.012, -0.075, 0.075), Vector3(0.09, -0.17, 0.13), Vector3(0.30, -0.12, 0.10), Vector3(0.5, 0.1, -0.2), Vector3(0.7, 0.35, -0.55), Vector3(0.9, 0.55, -0.7)]:
 		c.add_point(p)
 	for i in c.point_count:
 		var a := c.get_point_position(maxi(i - 1, 0))
 		var b := c.get_point_position(mini(i + 1, c.point_count - 1))
 		c.set_point_in(i, (a - b) * 0.25)
 		c.set_point_out(i, (b - a) * 0.25)
-	var pts := c.tessellate(5, 3)
+	var pts := c.tessellate(7, 1.2)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := 12
+	var n := 30
 	var lado := Vector3.UP
 	for i in pts.size():
 		var t := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
 		var x := t.cross(lado).normalized()
 		var y := x.cross(t).normalized()
-		var r := 0.017 * (1.0 - 0.2 * float(i) / pts.size())
+		var r := 0.0125 * (1.0 - 0.2 * float(i) / pts.size())
 		for k in n + 1:
 			var a := TAU * k / n
 			var nn := (x * cos(a) + y * sin(a))
-			st.set_normal(nn)
-			st.set_uv(Vector2(float(k) / n, float(i) * 0.2))
-			st.add_vertex(pts[i] + nn * r)
+			# dos arterias y una vena enrolladas: el cordon es un trenzado, no un tubo liso
+			var giro := a * 3.0 + float(i) * 0.42
+			var rr := r * (0.86 + 0.20 * pow(absf(cos(giro * 0.5)), 1.6) + 0.05 * sin(float(i) * 0.9))
+			st.set_normal((nn + (y * cos(a) - x * sin(a)) * sin(giro) * 0.30).normalized())
+			st.set_uv(Vector2(float(k) / n, float(i) * 0.42 / 6.2832))
+			st.add_vertex(pts[i] + nn * rr)
 	for i in pts.size() - 1:
 		for k in n:
 			var a := i * (n + 1) + k
@@ -151,7 +157,20 @@ func _cordon() -> void:
 	mi.mesh = st.commit()
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
-	m.shader.code = "shader_type spatial;\nvoid fragment(){ float s = sin(UV.x*6.2832*3.0 + UV.y*9.0); ALBEDO = mix(vec3(0.62,0.42,0.48), vec3(0.42,0.12,0.16), smoothstep(-0.2,0.6,s)); ROUGHNESS = 0.3; SPECULAR = 0.6; float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),2.0); EMISSION = vec3(0.4,0.08,0.06)*rim; }"
+	m.shader.code = """shader_type spatial;
+render_mode diffuse_burley;
+void fragment() {
+	float g = UV.x * 3.0 + UV.y;
+	float surco = pow(abs(cos(g * 3.14159)), 1.6);
+	int cual = int(floor(mod(g + 0.5, 3.0)));
+	vec3 vaso = cual == 0 ? vec3(0.34, 0.09, 0.16) : vec3(0.52, 0.12, 0.12);
+	vec3 gel = vec3(0.62, 0.42, 0.40);
+	ALBEDO = mix(gel * 0.8, mix(gel, vaso, 0.48), smoothstep(0.35, 0.95, surco));
+	ROUGHNESS = 0.22;
+	SPECULAR = 0.6;
+	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
+	EMISSION = vec3(0.55, 0.13, 0.08) * rim * 0.7 ;
+}"""
 	mi.material_override = m
 	a.mundo.add_child(mi)
 
@@ -228,9 +247,9 @@ func cada_cuadro(dt: float) -> void:
 	var f := fmod(_latido_t, 0.8) / 0.8
 	var p := exp(-pow((f - 0.04) * 22.0, 2.0)) + 0.6 * exp(-pow((f - 0.34) * 22.0, 2.0))
 	pared.set_shader_parameter("pulso", p)
-	luz_v.light_energy = 2.4 + 0.5 * p
+	luz_v.light_energy = 1.5 + 0.4 * p
 	_orbita += dt * 0.05
-	var r := 0.62 - 0.07 * sin(_orbita * 0.7)
+	var r := 0.50 - 0.07 * sin(_orbita * 0.7)
 	a.cam.look_at_from_position(Vector3(sin(_orbita) * r, 0.1 + 0.08 * sin(_orbita * 1.3), cos(_orbita) * r), Vector3(0, 0.02, 0))
 	a.bebe.rotation.y = 0.25 * sin(_latido_t * 0.11)
 	var k: int = a.bebe.find_blend_shape_by_name("mueve")

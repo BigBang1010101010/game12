@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnwy8wyixdden"
-path="res://.godot/imported/piel_detalle.png-5843ce9e58072c318b304c613615c8d9.ctex"
+path.bptc="res://.godot/imported/piel_detalle.png-5843ce9e58072c318b304c613615c8d9.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://demo/personajes/tex/piel_detalle.png"
-dest_files=["res://.godot/imported/piel_detalle.png-5843ce9e58072c318b304c613615c8d9.ctex"]
+dest_files=["res://.godot/imported/piel_detalle.png-5843ce9e58072c318b304c613615c8d9.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

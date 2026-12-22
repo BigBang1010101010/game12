@@ -46,7 +46,7 @@ func poblar(n: int, grupos: Array, semilla := 7) -> void:
 		var p := uno("g%d" % (i % CUANTOS + 1), rng)
 		add_child(p)
 		var a: Vector3 = destinos[rng.randi() % destinos.size()]
-		var e := {"p": p, "ruta": PackedVector3Array(), "i": 0, "v": rng.randf_range(1.25, 1.7), "rng": rng, "tipo": "anda"}
+		var e := {"nombre": "", "carrera": "", "para": 0.0, "p": p, "ruta": PackedVector3Array(), "i": 0, "v": rng.randf_range(1.25, 1.7), "rng": rng, "tipo": "anda"}
 		p.position = a
 		_ruta(e)
 		# arranca a media ruta para que el campus ya este vivo
@@ -64,7 +64,18 @@ func poblar(n: int, grupos: Array, semilla := 7) -> void:
 			p.position = g[0] + Vector3(cos(an), 0, sin(an)) * 0.75
 			p.rotation.y = atan2(cos(an), sin(an))
 			p.tocar("Hablar" if j == 0 else "Quieto")
-			lista.append({"p": p, "tipo": "grupo"})
+			lista.append({"p": p, "tipo": "grupo", "nombre": "", "carrera": "", "para": 0.0, "base": "Hablar" if j == 0 else "Quieto", "giro": p.rotation.y})
+
+## Nombre y carrera para cada quien; siempre los mismos porque salen en orden
+func nombrar() -> void:
+	var g: Dictionary = Datos.de("armario").gente
+	var k := {"m": 0, "f": 0}
+	for e in lista:
+		var l: Array = g[e.p.genero]
+		var x: Array = l[k[e.p.genero] % l.size()]
+		e.nombre = x[0] if k[e.p.genero] < l.size() else x[0] + " " + "ABCDEFG"[k[e.p.genero] % 7] + "."
+		e.carrera = x[1]
+		k[e.p.genero] += 1
 
 func _ruta(e: Dictionary) -> void:
 	var b: Vector3 = destinos[e.rng.randi() % destinos.size()]
@@ -81,6 +92,15 @@ func _process(dt: float) -> void:
 		if p.visible != ver:
 			p.visible = ver
 			p.process_mode = Node.PROCESS_MODE_INHERIT if ver else Node.PROCESS_MODE_DISABLED
+		# se detuvo a saludar
+		if e.para > 0.0:
+			e.para -= dt
+			if e.para <= 0.0:
+				p.gesto = ""
+				if e.tipo == "grupo":
+					p.tocar(e.base, 0.4)
+					p.rotation.y = e.giro
+			continue
 		if e.tipo != "anda":
 			continue
 		if e.i >= e.ruta.size():

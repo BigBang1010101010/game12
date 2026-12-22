@@ -12,7 +12,7 @@ uniform float pelusa = 0.3;
 instance uniform float corte = 9.0;
 void vertex() {
 	// la parte del pantalon que queda bajo un sueter se mete para que no asome
-	VERTEX -= NORMAL * 0.016 * smoothstep(corte + 0.005, corte + 0.035, UV2.y);
+	VERTEX -= NORMAL * 0.024 * smoothstep(corte + 0.005, corte + 0.035, UV2.y);
 }
 void fragment() {
 	vec4 c = texture(tela, UV);

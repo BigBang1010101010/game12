@@ -55,6 +55,7 @@ static func casa(m: Mundo, color: String) -> Dictionary:
 
 static func admisiones(m: Mundo) -> Dictionary:
 	var o := Obra.new("Admisiones", 8)
+	o.tipo_silla = "piel"
 	# sala de espera 8 x 6 y oficina 5.4 x 6, unidas por una puerta
 	o.en(Vector3.ZERO)
 	var cz := Color("7d563c")
@@ -82,6 +83,9 @@ static func admisiones(m: Mundo) -> Dictionary:
 	o.reloj(Vector3(3.95, 2.65, -0.35), -PI / 2, 8, 52, 0.24)
 	o.lampara_techo(Vector3(0, 2.9, 0), 0.26, 0.6, 1.3, 8)
 	# oficina
+	o.tipo_sillon = "modern_arm_chair_01"
+	o.pieza("vintage_grandfather_clock_01", Vector3(3.55, 0, 2.6), 0.0)
+	o.pieza("potted_plant_02", Vector3(-3.35, 0.5, 0.95))
 	o.en(Vector3(6.95, 0, 0))
 	o.piso(5.4, 6, "piso", Color("a87d58"))
 	o.techo(5.4, 6, 3.5)
@@ -449,39 +453,88 @@ static func cuarto(m: Mundo) -> Dictionary:
 	var o := Obra.new("Cuarto", 44)
 	var w := 5.8
 	var d := 5.0
-	o.piso(w, d, "piso", Color("a87d58"))
+	o.piso(w, d, "tablones", Color("a87d58"))
 	o.techo(w, d, 2.9)
-	o.cuarto(w, d, 2.9, [], [], [[0.7, 2.0, 0.95, 2.35, "ventana", 2], [3.8, 5.1, 0.95, 2.35, "ventana", 2]], [], "yeso", Color("d8d0bd"), 0.5, Color("8a6246"))
+	o.cuarto(w, d, 2.9, [], [], [[0.7, 2.0, 0.95, 2.35, "ventana", 2], [3.8, 5.1, 0.95, 2.35, "ventana", 2]], [], "yeso", Color("d8d0bd"), 0.18, Color("e8e0d0"))
+	# pared de ladrillo a la vista detras de la puerta, como en los edificios viejos
+	for s in [[-1.69, 2.42], [1.69, 2.42]]:
+		o.en(Vector3.ZERO)
+		o.caja("ladrillo", Vector3(s[0], 0, -d / 2 + 0.012), Vector3(s[1], 2.76, 0.02), Color("a0563f"), false, 1.0)
+	o.caja("ladrillo", Vector3(0, 2.2, -d / 2 + 0.012), Vector3(0.97, 0.56, 0.02), Color("a0563f"), false, 1.0)
 	o.puerta(Vector3(0, 0, -d / 2 + 0.06), 0, 0.95, 2.1)
-	# lado de Theo
+	# lado de Theo: vivido
 	o.cama(Vector3(-2.3, 0, -1.0), PI, Color("2f4a3a"))
+	o.pieza("throw_pillows_01", Vector3(-2.35, 0.56, -1.62), -0.4, 0.62)
 	o.escritorio(Vector3(-1.9, 0, 2.05), PI, 1.3, 0.65, Color("8a6246"))
 	o.silla(Vector3(-1.9, 0, 1.4), PI)
-	o.lampara_mesa(Vector3(-2.35, 0.77, 2.1), 1.1)
+	o.pieza("desk_lamp_arm_01", Vector3(-2.38, 0.77, 2.12), 0.5, 0.2)
+	o.foco(Vector3(-2.2, 1.35, 1.75), Color("ffc27a"), 1.0, 4.0)
+	o.pieza("classic_laptop", Vector3(-1.95, 0.77, 2.02), 0.05 + PI, 0.4)
 	for k in 6:
 		o.cuadro(Vector3(-2.86, 1.35 + (k % 2) * 0.42, -1.8 + (k / 2) * 0.55), PI / 2, 0.3, 0.24, [0, 2, 0, 1, 0, 2][k])
-	o.en(Vector3(-1.5, 0.77, 2.1), 0.2)
-	o.libros(Vector3(0, 0, 0), 0.4, 0.24)
-	o.en(Vector3(-1.15, 0, -2.2))
-	o.cil("liso", Vector3(0, 0, 0), 0.16, 0.16, 0.3, Color("8c1f2f"), 14)
+	o.en(Vector3(-1.62, 0.77, 2.2), 0.0)
+	o.libros(Vector3(0, 0, 0), 0.32, 0.24)
+	o.pieza("boombox", Vector3(-2.62, 0.0, 0.32), PI / 2 + PI, 0.46)
+	o.pieza("wicker_basket_01", Vector3(-1.25, 0, -2.15), 0.2, 0.42)
 	# cohete del club de Theo, muy bien hecho
 	o.en(Vector3(-2.62, 1.0, 0.75))
 	o.caja("roble", Vector3(0, 0.0, 0), Vector3(0.26, 0.03, 0.5), Color("6f4a32"))
-	o.cil("metal", Vector3(0, 0.03, 0), 0.04, 0.04, 0.5, Color("d7dadd"), 14)
-	o.cil("liso", Vector3(0, 0.53, 0), 0.04, 0.003, 0.14, Color("33415c"), 14)
+	o.cil("metal", Vector3(0, 0.03, 0), 0.04, 0.04, 0.5, Color("d7dadd"), 20)
+	o.cil("liso", Vector3(0, 0.53, 0), 0.04, 0.003, 0.14, Color("33415c"), 20)
 	for k in 2:
 		o.caja("liso", Vector3(0, 0.03, 0), Vector3(0.2, 0.1, 0.008), Color("33415c"), false, 1, Basis(Vector3.UP, k * PI / 2))
-	# tu lado, vacio
-	o.cama(Vector3(2.3, 0, -1.0), PI, Color("8c8577"))
+	# tu lado
+	o.cama(Vector3(2.3, 0, -1.0), PI, Color("6d2430"))
 	o.escritorio(Vector3(1.9, 0, 2.05), PI, 1.3, 0.65, Color("8a6246"))
 	o.silla(Vector3(1.75, 0, 1.35), PI + 0.3)
-	o.lampara_mesa(Vector3(2.4, 0.77, 2.15), 1.5)
-	o.en(Vector3(2.0, 0, 0.45), 0.3)
-	o.caja("tela", Vector3(0, 0, 0), Vector3(0.66, 0.44, 0.24), Color("5b2a30"), true, 2)
+	o.lampara_mesa(Vector3(2.4, 0.77, 2.15), 1.3)
+	o.pieza("alarm_clock_01", Vector3(1.42, 0.77, 2.2), 0.2, 0.11)
+	o.pieza("stationery_supplies", Vector3(2.12, 0.77, 2.2), 0.4)
+	o.pieza("vintage_suitcase", Vector3(1.6, 0, -2.2), 0.0, 0.9)
+	# armario: dos puertas, una abierta, con tu ropa adentro
+	o.en(Vector3(2.58, 0, 0.62), PI / 2)
+	var mad := Color("7d563c")
+	for s in [-1, 1]:
+		o.caja("nogal", Vector3(s * 0.56, 0, 0), Vector3(0.04, 2.05, 0.54), mad)
+	o.caja("nogal", Vector3(0, 0, 0.25), Vector3(1.12, 2.05, 0.03), mad.darkened(0.2))
+	for y in [0.04, 0.36, 2.02]:
+		o.caja("nogal", Vector3(0, y, 0), Vector3(1.16 if y > 2.0 else 1.08, 0.04, 0.56), mad)
+	o.cil("laton", Vector3(-0.54, 1.86, 0), 0.012, 0.012, 1.08, Color("c79a4b"), 8, Basis(Vector3.FORWARD, PI / 2))
+	o.caja("nogal", Vector3(0.83, 0.08, -0.42), Vector3(0.54, 1.92, 0.035), mad.lightened(0.05), false, 0.8, Basis(Vector3.UP, 0.9))
+	o.tope(Vector3.ZERO, Vector3(1.16, 2.1, 0.56))
+	o.sombra(Vector3(2.58, 0, 0.62), PI / 2, 1.16, 0.56)
+	var cu := Node3D.new()
+	cu.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(2.58, 0, 0.62))
+	o.raiz.add_child(cu)
+	var i := 0
+	for k in Armario.ropa().tengo:
+		var p: PackedStringArray = String(k).split("|")
+		var pr: Dictionary = Persona.prendas()[p[0]]
+		if pr.tipo in ["arriba", "completo"] and i < 7:
+			var g: String = pr.g if pr.g != "u" else "m"
+			var x := MeshInstance3D.new()
+			x.mesh = Persona._malla_de("ropa_%s_%s" % [p[0], g])
+			x.material_override = Persona._material_prenda(p[0], p[1])
+			x.rotation.y = PI / 2
+			x.scale = Vector3(0.6, 0.86, 0.6)
+			x.position = Vector3(-0.42 + i * 0.14, 1.83 - 1.44 * 0.86, 0)
+			cu.add_child(x)
+			i += 1
+	# tu repisa: lo que encuentras por el campus
+	o.en(Vector3.ZERO)
+	for y in [1.32, 1.72]:
+		o.caja("roble", Vector3(2.76, y, -1.05), Vector3(0.24, 0.03, 1.5), Color("8a6246"))
+	var h: Array = Armario.hallazgos()
+	for q in h.size():
+		for z in Armario.datos().hallazgos:
+			if z.id == h[q]:
+				o.pieza(z.de, Vector3(2.75, 1.35 if q < 6 else 1.75, -1.68 + (q % 6) * 0.25), PI / 2, minf(float(z.m), 0.21))
 	o.alfombra(Vector3(0, 0, 0.1), 1.9, 2.4, Color("33415c"))
+	o.pieza("Ottoman_01", Vector3(0.0, 0.03, 1.95), 0.0, 0.62)
 	o.lampara_techo(Vector3(0, 2.6, 0), 0.2, 0.3, 0.7, 6)
 	exterior(o, m, [Vector3(0, 0, 15)], -4.5)
-	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(0, 0.05, -1.7), PI], "tuyo": [Vector3(1.2, 0.05, 0.9), -2.6], "objeto": [Vector3(1.75, 0.775, 1.95), PI], "theo": [Vector3(-1.0, 0.05, 0.4), -1.6], "theo_silla": [Vector3(-1.9, 0.05, 1.42), PI], "silla": [Vector3(1.75, 0.05, 1.38), PI + 0.3], "cama": [Vector3(1.85, 0.05, -0.9), PI / 2]}}
+	return {"nodo": o.fin(), "marcas": {"entra": [Vector3(0, 0.05, -1.7), PI], "tuyo": [Vector3(1.2, 0.05, 0.9), -2.6], "objeto": [Vector3(1.75, 0.775, 1.95), PI], "theo": [Vector3(-1.0, 0.05, 0.4), -1.6], "theo_silla": [Vector3(-1.9, 0.05, 1.42), PI], "silla": [Vector3(1.75, 0.05, 1.38), PI + 0.3], "cama": [Vector3(1.85, 0.05, -0.9), PI / 2],
+		"armario": [Vector3(2.0, 0.05, 0.62), -PI / 2], "probador": [Vector3(1.15, 0.05, 0.35), PI / 2 + 0.35], "repisa": [Vector3(1.75, 0.05, -1.3), -PI / 2]}}
 
 ## Alberca de 50 m con ocho carriles, gradas, banderas y tragaluces. Inspirada en una
 ## alberca universitaria de competencia; no copia los planos de ninguna.

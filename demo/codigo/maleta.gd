@@ -290,6 +290,7 @@ func _paso_cuerpo() -> void:
 		var b := ui.boton(["Él", "Ella"][int(i > 3)] + " %d" % (i % 4 + 1), func():
 			Partida.v.cuerpo = CUERPOS[i][0]
 			Partida.v.genero = CUERPOS[i][1]
+			Partida.v.erase("ropa")
 			_vestir()
 			pinta.call(), 22)
 		b.custom_minimum_size.x = 118
@@ -302,6 +303,7 @@ func _paso_cuerpo() -> void:
 	for c in TINTES:
 		var b := ui.boton("", func():
 			Partida.v.tinte = c
+			Partida.v.erase("ropa")
 			_vestir(), 20)
 		b.custom_minimum_size = Vector2(56, 44)
 		for e in ["normal", "hover", "pressed"]:
