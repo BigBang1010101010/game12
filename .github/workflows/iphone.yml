@@ -7,7 +7,7 @@ on:
     paths: [".github/iphone.txt"]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: iphone
@@ -27,9 +27,19 @@ jobs:
       - name: Modo
         run: |
           M=$(head -n1 .github/iphone.txt | awk '{print $1}')
-          case "$M" in prueba|testflight) ;; *) echo "Modo desconocido"; exit 1;; esac
+          case "$M" in prueba|testflight|instalable|parche) ;; *) echo "Modo desconocido"; exit 1;; esac
           echo "MODO=$M" >> "$GITHUB_ENV"
           sw_vers; xcodebuild -version
+
+      # instalable: el IPA sin firmar y su pck base quedan en la publicacion "movil".
+      # parche: solo lo que cambio contra esa base; la app lo baja sola al abrir.
+      - name: Base del parche
+        if: env.MODO == 'parche'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/base; gh release download movil -R "$GITHUB_REPOSITORY" -D build/base -p base.pck -p base.json
+          cp build/base/base.json demo/datos/base.json; cat demo/datos/base.json
 
       - name: Godot y plantillas
         run: |
@@ -55,7 +65,8 @@ jobs:
       - name: Texturas en formato del iPhone
         run: |
           sed -i '' -e 's/import_s3tc_bptc=true/import_s3tc_bptc=false/' -e 's/import_etc2_astc=false/import_etc2_astc=true/' -e 's/^config\/name=.*/config\/name="Ivy League Road"/' project.godot
-          sed -i '' "s/^application\/version=.*/application\/version=\"${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          if [ "$MODO" != parche ]; then echo "{\"base\": \"$GITHUB_RUN_NUMBER\"}" > demo/datos/base.json; fi
+          sed -i '' "s/^application\/version=.*/application\/version=\"${GITHUB_RUN_NUMBER}\"/;s/^application\/short_version=.*/application\/short_version=\"0.1.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
           "$GODOT" --headless --import 2>&1 | tail -n 40
           du -sh .godot/imported
 
@@ -65,7 +76,23 @@ jobs:
           path: .godot
           key: tex-${{ env.VER }}-${{ github.sha }}
 
+      - name: Parche
+        if: env.MODO == 'parche'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/sale
+          "$GODOT" --headless --export-patch "iPhone" build/sale/parche.pck --patches build/base/base.pck 2>&1 | tail -n 30
+          B=$(stat -f %z build/sale/parche.pck); H=$(shasum -a 256 build/sale/parche.pck | cut -d' ' -f1); T=$(sed -n 1p .github/iphone.txt | cut -d' ' -f3- | tr -d '"\\')
+          BASE=$(python3 -c "import json;print(json.load(open('demo/datos/base.json'))['base'])")
+          mv build/sale/parche.pck "build/sale/parche_$GITHUB_RUN_NUMBER.pck"
+          echo "{\"base\": \"$BASE\", \"n\": $GITHUB_RUN_NUMBER, \"bytes\": $B, \"sha256\": \"$H\", \"texto\": \"$T\", \"pck\": \"https://github.com/$GITHUB_REPOSITORY/releases/download/movil/parche_$GITHUB_RUN_NUMBER.pck\"}" > build/sale/version.json
+          cat build/sale/version.json
+          gh release upload movil -R "$GITHUB_REPOSITORY" "build/sale/parche_$GITHUB_RUN_NUMBER.pck"
+          gh release upload movil -R "$GITHUB_REPOSITORY" --clobber build/sale/version.json
+
       - name: Proyecto de Xcode
+        if: env.MODO != 'parche'
         env:
           EQUIPO: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -75,11 +102,28 @@ jobs:
           ls -la build/ios; test -d "build/ios/$APP.xcodeproj"
 
       - name: Compilar sin firmar
-        if: env.MODO == 'prueba'
+        if: env.MODO == 'prueba' || env.MODO == 'instalable'
         run: |
           set -o pipefail
           xcodebuild -project "build/ios/$APP.xcodeproj" -scheme "$APP" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tail -n 60
           du -sh build/dd/Build/Products/Release-iphoneos/*.app
+
+      - name: Publicar el instalable
+        if: env.MODO == 'instalable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/sale/Payload; cp -R build/dd/Build/Products/Release-iphoneos/*.app build/sale/Payload/
+          (cd build/sale && zip -qry "$APP.ipa" Payload && rm -rf Payload)
+          find build/ios -name '*.pck' -exec ls -la {} \;; cp "$(find build/ios -name '*.pck' | head -n1)" build/sale/base.pck; cp demo/datos/base.json build/sale/base.json
+          echo "{\"base\": \"$GITHUB_RUN_NUMBER\", \"n\": 0}" > build/sale/version.json
+          S=$(stat -f %z "build/sale/$APP.ipa"); D=$(date -u +%Y-%m-%d); U="https://github.com/$GITHUB_REPOSITORY/releases/download/movil"
+          cat > build/sale/apps.json <<J
+          {"name": "Ivy League Road", "identifier": "com.bigbang1010.fuente", "apps": [{"name": "Ivy League Road", "bundleIdentifier": "com.bigbang1010.ivyleagueroad", "developerName": "Elias", "localizedDescription": "Version de prueba", "iconURL": "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/icon.svg", "version": "0.1.$GITHUB_RUN_NUMBER", "versionDate": "$D", "downloadURL": "$U/$APP.ipa", "size": $S, "versions": [{"version": "0.1.$GITHUB_RUN_NUMBER", "date": "$D", "downloadURL": "$U/$APP.ipa", "size": $S, "minOSVersion": "16.0"}]}], "news": []}
+          J
+          ls -la build/sale
+          gh release view movil -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create movil -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Prueba para iPhone" --notes "Version de prueba sin firmar. Se instala con SideStore y despues se actualiza sola."
+          gh release upload movil -R "$GITHUB_REPOSITORY" --clobber "build/sale/$APP.ipa" build/sale/base.pck build/sale/base.json build/sale/version.json build/sale/apps.json
 
       - name: Firmar y subir a TestFlight
         if: env.MODO == 'testflight'

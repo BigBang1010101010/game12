@@ -19,6 +19,9 @@ var _panel: Control
 var auto := false
 var _ocupado := false
 var _usos := {}
+var campus: CampusVivo
+var misiones: Misiones
+var auto_ya := false
 
 static func empezar(dir: Director) -> void:
 	var s := Semestre.new()
@@ -42,29 +45,43 @@ func _arrancar() -> void:
 	if not Partida.v.has("anio") or int(Partida.v.anio.get("version", 0)) < 2:
 		await _inicio_del_anio()
 	v = Partida.v.anio
+	if not v.has("semilla"):
+		v.semilla = rng.randi() % 900000 + 1
 	Partida.guardar()
 	ui.hud(true)
+	campus = CampusVivo.crear(self)
+	misiones = Misiones.crear(self)
 	_hud()
 	await d.afuera(d.m.punto("patio", 0.1), 0.4, 8.4)
+	registrar_usos()
+	campus.amanecer()
+	misiones.poner()
 	await ui.fundido(0.0, 1.0)
 	d.libre(true)
-	registrar_usos()
 	d._usado.connect(_al_usar)
-	ui.objetivo("Espacio: vivir el día   ·   P: agenda   ·   T: teléfono", null, "")
+	if Datos.n(v, "flag.tuto_vida") < 1 and campus.activo and not auto:
+		Datos.pon(v, "flag.tuto_vida", 1)
+		await _aviso("El campus tiene su propio reloj", "Una hora aquí dura poco más de un minuto y corre mientras caminas. Las clases empiezan contigo o sin ti: si no estás en el salón, es falta.\n\nTodos los que ves tienen nombre, carrera y horario. En \"Ahora\" ves qué clases hay en este momento, qué partidos van corriendo y dónde está cada conocido.\n\nSi no quieres caminar un día completo, \"Terminar el día\" sigue tu agenda por ti.")
 	if auto:
 		_piloto.call_deferred()
 
 ## Lugares del campus donde se puede hacer algo (al volver de un interior hay que ponerlos otra vez)
 func registrar_usos() -> void:
 	_usos.cuarto = d.uso(d.m.punto("puerta_dormitorio", 0.0), 4.0, "Entrar a tu cuarto")
-	_usos.estudiar = d.uso(d.m.punto("escalinata_abajo", 0.0), 6.0, "Widener: ver tus cursos")
-	_usos.comer = d.uso(d.m.punto("puerta_comedor", 0.0), 6.0, "Annenberg: comer")
+	_usos.estudiar = d.uso(d.m.punto("escalinata_abajo", 0.0), 5.0, "Entrar a Widener")
+	_usos.comer = d.uso(d.m.punto("puerta_comedor", 0.0), 5.0, "Entrar a Annenberg")
+	_usos.ciencias = d.uso(d.m.punto("puerta_ciencias", 0.0), 4.5, "Science Center: clases")
+	_usos.sever = d.uso(Vector3(101.5, 0.0, 17.0), 4.5, "Sever Hall: clases")
+	if misiones:
+		misiones.poner()
 	_usos.deportes = d.uso(d.m.punto("patio", 0.0) + Vector3(5, 0, 5), 4.0, "Complejo deportivo")
 
 # ================================================================ arranque del año
 
 func _inicio_del_anio() -> void:
 	var opts := {"historia": Partida.v.get("historia", "cohetes"), "economia": Partida.v.get("economia", "media"), "privilegio": int(Partida.v.get("privilegio", 10)), "privilegio_modo": Partida.v.get("privilegio_modo", "realista"), "grupo": Partida.v.get("grupo", "camila"), "genero": "f" if Partida.v.get("genero", "m") == "f" else "m", "pais": str(Partida.v.get("pais", "mexico")).to_lower()}
+	if Partida.v.has("raza"):
+		opts.familia = {"madre": Partida.v.get("madre", ""), "padre": Partida.v.get("padre", "")}
 	opts.reparto = await _reparto(int(opts.privilegio), str(opts.privilegio_modo))
 	var pref := await _preferencias()
 	opts.atraccion = pref[0]
@@ -82,6 +99,12 @@ func _reparto(puntos: int, modo: String) -> Dictionary:
 	_texto(vb, "Con qué llegas", 36)
 	var quedan := _texto(vb, "", 20, Interfaz.LATON)
 	_texto(vb, "En modo realista la suerte reparte tus %d puntos." % puntos if modo == "realista" else "Cada punto es un nivel con el que ya llegas. Los que no uses se guardan para inscribirte a un deporte.", 17, Interfaz.GRIS)
+	if Partida.v.has("raza"):
+		var hd: Dictionary = Datos.de("herencias")
+		var ma: Dictionary = hd.madres.get(Partida.v.get("madre", ""), {})
+		var pa: Dictionary = hd.padres.get(Partida.v.get("padre", ""), {})
+		if not ma.is_empty() and not pa.is_empty():
+			_texto(vb, "Aparte, lo que ya traes de casa: tu mamá te enseñó a %s; tu papá, a %s." % [ma.sabe, pa.sabe], 17, Color("e7d3a8"))
 	var filas := {}
 	var cuenta := func() -> int:
 		var s := 0
@@ -242,7 +265,7 @@ func _hud() -> void:
 		vb.add_child(h)
 	var g := GridContainer.new()
 	g.columns = 2
-	for x in [["Vivir el día", func(): vivir(1)], ["Hasta el domingo", func(): vivir(7 - Calendario.dow(int(v.dia)))], ["Tu cuarto", func(): if not d.j.dentro: _ir_a_cuarto()], ["Agenda (P)", func(): agenda()], ["Teléfono (T)", func(): telefono()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]]:
+	for x in [["Ahora", func(): ahora()], ["Misiones", func(): misiones.panel()], ["Terminar el día", func(): vivir(1)], ["Hasta el domingo", func(): vivir(7 - Calendario.dow(int(v.dia)))], ["Tu cuarto", func(): if not d.j.dentro: _ir_a_cuarto()], ["Agenda (P)", func(): agenda()], ["Teléfono (T)", func(): telefono()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]]:
 		var b := ui.boton(x[0], func(): if _libre(): x[1].call(), 14)
 		b.name = "hud_" + str(x[0]).split(" ")[0]
 		g.add_child(b)
@@ -256,9 +279,9 @@ func _libre() -> bool:
 func _process(_dt: float) -> void:
 	if hud == null or v.is_empty():
 		return
-	hud.visible = _panel == null and not ui.ocupado
+	hud.visible = _panel == null and not ui.ocupado and not d.j.dentro
 	var di := int(v.dia)
-	_info.text = "%s\n$%d   ·   %s" % [Calendario.nombre(mini(di, Calendario.ultimo_dia())), Economia.dinero(v), ("promedio %.2f" % float(v.academico.gpa)) if float(v.academico.gpa) > 0 else "sin promedio aún"]
+	_info.text = "%s%s\n$%d   ·   %s" % [Calendario.nombre(mini(di, Calendario.ultimo_dia())), ("\n" + campus.linea()) if campus and campus.activo else "", Economia.dinero(v), ("promedio %.2f" % float(v.academico.gpa)) if float(v.academico.gpa) > 0 else "sin promedio aún"]
 	_barras.energia.max_value = Cuerpo.maximo(v)
 	_barras.energia.value = Cuerpo.get_(v, "energia")
 	_barras.salud.value = Cuerpo.get_(v, "salud")
@@ -288,12 +311,26 @@ func _al_usar(u) -> void:
 	if u == _usos.get("cuarto"):
 		_ir_a_cuarto()
 		return
+	if d.j.dentro:
+		return
+	if campus.al_usar(u) or misiones.al_usar(u):
+		return
 	if u == _usos.get("estudiar"):
-		cursos()
+		if campus.activo:
+			await EscenasVida.biblioteca(self)
+		else:
+			cursos()
 	elif u == _usos.get("comer"):
-		Cuerpo.comer(v)
-		ui.titular("Comes en Annenberg", "Se te quita el hambre.")
-		d.libre(true)
+		if campus.activo:
+			await EscenasVida.comedor(self)
+		else:
+			Cuerpo.comer(v)
+			ui.titular("Comes en Annenberg", "Se te quita el hambre.")
+			d.libre(true)
+	elif u == _usos.get("ciencias"):
+		clases_en("ciencias")
+	elif u == _usos.get("sever"):
+		clases_en("sever")
 	elif u == _usos.get("deportes"):
 		deportes()
 
@@ -372,6 +409,8 @@ var _n_foto := 0
 func _foto(n: String) -> void:
 	if not OS.has_environment("FOTOS"):
 		return
+	if OS.has_environment("MEMORIA"):
+		prints("MEM", n, "texturas MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) >> 20, "buffers MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) >> 20, "video MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) >> 20, "estatica MB", OS.get_static_memory_usage() >> 20, "tri", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "draw", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	await RenderingServer.frame_post_draw
 	_n_foto += 1
 	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.85)
@@ -393,16 +432,319 @@ func vivir(n: int) -> void:
 				break
 			var sel := await elegir_cursos(v, "primavera")
 			Anio.inscribir_primavera(v, sel)
+		await _examenes_de_hoy(n)
 		var r := Anio.dia(v, rng)
 		lineas.append(["dia", Calendario.nombre(r.d)])
 		lineas.append_array(r.log)
 		for dec in r.decisiones:
 			await _decidir(r.d, dec)
+		var con := Romance.pelea(v, r.d)
+		if con != "":
+			await _pleito(con)
 	Partida.guardar()
 	_ocupado = false
 	await _resumen(lineas)
 	if Anio.terminado(v):
 		await _fin_del_anio()
+		return
+	if campus.se_vive(int(v.dia)):
+		if d.j.dentro or n >= 1:
+			campus.devolver_todos()
+			campus.acompana = ""
+			await d.afuera(d.m.punto("puerta_dormitorio", 0.1), d.mirar_hacia(d.m.punto("mira_dormitorio"), d.m.punto("puerta_dormitorio")), 8.0)
+			registrar_usos()
+			campus.amanecer()
+			await ui.fundido(0.0, 0.7)
+			d.libre(true)
+			if not auto and n == 1:
+				ui.nota("%s. %s" % [Calendario.nombre(int(v.dia)), _hoy_hay()])
+	else:
+		campus.activo = false
+
+## Una linea con lo que trae el dia
+func _hoy_hay() -> String:
+	var l := []
+	for p in Partidos.del_dia(v, int(v.dia)):
+		l.append("%s a las %d:00" % [p.titulo, p.h])
+	return "Hoy hay " + l[0] + "." if not l.is_empty() else ""
+
+func _examenes_de_hoy(dias: int) -> void:
+	for id in Academico.actuales(v, Calendario.semestre(int(v.dia))):
+		for k in v.cursos[id].examenes:
+			var e: Dictionary = v.cursos[id].examenes[k]
+			if int(e.dia) == int(v.dia) and float(e.nota) < 0.0 and not e.has("jugado"):
+				var i := await pregunta("Examen %s de %s" % [k, str(v.cursos[id].nombre).split(":")[0]], "Es hoy. Tu dominio es de %d%%; a estas alturas se espera %d%%. Te califican contra %d personas." % [v.cursos[id].dominio, Academico.esperado(v.cursos[id].semestre, int(v.dia)), Vida.inscritos(v, id, v.cursos[id].semestre).size()], ["Contestarlo tú (tu nota puede subir o bajar 9 puntos)", "Que salga según lo que estudiaste"])
+				if i == 0:
+					await Practica.examen(self, id, k)
+				else:
+					e.jugado = 0.0
+
+func _pleito(id: String) -> void:
+	Social.g(v, id).pelea = 1
+	_ocupado = false
+	await EscenasVida.cita(self, id, "pelea_" + id)
+	_ocupado = true
+	if float(Social.g(v, id).rom) < 12.0:
+		Social.terminar(v, int(v.dia), id, "ellos")
+		await _aviso("Se acabó", "%s te pide que ya no se vean por un tiempo." % Social.p(id).nombre)
+
+## Una pregunta con botones; devuelve el numero de la opcion
+func pregunta(titulo: String, texto: String, ops: Array) -> int:
+	var vb := _velo()
+	_texto(vb, titulo, 32)
+	_texto(vb, Partida.texto(texto), 19, Color("e9dcc4"))
+	var r := [-1]
+	for i in ops.size():
+		var b := ui.boton(Partida.texto(str(ops[i])), func(): r[0] = i, 19)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size.x = 800
+		vb.add_child(b)
+	if auto:
+		await get_tree().create_timer(0.15).timeout
+		await _foto("pregunta")
+		r[0] = 0
+	while r[0] < 0:
+		await get_tree().process_frame
+	_cerrar()
+	return r[0]
+
+## Corre los efectos de una escena escrita sin mostrarla (pruebas)
+func _auto_escena(n: String) -> void:
+	for x in Guion.escenas[n]:
+		if x.k == "op":
+			for y in x.l[0].sub:
+				if y.k == "orden" and str(y.t).split(" ")[0] in ["rom", "rel", "sabe"]:
+					await d.orden(y.t)
+
+# ================================================================ clases, estudio, gente en vivo
+
+func clases_en(edif: String) -> void:
+	if not campus.activo:
+		cursos()
+		return
+	var di := campus.dia()
+	var h := int(campus.hora())
+	var vb := _velo()
+	_texto(vb, "Science Center" if edif == "ciencias" else "Sever Hall", 34)
+	_texto(vb, "Clases a esta hora (%s). Puedes entrar de oyente a cualquiera." % CampusVivo.reloj_txt(campus.hora()), 16, Interfaz.GRIS)
+	var hay := false
+	if Calendario.hay_clases(di):
+		for id in Academico.ofertas(Calendario.semestre(di)):
+			var k: Dictionary = Academico.cat().cursos[id]
+			if CampusVivo.edificio(id) != edif or not Calendario.dow(di) in (k.dias as Array).map(func(x): return int(x)):
+				continue
+			var mia: bool = v.cursos.has(id) and v.cursos[id].semestre == Calendario.semestre(di)
+			var pronto := campus.hora() >= float(k.ini) - 0.5
+			if h >= int(k.fin) or not pronto:
+				if mia and h < int(k.fin):
+					_texto(vb, "%s (tuya) empieza a las %d:00." % [k.nombre, k.ini], 17, Interfaz.LATON)
+				continue
+			hay = true
+			var n: int = Vida.en(v, "aula:" + id, di, maxi(h, int(k.ini))).size()
+			_fila(vb, [str(k.nombre) + ("   ·   tu clase" if mia else ""), "%d-%d h   ·   %d personas adentro   ·   %s" % [k.ini, k.fin, n, EscenasVida.profe(id)[1]]], [ui.boton("Entrar" if mia else "De oyente", func(): _entrar_clase(id, mia), 17)])
+	if not hay:
+		_texto(vb, "A esta hora no hay clases aquí. Los salones están abiertos y vacíos.", 18, Interfaz.GRIS)
+	_volver(vb)
+
+func _entrar_clase(id: String, mia: bool) -> void:
+	_cerrar()
+	var falta := float(Academico.cat().cursos[id].ini) - campus.hora()
+	if falta > 0.0:
+		# llegaste antes: se espera a que empiece
+		campus.pasar(1, "libre", false)
+	EscenasVida.clase(self, id, mia)
+
+## Sentado en Widener: que, como y cuanto
+func estudiar_aqui() -> void:
+	var di := campus.dia()
+	var sem := Calendario.semestre(di)
+	var ids := Academico.actuales(v, sem)
+	var hecho := [""]
+	var vb := _velo()
+	_texto(vb, "Una mesa en Widener", 32)
+	var met := str(v.agenda.get("metodo", "practicar"))
+	_texto(vb, "Cómo estudias: %s. %s" % [Academico.METODOS[met][0], Academico.METODOS[met][1]], 17, Interfaz.LATON)
+	var h := HBoxContainer.new()
+	for m in Academico.METODOS:
+		var b := ui.boton(Academico.METODOS[m][0], func(): v.agenda.metodo = m; hecho[0] = "otra", 14)
+		b.disabled = m == met
+		h.add_child(b)
+	vb.add_child(h)
+	for id in ids:
+		var c: Dictionary = v.cursos[id]
+		var t := Academico.proxima(v, di, id)
+		var hace := di - int(c.get("dia_est", -99))
+		_fila(vb, [str(c.nombre).split(":")[0], "dominio %d%%   ·   %s%s" % [c.dominio, "hoy ya estudiaste esto" if hace == 0 else ("lo tocaste hace %d días" % hace if hace < 60 else "no lo has tocado"), ("   ·   %s vence %s" % [str(t.nombre).split(" ")[0], Calendario.nombre(int(t.dia) + int(t.extension)).split(",")[0]]) if not t.is_empty() else ""]], [ui.boton("1 hora", func(): hecho[0] = "1:" + id, 15), ui.boton("2 horas", func(): hecho[0] = "2:" + id, 15), ui.boton("Practicar", func(): hecho[0] = "p:" + id, 15)])
+	vb.add_child(ui.boton("Levantarte", func(): hecho[0] = "no", 19))
+	if auto:
+		hecho[0] = "p:" + ids[0] if not ids.is_empty() else "no"
+	while hecho[0] == "":
+		await get_tree().process_frame
+	_cerrar()
+	d.libre(false)
+	if hecho[0] == "no":
+		return
+	if hecho[0] == "otra":
+		await estudiar_aqui()
+		return
+	var x: PackedStringArray = str(hecho[0]).split(":")
+	if x[0] == "p":
+		await Practica.sesion(self, x[1])
+		await campus.pasar(1, "libre", true)
+	else:
+		var antes := float(v.cursos[x[1]].dominio)
+		await campus.pasar(int(x[0]), "estudiar:" + x[1], true)
+		ui.nota("%s: dominio %d%% (+%.1f)." % [str(v.cursos[x[1]].nombre).split(":")[0], v.cursos[x[1]].dominio, v.cursos[x[1]].dominio - antes])
+
+## Hablar con alguien que conoces, en persona
+func charla(id: String) -> void:
+	var x: Dictionary = Social.g(v, id)
+	var p := Social.p(id)
+	var di := campus.dia()
+	d.con_quien = id
+	var esc := Romance.charla(v, di, id)
+	if esc != "":
+		Romance.paso_charla(v, di, id)
+		if auto:
+			await _auto_escena(esc)
+		else:
+			await d.platica(esc, id)
+			if d.j.fijo or d.j.dentro:
+				d.j.libre = not d.j.fijo
+		Social.cambia(v, di, id, 1.0)
+	var an := Vida.animo(v, id)
+	var pareja = Vida.estado(v).parejas.get(id, "")
+	var ops := [["¿Cómo vas?", "como"]]
+	if not d.j.dentro and campus.acompana != id:
+		ops.append(["Caminar juntos", "caminar"])
+	if x.estado == "interes" and float(x.rom) >= float(Social.cfg().romance.invitar):
+		ops.append(["Invitarle a salir", "invitar"])
+	if x.estado in ["saliendo", "pareja"] and int(x.get("ult_cita", -9)) != di:
+		ops.append(["Salir hoy en la noche", "cita"])
+	elif x.estado == "" and Social.compatible(v, id) and float(x.rel) >= 22 and pareja == "":
+		ops.append(["Coquetear un poco", "coqueteo"])
+	ops.append(["Seguir con lo tuyo", ""])
+	var txt := "%s. %s%s" % [Romance.etapa(v, id).capitalize(), "Hoy " + an + ". " if an != "" else "", ("Sale con %s." % Social.p(pareja).nombre) if pareja != "" else ""]
+	var i := await pregunta(p.nombre, txt, ops.map(func(o): return o[0]))
+	match ops[i][1]:
+		"como":
+			Social.cambia(v, di, id, 1.2)
+			Cuerpo.cambia(v, "estres", -1.0)
+			var a := Vida.por_id(v, id)
+			var h := int(campus.hora()) + 1
+			var dice := {"triste": "\"Regular\", dice. Lo dice mirando al piso.", "bien": "\"Muy bien\", dice, y se le nota.", "presion": "\"No me preguntes\", dice. Luego te cuenta todo.", "enamorado": "\"Bien. Muy bien. ¿Por qué? ¿Se nota?\"", "molesto": "\"Bien.\" Pausa. \"No.\""}
+			var cual := str(Vida.estado(v).animo.get(id, [""])[0])
+			await _aviso(p.nombre, "%s En una hora %s." % [dice.get(cual, "\"Ahí la llevo\", dice."), str(Vida.donde(v, a, di, mini(h, 23)).hace).replace("está en", "va a estar en")])
+		"caminar":
+			campus.acompana = id
+			d.usos.erase(campus._amigos.get(id))
+			campus._amigos.erase(id)
+			Social.cambia(v, di, id, 2.0)
+			ui.nota("%s camina contigo." % p.nombre)
+		"invitar":
+			if Social.invitar(v, di, id, rng):
+				await _aviso("Dijo que sí", "%s se queda un segundo de más antes de contestar. Dice que sí. Quedan para hoy en la noche." % p.nombre)
+				await salir_con(id)
+			else:
+				await _aviso("Todavía no", "%s te dice que ahorita no, y lo dice con cuidado." % p.nombre)
+		"cita":
+			await salir_con(id)
+		"coqueteo":
+			var ok := rng.randf() < 0.3 + float(x.rel) / 120.0
+			Social.cambia_romance(v, di, id, 5.0 if ok else 0.0)
+			if ok and float(x.rom) >= 14.0:
+				x.estado = "interes"
+			await _aviso(p.nombre, "Se ríe y no cambia de tema. Eso ya es algo." if ok else "No se da cuenta, o hace como que no.")
+	if not d.j.dentro:
+		d.libre(true)
+
+## Una cita: la escena escrita que toca o, si ya se acabaron, un lugar que escojas
+func salir_con(id: String) -> void:
+	var di := int(v.dia)
+	var esc := Romance.escena_cita(v, id)
+	var x: Dictionary = Social.g(v, id)
+	if campus.activo and campus.hora() < 18.0:
+		await campus.pasar(18 - int(campus.hora()), "agenda", true)
+		if not v.has("hoy") or v.hoy.fin:
+			return
+	if esc != "":
+		if x.estado == "interes":
+			x.estado = "saliendo"
+			x.desde = di
+		await EscenasVida.cita(self, id, esc)
+		Romance.paso_cita(v, di, id, esc)
+		Economia.mover(v, di, -12.0, "cita")
+	else:
+		var ks := Romance.LUGARES.keys()
+		var i := await pregunta("¿A dónde van?", "A %s le gusta: %s." % [Social.p(id).nombre, ", ".join(Social.p(id).intereses)], ks.map(func(k): return "%s%s" % [Romance.LUGARES[k][0], "   ·   $%d" % Romance.LUGARES[k][1] if Romance.LUGARES[k][1] > 0 else ""]))
+		Economia.mover(v, di, -float(Romance.LUGARES[ks[i]][1]), "cita")
+		var r := Romance.cita_libre(v, di, id, ks[i])
+		await _aviso(Romance.LUGARES[ks[i]][0], r.texto)
+	x.horas_semana = float(x.horas_semana) + 2.0
+	if campus.activo and v.has("hoy"):
+		await campus.pasar(2, "cita:" + id, false)
+		if v.has("hoy") and not v.hoy.fin:
+			campus.entrar()
+			await campus.salir(d.m.punto("patio", 0.1), d.m.punto("escalinata_abajo"))
+
+# ================================================================ ahora: lo que pasa en este momento
+
+func ahora() -> void:
+	var vb := _velo()
+	var di := campus.dia()
+	var h := campus.hora() if campus.activo else 12.0
+	_texto(vb, "Ahora mismo", 34)
+	_texto(vb, "%s, %s" % [Calendario.nombre(di), CampusVivo.reloj_txt(h)] if campus.activo else "El campus está en receso.", 17, Interfaz.LATON)
+	if campus.activo:
+		var f := campus.siguiente()
+		if not f.is_empty():
+			_fila(vb, ["Lo tuyo: %s a las %d:00" % [f.nombre, f.ini], "En %s." % campus.lugar_de(f)], [ui.boton("Esperar", func():
+				_cerrar()
+				campus.pasar(maxi(0, int(f.ini) - int(campus.hora())), "agenda"), 15), ui.boton("Guíame", func():
+				_cerrar()
+				ui.objetivo("%s, %s" % [f.nombre, campus.lugar_de(f)], campus.punto_de(f) + Vector3(0, 1.9, 0)), 15)])
+		vb.add_child(ui.boton("Dejar pasar una hora", func(): _cerrar(); campus.pasar(1, "agenda"), 16))
+	var ps := Partidos.del_dia(v, di)
+	if not ps.is_empty():
+		_texto(vb, "Partidos", 22, Interfaz.LATON)
+	for p in ps:
+		var bts := []
+		if campus.activo and p.sala != "" and h < float(p.h) + float(p.dura) and h >= float(p.h) - 2.0:
+			bts.append(ui.boton("Ir", func(): _ir_partido(p), 16))
+		_fila(vb, [Partidos.linea(v, p, h), p.lugar], bts)
+	var m := Vida.mapa(v, di, int(h))
+	if campus.activo:
+		_texto(vb, "En el campus", 22, Interfaz.LATON)
+		var cl := []
+		for k in m:
+			if str(k).begins_with("aula:"):
+				cl.append("%s (%d)" % [str(Academico.cat().cursos[str(k).substr(5)].nombre).split(":")[0], m[k].size()])
+		if not cl.is_empty():
+			_texto(vb, "En clase: " + ", ".join(cl) + ".", 16, Color("d9ccb4"))
+		_texto(vb, "Annenberg %d   ·   Widener %d   ·   el Yard %d   ·   Harvard Square %d   ·   gimnasio %d" % ["comedor", "biblioteca", "patio", "plaza", "gimnasio"].map(func(k): return m.get(k, []).size()), 16, Color("d9ccb4"))
+		for x in campus._sucesos:
+			_fila(vb, [x.def.titulo, "Está pasando ahora."], [ui.boton("Guíame", func():
+				_cerrar()
+				ui.objetivo(x.def.titulo, x.nodo.global_position + Vector3(0, 1.9, 0)), 15)])
+	_texto(vb, "Tus conocidos", 22, Interfaz.LATON)
+	for id in v.social.gente:
+		if float(v.social.gente[id].rel) < 10:
+			continue
+		var an := Vida.animo(v, id)
+		_texto(vb, "%s %s.%s" % [Social.p(id).nombre, Vida.ahora(v, id, di, int(h)), " Hoy " + an + "." if an != "" else ""], 16, Color("e9dcc4"))
+	var ns: Array = Vida.estado(v).noticias
+	if not ns.is_empty():
+		_texto(vb, "Lo último", 22, Interfaz.LATON)
+		for x in ns.slice(0, 6):
+			_texto(vb, "%s  ·  %s" % [Calendario.nombre(int(x[0])).split(",")[0].capitalize(), x[1]], 15, Color("d9ccb4"))
+	_volver(vb)
+
+func _ir_partido(p: Dictionary) -> void:
+	_cerrar()
+	if campus.hora() < float(p.h):
+		await campus.pasar(int(p.h) - int(campus.hora()), "agenda", true)
+	await EscenasVida.partido(self, p)
 
 func _decidir(dia: int, dec: Dictionary) -> void:
 	var vb := _velo()
@@ -501,6 +843,14 @@ func agenda() -> void:
 			bt.clip_text = true
 			g.add_child(bt)
 	vb.add_child(g)
+	var met := str(v.agenda.get("metodo", "practicar"))
+	_texto(vb, "Cómo estudias: %s. %s" % [Academico.METODOS[met][0], Academico.METODOS[met][1]], 16, Interfaz.LATON)
+	var hm := HBoxContainer.new()
+	for mm in Academico.METODOS:
+		var bm := ui.boton(Academico.METODOS[mm][0], func(): v.agenda.metodo = mm; agenda(), 14)
+		bm.disabled = mm == met
+		hm.add_child(bm)
+	vb.add_child(hm)
 	_texto(vb, "Hora de dormir y cafés por día", 20, Interfaz.LATON)
 	var g2 := GridContainer.new()
 	g2.columns = 7
@@ -566,13 +916,21 @@ func cursos() -> void:
 	var vb := _velo()
 	var di := int(v.dia)
 	_texto(vb, "Cursos", 34)
-	_texto(vb, "Promedio acumulado: %.2f   ·   Advertencias: %d" % [float(v.academico.gpa), int(v.academico.advertencias)], 17, Interfaz.LATON)
+	_texto(vb, "Promedio acumulado: %.2f   ·   Percentil promedio: %s   ·   Advertencias: %d%s" % [float(v.academico.gpa), "%.0f" % float(v.academico.apr) if v.academico.has("apr") else "aún no", int(v.academico.advertencias), "   ·   " + str(v.academico.honor) if v.academico.has("honor") else ""], 17, Interfaz.LATON)
+	_texto(vb, "Aquí tu letra depende de tu lugar en el grupo: solo puede haber A para el 20% más cuatro personas, y los honores se dan por percentil promedio. Es la regla que Harvard aprobó en mayo de 2026 para empezar en otoño de 2027.", 14, Interfaz.GRIS)
 	for id in v.cursos:
 		var c: Dictionary = v.cursos[id]
 		var nota := "   ·   final %s" % Academico.letra_de(c) if float(c.nota) >= 0 else ""
 		var asis := "%d%%" % (100.0 * float(c.asistidas) / maxf(1.0, c.horas_clase))
 		_texto(vb, "%s  (%s)%s" % [c.nombre, "otoño" if c.semestre == "otono" else "primavera", nota], 19)
-		_texto(vb, "Dominio %d%%   ·   asistencia %s   ·   horas de oficina %d" % [c.dominio, asis, c.oficina], 15, Interfaz.GRIS)
+		_texto(vb, "Dominio %d%%   ·   asistencia %s   ·   participación %d" % [c.dominio, asis, c.oficina], 15, Interfaz.GRIS)
+		if float(c.nota) >= 0.0:
+			_texto(vb, "   Lugar %d de %d   ·   percentil %.0f   ·   hubo %d A" % [c.lugar, c.n, c.percentil, c.tope], 15, Color("e7d3a8"))
+		else:
+			var va := Academico.como_voy(v, id)
+			if not va.is_empty():
+				_texto(vb, "   Vas en el lugar %d de %d (percentil %.0f). Hoy sería %s. Alcanzan A los primeros %d.%s" % [va.lugar, va.n, va.percentil, va.letra, va.tope, " Te faltan %d lugares." % (va.lugar - va.tope) if va.lugar > va.tope else ""], 15, Color("bcd3a8") if va.letra == "A" else Color("e7d3a8"))
+			_fila(vb, ["", ""], [ui.boton("Practicar este curso", func(): _practicar_desde_panel(id), 14)])
 		for t in c.tareas:
 			var vence: int = int(t.dia) + int(t.extension)
 			if float(t.nota) < 0 and vence >= di and vence - di <= 10:
@@ -593,6 +951,11 @@ func cursos() -> void:
 		_texto(vb, "Tu House para los próximos tres años: %s." % v.academico.casa, 18, Interfaz.LATON)
 	_volver(vb)
 
+func _practicar_desde_panel(id: String) -> void:
+	_cerrar()
+	await Practica.sesion(self, id)
+	cursos()
+
 # ================================================================ gente
 
 func gente() -> void:
@@ -603,18 +966,20 @@ func gente() -> void:
 	for id in v.social.gente:
 		var x: Dictionary = v.social.gente[id]
 		var p := Social.p(id)
-		var estado: String = {"": "", "interes": "hay algo", "saliendo": "están saliendo", "pareja": "pareja", "ex": "ex", "amigos": "solo amigos"}[x.estado]
+		var estado := Romance.etapa(v, id)
 		var bts := []
 		if x.estado == "interes" and float(x.rom) >= float(Social.cfg().romance.invitar):
 			bts.append(ui.boton("Invitar a salir", func():
 				var ok := Social.invitar(v, di, id, rng)
 				ui.titular("%s dijo que sí" % p.nombre if ok else "%s dijo que no" % p.nombre, "Agéndale una cita en tu semana." if ok else "")
 				gente(), 15))
+		if x.estado in ["saliendo", "pareja"] and campus.activo and int(x.get("ult_cita", -9)) != di:
+			bts.append(ui.boton("Salir hoy", func(): _cerrar(); salir_con(id), 15))
 		if x.estado in ["saliendo", "pareja"]:
 			bts.append(ui.boton("Terminar", func():
 				Social.terminar(v, di, id, "tu")
 				gente(), 15))
-		_fila(vb, ["%s%s" % [p.nombre, ("   ·   " + estado) if estado != "" else ""], "Amistad %d   ·   %s   ·   le gusta: %s" % [x.rel, ("romance %d" % x.rom) if x.estado in ["interes", "saliendo", "pareja"] else Social.cfg().grupos.get(p.grupo, ""), ", ".join(p.intereses)]], bts)
+		_fila(vb, ["%s%s" % [p.nombre, ("   ·   " + estado) if estado != "" else ""], "%s\nAmistad %d   ·   %s   ·   le gusta: %s" % [(Vida.ahora(v, id, campus.dia(), int(campus.hora())).capitalize() + ".") if campus.activo else "", x.rel, ("romance %d" % x.rom) if x.estado in ["interes", "saliendo", "pareja"] else Social.cfg().grupos.get(p.grupo, ""), ", ".join(p.intereses)]], bts)
 	_texto(vb, "Para pasar tiempo con alguien, agéndalo en tu semana (Agenda).", 15, Interfaz.GRIS)
 	_volver(vb)
 
@@ -1017,6 +1382,7 @@ func _fin_del_anio() -> void:
 		_texto(vb, "Dos advertencias académicas. Harvard te pide tomar un tiempo antes de volver.", 18, Color("c98f7e"))
 	var gs: Dictionary = v.academico.semestres
 	_texto(vb, "Promedio: %.2f   (otoño %.2f, primavera %.2f)" % [float(v.academico.gpa), float(gs.get("otono", {}).get("gpa", 0)), float(gs.get("primavera", {}).get("gpa", 0))], 22, Interfaz.LATON)
+	_texto(vb, "Percentil promedio: %.0f%s" % [Datos.n(v, "academico.apr"), "   ·   " + str(v.academico.honor) if v.academico.has("honor") else ""], 18, Interfaz.LATON)
 	if v.academico.get("casa", "") != "":
 		_texto(vb, "Tu House: %s" % v.academico.casa, 18)
 	var cl := Clubes.miembro_de(v).map(func(x): return Clubes.club(x).nombre)
@@ -1048,13 +1414,171 @@ func _fin_del_anio() -> void:
 
 # ================================================================ piloto de pruebas
 
+## Recorre todo lo nuevo una vez: clases, Widener, Annenberg, partido, sucesos, minijuegos, charlas,
+## citas con las nueve personas y todas las misiones. PRUEBA_VIDA=1
+func _probar_vida() -> void:
+	var t := func(q: String) -> void: print("VIDA ", q, "  hora ", snappedf(campus.hora(), 0.01) if campus.activo else -1.0, " usos ", d.usos.size(), " dentro ", d.j.dentro, " prestados ", campus._prestados.size(), " libre ", d.j.libre)
+	t.call("inicio, linea: " + campus.linea())
+	var ids := Academico.actuales(v, "otono")
+	for id in ids + ["gov20"]:
+		var k: Dictionary = Academico.cat().cursos[id]
+		while not (Calendario.hay_clases(int(v.dia)) and Calendario.dow(int(v.dia)) in (k.dias as Array).map(func(x): return int(x))) or campus.hora() >= float(k.fin):
+			await vivir(1)
+		if campus.hora() < float(k.ini):
+			await campus.pasar(int(k.ini) - int(campus.hora()), "agenda", false)
+		var antes: float = v.cursos[id].asistidas if v.cursos.has(id) else 0.0
+		await EscenasVida.clase(self, id, v.cursos.has(id))
+		t.call("clase %s asistidas %s -> %s" % [id, antes, v.cursos[id].asistidas if v.cursos.has(id) else 0.0])
+	await vivir(1)
+	auto_ya = false
+	await EscenasVida.biblioteca(self)
+	t.call("biblioteca")
+	await vivir(1)
+	await campus.pasar(maxi(0, 12 - int(campus.hora())), "agenda", false)
+	await EscenasVida.comedor(self)
+	t.call("comedor")
+	var hubo := {}
+	for k in 40:
+		for p in Partidos.del_dia(v, int(v.dia)):
+			if p.sala != "" and not hubo.has(p.sala) and campus.activo:
+				hubo[p.sala] = 1
+				await _ir_partido(p)
+				t.call("partido " + p.titulo + " " + str(Partidos.marcador(v, p)))
+		for x in campus._sucesos.duplicate():
+			if not hubo.has(x.def.id):
+				hubo[x.def.id] = 1
+				await campus._vivir_suceso(x)
+		if campus.activo and campus.hora() < 15.0:
+			await campus.pasar(4, "agenda", false)
+		for x in campus._sucesos.duplicate():
+			if not hubo.has(x.def.id):
+				hubo[x.def.id] = 1
+				await campus._vivir_suceso(x)
+		if hubo.size() > 14 and hubo.has("cancha"):
+			break
+		await vivir(1)
+	t.call("sucesos " + str(hubo.keys()))
+	for j in ["frisbee", "nieve", "ajedrez", "trivia"]:
+		await Minijuegos.jugar(j, self)
+	t.call("minijuegos")
+	for id in Social.cfg().personas:
+		var x: Dictionary = Social.g(v, id)
+		x.rel = 60.0
+		for k in 3:
+			x.ult_charla = -9
+			await charla(id)
+			campus.acompana = ""
+		x.estado = "saliendo"
+		x.desde = 0
+		x.rom = 40.0
+		for k in 5:
+			while not campus.activo:
+				await vivir(1)
+			x.estado = "pareja" if k > 2 else "saliendo"
+			x.rom = maxf(x.rom, 79.0 if k > 2 else 40.0)
+			x.ult_cita = -9
+			var esc := Romance.escena_cita(v, id)
+			await salir_con(id)
+			prints("  cita", id, esc, "rom", snappedf(x.rom, 0.1), "sabe", x.get("sabe", {}))
+			await vivir(1)
+		await _pleito(id)
+		Social.terminar(v, int(v.dia), id, "tu")
+	t.call("romance")
+	while not campus.activo:
+		await vivir(1)
+	for m in Misiones.todas():
+		if campus.hora() > 20.0:
+			await vivir(1)
+		await misiones._empezar(m)
+		_cerrar()
+		if m.has("personas"):
+			var e := misiones.est(m.id)
+			for i in e.gente.duplicate():
+				misiones._sala_usos[int(i)] = {"n": Vector3.ZERO}
+				await misiones.uso_sala(misiones._sala_usos[int(i)])
+		else:
+			for p in m.pasos:
+				await misiones._paso(m)
+		prints("  mision", m.id, misiones.est(m.id))
+	t.call("misiones")
+
+## FOTOS=/ruta VER_VIDA=aula,biblioteca,comedor,cancha,estadio,campus: una imagen de cada lugar ya habitado
+func _ver_vida() -> void:
+	var que := OS.get_environment("VER_VIDA").split(",")
+	hud.visible = false
+	for q in que:
+		var h := 13
+		var di := 21
+		match q:
+			"cancha": di = 11 * 7 - 7 + 4; h = 19
+			"estadio": di = 2 * 7 + 5; h = 13
+			"campus": h = 12
+			"comedor": h = 12
+		v.dia = di
+		v.erase("hoy")
+		campus.amanecer()
+		v.hoy.h = h
+		campus.frac = 0.3
+		if q == "campus":
+			d.m.poner_hora(12.3)
+			campus.repartir()
+			d.libre(true)
+			ui.ocupado = false
+			for i in 40: await get_tree().process_frame
+			await _foto(q)
+			continue
+		if q in ["cancha", "estadio"]:
+			var p: Dictionary = Partidos.del_dia(v, di).filter(func(x): return x.sala == q)[0]
+			campus.entrar()
+			await d.entrar(q, float(h) + 0.8, "entra", ["e6ddd0", 0.85])
+			var g: Node3D = load("res://demo/codigo/cancha_viva.gd").new()
+			g.preparar(self, p)
+			d.sala.nodo.add_child(g)
+			d.j.visible = false
+			d.cine.current = true
+			await ui.fundido(0.0, 0.1)
+			for i in 30: await get_tree().process_frame
+			await _foto(q)
+			g.recoger()
+			g.queue_free()
+			d.j.visible = true
+			continue
+		campus.entrar()
+		var curso := "cs50"
+		await d.entrar(q, float(h) + 0.3, "entra", ["d9d0c0", 0.95] if q == "aula" else ["cbb99a", 0.75])
+		campus.llenar(Vida.en(v, "aula:" + curso if q == "aula" else q, di, h), d.sala.asientos, 0.2)
+		if q == "aula":
+			var pr := EscenasVida.profe(curso)
+			d.poner("profe", d.marca("profe"), PI, "Hablar", pr[0])
+			d.sala.pizarra[0].text = "CS50"
+			d.sala.pizarra[1].text = "Memoria"
+		await ui.fundido(0.0, 0.1)
+		var o: Vector3 = d.sala.nodo.position
+		var c: Array = {"aula": [Vector3(5.6, 2.6, -4.6), Vector3(-1.5, 1.0, 2.4), 58], "biblioteca": [Vector3(-5.6, 2.3, 15.6), Vector3(1.0, 1.0, 4.0), 56], "comedor": [Vector3(3.0, 2.1, 19.0), Vector3(-1.5, 1.4, 2.0), 56]}[q]
+		d.cine.look_at_from_position(o + c[0], o + c[1])
+		d.cine.fov = c[2]
+		d.cine.current = true
+		for i in 12: await get_tree().process_frame
+		await _foto(q)
+		if q == "aula":
+			d.cine.look_at_from_position(o + Vector3(-3.4, 1.9, 5.6), o + Vector3(-0.4, 1.5, -6.0))
+			for i in 6: await get_tree().process_frame
+			await _foto("aula2")
+		campus.devolver_todos()
+	get_tree().quit()
+
 func _piloto() -> void:
 	await get_tree().create_timer(1.0).timeout
+	if OS.has_environment("VER_VIDA"):
+		await _ver_vida()
+		return
 	Anio.politica(v, "equilibrado", rng)
+	if OS.has_environment("PRUEBA_VIDA"):
+		await _probar_vida()
 	var solo := OS.get_environment("SOLO_DEPORTE")
 	if solo != "":
 		await _prueba(solo)
-	for p in ["agenda", "cursos", "gente", "dinero", "clubes", "deportes", "telefono"]:
+	for p in ["agenda", "cursos", "gente", "dinero", "clubes", "deportes", "telefono", "ahora"]:
 		call(p)
 		await get_tree().create_timer(0.3).timeout
 		await _foto("pantalla_" + p)

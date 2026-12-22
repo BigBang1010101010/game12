@@ -516,9 +516,100 @@ func cama(p: Vector3, g: float, manta := Color("3b4a63"), c := Color("8a6246"), 
 	caja(mb, Vector3(0, 0, largo / 2), Vector3(w, 0.95, 0.05), c)
 	caja(mb, Vector3(0, 0, -largo / 2), Vector3(w, 0.55, 0.05), c)
 	caja("tela", Vector3(0, 0.36, 0), Vector3(w - 0.04, 0.17, largo - 0.08), Color("efe9dc"), false, 2)
-	caja("tela", Vector3(0, 0.40, -0.22), Vector3(w + 0.03, 0.155, largo - 0.55), manta, false, 2)
-	caja("tela", Vector3(0, 0.53, largo / 2 - 0.28), Vector3(w - 0.3, 0.12, 0.36), Color("f7f3ea"), false, 2, Basis(Vector3.RIGHT, 0.15))
+	cobija(Vector3(0, 0.555, -0.22), w + 0.02, largo - 0.55, manta, int(absf(p.x * 7.0)) + 3)
+	almohada(Vector3(0, 0.60, largo / 2 - 0.30), w - 0.26, 0.40, 0.15, Color("f7f3ea"), int(absf(p.x * 5.0)) + 9)
 	tope(Vector3.ZERO, Vector3(w, 0.56, largo))
+
+## Malla de rejilla con normales suaves a partir de una funcion (i, j) -> posicion
+func _rejilla(m: String, nx: int, nz: int, f: Callable, col: Color, esc: float) -> void:
+	var pts := []
+	for j in nz + 1:
+		var fila := PackedVector3Array()
+		for i in nx + 1:
+			fila.append(f.call(float(i) / nx, float(j) / nz))
+		pts.append(fila)
+	var nor := []
+	for j in nz + 1:
+		var fila := PackedVector3Array()
+		for i in nx + 1:
+			var a: Vector3 = pts[j][mini(i + 1, nx)] - pts[j][maxi(i - 1, 0)]
+			var b: Vector3 = pts[mini(j + 1, nz)][i] - pts[maxi(j - 1, 0)][i]
+			fila.append((T.basis * b.cross(a)).normalized())
+		nor.append(fila)
+	var s := _st(m)
+	for j in nz:
+		for i in nx:
+			for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				var x: Vector3 = pts[j + q[1]][i + q[0]]
+				var n: Vector3 = nor[j + q[1]][i + q[0]]
+				# los pliegues hondos reciben menos luz
+				s.set_color(col.darkened(clampf(0.30 - n.y * 0.30, 0.0, 0.22)))
+				s.set_normal(n)
+				s.set_uv(Vector2(float(i + q[0]) / nx * 1.6, float(j + q[1]) / nz * 1.6) * esc)
+				s.add_vertex(T * x)
+
+## Cobija que cae a los lados de la cama con pliegues de verdad. c = centro de arriba
+func cobija(c: Vector3, w: float, l: float, col: Color, sem := 3) -> void:
+	var fn := FastNoiseLite.new()
+	fn.seed = sem
+	fn.frequency = 1.0
+	fn.fractal_octaves = 3
+	var hw := w * 0.5
+	var cae := 0.26
+	var r := 0.05
+	var f := func(u: float, k: float) -> Vector3:
+		var s := (u - 0.5) * 2.0 * (hw + cae)
+		var z := (k - 0.5) * l
+		var a := absf(s)
+		var sg := signf(s)
+		var x: float
+		var y: float
+		var baja := 0.0
+		if a <= hw - r:
+			x = s
+			y = 0.0
+		else:
+			var q := a - (hw - r)
+			var arco := r * PI * 0.5
+			if q < arco:
+				x = sg * (hw - r + sin(q / r) * r)
+				y = -(r - cos(q / r) * r)
+			else:
+				x = sg * hw
+				y = -r - (q - arco)
+			baja = clampf(q / cae, 0.0, 1.0)
+		# arrugas arriba y pliegues verticales donde cuelga
+		var ar := (fn.get_noise_2d(s * 4.2 + z * 1.6, z * 3.1) * 0.020 + absf(fn.get_noise_2d(s * 2.0 - z * 3.5, z * 1.2 + 7.0)) * -0.020) * (1.0 - baja * 0.6)
+		var pl := (sin(z * 17.0 + fn.get_noise_2d(z * 2.0, sg * 5.0) * 5.0) * 0.014 + fn.get_noise_2d(z * 6.0, sg * 9.0) * 0.012) * baja
+		y += ar + baja * fn.get_noise_2d(z * 1.6, sg * 3.0) * 0.05
+		x += sg * (pl + 0.012 * baja)
+		# el doblez de arriba, junto a la almohada
+		if k > 0.93:
+			y += 0.018 * sin((k - 0.93) / 0.07 * PI)
+		return c + Vector3(x, y, z)
+	_rejilla("tela", 46, 54, f, col, 1.4)
+	# la vuelta de sabana
+	var g := func(u: float, k: float) -> Vector3:
+		var q: Vector3 = f.call(u, 0.90 + k * 0.10)
+		return q + Vector3(0, 0.012, 0) + Vector3((u - 0.5) * 0.02, 0, 0)
+	_rejilla("tela", 40, 8, g, Color("efe9dc"), 0.8)
+
+## Almohada con esquinas y un hueco donde va la cabeza
+func almohada(c: Vector3, w: float, l: float, h: float, col: Color, sem := 9) -> void:
+	var fn := FastNoiseLite.new()
+	fn.seed = sem
+	fn.frequency = 1.0
+	for lado in [1.0, -1.0]:
+		var f := func(u: float, k: float) -> Vector3:
+			var x: float = (u - 0.5) * 2.0 * lado
+			var z := (k - 0.5) * 2.0
+			var alto := pow(maxf(0.0, (1.0 - pow(absf(x), 3.2)) * (1.0 - pow(absf(z), 3.0))), 0.5)
+			var jala := 1.0 - 0.06 * (1.0 - absf(x) * absf(z))
+			var y := alto * h * 0.5 * (1.0 if lado > 0 else 0.7)
+			if lado > 0:
+				y += fn.get_noise_2d(x * 3.0, z * 3.0) * 0.016 * alto - 0.035 * exp(-(x * x * 5.0 + z * z * 4.0))
+			return c + Basis(Vector3.RIGHT, 0.16) * Vector3(x * w * 0.5 * jala, y * lado, z * l * 0.5 * jala)
+		_rejilla("tela", 26, 18, f, col, 0.8)
 
 func cuadro(p: Vector3, g: float, w: float, h: float, tipo := 0) -> void:
 	en(p, g)

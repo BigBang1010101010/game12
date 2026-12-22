@@ -1,0 +1,173 @@
+{
+"_nota": "Mate en una, blancas. [tablero, jugadas que dan mate, como se dice]. Generado y comprobado por tools/ajedrez.py",
+"mates": [
+[
+"k4N2/8/2P5/4p3/4P3/B7/3NRP2/R3K3",
+[
+"a3d6"
+],
+"Alfil a d6"
+],
+[
+"B7/8/8/2pP2BP/P7/P1NP4/2K2k2/R5R1",
+[
+"a1f1"
+],
+"Torre a f1"
+],
+[
+"4B3/1N6/5B1k/8/1P4R1/P7/4PP1P/RNK5",
+[
+"g4h4"
+],
+"Torre a h4"
+],
+[
+"B1R5/8/5N2/8/1PPk2P1/P2P4/4KP2/R1B5",
+[
+"c1b2"
+],
+"Alfil a b2"
+],
+[
+"7k/8/8/1RK3N1/8/NP3Q1P/P1PP1P2/6R1",
+[
+"f3f8"
+],
+"Dama a f8"
+],
+[
+"2B4k/4Q3/4P3/P5B1/4P2P/PP4P1/6K1/5RR1",
+[
+"f1f8"
+],
+"Torre a f8"
+],
+[
+"8/8/4PQ2/P7/2PB2k1/4P1P1/RP2P3/4KBN1",
+[
+"f6g6"
+],
+"Dama a g6"
+],
+[
+"7R/8/8/k1P2P2/P2P2P1/2P3N1/2QB1P2/R4K2",
+[
+"h8a8"
+],
+"Torre a a8"
+],
+[
+"5Q2/8/R7/5N2/P3P3/1PkPBP2/8/R2QKB2",
+[
+"e3d4"
+],
+"Alfil a d4"
+],
+[
+"R7/7p/2P4p/3P4/1kB2NPP/1P6/5K2/1NR5",
+[
+"f4d3"
+],
+"Caballo a d3"
+],
+[
+"8/8/2R2N2/p3k3/P5P1/P2P1P2/2P4R/2BQK3",
+[
+"d3d4"
+],
+"Peón a d4"
+],
+[
+"2k5/8/1P6/8/4Q1P1/3P1B1N/1PPN1P1P/R3KR2",
+[
+"e4e8"
+],
+"Dama a e8"
+],
+[
+"3Q4/1k6/5B2/1P2Pp2/7P/6R1/N1P1PK1P/R4B2",
+[
+"g3g7"
+],
+"Torre a g7"
+],
+[
+"1B2R3/8/8/5k1P/7P/1PBP1K2/P7/2RQ1BNR",
+[
+"f1h3"
+],
+"Alfil a h3"
+],
+[
+"8/8/5R1p/2P1k3/4P3/5P1P/P2P2P1/2BQ1KNR",
+[
+"c1b2"
+],
+"Alfil a b2"
+],
+[
+"5k2/8/2p2PP1/8/pP6/P1P5/R2P1PP1/1NB2K1R",
+[
+"h1h8"
+],
+"Torre a h8"
+],
+[
+"2Q5/4k2r/7p/1R3P2/P3N3/4PB1N/2P2P1P/4K2R",
+[
+"b5b7"
+],
+"Torre a b7"
+],
+[
+"7k/2B5/P7/2QP4/4BPP1/6RN/PP2P2P/3RK3",
+[
+"c5f8"
+],
+"Dama a f8"
+],
+[
+"1Q6/5k2/8/1Q2P2P/7P/8/PN1PKP2/R1B2BNR",
+[
+"b5d7"
+],
+"Dama a d7"
+],
+[
+"2k3B1/p7/1Q6/2p5/Pp2P2P/1P6/R1PPK1R1/1N6",
+[
+"g8e6"
+],
+"Alfil a e6"
+],
+[
+"3N4/7p/8/2Q5/2P1k3/2B5/PP2PPPP/R3KBNR",
+[
+"c5e5"
+],
+"Dama a e5"
+],
+[
+"7k/1B3Q2/3B4/8/P7/1PPP3p/4PP1P/RN2K1NR",
+[
+"d6e5"
+],
+"Alfil a e5"
+],
+[
+"3r3k/3p1p2/1r4Q1/4N3/1P1P4/2N3PP/P1P1P2R/R1B1KB2",
+[
+"e5f7"
+],
+"Caballo a f7"
+],
+[
+"1N1k1B2/3pp3/b7/p3P2R/Q7/P1P5/1P2P1P1/RN2KBN1",
+[
+"a4d7"
+],
+"Dama a d7"
+]
+]
+}

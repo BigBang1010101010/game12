@@ -87,7 +87,9 @@ func _pesos() -> Array:
 	if hora < 18.0: return [1, 2, 1, 2, 5, 3, 3, 4, 1]
 	return [0, 2, 1, 6, 1, 3, 1, 1, 6]
 
-func _elige(rng: RandomNumberGenerator) -> Vector3:
+func _elige(rng: RandomNumberGenerator, meta := -1) -> Vector3:
+	if meta >= 0 and meta < destinos.size() and rng.randf() < 0.8:
+		return destinos[meta] + Vector3(rng.randf_range(-2.0, 2.0), 0, rng.randf_range(-2.0, 2.0))
 	var w := _pesos()
 	var n := mini(w.size(), destinos.size())
 	var tot := 0
@@ -100,7 +102,8 @@ func _elige(rng: RandomNumberGenerator) -> Vector3:
 	return destinos[0]
 
 func _ruta(e: Dictionary) -> void:
-	var b := _elige(e.rng)
+	var b := _elige(e.rng, int(e.get("meta", -1)))
+	e.erase("meta")
 	e.ruta = Rutas.camino(e.p.position, b)
 	e.i = 0
 
@@ -110,6 +113,8 @@ func _process(dt: float) -> void:
 		hora = mundo.hora
 	var j := jugador.global_position if jugador else Vector3.ZERO
 	for e in lista:
+		if e.has("prestado") or not is_visible_in_tree():
+			continue
 		var p: Persona = e.p
 		var d: float = p.position.distance_to(j)
 		var ver := d < alcance and is_visible_in_tree()

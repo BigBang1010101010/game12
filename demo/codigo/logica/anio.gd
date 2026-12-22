@@ -14,6 +14,13 @@ static func nuevo(v: Dictionary, opts: Dictionary) -> void:
 	v.hab = {}
 	for h in ["ciencias", "humanidades", "lenguaje", "social", "resistencia", "natacion", "remo", "atletismo"]:
 		v.hab[h] = float(opts.get("reparto", {}).get(h, 0))
+	# lo que ya traes de casa
+	var fam: Dictionary = opts.get("familia", {})
+	v.familia = fam
+	for q in [["madres", "madre"], ["padres", "padre"]]:
+		var x: Dictionary = Datos.de("herencias")[q[0]].get(str(fam.get(q[1], "")), {})
+		if not x.is_empty():
+			v.hab[x.hab] = minf(10.0, v.hab[x.hab] + 0.8)
 	var usados := 0
 	for k in opts.get("reparto", {}):
 		usados += int(opts.reparto[k])

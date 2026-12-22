@@ -18,7 +18,7 @@ config/name="Wexcombe"
 ; cambiando una linea aqui y el escena_juego de location_select.
 ; En la rama campus arranca la demo del primer dia. El juego anterior sigue
 ; completo en scenes/ui/location_select.tscn.
-run/main_scene="res://demo/inicio.tscn"
+run/main_scene="res://demo/arranque.tscn"
 boot_splash/bg_color=Color(0.09, 0.063, 0.055, 1)
 boot_splash/show_image=false
 config/features=PackedStringArray("4.8", "Mobile")

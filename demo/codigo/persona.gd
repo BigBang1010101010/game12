@@ -205,16 +205,18 @@ var rostro := {}
 func _elige_rostro() -> void:
 	if datos.has("mezcla"):
 		var x: Dictionary = datos.mezcla
-		var h := Rostro.herencia(x.madre, x.padre, genero, x.nombre)
+		var ra: Dictionary = x.get("rasgos", {})
+		var h := Rostro.herencia(x.madre, x.padre, genero, x.nombre, ra)
 		var p: String = datos.get("pelo", "")
 		var todos: Dictionary = Rostro.datos().peinados[genero]
 		if not todos.has(p):
 			p = peinado_inicial(x)
 		datos.pelo = p
-		rostro = {"avatar": todos[p][0], "piel": h.piel, "pelo": h.pelo, "ojo": h.ojo, "herencia": h}
+		rostro = {"avatar": todos[p][0], "piel": h.piel, "pelo": h.pelo, "ojo": h.ojo, "herencia": h, "pecas": float(ra.get("pecas", 0.0))}
 	else:
 		var g: Array = Rostro.datos().gente.get(id, Rostro.datos().gente["g1" if genero == "m" else "g6"])
 		rostro = {"avatar": g[0], "piel": Rostro.piel_de(g), "pelo": Rostro.lineal(g[2]) if g[2] != null else null, "ojo": g[3], "herencia": null}
+	rostro.barba = str(datos.get("barba", ""))
 	if datos.get("pelo_nuevo", "") != "":
 		rostro.pelo = Rostro.lineal(datos.pelo_nuevo)
 
@@ -269,18 +271,32 @@ func _rostro() -> void:
 
 ## Cambia peinado y color (la peluqueria). El peinado solo cambia en el protagonista; "color" vacio = el suyo
 func peinar(estilo: String, color: String, barba := "") -> void:
-	var antes: String = rostro.avatar + str(rostro.pelo)
+	var antes: String = rostro.avatar + str(rostro.pelo) + str(rostro.get("barba", ""))
 	datos.pelo = estilo
 	datos.color_pelo = color
 	datos.barba = barba
 	datos.pelo_nuevo = color
 	_elige_rostro()
-	if rostro.avatar + str(rostro.pelo) != antes:
+	if rostro.avatar + str(rostro.pelo) + str(rostro.barba) != antes:
 		var u: Dictionary = atuendo
 		_rostro()
 		if not u.is_empty():
 			ponerse(u)
 	_gorro_y_pelo()
+
+## Cambia lo que heredo (el espejo) sin rehacer el cuerpo
+func heredar(rasgos: Dictionary) -> void:
+	datos.mezcla.rasgos = rasgos
+	datos.estatura = float(rasgos.get("estatura", 1.0))
+	datos.robusto = float(rasgos.get("robusto", 0.0))
+	modelo.scale = Vector3.ONE * float(datos.estatura)
+	var u: Dictionary = atuendo
+	for x in [cuerpo]:
+		var r: int = x.find_blend_shape_by_name("robusto")
+		if r >= 0:
+			x.set_blend_shape_value(r, float(datos.robusto))
+	_rostro()
+	ponerse(u)
 
 ## Pone un atuendo completo: {"arriba": ["sueter", "8c1f2f"], "abajo": [...], "zapatos": [...], ...}
 func ponerse(at: Dictionary) -> void:

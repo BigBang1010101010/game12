@@ -1,0 +1,504 @@
+{
+ "_nota": "Lo que cada mama y cada papa te dejaron: una habilidad inicial, un momento del primer ano donde sirve y mensajes de casa. En la historia de medicina la mama ya no vive: ahi el mensaje no se manda.",
+ "madres": {
+  "rosa": {
+   "hab": "lenguaje",
+   "sabe": "leer en voz baja hasta entender",
+   "momento": [
+    "El libro que nadie abre",
+    "En el seminario preguntan quién leyó las notas al pie. Tú sí: en tu casa se leía en voz baja y hasta el final.",
+    [
+     [
+      "Decir lo que decía la nota 14",
+      {
+       "rep": 2,
+       "hab.lenguaje": 0.12
+      }
+     ],
+     [
+      "Pasarle la nota a quien está junto a ti",
+      {
+       "red": 1,
+       "rel.grupo": 2
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Acabo de terminar el libro de la prima. ¿Tú sabías que Plutón ya no cuenta? Me dio coraje. Come algo."
+  },
+  "adaeze": {
+   "hab": "social",
+   "sabe": "vender una idea antes de explicarla",
+   "momento": [
+    "La mesa vacía",
+    "El puesto de tu grupo en la feria no tiene a nadie. Tu mamá vendía telas desde los catorce y nunca esperó sentada a que alguien se acercara.",
+    [
+     [
+      "Pararte frente a la mesa y empezar tú",
+      {
+       "red": 2,
+       "rep": 2,
+       "hab.social": 0.12,
+       "energia": -5
+      }
+     ],
+     [
+      "Acomodar mejor la mesa",
+      {
+       "hab.social": 0.05
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Vendí tres rollos de la azul. Le dije a la señora que <mi hijo|mi hija> está en Harvard y se llevó cuatro."
+  },
+  "priya": {
+   "hab": "ciencias",
+   "sabe": "mantener la calma a las tres de la mañana",
+   "momento": [
+    "El laboratorio a las dos",
+    "Se cayó el experimento de todos a las dos de la mañana. Alguien llora. En tu casa la noche era cuando se trabajaba bien.",
+    [
+     [
+      "Ordenar qué se hace primero y qué puede esperar",
+      {
+       "rep": 2,
+       "hab.ciencias": 0.12,
+       "energia": -8
+      }
+     ],
+     [
+      "Hacer té para los cuatro",
+      {
+       "rel.grupo": 4,
+       "estres": -3
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Turno largo. Una señora me preguntó por ti sin conocerte. Le conté todo. Duérmete ya."
+  },
+  "jiyeon": {
+   "hab": "ciencias",
+   "sabe": "encontrar el centavo que no cuadra",
+   "momento": [
+    "No cuadra",
+    "El presupuesto del club tiene un error de cuatro dólares que nadie encuentra. En tu casa nadie cenaba hasta que cuadrara.",
+    [
+     [
+      "Quedarte hasta encontrarlo",
+      {
+       "rep": 2,
+       "hab.ciencias": 0.1,
+       "energia": -5
+      }
+     ],
+     [
+      "Poner los cuatro dólares",
+      {
+       "dinero": -4,
+       "red": 1
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Hoy toqué el piano con la ventana abierta. El vecino aplaudió. No voy a volver a hacerlo. Quizá mañana."
+  },
+  "mariana": {
+   "hab": "resistencia",
+   "sabe": "estudiar después de trabajar todo el día",
+   "momento": [
+    "Turno y examen",
+    "Saliste de trabajar a las diez y el problem set vence mañana. Tu mamá hacía esto todas las noches con olor a pan en las manos.",
+    [
+     [
+      "Hacer una hora más, como ella",
+      {
+       "hab.resistencia": 0.12,
+       "energia": -10,
+       "estres": 2
+      }
+     ],
+     [
+      "Dormir y levantarte a las cinco, como ella los lunes",
+      {
+       "hab.resistencia": 0.08,
+       "energia": 4
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Saqué 9 en contabilidad. ¡Nueve! Compré un marco para el título. Ya sé que falta un año. Es para irlo viendo."
+  },
+  "sarah": {
+   "hab": "lenguaje",
+   "sabe": "fijarte en lo que la gente no dice",
+   "momento": [
+    "El taller de cuentos",
+    "Hay taller de cuentos los martes. Leer lo que uno escribe en voz alta da más miedo que un examen. Tu mamá nunca se atrevió.",
+    [
+     [
+      "Leer el tuyo",
+      {
+       "hab.lenguaje": 0.15,
+       "rep": 2,
+       "estres": 3
+      }
+     ],
+     [
+      "Ir a oír a los demás",
+      {
+       "hab.lenguaje": 0.08,
+       "estres": -3
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Hoy un señor pagó con puras monedas y no le dije nada, solo conté despacio. Lo apunté. Quizá sea un cuento."
+  },
+  "lupe": {
+   "hab": "humanidades",
+   "sabe": "deducir lo que nadie te enseñó",
+   "momento": [
+    "El patrón",
+    "Nadie en tu sección ve el patrón en los datos. Tú creciste viendo a alguien contar hilos.",
+    [
+     [
+      "Explicarlo con hilos",
+      {
+       "rep": 2,
+       "hab.humanidades": 0.08,
+       "hab.ciencias": 0.08
+      }
+     ],
+     [
+      "Dibujarlo sin decir nada",
+      {
+       "hab.ciencias": 0.06
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Le mandé a tu dirección una cosa tejida. Es para el frío. No le digas a tu grupo cuánto tardé, les va a dar pena."
+  },
+  "layla": {
+   "hab": "lenguaje",
+   "sabe": "leer el manual completo",
+   "momento": [
+    "La frase mal traducida",
+    "En la lectura de hoy hay una palabra mal traducida del original. Tú lo notas: en tu casa cada tornillo tenía dos nombres.",
+    [
+     [
+      "Decírselo a quien da la clase",
+      {
+       "rep": 3,
+       "hab.lenguaje": 0.12
+      }
+     ],
+     [
+      "Anotarlo al margen",
+      {
+       "hab.lenguaje": 0.06
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Terminé un manual de 400 páginas. En la 312 dice cómo dormir a bordo. Pensé en ti y en tu cama de allá."
+  },
+  "beatriz": {
+   "hab": "ciencias",
+   "sabe": "revisar dos veces cuando ya estás cansado",
+   "momento": [
+    "Una vez más",
+    "Terminaste el examen y sobran seis minutos. Todos se están yendo. Tu mamá revisaba la tarea a medianoche, con la bata puesta.",
+    [
+     [
+      "Revisar otra vez",
+      {
+       "hab.ciencias": 0.12,
+       "rep": 1
+      }
+     ],
+     [
+      "Entregar y respirar",
+      {
+       "estres": -3
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Salí de cirugía. Todo bien. ¿Tú todo bien? Mándame foto de lo que comiste, no me digas, foto."
+  },
+  "denise": {
+   "hab": "humanidades",
+   "sabe": "discutir con las reglas en la mano",
+   "momento": [
+    "El reglamento",
+    "Le quieren cobrar una multa injusta a tu grupo. Tu mamá estudiaba leyes con el manual pegado al parabrisas del autobús.",
+    [
+     [
+      "Leer el reglamento y apelar",
+      {
+       "rep": 2,
+       "hab.humanidades": 0.12,
+       "dinero": 20
+      }
+     ],
+     [
+      "Pagar y olvidarlo",
+      {
+       "dinero": -15,
+       "estres": -1
+      }
+     ]
+    ]
+   ],
+   "mensaje": "Los niños del autobús votaron por qué canción poner. Hubo apelación. Gané yo. Me faltan dos materias, ya casi."
+  }
+ },
+ "padres": {
+  "jorge": {
+   "hab": "ciencias",
+   "sabe": "abrir las cosas para ver cómo son por dentro",
+   "momento": [
+    "El amplificador",
+    "El amplificador del dormitorio se murió a la mitad de la fiesta. Tú creciste viendo radios abiertos sobre la mesa de la cocina.",
+    [
+     [
+      "Pedir un desarmador",
+      {
+       "rep": 3,
+       "hab.ciencias": 0.12,
+       "rel.grupo": 3
+      }
+     ],
+     [
+      "Sugerir que canten sin él",
+      {
+       "rel.grupo": 2,
+       "estres": -3
+      }
+     ]
+    ]
+   ]
+  },
+  "emeka": {
+   "hab": "ciencias",
+   "sabe": "oír un motor y saber qué le duele",
+   "momento": [
+    "La camioneta del equipo",
+    "La camioneta del equipo no arranca y el partido es en una hora. El sonido lo conoces.",
+    [
+     [
+      "Decirles qué revisar",
+      {
+       "rep": 3,
+       "red": 2,
+       "hab.ciencias": 0.1
+      }
+     ],
+     [
+      "Llamar a un taller",
+      {
+       "red": 1
+      }
+     ]
+    ]
+   ]
+  },
+  "arjun": {
+   "hab": "ciencias",
+   "sabe": "estudiar en los huecos del día",
+   "momento": [
+    "Doce minutos",
+    "Tienes doce minutos entre clase y clase. Tu papá aprendió de cohetes en la hora de la comida, con la pantalla estrellada.",
+    [
+     [
+      "Leer tres páginas",
+      {
+       "hab.ciencias": 0.1,
+       "estres": -1
+      }
+     ],
+     [
+      "Sentarte al sol los doce",
+      {
+       "estres": -5
+      }
+     ]
+    ]
+   ]
+  },
+  "minho": {
+   "hab": "humanidades",
+   "sabe": "defender lo contrario de lo que piensas",
+   "momento": [
+    "Sobremesa",
+    "En Annenberg nadie quiere defender la postura impopular. En tu casa las noticias se discutían como en un juicio.",
+    [
+     [
+      "Defenderla tú",
+      {
+       "rep": 2,
+       "hab.humanidades": 0.12
+      }
+     ],
+     [
+      "Hacer de juez",
+      {
+       "rel.grupo": 3,
+       "hab.social": 0.05
+      }
+     ]
+    ]
+   ]
+  },
+  "ahmed": {
+   "hab": "ciencias",
+   "sabe": "explicar algo difícil a alguien de ocho años",
+   "momento": [
+    "El telescopio",
+    "Unos niños visitan el observatorio y preguntan por qué las estrellas no se caen. Todos se miran entre sí.",
+    [
+     [
+      "Contestarles como lo haría él",
+      {
+       "rep": 3,
+       "hab.ciencias": 0.08,
+       "hab.social": 0.08
+      }
+     ],
+     [
+      "Prestarles el telescopio",
+      {
+       "rep": 1,
+       "estres": -4
+      }
+     ]
+    ]
+   ]
+  },
+  "lucas": {
+   "hab": "resistencia",
+   "sabe": "leer el agua y el cielo",
+   "momento": [
+    "Va a cambiar el viento",
+    "El equipo de vela discute si salir. Tú ves el cielo y sabes.",
+    [
+     [
+      "Decirles que esperen una hora",
+      {
+       "rep": 3,
+       "hab.resistencia": 0.08,
+       "red": 1
+      }
+     ],
+     [
+      "Callarte y ver qué pasa",
+      {
+       "estres": 2
+      }
+     ]
+    ]
+   ]
+  },
+  "andres": {
+   "hab": "ciencias",
+   "sabe": "explicar con un mapa en una servilleta",
+   "momento": [
+    "Servilleta",
+    "Nadie entiende cómo llegar ni cómo se conecta el proyecto. Pides una servilleta.",
+    [
+     [
+      "Dibujarlo todo",
+      {
+       "rep": 2,
+       "hab.ciencias": 0.06,
+       "rel.grupo": 3
+      }
+     ],
+     [
+      "Dibujar solo lo que importa",
+      {
+       "rep": 2,
+       "hab.ciencias": 0.1
+      }
+     ]
+    ]
+   ]
+  },
+  "michael": {
+   "hab": "social",
+   "sabe": "platicar con un desconocido sin prisa",
+   "momento": [
+    "Onda corta",
+    "En la estación de radio de la universidad buscan a alguien que hable con quien llame, a las dos de la mañana.",
+    [
+     [
+      "Quedarte al micrófono",
+      {
+       "red": 3,
+       "hab.social": 0.12,
+       "energia": -8
+      }
+     ],
+     [
+      "Escuchar desde la cabina",
+      {
+       "estres": -4,
+       "hab.social": 0.04
+      }
+     ]
+    ]
+   ]
+  },
+  "vikram": {
+   "hab": "social",
+   "sabe": "contar tus fracasos primero",
+   "momento": [
+    "La presentación",
+    "Todos presentan sus logros. Te toca al final. Tu papá siempre empezaba por el día en que lo perdió todo.",
+    [
+     [
+      "Empezar por lo que salió mal",
+      {
+       "rep": 3,
+       "red": 2,
+       "hab.social": 0.1
+      }
+     ],
+     [
+      "Presentar como los demás",
+      {
+       "rep": 1
+      }
+     ]
+    ]
+   ]
+  },
+  "tomas": {
+   "hab": "resistencia",
+   "sabe": "entrar cuando los demás salen",
+   "momento": [
+    "Humo en la cocina",
+    "Hay humo en la cocina del tercer piso y nadie se mueve. Tú sabes dónde está el extintor: lo buscaste el primer día.",
+    [
+     [
+      "Sacar a todos y usarlo",
+      {
+       "rep": 4,
+       "hab.resistencia": 0.1,
+       "estres": 3
+      }
+     ],
+     [
+      "Sacar a todos y llamar",
+      {
+       "rep": 2
+      }
+     ]
+    ]
+   ]
+  }
+ }
+}

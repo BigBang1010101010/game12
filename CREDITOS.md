@@ -63,6 +63,14 @@ Pieles: MakeHuman (CC0), toigo_light_skin de MargaretToigo (CC0), relieve de min
 Peinados de hebras: biblioteca de pelo de MPFB, por Tomáš Klecer (CC0), recortada y rizada para el juego.
 Animaciones: Universal Animation Library de Quaternius (CC0).
 
+## Rostros
+Cabezas, cabello y expresiones: [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) Microsoft Corporation, licencia MIT. Se adaptaron al esqueleto del juego y el protagonista mezcla varias por zonas.
+Los iris se dibujaron para el juego. El texto completo de la licencia está en `demo/rostros/LICENCIA-Rocketbox.txt`.
+
+La licencia MIT permite usar, copiar y modificar estos archivos siempre que se conserve el aviso de derechos. Se entregan "tal cual", sin garantía de ningún tipo.
+
+Los rostros de la biblioteca no representan a ninguna persona de Harvard ni a nadie en particular.
+
 ## Mundo
 Muebles, texturas escaneadas y cielos: [Poly Haven](https://polyhaven.com) (CC0).
 Trazo del campus, edificios y árboles: datos abiertos de la ciudad de Cambridge, Massachusetts.

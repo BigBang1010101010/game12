@@ -21,6 +21,7 @@ var cartas: Dictionary
 var listo := false
 var escena_actual := ""
 signal _usado(u)
+var con_quien := ""        # con quien es la platica del semestre
 var _cerca = null
 var _paso: Paso = null
 var _paso_de := 0
@@ -60,7 +61,7 @@ func _ready() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	Guion.escenas = {}
-	Guion.cargar(["dia", "origen"])
+	Guion.cargar(["dia", "origen", "amor"])
 	cartas = Mundo.leer_json("res://demo/datos/cartas.json")
 	m = Mundo.new()
 	add_child(m)
@@ -124,16 +125,19 @@ func ficha_jugador() -> Array:
 		# el rostro sale de mezclar a los padres que elegiste; el cuerpo toma el mismo origen
 		var g: String = "m" if Partida.v.get("genero", "m") == "m" else "f"
 		id = "j%s0" % g
-		c.merge({"raza": Partida.v.raza, "mezcla": {"madre": Partida.v.get("madre", "rosa"), "padre": Partida.v.get("padre", "jorge"), "nombre": Partida.v.get("nombre", ""), "genero": g}}, true)
+		c.merge({"raza": Partida.v.raza, "mezcla": {"madre": Partida.v.get("madre", "rosa"), "padre": Partida.v.get("padre", "jorge"), "nombre": Partida.v.get("nombre", ""), "genero": g, "rasgos": Partida.v.get("rasgos", {})}}, true)
+		var ra: Dictionary = Partida.v.get("rasgos", {})
+		c.estatura = float(ra.get("estatura", 1.0))
+		c.robusto = float(ra.get("robusto", 0.0))
 	# lo que compraste y como te peinaste
 	c.merge(Armario.ficha(), true)
 	c.erase("tinte")
 	return [id, c]
 
-func poner(id: String, p: Vector3, giro: float, an := "Quieto") -> Persona:
+func poner(id: String, p: Vector3, giro: float, an := "Quieto", cuerpo := "") -> Persona:
 	var x: Persona = actores.get(id)
 	if x == null:
-		x = Persona.nueva(id)
+		x = Persona.nueva(id if cuerpo == "" else cuerpo)
 		var b := StaticBody3D.new()
 		b.collision_layer = 4
 		var c := CollisionShape3D.new()
@@ -401,6 +405,16 @@ func orden(t: String) -> void:
 		"tunel":
 			Partida.v.tunel = float(a[1])
 			await espera(0.8)
+		"rom":
+			Social.cambia_romance(Partida.v.anio, int(Partida.v.anio.dia), con_quien, float(a[1]))
+			if absf(float(a[1])) >= 3.0:
+				ui.flota("♥" if float(a[1]) > 0 else "…", 0.5, 0.3, Color("e58f98") if float(a[1]) > 0 else Interfaz.GRIS, 1.4, 40)
+		"rel": Social.cambia(Partida.v.anio, int(Partida.v.anio.dia), con_quien, float(a[1]))
+		"sabe":
+			var g := Social.g(Partida.v.anio, con_quien)
+			var sb: Dictionary = g.get("sabe", {})
+			sb[a[1]] = 1
+			g.sabe = sb
 		"firma": await ui.firma(Partida.v.nombre if not Partida.v.has("firmo") else "Hoy")
 		"correo": await mostrar_carta("correo")
 		_:
@@ -539,6 +553,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 func comenzar() -> void:
 	armario.refrescar()
 	vestir_jugador()
+	if Partida.v.has("raza") and not Partida.v.has("rasgos") and Partida.v.get("escena", "llegada") == "llegada":
+		await load("res://demo/codigo/espejo.gd").new().abrir(self)
 	if Partida.v.get("escena", "") == "semestre":
 		Semestre.empezar(self)
 		return

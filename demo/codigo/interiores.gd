@@ -870,3 +870,153 @@ static func ergometros(m: Mundo) -> Dictionary:
 		maquinas.append(x)
 	var nodo := o.fin()
 	return {"nodo": nodo, "maquinas": maquinas, "marcas": {"entra": [Vector3(4.6, 0.05, 3.0), PI / 2]}}
+
+## Salon de clases en gradas: seis filas con pasillo a cada lado, pizarron de tres hojas y mesa del profesor.
+static func aula(m: Mundo) -> Dictionary:
+	var o := Obra.new("Aula", 71)
+	var w := 15.0
+	var d := 15.0
+	var h := 6.0
+	var esc := 0.17
+	o.piso(w, d, "piso", Color("a77a52"))
+	o.techo(w, d, h, "yeso", Color("ece6d8"))
+	o.cuarto(w, d, h, [], [], [], [[1.2, 3.6, 2.6, 5.2, "ventana", 2], [5.4, 7.8, 2.6, 5.2, "ventana", 2], [9.6, 12.0, 2.6, 5.2, "ventana", 2]], "yeso", Color("d9cfb8"), 1.5, Color("6f4a32"))
+	o.puerta(Vector3(w / 2 - 0.06, 0, -5.2), -PI / 2, 1.1, 2.2)
+	# gradas
+	var asientos := []
+	for f in 6:
+		var z := -1.6 + f * 1.45
+		var y := f * esc
+		o.en(Vector3.ZERO)
+		if f > 0:
+			o.caja("piso", Vector3(0, 0.0, z + 0.32 + (d / 2 - z) * 0.0), Vector3(w - 3.4, y + 0.02, 1.47), Color("8f6644"), true, 0.45)
+		# mesa corrida
+		o.caja("roble", Vector3(0, y + 0.70, z - 0.30), Vector3(w - 4.0, 0.045, 0.46), Color("8a6246"))
+		o.caja("roble", Vector3(0, y + 0.02, z - 0.50), Vector3(w - 4.0, 0.68, 0.04), Color("6b452e"), true)
+		for k in 9:
+			var x := -4.8 + k * 1.2
+			o.silla(Vector3(x, y + 0.02, z + 0.28), 0.0, Color("5e3d27"), Color("3c4a5c"))
+			asientos.append([Vector3(x, y + 0.05, z + 0.28), 0.0, f, k])
+			if (k * 7 + f * 5) % 3 != 0:
+				o.en(Vector3(x, y + 0.745, z - 0.32))
+				if (k + f) % 2 == 0:
+					o.caja("liso", Vector3(0, 0, 0), Vector3(0.22, 0.012, 0.3), [Color("f4efe2"), Color("e6d9b8"), Color("33415c")][(k + f) % 3])
+				else:
+					o.caja("metal", Vector3(0, 0, 0.02), Vector3(0.32, 0.014, 0.22), Color("9aa0a5"))
+					o.caja("metal", Vector3(0, 0.0, -0.1), Vector3(0.32, 0.21, 0.01), Color("9aa0a5"), false, 1, Basis(Vector3.RIGHT, -0.25))
+					o.caja("luz", Vector3(0, 0.012, -0.093), Vector3(0.29, 0.18, 0.004), Color("6f86a8"), false, 1, Basis(Vector3.RIGHT, -0.25))
+	# pasillos con rampa a cada lado
+	for s in [-1, 1]:
+		o.en(Vector3.ZERO)
+		var largo := 1.45 * 5 + 1.2
+		var sube := atan2(esc * 5, 1.45 * 5)
+		o.caja("tela", Vector3(s * (w / 2 - 0.87), -0.05, -0.9 + largo * 0.5), Vector3(1.66, 0.06, largo), Color("5b1f26"), true, 1.5, Basis(Vector3.RIGHT, -sube))
+	# al frente: tarima, pizarron, mesa y reloj
+	o.en(Vector3.ZERO)
+	o.caja("piso", Vector3(-0.6, 0, -6.2), Vector3(11.0, 0.14, 2.4), Color("8f6644"), true, 0.45)
+	o.caja("roble", Vector3(-0.6, 1.05, -7.42), Vector3(9.4, 2.1, 0.06), Color("5e3d27"))
+	for k in 3:
+		o.caja("liso", Vector3(-3.7 + k * 3.1, 1.15, -7.38), Vector3(3.0, 1.9, 0.03), Color("26382f"))
+	o.caja("roble", Vector3(-0.6, 1.0, -7.3), Vector3(9.4, 0.05, 0.14), Color("6f4a32"))
+	o.escritorio(Vector3(2.6, 0.14, -6.0), PI, 1.7, 0.75)
+	o.en(Vector3(-2.9, 0.14, -5.7))
+	o.caja("roble", Vector3.ZERO, Vector3(0.62, 1.1, 0.46), Color("6b452e"), true)
+	o.caja("roble", Vector3(0, 1.1, 0.02), Vector3(0.7, 0.04, 0.54), Color("8a6246"), false, 0.8, Basis(Vector3.RIGHT, 0.18))
+	o.reloj(Vector3(5.6, 3.4, -7.43), 0, 10, 10, 0.24)
+	for x in [-4.6, 0.0, 4.6]:
+		for z in [-4.0, 0.6, 5.0]:
+			o.lampara_techo(Vector3(x, h - 0.9, z), 0.3, 0.9, 1.0 if (x == 0.0) else 0.0, 11.0)
+	for x in [-3.6, 2.4]:
+		o.en(Vector3(x, h - 1.4, -4.4))
+		o.foco(Vector3.ZERO, Color("fff0d6"), 2.6, 9.0)
+	exterior(o, m, [Vector3(-17, 0, 0)])
+	var nodo := o.fin()
+	var pz := []
+	for k in 3:
+		var l := Label3D.new()
+		l.font = load("res://demo/fuentes/GoudyBookletter1911.otf")
+		l.font_size = 96
+		l.pixel_size = 0.0040
+		l.width = 680
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.modulate = Color("e9efe6")
+		l.outline_size = 0
+		l.position = Vector3(-3.7 + k * 3.1, 2.1, -7.34)
+		nodo.add_child(l)
+		pz.append(l)
+	return {"nodo": nodo, "asientos": asientos, "pizarra": pz, "marcas": {"entra": [Vector3(w / 2 - 1.1, 0.05, -5.2), PI / 2], "sale": [Vector3(w / 2 - 0.7, 0.05, -5.2), PI / 2], "profe": [Vector3(-0.9, 0.19, -6.35), PI], "atras": [Vector3(6.4, 1.0, 6.4), 0.0]}}
+
+## Sala de lectura de Widener: boveda de casetones, columnas, mesas largas con lampara y miles de libros.
+static func biblioteca(m: Mundo) -> Dictionary:
+	var o := Obra.new("Biblioteca", 81)
+	var w := 14.0
+	var d := 34.0
+	var h := 9.0
+	var piedra := Color("d8ceb9")
+	o.piso(w, d, "losa", Color("9a8a74"), 0.4)
+	o.cuarto(w, d, h, [], [[3.0, 5.4, 3.4, 7.6, "ventana", 0], [9.4, 11.8, 3.4, 7.6, "ventana", 0], [15.8, 18.2, 3.4, 7.6, "ventana", 0], [22.2, 24.6, 3.4, 7.6, "ventana", 0], [28.6, 31.0, 3.4, 7.6, "ventana", 0]], [[5.9, 8.1, 0.0, 3.2]], [], "yeso", piedra, 0.5, Color("6f4a32"))
+	# boveda de canon con casetones
+	var n := 14
+	for q in n:
+		var a := PI * (q + 0.5) / n
+		var r := w / 2 + 0.1
+		o.en(Vector3.ZERO)
+		o.caja("yeso", Vector3(cos(a) * r, h + sin(a) * r * 0.62, 0), Vector3(r * PI / n + 0.12, 0.2, d + 0.4), Color("e9e1cf"), false, 0.4, Basis(Vector3.BACK, a - PI / 2))
+	for k in 11:
+		var z := -d / 2 + 1.6 + k * (d - 3.2) / 10
+		for q in n:
+			var a := PI * (q + 0.5) / n
+			var r := w / 2 - 0.05
+			o.caja("yeso", Vector3(cos(a) * r, h + sin(a) * r * 0.62, z), Vector3(r * PI / n + 0.08, 0.16, 0.42), Color("d3c7ab"), false, 0.4, Basis(Vector3.BACK, a - PI / 2))
+	for z in [-d / 2, d / 2]:
+		for i in 9:
+			var t := (i + 0.5) / 9.0
+			o.caja("yeso", Vector3(0, h + i * 0.5, z), Vector3(w * sqrt(maxf(0.0, 1.0 - t * t)), 0.52, 0.25), piedra, false, 0.4)
+	# libreros en los dos muros y pilastras
+	for k in 5:
+		var z := -d / 2 + 3.4 + k * 6.6
+		for s in [-1, 1]:
+			for q in 3:
+				o.librero(Vector3(s * (w / 2 - 0.2), 0, z - 1.35 + q * 1.35), s * PI / 2, 1.3, 2.7, Color("5e3d27"))
+	for k in 6:
+		var z := -d / 2 + 0.6 + k * 6.55
+		for s in [-1, 1]:
+			o.en(Vector3(s * (w / 2 - 0.16), 0, z))
+			o.caja("yeso", Vector3.ZERO, Vector3(0.36, h, 0.9), Color("cbbf a3".replace(" ", "")), false, 0.4)
+			o.caja("yeso", Vector3(0, h - 0.5, 0), Vector3(0.62, 0.5, 1.2), Color("d9cfb8"), false, 0.4)
+	# mesas de lectura
+	var asientos := []
+	for k in 6:
+		for f in 2:
+			var p := Vector3((f - 0.5) * 6.0, 0, 11.6 - k * 4.4)
+			o.mesa(p, 0, 4.2, 1.3, 0.76, Color("6b452e"))
+			for s in [-1, 1]:
+				for q in 4:
+					var sp := p + Vector3(-1.5 + q * 1.0, 0, s * 0.92)
+					o.silla(sp, 0.0 if s > 0 else PI, Color("4a3020"), Color("5b1f26"))
+					asientos.append([sp + Vector3(0, 0.05, 0), 0.0 if s > 0 else PI, k, f, q])
+					if (k * 3 + f * 5 + q * 7 + s) % 4 != 0:
+						o.en(p + Vector3(-1.5 + q * 1.0, 0.76, s * 0.36))
+						o.caja("liso", Vector3.ZERO, Vector3(0.36, 0.022, 0.25), Color("f0e8d4"))
+						o.caja("liso", Vector3(0.0, 0.022, 0), Vector3(0.006, 0.004, 0.25), Color("b7a98c"))
+			for q in 2:
+				o.en(p + Vector3(-1.0 + q * 2.0, 0.76, 0))
+				o.cil("laton", Vector3.ZERO, 0.1, 0.08, 0.02, Color("b88a3f"), 14)
+				o.cil("laton", Vector3(0, 0.02, 0), 0.012, 0.012, 0.3, Color("b88a3f"), 8)
+				o.caja("luz", Vector3(0, 0.305, 0), Vector3(0.34, 0.02, 0.1), Color("ffe6b4"))
+				o.caja("liso", Vector3(0, 0.32, 0), Vector3(0.42, 0.075, 0.17), Color("1f5a3c"))
+	for z in [-12.0, -4.0, 4.0, 12.0]:
+		o.en(Vector3(0, 0, z))
+		o.foco(Vector3(0, 6.0, 0), Color("ffd8a4"), 2.4, 13.0)
+		o.cil("laton", Vector3(0, 6.6, 0), 0.02, 0.02, h - 1.0, Color("8d6a30"), 6)
+		o.cil("laton", Vector3(0, 6.5, 0), 0.8, 0.8, 0.05, Color("8d6a30"), 24, Basis.IDENTITY, false)
+		for i in 10:
+			var a: float = TAU * i / 10
+			o.cil("luz", Vector3(cos(a) * 0.8, 6.55, sin(a) * 0.8), 0.07, 0.05, 0.16, Color("ffe6b4"), 8)
+	# mostrador al fondo
+	o.en(Vector3(0, 0, -d / 2 + 1.7))
+	o.caja("roble", Vector3.ZERO, Vector3(4.4, 1.05, 0.7), Color("5e3d27"), true)
+	o.caja("roble", Vector3(0, 1.05, 0), Vector3(4.6, 0.05, 0.85), Color("8a6246"))
+	o.puerta(Vector3(0, 0, d / 2 - 0.06), 0, 2.0, 3.1)
+	o.en(Vector3.ZERO)
+	return {"nodo": o.fin(), "asientos": asientos, "marcas": {"entra": [Vector3(0, 0.05, d / 2 - 1.6), 0.0], "sale": [Vector3(0, 0.05, d / 2 - 0.9), PI], "mostrador": [Vector3(0, 0.05, -d / 2 + 0.9), PI]}}

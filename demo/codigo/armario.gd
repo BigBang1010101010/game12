@@ -363,8 +363,16 @@ func refrescar() -> void:
 
 ## Tu dormitorio en el semestre: armario, repisa, cama y escritorio
 func mi_cuarto(sem: Node) -> void:
-	await d.entrar("cuarto", 20.4, "entra", ["8f8a98", 0.6])
-	d.poner_en("theo", "theo_silla", "Sentado")
+	var vivo: bool = sem.campus != null and sem.campus.activo
+	var h: float = sem.campus.hora() if vivo else 20.4
+	if vivo:
+		sem.campus.entrar()
+		sem.campus.haciendo = "descanso"
+	await d.entrar("cuarto", clampf(h, 7.0, 23.5), "entra", ["8f8a98", 0.6] if h > 17.5 else ["c9c4b8", 0.75])
+	# Theo esta si a esa hora le toca estar; si no, solo su desorden
+	var esta: bool = not vivo or Vida.donde(Partida.v.anio, Vida.por_id(Partida.v.anio, "theo"), sem.campus.dia(), int(h)).lugar == "cuarto"
+	if esta:
+		d.poner_en("theo", "theo_silla", "Sentado")
 	await ui.fundido(0.0, 0.8)
 	d.libre(true)
 	var u_ar := d.uso(d.marca("armario"), 1.5, "Abrir tu armario")
@@ -372,7 +380,10 @@ func mi_cuarto(sem: Node) -> void:
 	var u_ca := d.uso(d.marca("cama"), 1.3, "Dormir (vivir el día)")
 	var u_es := d.uso(d.marca("objeto"), 1.4, "Tu agenda")
 	var u_sa := d.uso(d.marca("entra") + Vector3(0, 0, -0.6), 1.2, "Salir al campus")
-	var u_th := d.uso(d.actores.theo, 1.4, "Hablar con Theo")
+	var u_th = d.uso(d.actores.theo, 1.4, "Hablar con Theo") if esta else null
+	var u_es2 = d.uso(d.marca("objeto") + Vector3(0.6, 0, 0.6), 1.2, "Estudiar en tu escritorio") if vivo else null
+	if not esta:
+		ui.nota("Theo no está: %s." % str(Vida.donde(Partida.v.anio, Vida.por_id(Partida.v.anio, "theo"), sem.campus.dia(), int(h)).hace))
 	var sigue := ""
 	while sigue == "":
 		var u = await d._usado
@@ -381,7 +392,15 @@ func mi_cuarto(sem: Node) -> void:
 		elif u == u_re:
 			var n := hallazgos().size()
 			await ui.titular("Tu repisa", "Todavía está vacía. Hay cosas escondidas por todo el campus." if n == 0 else "%d de %d objetos encontrados." % [n, datos().hallazgos.size()], 3.0)
-		elif u == u_th:
+		elif u_es2 != null and u == u_es2:
+			await sem.estudiar_aqui()
+			if not sem.v.has("hoy") or sem.v.hoy.fin:
+				return
+			d.libre(true)
+		elif u_th != null and u == u_th and vivo:
+			await sem.charla("theo")
+			d.libre(true)
+		elif u_th != null and u == u_th:
 			ui.nota(["“¿Viste mi cinta de aislar? No la muevas si la ves.”", "“Si el cohete se cae, no fui yo.”", "“Compré palomitas. La mitad es tuya.”"][randi() % 3])
 		elif u == u_ca:
 			sigue = "dormir"
@@ -391,10 +410,13 @@ func mi_cuarto(sem: Node) -> void:
 			sigue = "salir"
 	d.usos.clear()
 	d.quitar()
-	await d.afuera(d.m.punto("puerta_dormitorio", 0.1), d.mirar_hacia(d.m.punto("mira_dormitorio"), d.m.punto("puerta_dormitorio")), 8.4)
-	await ui.fundido(0.0, 0.8)
-	d.libre(true)
-	sem.registrar_usos()
+	if vivo and sigue != "dormir":
+		await sem.campus.salir(d.m.punto("puerta_dormitorio", 0.1), d.m.punto("patio"))
+	elif not vivo:
+		await d.afuera(d.m.punto("puerta_dormitorio", 0.1), d.mirar_hacia(d.m.punto("mira_dormitorio"), d.m.punto("puerta_dormitorio")), 8.4)
+		await ui.fundido(0.0, 0.8)
+		d.libre(true)
+		sem.registrar_usos()
 	if sigue == "dormir":
 		sem.vivir(1)
 	elif sigue == "agenda":

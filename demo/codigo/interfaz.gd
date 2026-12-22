@@ -13,6 +13,8 @@ const LATON := Color("d0a350")
 const GRIS := Color("b9aa97")
 const NOMBRES := {"walter": "Walter Boyle", "theo": "Theo", "grace": "Grace Lindqvist", "marsh": "Prof. Helen Marsh", "amina": "Amina", "ravi": "Ravi", "camila": "Camila", "jiwoo": "Ji-woo", "nour": "Nour", "lucia": "Lucía", "ines": "Inés", "recepcion": "Recepción", "voz": "", "nota": ""}
 
+static var APODOS := {"zara": "Zara", "kai": "Kai", "daniel": "Daniel"}   # se agregan profesores y companeros
+
 var serif: FontFile
 var tema: Theme
 var raiz: Control
@@ -307,7 +309,7 @@ func decir(q: String, t: String, g := "") -> void:
 		camara.call(q, g)
 	_panel.visible = true
 	_nombre.visible = q not in ["nota", "voz"]
-	_nombre.text = Partida.v.get("nombre", "Tú") if q == "yo" else NOMBRES.get(q, q.capitalize())
+	_nombre.text = Partida.v.get("nombre", "Tú") if q == "yo" else APODOS.get(q, NOMBRES.get(q, q.capitalize()))
 	if q == "telefono":
 		_nombre.text = Partida.texto("<llama>")
 	_nombre.add_theme_color_override("font_color", Color("e39a8e") if q == "yo" else LATON)

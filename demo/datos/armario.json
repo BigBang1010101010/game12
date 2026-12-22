@@ -1,40 +1,1017 @@
 {
  "_nota": "Tiendas inventadas. Cada prenda: [id tecnico, precio, colores]. Los colores vacios son prendas con su propio color.",
- "bolsillo": {"baja": 45, "media": 110, "alta": 400},
- "inicio": {"m": {"arriba": ["sueter", "8c1f2f"], "abajo": ["jeans", "48566b"], "zapatos": ["cancha", ""], "extra": [["playera", "e8e2d2"], ["chinos", "a8946f"]]},
-            "f": {"arriba": ["sueter_ochos", "8c1f2f"], "abajo": ["jeans_f", "48566b"], "zapatos": ["cancha", ""], "extra": [["playera_f", "e8e2d2"], ["chinos_f", "a8946f"]]}},
+ "bolsillo": {
+  "baja": 45,
+  "media": 110,
+  "alta": 400
+ },
+ "inicio": {
+  "m": {
+   "arriba": [
+    "sueter",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans",
+    "48566b"
+   ],
+   "zapatos": [
+    "cancha",
+    ""
+   ],
+   "extra": [
+    [
+     "playera",
+     "e8e2d2"
+    ],
+    [
+     "chinos",
+     "a8946f"
+    ]
+   ]
+  },
+  "f": {
+   "arriba": [
+    "sueter_ochos",
+    "8c1f2f"
+   ],
+   "abajo": [
+    "jeans_f",
+    "48566b"
+   ],
+   "zapatos": [
+    "cancha",
+    ""
+   ],
+   "extra": [
+    [
+     "playera_f",
+     "e8e2d2"
+    ],
+    [
+     "chinos_f",
+     "a8946f"
+    ]
+   ]
+  }
+ },
  "tiendas": [
-  {"id": "carmesi", "nombre": "Carmesí & Compañía", "lema": "Ropa del campus", "p": [-117, -21], "hacia": [-131, -15], "toldo": ["8c1f2f", "efe6d6"], "quien": "g12", "dice": "La de color vino es la que todos traen en noviembre.", "muestra": ["sudadera", "gorra"],
-   "vende": [["sudadera", 48, ["8c1f2f", "3a3a40", "9a9690", "2f4a6e", "2f5a45"]], ["playera", 18, ["8c1f2f", "e8e2d2", "23262e", "9fb4c6"]], ["playera_f", 18, ["8c1f2f", "e8e2d2", "23262e", "9fb4c6"]], ["tirantes", 16, ["8c1f2f", "e8e2d2", "23262e"]], ["gorra", 22, ["8c1f2f", "23262e", "e8e2d2"]], ["cargo", 42, ["66704e", "2a2c33", "a8946f"]]]},
-  {"id": "segunda", "nombre": "Segunda Vuelta", "lema": "Usado, lavado y barato", "p": [-61, -13], "hacia": [-60, -4], "toldo": ["2f5a45", "e8dcc0"], "quien": "g4", "dice": "Todo esto ya sobrevivió a un invierno. Tú también vas a poder.", "muestra": ["nordico", "boina"],
-   "vende": [["nordico", 20, [""]], ["sueter_ochos", 16, ["b5583a", "e8e2d2", "3a7a80", "5c4634"]], ["sueter", 16, ["5c4634", "2f4a6e", "c08a2e", "e8e2d2"]], ["cuello_alto", 15, ["23262e", "e8e2d2", "66753f", "5a4470"]], ["jeans", 14, ["48566b", "2a2f3a", "7f90a6"]], ["jeans_f", 14, ["48566b", "2a2f3a", "7f90a6"]], ["falda", 13, [""]], ["falda_larga", 14, [""]], ["blusa_volantes", 12, [""]], ["boina", 9, ["5c4634", "23262e", "66753f"]], ["botas", 24, [""]], ["lentes_pasta", 10, [""]], ["gorro_navidad", 5, [""]]]},
-  {"id": "hilo", "nombre": "Hilo Fino", "lema": "Para entrevistas y noches largas", "p": [37, 51], "hacia": [47, 57], "toldo": ["23262e", "d8c8a0"], "quien": "g15", "dice": "Un saco no te consigue el trabajo. Pero te deja sentarte derecho.", "muestra": ["traje", ""],
-   "vende": [["traje", 190, [""]], ["traje_cruzado", 210, [""]], ["esmoquin", 260, [""]], ["traje_f", 190, [""]], ["traje_falda", 175, [""]], ["camisa", 45, ["e8e2d2", "9fb4c6", "2f4a6e", "7d2230", "2f5a45"]], ["camisa_corbata", 55, ["23262e", "e8e2d2", "2f4a6e"]], ["sin_mangas", 38, ["e8e2d2", "7d2230", "23262e"]], ["vestir", 60, ["23262e", "6b6b70", "3a3428"]], ["lana", 58, ["3a3a42", "8a9098", "5c4634"]], ["chinos", 46, ["a8946f", "2f3a4a", "5c4a3a"]], ["chinos_f", 46, ["a8946f", "2f3a4a", "5c4a3a"]], ["oxford", 85, [""]], ["oxford_f", 85, [""]], ["lentes_finos", 35, [""]]]},
-  {"id": "suela", "nombre": "Suela", "lema": "Zapatos y deporte", "p": [37, -163], "hacia": [27, -163], "toldo": ["c08a2e", "3a3a40"], "quien": "g13", "dice": "Si vas a cruzar el campus cinco veces al día, empieza por los pies.", "muestra": ["polo", ""],
-   "vende": [["correr", 65, [""]], ["lona", 45, [""]], ["altos", 80, ["7a2a30", "d8d4cc", "3a3a40", "2f4a6e"]], ["tenis", 52, [""]], ["cancha", 50, [""]], ["botines", 90, [""]], ["botines_f", 85, ["6b4a34", "23262e", "7d2230"]], ["flats", 40, ["23262e", "7d2230", "c98a94"]], ["polo", 30, ["2f5a45", "e8e2d2", "2f4a6e", "7d2230"]], ["corto", 28, ["2a2c33", "a8946f", "66704e"]], ["corto_f", 28, ["48566b", "2a2c33"]], ["banador", 24, ["2f4a6e", "b5583a", "2f5a45"]], ["aviador", 40, [""]]]},
-  {"id": "navaja", "nombre": "La Navaja", "lema": "Peluquería al aire libre", "p": [-59, -67], "hacia": [-66, -58], "toldo": ["7d2230", "e8e8ea"], "quien": "g2", "dice": "Dime qué quieres que piensen de ti, y yo le quito lo demás.", "peluqueria": true, "precio": 14}
+  {
+   "id": "carmesi",
+   "nombre": "Carmesí & Compañía",
+   "lema": "Ropa del campus",
+   "p": [
+    -117,
+    -21
+   ],
+   "hacia": [
+    -131,
+    -15
+   ],
+   "toldo": [
+    "8c1f2f",
+    "efe6d6"
+   ],
+   "quien": "g12",
+   "dice": "La de color vino es la que todos traen en noviembre.",
+   "muestra": [
+    "sudadera",
+    "gorra"
+   ],
+   "vende": [
+    [
+     "sudadera",
+     48,
+     [
+      "8c1f2f",
+      "3a3a40",
+      "9a9690",
+      "2f4a6e",
+      "2f5a45"
+     ]
+    ],
+    [
+     "playera",
+     18,
+     [
+      "8c1f2f",
+      "e8e2d2",
+      "23262e",
+      "9fb4c6"
+     ]
+    ],
+    [
+     "playera_f",
+     18,
+     [
+      "8c1f2f",
+      "e8e2d2",
+      "23262e",
+      "9fb4c6"
+     ]
+    ],
+    [
+     "tirantes",
+     16,
+     [
+      "8c1f2f",
+      "e8e2d2",
+      "23262e"
+     ]
+    ],
+    [
+     "gorra",
+     22,
+     [
+      "8c1f2f",
+      "23262e",
+      "e8e2d2"
+     ]
+    ],
+    [
+     "cargo",
+     42,
+     [
+      "66704e",
+      "2a2c33",
+      "a8946f"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "segunda",
+   "nombre": "Segunda Vuelta",
+   "lema": "Usado, lavado y barato",
+   "p": [
+    -61,
+    -13
+   ],
+   "hacia": [
+    -60,
+    -4
+   ],
+   "toldo": [
+    "2f5a45",
+    "e8dcc0"
+   ],
+   "quien": "g4",
+   "dice": "Todo esto ya sobrevivió a un invierno. Tú también vas a poder.",
+   "muestra": [
+    "nordico",
+    "boina"
+   ],
+   "vende": [
+    [
+     "nordico",
+     20,
+     [
+      ""
+     ]
+    ],
+    [
+     "sueter_ochos",
+     16,
+     [
+      "b5583a",
+      "e8e2d2",
+      "3a7a80",
+      "5c4634"
+     ]
+    ],
+    [
+     "sueter",
+     16,
+     [
+      "5c4634",
+      "2f4a6e",
+      "c08a2e",
+      "e8e2d2"
+     ]
+    ],
+    [
+     "cuello_alto",
+     15,
+     [
+      "23262e",
+      "e8e2d2",
+      "66753f",
+      "5a4470"
+     ]
+    ],
+    [
+     "jeans",
+     14,
+     [
+      "48566b",
+      "2a2f3a",
+      "7f90a6"
+     ]
+    ],
+    [
+     "jeans_f",
+     14,
+     [
+      "48566b",
+      "2a2f3a",
+      "7f90a6"
+     ]
+    ],
+    [
+     "falda",
+     13,
+     [
+      ""
+     ]
+    ],
+    [
+     "falda_larga",
+     14,
+     [
+      ""
+     ]
+    ],
+    [
+     "blusa_volantes",
+     12,
+     [
+      ""
+     ]
+    ],
+    [
+     "boina",
+     9,
+     [
+      "5c4634",
+      "23262e",
+      "66753f"
+     ]
+    ],
+    [
+     "botas",
+     24,
+     [
+      ""
+     ]
+    ],
+    [
+     "lentes_pasta",
+     10,
+     [
+      ""
+     ]
+    ],
+    [
+     "gorro_navidad",
+     5,
+     [
+      ""
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "hilo",
+   "nombre": "Hilo Fino",
+   "lema": "Para entrevistas y noches largas",
+   "p": [
+    37,
+    51
+   ],
+   "hacia": [
+    47,
+    57
+   ],
+   "toldo": [
+    "23262e",
+    "d8c8a0"
+   ],
+   "quien": "g15",
+   "dice": "Un saco no te consigue el trabajo. Pero te deja sentarte derecho.",
+   "muestra": [
+    "traje",
+    ""
+   ],
+   "vende": [
+    [
+     "traje",
+     190,
+     [
+      ""
+     ]
+    ],
+    [
+     "traje_cruzado",
+     210,
+     [
+      ""
+     ]
+    ],
+    [
+     "esmoquin",
+     260,
+     [
+      ""
+     ]
+    ],
+    [
+     "traje_f",
+     190,
+     [
+      ""
+     ]
+    ],
+    [
+     "traje_falda",
+     175,
+     [
+      ""
+     ]
+    ],
+    [
+     "camisa",
+     45,
+     [
+      "e8e2d2",
+      "9fb4c6",
+      "2f4a6e",
+      "7d2230",
+      "2f5a45"
+     ]
+    ],
+    [
+     "camisa_corbata",
+     55,
+     [
+      "23262e",
+      "e8e2d2",
+      "2f4a6e"
+     ]
+    ],
+    [
+     "sin_mangas",
+     38,
+     [
+      "e8e2d2",
+      "7d2230",
+      "23262e"
+     ]
+    ],
+    [
+     "vestir",
+     60,
+     [
+      "23262e",
+      "6b6b70",
+      "3a3428"
+     ]
+    ],
+    [
+     "lana",
+     58,
+     [
+      "3a3a42",
+      "8a9098",
+      "5c4634"
+     ]
+    ],
+    [
+     "chinos",
+     46,
+     [
+      "a8946f",
+      "2f3a4a",
+      "5c4a3a"
+     ]
+    ],
+    [
+     "chinos_f",
+     46,
+     [
+      "a8946f",
+      "2f3a4a",
+      "5c4a3a"
+     ]
+    ],
+    [
+     "oxford",
+     85,
+     [
+      ""
+     ]
+    ],
+    [
+     "oxford_f",
+     85,
+     [
+      ""
+     ]
+    ],
+    [
+     "lentes_finos",
+     35,
+     [
+      ""
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "suela",
+   "nombre": "Suela",
+   "lema": "Zapatos y deporte",
+   "p": [
+    37,
+    -163
+   ],
+   "hacia": [
+    27,
+    -163
+   ],
+   "toldo": [
+    "c08a2e",
+    "3a3a40"
+   ],
+   "quien": "g13",
+   "dice": "Si vas a cruzar el campus cinco veces al día, empieza por los pies.",
+   "muestra": [
+    "polo",
+    ""
+   ],
+   "vende": [
+    [
+     "correr",
+     65,
+     [
+      ""
+     ]
+    ],
+    [
+     "lona",
+     45,
+     [
+      ""
+     ]
+    ],
+    [
+     "altos",
+     80,
+     [
+      "7a2a30",
+      "d8d4cc",
+      "3a3a40",
+      "2f4a6e"
+     ]
+    ],
+    [
+     "tenis",
+     52,
+     [
+      ""
+     ]
+    ],
+    [
+     "cancha",
+     50,
+     [
+      ""
+     ]
+    ],
+    [
+     "botines",
+     90,
+     [
+      ""
+     ]
+    ],
+    [
+     "botines_f",
+     85,
+     [
+      "6b4a34",
+      "23262e",
+      "7d2230"
+     ]
+    ],
+    [
+     "flats",
+     40,
+     [
+      "23262e",
+      "7d2230",
+      "c98a94"
+     ]
+    ],
+    [
+     "polo",
+     30,
+     [
+      "2f5a45",
+      "e8e2d2",
+      "2f4a6e",
+      "7d2230"
+     ]
+    ],
+    [
+     "corto",
+     28,
+     [
+      "2a2c33",
+      "a8946f",
+      "66704e"
+     ]
+    ],
+    [
+     "corto_f",
+     28,
+     [
+      "48566b",
+      "2a2c33"
+     ]
+    ],
+    [
+     "banador",
+     24,
+     [
+      "2f4a6e",
+      "b5583a",
+      "2f5a45"
+     ]
+    ],
+    [
+     "aviador",
+     40,
+     [
+      ""
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "navaja",
+   "nombre": "La Navaja",
+   "lema": "Peluquería al aire libre",
+   "p": [
+    -59,
+    -67
+   ],
+   "hacia": [
+    -66,
+    -58
+   ],
+   "toldo": [
+    "7d2230",
+    "e8e8ea"
+   ],
+   "quien": "g2",
+   "dice": "Dime qué quieres que piensen de ti, y yo le quito lo demás.",
+   "peluqueria": true,
+   "precio": 14
+  }
  ],
- "peinados": {"m": [["corto", "Corto"], ["despeinado", "Volumen"], ["puas", "Muy corto"], ["rapado", "Rapado"], ["rizado", "Rizado"], ["rizo_corto", "Rizo corto"], ["afro", "Afro"], ["hombro", "Largo"], ["calva", "Coronilla"]],
-              "f": [["hombro", "Suelto"], ["lacio", "Lacio"], ["cola", "Cola de caballo"], ["trenza", "Trenza"], ["rizado_largo", "Rizado largo"], ["rizado", "Rizado"], ["afro", "Afro"], ["corto", "Corto"], ["rapado", "Rapado"]]},
- "colores_pelo": [["15110f", "Negro"], ["2a1c14", "Castaño oscuro"], ["4a2c1a", "Castaño"], ["8a5a34", "Miel"], ["b98a4e", "Rubio"], ["9a4a22", "Cobrizo"], ["7d2230", "Vino"], ["2f4a6e", "Azul"], ["b9b5ae", "Cenizo"]],
- "barbas": [["", "Sin barba"], ["barba_corta", "Barba corta"], ["barba", "Barba"], ["bigote", "Bigote"]],
+ "peinados": {
+  "m": [
+   [
+    "casual",
+    "Casual"
+   ],
+   [
+    "corto",
+    "Corto"
+   ],
+   [
+    "ondulado",
+    "Ondulado"
+   ],
+   [
+    "chino",
+    "Chino"
+   ],
+   [
+    "rapado",
+    "Casi rapado"
+   ],
+   [
+    "cerrado",
+    "Corto muy rizado"
+   ],
+   [
+    "lacio",
+    "Lacio con coleta"
+   ],
+   [
+    "peinado",
+    "Lacio corto"
+   ],
+   [
+    "trenzas",
+    "Trenzas"
+   ],
+   [
+    "clasico",
+    "Clásico"
+   ]
+  ],
+  "f": [
+   [
+    "recogido",
+    "Chongo"
+   ],
+   [
+    "largo",
+    "Largo y lacio"
+   ],
+   [
+    "ondulado",
+    "Largo ondulado"
+   ],
+   [
+    "cola",
+    "Cola de caballo"
+   ],
+   [
+    "bob",
+    "Bob"
+   ],
+   [
+    "flequillo",
+    "Flequillo y cola"
+   ],
+   [
+    "lacio_corto",
+    "Corto y lacio"
+   ],
+   [
+    "corto",
+    "Corto"
+   ],
+   [
+    "afro",
+    "Afro"
+   ],
+   [
+    "chongo",
+    "Chongo rizado"
+   ],
+   [
+    "lado",
+    "De lado"
+   ]
+  ]
+ },
+ "colores_pelo": [
+  [
+   "15110f",
+   "Negro"
+  ],
+  [
+   "2a1c14",
+   "Castaño oscuro"
+  ],
+  [
+   "4a2c1a",
+   "Castaño"
+  ],
+  [
+   "8a5a34",
+   "Miel"
+  ],
+  [
+   "b98a4e",
+   "Rubio"
+  ],
+  [
+   "9a4a22",
+   "Cobrizo"
+  ],
+  [
+   "7d2230",
+   "Vino"
+  ],
+  [
+   "2f4a6e",
+   "Azul"
+  ],
+  [
+   "b9b5ae",
+   "Cenizo"
+  ]
+ ],
+ "barbas": [
+  [
+   "",
+   "Sin barba"
+  ],
+  [
+   "sombra",
+   "De tres días"
+  ],
+  [
+   "candado",
+   "Candado"
+  ],
+  [
+   "bigote",
+   "Bigote"
+  ],
+  [
+   "barba_corta",
+   "Barba corta"
+  ],
+  [
+   "barba",
+   "Barba cerrada"
+  ]
+ ],
  "hallazgos": [
-  {"id": "pato", "de": "rubber_duck_toy", "nombre": "Pato de hule", "p": [57, 45], "m": 0.12, "texto": "Alguien en computación le explicaba su código a este pato. Funcionaba."},
-  {"id": "gnomo", "de": "garden_gnome", "nombre": "Gnomo de jardín", "p": [-95, -61], "m": 0.2, "texto": "Lleva una nota: \"Favor de no devolver a Yale\"."},
-  {"id": "camara", "de": "Camera_01", "nombre": "Cámara de película", "p": [-33, 25], "m": 0.24, "texto": "Queda una foto en el rollo. Decides guardarla para algo que valga la pena."},
-  {"id": "brujula", "de": "seadogs_compass", "nombre": "Brújula", "p": [75, -117], "m": 0.13, "texto": "Apunta al norte. Por aquí no todo el mundo puede decir lo mismo."},
-  {"id": "ajedrez", "de": "chess_set", "nombre": "Ajedrez", "p": [-19, -121], "m": 0.36, "texto": "Falta un peón blanco. En su lugar hay una bellota."},
-  {"id": "grabadora", "de": "cassette_player", "nombre": "Reproductor de casete", "p": [19, -177], "m": 0.12, "texto": "La cinta dice \"Final de Mate 1a, 1987\". Son noventa minutos de silencio."},
-  {"id": "elefante", "de": "carved_wooden_elephant", "nombre": "Elefante tallado", "p": [111, -145], "m": 0.24, "texto": "Tallado a mano. Alguien lo trajo de muy lejos y aun así lo perdió aquí."},
-  {"id": "gato", "de": "concrete_cat_statue", "nombre": "Gato de concreto", "p": [-151, -61], "m": 0.2, "texto": "No parpadea. Es buena compañía para estudiar de noche."},
-  {"id": "caballo", "de": "horse_statue_01", "nombre": "Caballo de porcelana", "p": [-41, -91], "m": 0.24, "texto": "Una pata pegada con cuidado. Alguien lo quiso arreglar."},
-  {"id": "estereo", "de": "boombox", "nombre": "Estéreo portátil", "p": [131, -31], "m": 0.42, "texto": "Todavía sirve. Solo agarra una estación, y es de jazz."},
-  {"id": "microscopio", "de": "industrial_microscope", "nombre": "Microscopio viejo", "p": [-71, -231], "m": 0.2, "texto": "Dado de baja por el laboratorio. En la platina quedó un pedacito de hoja."},
-  {"id": "cofre", "de": "treasure_chest", "nombre": "Cofre", "p": [3, -271], "m": 0.34, "texto": "Adentro hay treinta dólares y una carta: \"Para quien camine hasta acá\".", "dinero": 30}
+  {
+   "id": "pato",
+   "de": "rubber_duck_toy",
+   "nombre": "Pato de hule",
+   "p": [
+    57,
+    45
+   ],
+   "m": 0.12,
+   "texto": "Alguien en computación le explicaba su código a este pato. Funcionaba."
+  },
+  {
+   "id": "gnomo",
+   "de": "garden_gnome",
+   "nombre": "Gnomo de jardín",
+   "p": [
+    -95,
+    -61
+   ],
+   "m": 0.2,
+   "texto": "Lleva una nota: \"Favor de no devolver a Yale\"."
+  },
+  {
+   "id": "camara",
+   "de": "Camera_01",
+   "nombre": "Cámara de película",
+   "p": [
+    -33,
+    25
+   ],
+   "m": 0.24,
+   "texto": "Queda una foto en el rollo. Decides guardarla para algo que valga la pena."
+  },
+  {
+   "id": "brujula",
+   "de": "seadogs_compass",
+   "nombre": "Brújula",
+   "p": [
+    75,
+    -117
+   ],
+   "m": 0.13,
+   "texto": "Apunta al norte. Por aquí no todo el mundo puede decir lo mismo."
+  },
+  {
+   "id": "ajedrez",
+   "de": "chess_set",
+   "nombre": "Ajedrez",
+   "p": [
+    -19,
+    -121
+   ],
+   "m": 0.36,
+   "texto": "Falta un peón blanco. En su lugar hay una bellota."
+  },
+  {
+   "id": "grabadora",
+   "de": "cassette_player",
+   "nombre": "Reproductor de casete",
+   "p": [
+    19,
+    -177
+   ],
+   "m": 0.12,
+   "texto": "La cinta dice \"Final de Mate 1a, 1987\". Son noventa minutos de silencio."
+  },
+  {
+   "id": "elefante",
+   "de": "carved_wooden_elephant",
+   "nombre": "Elefante tallado",
+   "p": [
+    111,
+    -145
+   ],
+   "m": 0.24,
+   "texto": "Tallado a mano. Alguien lo trajo de muy lejos y aun así lo perdió aquí."
+  },
+  {
+   "id": "gato",
+   "de": "concrete_cat_statue",
+   "nombre": "Gato de concreto",
+   "p": [
+    -151,
+    -61
+   ],
+   "m": 0.2,
+   "texto": "No parpadea. Es buena compañía para estudiar de noche."
+  },
+  {
+   "id": "caballo",
+   "de": "horse_statue_01",
+   "nombre": "Caballo de porcelana",
+   "p": [
+    -41,
+    -91
+   ],
+   "m": 0.24,
+   "texto": "Una pata pegada con cuidado. Alguien lo quiso arreglar."
+  },
+  {
+   "id": "estereo",
+   "de": "boombox",
+   "nombre": "Estéreo portátil",
+   "p": [
+    131,
+    -31
+   ],
+   "m": 0.42,
+   "texto": "Todavía sirve. Solo agarra una estación, y es de jazz."
+  },
+  {
+   "id": "microscopio",
+   "de": "industrial_microscope",
+   "nombre": "Microscopio viejo",
+   "p": [
+    -71,
+    -231
+   ],
+   "m": 0.2,
+   "texto": "Dado de baja por el laboratorio. En la platina quedó un pedacito de hoja."
+  },
+  {
+   "id": "cofre",
+   "de": "treasure_chest",
+   "nombre": "Cofre",
+   "p": [
+    3,
+    -271
+   ],
+   "m": 0.34,
+   "texto": "Adentro hay treinta dólares y una carta: \"Para quien camine hasta acá\".",
+   "dinero": 30
+  }
  ],
  "gente": {
-  "m": [["Eli", "Física"], ["Marcus", "Historia"], ["Kenji", "Computación"], ["Arjun", "Economía"], ["Diego", "Biología"], ["Finn", "Música"], ["Isaiah", "Gobierno"], ["Omar", "Matemáticas"], ["Tomás", "Filosofía"], ["Ben", "Química"], ["Kwame", "Ingeniería"], ["Luca", "Arte"], ["Sam", "Lingüística"], ["Rafael", "Neurociencia"], ["Noah", "Estadística"], ["Hassan", "Astrofísica"]],
-  "f": [["Maya", "Psicología"], ["Chloe", "Literatura"], ["Aisha", "Biomédica"], ["Mei", "Matemáticas"], ["Valentina", "Sociología"], ["Priya", "Computación"], ["Nora", "Historia"], ["Yuna", "Química"], ["Zoe", "Teatro"], ["Fatima", "Gobierno"], ["Emma", "Física"], ["Sofía", "Economía"], ["Leila", "Antropología"], ["Hana", "Estadística"], ["Ruth", "Clásicas"], ["Imani", "Neurociencia"]],
-  "dice": [["Hola. ¿Nos conocemos? Soy {n}, de {c}.", "Ah, hola. {n}. Voy tarde, perdón.", "Hola. Soy {n}. Primer año también, ¿verdad?"], ["Otra vez tú. ¿Qué tal te trata {c2}?", "Hola de nuevo. Tengo examen de {c} y no he dormido.", "¡Hey! Ya te ubico."], ["¿Vas a Annenberg? Hoy hay buena sopa.", "Oye, me gusta {ropa}.", "Si algún día quieres estudiar juntos, estoy en Widener casi siempre."], ["¡{yo}! Justo pensaba en ti.", "{yo}, te guardo lugar en la cena.", "Qué gusto verte, {yo}."]]
+  "m": [
+   [
+    "Eli",
+    "Física"
+   ],
+   [
+    "Marcus",
+    "Historia"
+   ],
+   [
+    "Kenji",
+    "Computación"
+   ],
+   [
+    "Arjun",
+    "Economía"
+   ],
+   [
+    "Diego",
+    "Biología"
+   ],
+   [
+    "Finn",
+    "Música"
+   ],
+   [
+    "Isaiah",
+    "Gobierno"
+   ],
+   [
+    "Omar",
+    "Matemáticas"
+   ],
+   [
+    "Tomás",
+    "Filosofía"
+   ],
+   [
+    "Ben",
+    "Química"
+   ],
+   [
+    "Kwame",
+    "Ingeniería"
+   ],
+   [
+    "Luca",
+    "Arte"
+   ],
+   [
+    "Sam",
+    "Lingüística"
+   ],
+   [
+    "Rafael",
+    "Neurociencia"
+   ],
+   [
+    "Noah",
+    "Estadística"
+   ],
+   [
+    "Hassan",
+    "Astrofísica"
+   ]
+  ],
+  "f": [
+   [
+    "Maya",
+    "Psicología"
+   ],
+   [
+    "Chloe",
+    "Literatura"
+   ],
+   [
+    "Aisha",
+    "Biomédica"
+   ],
+   [
+    "Mei",
+    "Matemáticas"
+   ],
+   [
+    "Valentina",
+    "Sociología"
+   ],
+   [
+    "Priya",
+    "Computación"
+   ],
+   [
+    "Nora",
+    "Historia"
+   ],
+   [
+    "Yuna",
+    "Química"
+   ],
+   [
+    "Zoe",
+    "Teatro"
+   ],
+   [
+    "Fatima",
+    "Gobierno"
+   ],
+   [
+    "Emma",
+    "Física"
+   ],
+   [
+    "Sofía",
+    "Economía"
+   ],
+   [
+    "Leila",
+    "Antropología"
+   ],
+   [
+    "Hana",
+    "Estadística"
+   ],
+   [
+    "Ruth",
+    "Clásicas"
+   ],
+   [
+    "Imani",
+    "Neurociencia"
+   ]
+  ],
+  "dice": [
+   [
+    "Hola. ¿Nos conocemos? Soy {n}, de {c}.",
+    "Ah, hola. {n}. Voy tarde, perdón.",
+    "Hola. Soy {n}. Primer año también, ¿verdad?"
+   ],
+   [
+    "Otra vez tú. ¿Qué tal te trata {c2}?",
+    "Hola de nuevo. Tengo examen de {c} y no he dormido.",
+    "¡Hey! Ya te ubico."
+   ],
+   [
+    "¿Vas a Annenberg? Hoy hay buena sopa.",
+    "Oye, me gusta {ropa}.",
+    "Si algún día quieres estudiar juntos, estoy en Widener casi siempre."
+   ],
+   [
+    "¡{yo}! Justo pensaba en ti.",
+    "{yo}, te guardo lugar en la cena.",
+    "Qué gusto verte, {yo}."
+   ]
+  ]
  }
 }

@@ -1,0 +1,748 @@
+# Charlas, citas, pleitos y momentos importantes con cada persona. Todos son adultos y nada es explicito.
+# @rom N y @rel N cambian la relacion con quien hablas. @sabe x guarda que te conto algo; despues lo pregunta.
+
+== charla_camila_1
+camila: ¿Sabes qué extraño? El ruido. Aquí a las diez ya nadie grita en la calle. ¿Cómo duermen con tanto silencio?
+* Yo tampoco puedo. Pongo un ventilador. {}
+    camila(sonrisa): ¡Un ventilador! En diciembre. Eres de los míos.
+    @rel 4
+* Te acostumbras. {}
+    camila: Eso es lo que me da miedo.
+    @rel 1
+camila: Mi abuela hace pan de queso los sábados. Si cierro los ojos en el comedor, casi llego. Casi.
+@sabe pan
+== charla_camila_2
+camila: Aprendí a nadar a los diecisiete. En un pueblo con río. Imagínate la vergüenza.
+* ¿Por qué tan tarde? {}
+    camila: Porque el agua estaba sucia. Por eso hice el proyecto. Ya se puede. Mi hermano aprendió a los seis.
+    @rel 5
+* Yo tampoco sé nadar bien. {}
+    camila(sonrisa): Entonces en primavera nos ahogamos juntos. Es un plan.
+    @rel 4
+@sabe nadar
+== charla_camila_3
+camila: Todos creen que soy la que siempre está de buenas. Es cansado, ¿sabes? Ser la fiesta.
+* Conmigo no tienes que serlo. {}
+    camila(triste): ...Gracias. Entonces hoy no voy a decir nada durante un rato. ¿Se puede?
+    voz: Se queda callada once minutos. Es la vez que más han hablado.
+    @rel 7
+* Pero lo haces muy bien. {}
+    camila: Sí. Ese es el problema.
+    @rel 1
+== cita_camila_1
+camila(sonrisa): Regla de la noche: cada quien pide la comida del otro. Sin ver.
+* Pedirle algo con mucho queso. {}
+    camila(sorpresa): Tú me escuchaste. El otro día. Lo del pan.
+    @rom 12
+* Pedirle lo más picante del menú. {}
+    camila: ¡Ay! No. Sí. No. Agua. ¡Ay!
+    voz: Se ríen tanto que los voltean a ver de tres mesas.
+    @rom 7
+* Pedirle una ensalada. {}
+    camila: Una ensalada. Okay. Interesante lo que piensas de mí.
+    @rom 1
+camila: Me la estoy pasando muy bien. Lo digo porque aquí la gente nunca lo dice.
+== cita_camila_2
+camila: Llamé a mi mamá y le conté de ti. No le dije mucho. Bueno. Le dije todo.
+* ¿Y qué dijo? {}
+    camila(sonrisa): Que si comes bien. Es lo más serio que puede preguntar.
+    @rom 9
+* ¿Tan pronto? {}
+    camila(triste): En mi casa no hay "tan pronto". Hay "¿por qué no me habías dicho?".
+    @rom 2
+camila: A ver, examen sorpresa. ¿A qué edad aprendí a nadar?
+* A los diecisiete. {}
+    camila(sonrisa): Diez de diez.
+    @rom 10
+* A los seis. {}
+    camila: Ese es mi hermano. Pero casi.
+    @rom 2
+* En la universidad. {}
+    camila: No me estabas oyendo. Está bien. La próxima lo canto.
+    @rom -2
+== cita_camila_3
+voz: Tomaron la cocina del dormitorio. Hay harina hasta en el foco. El pan de queso salió plano.
+camila(triste): No sabe a nada. Bueno, sabe a queso. No sabe a ella.
+* Llámale y que nos diga qué hicimos mal. {}
+    voz: La abuela pide ver la masa por la cámara. Dice algo largo. Camila se ríe y se limpia los ojos con la manga.
+    camila: Dice que le faltó gente. Que nunca se hace para dos.
+    @rom 13
+* A mí me encanta. {}
+    camila: Mientes horrible. Me encanta que mientas horrible.
+    @rom 8
+* Podemos comprarlo hecho. {}
+    camila: ...Sí. Podemos.
+    @rom -3
+== pelea_camila
+camila: Te esperé cuarenta minutos en la plaza. Con frío. Yo, que odio el frío.
+* Tienes razón. Se me fue y no te avisé. Perdón. {}
+    camila: Eso quería. No la excusa. Eso.
+    @rom 5
+* Tenía muchísimo que estudiar. {}
+    camila: Todos tenemos muchísimo que estudiar. Yo también, y fui.
+    @rom -6
+* No es para tanto. {}
+    camila: Para mí sí. Y con eso debería bastar.
+    @rom -11
+== hito_camila
+camila: En portugués hay una palabra para esto. Pero si te la digo, ya no la puedo guardar.
+* Dímela. Yo la guardo contigo. {}
+    voz: Se la dice al oído. No la traduce. No hace falta.
+    @rom 16
+* Yo te lo digo primero, en español. {}
+    camila(sonrisa): Eso no se vale. Eso... no se vale nada.
+    @rom 18
+
+== charla_theo_1
+theo: Pregunta científica. Si un sándwich se cae y nadie lo ve, ¿se cayó?
+* Depende de la mermelada. {}
+    theo(sonrisa): Por fin alguien serio en esta universidad.
+    @rel 5
+* Sí, Theo. Se cayó. {}
+    theo: Okay. Es que me lo comí.
+    @rel 3
+theo: Mi abuelo arreglaba radios. Decía que todo lo que se rompe te está enseñando dónde.
+@sabe radios
+== charla_theo_2
+theo: No le cuento esto a nadie: me dan miedo los elevadores. Quiero mandar cosas al espacio y subo seis pisos a pie.
+* Te acompaño por las escaleras. {}
+    theo(sonrisa): Eso es lo más bonito que me han dicho en un sexto piso.
+    @rel 6
+* Los elevadores son segurísimos. {}
+    theo: Ya sé. Conozco los números. El miedo no sabe leer números.
+    @rel 2
+@sabe elevador
+== charla_theo_3
+theo(triste): Mi papá no entiende qué hago aquí. Cree que un día voy a regresar a la granja con el título enmarcado.
+* ¿Y tú qué quieres? {}
+    theo: Las dos cosas. Ese es el chiste. Quiero las dos y están a cuatro horas.
+    @rel 6
+* Ya se le pasará. {}
+    theo: Sí. Seguro. ¿Palomitas?
+    @rel 1
+== cita_theo_1
+theo(duda): Okay. Hice una lista de temas de conversación por si se acaban. Tengo once. ¿Quieres verla?
+* Quiero oír el número once. {}
+    theo: "¿Qué canción pondrías en una cápsula que nadie va a abrir en mil años?"
+    voz: Hablan de eso dos horas. No llegan al número diez.
+    @rom 11
+* No necesitamos lista. {}
+    theo(sonrisa): Eso dije yo. Y luego hice la lista.
+    @rom 7
+* ¿Estás nervioso? {}
+    theo: ¿Yo? Traigo la camisa al revés. Tú dime.
+    @rom 9
+== cita_theo_2
+theo: Te traje al techo del Science Center. Técnicamente a la puerta del techo. Técnicamente está cerrada.
+* Entonces veamos las estrellas por la rendija. {}
+    theo(sonrisa): Se ve una. Bueno, media. Es nuestra media.
+    @rom 11
+* ¿Subiste seis pisos a pie por mí? {}
+    theo(sorpresa): Te acordaste de los elevadores. Subí ocho. Me equivoqué de escalera.
+    @rom 13
+* Hace frío, vámonos. {}
+    theo: Sí. Claro. Tenía un termo, pero sí.
+    @rom -2
+== cita_theo_3
+voz: Theo desarma un radio viejo sobre la mesa. No funciona desde 1961.
+theo: Era de él. Nunca me animé a abrirlo. Pensé que contigo sí.
+* Sostener la lámpara y no decir nada. {}
+    voz: A la una de la mañana suena estática. Luego, dos segundos de música. Theo no se mueve hasta que se apaga.
+    @rom 14
+* Te está enseñando dónde. {}
+    theo(triste): ...Eso decía él. Te acordaste.
+    @rom 15
+* ¿No es más fácil comprar otro? {}
+    theo: Sí. Es mucho más fácil.
+    @rom -4
+== pelea_theo
+theo: No estoy enojado. Estoy... okay, sí. Me dijiste que ibas a ir al lanzamiento.
+* Fallé. ¿Me cuentas cómo salió? {}
+    theo: Subió noventa metros. Volteé a verte y no estabas. Ya. Ya se me pasó. Casi.
+    @rom 5
+* Se me olvidó, tengo mil cosas. {}
+    theo: Yo te lo puse en tu calendario. Con un cohetito.
+    @rom -7
+* Habrá otros lanzamientos. {}
+    theo: Ese era el primero.
+    @rom -10
+== hito_theo
+theo: Tengo que decirte algo y ensayé tres versiones. Se me olvidaron las tres.
+* Di la cuarta. {}
+    theo: Te quiero. ...Era más corta de lo que pensaba.
+    @rom 18
+* Yo también a ti. {}
+    theo(sorpresa): ¡Pero no lo he dicho! ...Okay. Entonces sí.
+    @rom 17
+
+== charla_jiwoo_1
+jiwoo: Hoy el río tenía neblina. No se veía la orilla.
+* ¿Te dio miedo? {}
+    jiwoo: No. Fue como estar en ningún lado. Me gustó.
+    @rel 5
+* Yo estaba dormid<o|a>. {}
+    jiwoo(sonrisa): Lo sé. Todos.
+    @rel 3
+jiwoo: Antes tocaba el chelo. Lo dejé para remar. Nadie me ha preguntado por qué.
+@sabe chelo
+== charla_jiwoo_2
+* ¿Por qué dejaste el chelo? {}
+    jiwoo: Porque era de mi mamá. El sueño, digo. El chelo era mío.
+    jiwoo: ...Nunca lo había dicho completo.
+    @rel 9
+* ¿Todo bien? {}
+    jiwoo: Mm.
+    voz: Ese "mm" fue distinto al de siempre.
+    @rel 3
+== charla_jiwoo_3
+jiwoo: Cuando algo me importa hablo menos. La gente cree que es al revés.
+* Entonces hoy te importa mucho algo. {}
+    jiwoo(sonrisa): Mm.
+    @rel 7
+* A mí me pasa lo contrario. {}
+    jiwoo: Ya me di cuenta. Está bien. Uno de los dos tiene que hablar.
+    @rel 5
+@sabe calla
+== cita_jiwoo_1
+voz: Cinco de la mañana. El río está tan callado que da risa. Ji-woo te da la mitad de un pan dulce.
+jiwoo: Nadie había venido. Lo ofrezco siempre. Nadie viene.
+* Es horrible. Es hermoso. {}
+    jiwoo(sonrisa): Sí. Exacto. Eso.
+    @rom 12
+* Quedarte callad<o|a> con ella. {}
+    voz: Amanece sin que nadie diga nada. Ella apoya el hombro en el tuyo.
+    @rom 13
+* ¿Falta mucho? {}
+    jiwoo: No. Ya casi acaba.
+    @rom -3
+== cita_jiwoo_2
+jiwoo: Te hice una lista de música. Son nueve minutos. No son canciones para platicar.
+* Oírla completa, sin hablar. {}
+    voz: En el minuto seis hay un chelo. Ella mira el piso.
+    @rom 10
+    * ¿Eres tú? {}
+        jiwoo: ...Tenía quince. Es la única grabación que no borré.
+        @rom 8
+    * Qué bonita música. {}
+        jiwoo: Gracias.
+        @rom 2
+* Oír un poco y preguntarle por su día. {}
+    jiwoo: Bien. Remé. ¿Y la lista?
+    @rom 0
+== cita_jiwoo_3
+voz: En una tienda de instrumentos del Square hay un chelo de renta. Ji-woo lleva diez minutos junto a él.
+* No tienes que tocarlo. {}
+    jiwoo: No. Pero quiero. Eso es lo raro. Quiero yo.
+    voz: Toca cuatro notas. El dueño deja de contar el dinero.
+    @rom 15
+* Tócalo, ándale. {}
+    jiwoo: ...No. Hoy no.
+    @rom 1
+* Tu mamá estaría feliz. {}
+    jiwoo: Sí. Ese es justo el problema.
+    @rom -4
+== pelea_jiwoo
+voz: Ji-woo lleva tres días contestando con una letra.
+* ¿Hice algo? Prefiero que me lo digas. {}
+    jiwoo: Le contaste a los demás lo del chelo. No era secreto. Pero era mío.
+    @rom 4
+* Darle su espacio hasta que hable. {}
+    jiwoo: Esperé a que preguntaras.
+    @rom -5
+* ¿Por qué eres así? {}
+    jiwoo: Así soy. Ya lo sabías.
+    @rom -11
+== hito_jiwoo
+jiwoo: Hoy fui a remar y no estuvo callado. Iba pensando en ti. Fue muy ruidoso.
+* ¿Eso es bueno? {}
+    jiwoo(sonrisa): Mm. Es lo más ruidoso que me ha pasado.
+    @rom 18
+* Quedarte callad<o|a> y tomarle la mano. {}
+    voz: Los dos hablan menos cuando algo les importa. Hoy no dicen nada en toda la tarde.
+    @rom 19
+
+== charla_lucia_1
+lucia: ¿Ravi todavía cuenta lo del trofeo? Llevo tres semanas siendo testigo de algo que no pasó.
+* Eras muy buena testigo. {}
+    lucia(sonrisa): Es que casi no miento. Se nota cuando lo intento.
+    @rel 5
+* Yo no te creí nada. {}
+    lucia: Bien. Era el punto.
+    @rel 3
+lucia: Canto en un coro. Segunda soprano. Nadie sabe que estamos hasta que faltamos.
+@sabe coro
+== charla_lucia_2
+lucia: Quiero ser jueza. No abogada. La gente se decepciona cuando digo eso.
+* ¿Por qué jueza? {}
+    lucia: Porque alguien tiene que escuchar a los dos. Hasta el final.
+    @rel 6
+* Suena muy serio. {}
+    lucia: Soy muy seria. También me río. Avisaré.
+    @rel 4
+@sabe jueza
+== charla_lucia_3
+lucia: En mi casa mis papás ya no se hablan. Me mandan los recados a mí. Soy como el correo.
+* No te toca cargar eso. {}
+    lucia(triste): Ya sé. Pero si no lo llevo yo, no llega.
+    @rel 7
+* ¿Y si no contestas un día? {}
+    lucia: ...Nunca se me había ocurrido que se podía.
+    @rel 8
+== cita_lucia_1
+voz: Lucía llegó diez minutos antes. Tú también. Los dos fingen que apenas van llegando.
+* Admitir que llevas diez minutos ahí. {}
+    lucia(sonrisa): Quince. Conté la fuente. Tiene cuarenta y dos azulejos.
+    @rom 12
+* ¿Esperaste mucho? {}
+    lucia: No, acabo de llegar.
+    voz: Miente. Se nota cuando lo intenta.
+    @rom 7
+lucia: Traje un libro por si no venías. No lo digas. Ya sé.
+== cita_lucia_2
+voz: El coro canta en Memorial Church. Buscas a Lucía en la segunda fila y no la oyes. Eso significa que está bien.
+lucia: ¿Se oyó?
+* Se oyó que no faltaba nadie. {}
+    lucia(sorpresa): ...Te acordaste de lo que dije.
+    @rom 14
+* Cantaste increíble. {}
+    lucia: No me oíste. Pero gracias. En serio.
+    @rom 6
+* Estuvo un poco largo. {}
+    lucia: Sí. Es Brahms.
+    @rom -2
+== cita_lucia_3
+lucia: Hagamos algo. Cada quien defiende al otro. De lo peor que haya hecho.
+* Contarle algo de verdad. {}
+    voz: Le cuentas. Lucía escucha sin moverse. Luego te defiende. Muy bien. Demasiado.
+    lucia: Caso cerrado. No porque fueras inocente. Porque ya pagaste.
+    @rom 15
+* Contarle algo chistoso. {}
+    lucia(sonrisa): Culpable. Sin dudas. Se te condena a otro café.
+    @rom 8
+* Prefiero no jugar. {}
+    lucia: Está bien. El silencio no se usa en contra de nadie.
+    @rom 1
+== pelea_lucia
+lucia: Dijiste algo que no era cierto. Chiquito. Que estabas estudiando. Te vi en la plaza.
+* Es cierto. Quería estar sol<o|a> y no supe decirlo. {}
+    lucia: Eso se puede decir. A mí se me puede decir. Yo escucho a los dos lados.
+    @rom 5
+* ¿Me estabas siguiendo? {}
+    lucia: Iba al ensayo. Pero gracias por la pregunta.
+    @rom -10
+* No quería lastimarte. {}
+    lucia: Con eso me lastimaste.
+    @rom -5
+== hito_lucia
+lucia: Escuché a los dos lados. El mío que dice que no me apure, y el otro.
+* ¿Y qué falló la jueza? {}
+    lucia(sonrisa): A favor. Por unanimidad. Te quiero.
+    @rom 18
+* Yo apelo si es que no. {}
+    lucia: No hace falta. Ganaste.
+    @rom 17
+
+== charla_zara_1
+zara(sonrisa): Quieto. No te muevas. Tienes una luz horrible y te queda perfecta.
+* Quedarte sin moverte. {}
+    zara: Listo. Sales con cara de debes dinero. Me encanta.
+    @rel 5
+* ¿Qué haces? {}
+    zara: Ya se fue. Era la luz de las 4:12. Mañana a las 4:11 te busco.
+    @rel 3
+zara: Dibujo a la gente que espera. En la fila, en el metro. Cuando nadie los ve son otra persona.
+@sabe espera
+== charla_zara_2
+zara: Me corrieron de una obra por reírme en el velorio. En el de la obra. Era muy buen velorio.
+* ¿De qué te reíste? {}
+    zara: El muerto estornudó.
+    @rel 5
+* A mí me pasó en uno de verdad. {}
+    zara(sorpresa): Cuéntame todo. No. Espera. Déjame sacar la libreta.
+    @rel 6
+== charla_zara_3
+zara(triste): Hoy vino una galería a ver los trabajos. Se pararon frente al mío y uno dijo "simpático".
+* ¿Qué querías que dijera? {}
+    zara: Nada. Quería que se callara como te callas tú cuando te gusta algo.
+    @rel 8
+* Simpático no está mal. {}
+    zara: Simpático es lo que le dices a un perro.
+    @rel 2
+@sabe galeria
+== cita_zara_1
+zara: Plan: nos subimos al primer autobús que pase y nos bajamos donde alguien se ría.
+* Vamos. {}
+    voz: Se bajan en Somerville. Alguien se rió de su propio paraguas. Comen helado a dos grados bajo cero.
+    @rom 13
+* ¿Y si nadie se ríe? {}
+    zara: Entonces nos reímos nosotros y ya. ¿Ves? No puede fallar.
+    @rom 8
+* ¿No prefieres ir a cenar? {}
+    zara: Se puede cenar cualquier día. Hoy pasa un autobús.
+    @rom 0
+== cita_zara_2
+voz: Zara te da un lápiz. Tienen que dibujarse el uno al otro sin ver el papel.
+* Dibujar en serio, con cuidado. {}
+    zara(sonrisa): Me pusiste tres ojos y aun así me parezco. Eso es talento o es peligro.
+    @rom 11
+* Dibujar un pato. {}
+    zara: ¿Soy un pato? Soy un pato. Por fin alguien lo ve.
+    @rom 10
+* Decir que no sabes dibujar. {}
+    zara: Nadie sabe. Ese es el chiste. Bueno.
+    @rom 0
+zara: El tuyo no te lo enseño. Todavía no lo entiendo.
+== cita_zara_3
+voz: Es su primera exposición. Cuatro cuadros en un pasillo. Uno eres tú, esperando algo.
+zara(duda): No digas "simpático".
+* No decir nada. {}
+    voz: Te quedas callad<o|a>. Zara te mira a ti, no al cuadro. Le dura la sonrisa toda la noche.
+    @rom 16
+* ¿Qué estoy esperando? {}
+    zara: Eso te iba a preguntar yo.
+    @rom 12
+* Está muy simpático. {}
+    zara: Te voy a tirar por la ventana. Con cariño.
+    @rom 3
+== pelea_zara
+zara: Llevas una semana diciéndome "luego". ¿Sabes cuántos "luegos" caben en una semana? Diecinueve. Los dibujé.
+* Enséñamelos. {}
+    zara: ...No es justo que preguntes bien cuando estoy enojada.
+    @rom 5
+* He estado ocupad<o|a>. {}
+    zara: Veinte.
+    @rom -7
+* Tú también desapareces. {}
+    zara: Sí. Pero yo regreso con algo.
+    @rom -5
+== hito_zara
+zara: Ya entendí tu dibujo. Me tardé tres meses. No estabas esperando algo. Estabas esperándome a mí.
+* Mucho tiempo, además. {}
+    zara(sonrisa): Llegué tarde. Había una luz. Te quiero, ¿ya lo dije? Te quiero.
+    @rom 18
+* Eso sí es un final. {}
+    zara: No. Eso es el título.
+    @rom 17
+
+== charla_kai_1
+kai: Hice un juego donde no se puede ganar. Solo caminas y a veces llueve.
+* ¿Lo puedo jugar? {}
+    kai(sorpresa): ¿En serio? Nadie quiere. Dicen que "le falta algo". Le falta que alguien quiera.
+    @rel 7
+* ¿Y para qué sirve? {}
+    kai: Para que llueva.
+    @rel 3
+@sabe lluvia
+== charla_kai_2
+kai: Como con audífonos para que no me hablen. No oigo nada en ellos. No le digas a nadie.
+* Tu secreto está a salvo. ¿Puedo sentarme sin hablar? {}
+    kai(sonrisa): Eso es literalmente lo mejor que me han preguntado.
+    @rel 8
+* Deberías hablar más con la gente. {}
+    kai: Sí. Me lo dicen mucho.
+    @rel 0
+@sabe audifonos
+== charla_kai_3
+kai: En mi casa somos seis hermanos. Aprendí a dibujar porque era lo único que no hacía ruido.
+* ¿Y ahora extrañas el ruido? {}
+    kai(triste): Es muy tonto. Sí.
+    @rel 7
+* Por fin tienes silencio. {}
+    kai: Demasiado.
+    @rel 4
+== cita_kai_1
+voz: Kai pasó el juego a dos controles. Es el mismo: caminar y a veces llueve. Pero ahora son dos.
+* Caminar hasta que llueva. {}
+    voz: Tarda cuarenta minutos. Cuando llueve, los dos muñecos se meten bajo el mismo árbol. Nadie lo programó.
+    @rom 14
+* Preguntar qué hay más allá del mapa. {}
+    kai: Nada todavía. ¿Qué quieres que haya?
+    @rom 9
+* ¿Hay algo más movido? {}
+    kai: Sí. Tengo de carreras. Todos tienen de carreras.
+    @rom -1
+== cita_kai_2
+kai: Te traje audífonos. Los míos. Están apagados. Pensé que podíamos... no oír nada. Juntos.
+* Ponértelos. {}
+    voz: Caminan una hora por el río. Se dicen tres cosas. Las tres importan.
+    @rom 13
+* Reírte y ponerle música. {}
+    kai: Ah. Bueno. Está bien. Es buena canción.
+    @rom 2
+* Preguntarle si está bien. {}
+    kai: Contigo sí. Por eso los traje.
+    @rom 8
+== cita_kai_3
+voz: Hay una mesa llena en Annenberg. Kai se detiene con la charola.
+kai: Hoy quiero sentarme ahí. Con todos. Pero no quiero hablar primero.
+* Yo empiezo. Tú entras cuando quieras. {}
+    voz: Entra al minuto doce. Cuenta lo de los seis hermanos. Toda la mesa se ríe. Él también, sorprendido.
+    @rom 15
+* Mejor vamos a otra mesa. {}
+    kai: Sí. Otro día.
+    @rom 3
+* Tú puedes solo. {}
+    kai: Puedo. No quería estar solo pudiendo.
+    @rom -3
+== pelea_kai
+kai: Le dijiste a todos que soy "el callado". Estaba ahí. Lo oí. No traía los audífonos puestos.
+* Perdón. No eres eso. Dije lo fácil. {}
+    kai: Está bien. Es que tú eras con quien no lo era.
+    @rom 5
+* Era una broma. {}
+    kai: Ya sé. Casi siempre lo es.
+    @rom -8
+* Pero sí eres callado. {}
+    kai: Mm. Pues eso.
+    @rom -9
+== hito_kai
+voz: Hay una actualización del juego. Al final del mapa ahora hay una casa. Con luz. Con seis sillas y una más.
+* ¿Quién vive ahí? {}
+    kai: Todavía nadie. Iba a preguntarte. No soy bueno para decirlo. Por eso la hice.
+    @rom 18
+* Entrar y sentarte en la séptima. {}
+    kai(sonrisa): Esa era.
+    @rom 19
+
+== charla_ravi_1
+ravi: Necesito un voto. ¿Un hot dog es un sándwich? Sin presión. Se rompieron amistades.
+* Es un taco. {}
+    ravi(sorpresa): ...Que conste en el acta. No había considerado un tercero.
+    @rel 6
+* Sí es un sándwich. {}
+    ravi: Lucía va a querer apelar.
+    @rel 3
+ravi: Debato desde los nueve. Mi mamá dice que nací diciendo "sin embargo".
+@sabe embargo
+== charla_ravi_2
+ravi(triste): Hoy perdí. No en debate. En una llamada con mi papá. Tenía razón yo y aun así perdí.
+* ¿Querías tener razón o que te entendiera? {}
+    ravi: ...Objeción. Aceptada. Lo segundo.
+    @rel 8
+* Seguro la próxima ganas. {}
+    ravi: Ese es el problema de contarlo como torneo.
+    @rel 3
+== charla_ravi_3
+ravi: Corro cuatrocientos metros. Es la distancia perfecta: no te da tiempo de discutir contigo.
+* ¿Y qué piensas mientras corres? {}
+    ravi: En que me duele todo. Es muy relajante.
+    @rel 5
+* Yo no corro ni al camión. {}
+    ravi: Te anoto como público. Es un cargo importante.
+    @rel 4
+@sabe corre
+== cita_ravi_1
+ravi: Propongo una regla: nada de debatir esta noche. Yo la rompo primero, seguro.
+* Te apuesto la cena a que duras diez minutos. {}
+    voz: Dura cuatro. Discute con el menú. Paga feliz.
+    @rom 12
+* A mí me gusta cuando debates. {}
+    ravi(sonrisa): Nadie dice eso. Nadie. Repítelo despacio para el acta.
+    @rom 10
+* Gracias, qué alivio. {}
+    ravi: Ja. Sí. Me lo merezco.
+    @rom 3
+== cita_ravi_2
+ravi: Te traje a la pista. Vas a tomarme el tiempo. No es una metáfora. Bueno, un poco.
+* Correr con él la última recta. {}
+    voz: Te gana por veinte metros. Regresa trotando y termina contigo.
+    ravi: Primer empate de mi vida. Está buenísimo.
+    @rom 14
+* Tomarle el tiempo con cuidado. {}
+    ravi: Cincuenta y uno dos. Nunca había bajado de cincuenta y dos. ¿Qué hiciste?
+    @rom 9
+* Mirar el teléfono. {}
+    ravi: ¿Cuánto hice? ...¿No? Bueno. Hice algo.
+    @rom -4
+== cita_ravi_3
+voz: Final del torneo. Le toca defender lo contrario de lo que cree. Te busca entre el público.
+* Mirarlo y asentir. {}
+    voz: Gana. En lugar de levantar el trofeo te señala a ti. Es ridículo. Es perfecto.
+    @rom 14
+* Decirle después: "no te creí nada y aun así ganaste". {}
+    ravi(sonrisa): Es lo más romántico que me han dicho en un pasillo.
+    @rom 13
+* Irte antes de que acabe. {}
+    ravi: Te busqué al final. Había una silla.
+    @rom -7
+== pelea_ravi
+ravi: Tengo tres puntos. Uno: no me contestaste. Dos: dijiste que sí. Tres... el tres es que me dolió.
+* Empecemos por el tres. {}
+    ravi: ...No tenía preparado eso. Gracias. Ya no me acuerdo del uno.
+    @rom 6
+* Contesto el uno: estaba en clase. {}
+    ravi: Se acepta la evidencia. No arregla nada, pero se acepta.
+    @rom -3
+* Esto no es un debate, Ravi. {}
+    ravi: No. Es que así me sale cuando me da miedo.
+    @rom 0
+== hito_ravi
+ravi: Preparé argumentos. A favor y en contra. En contra no encontré ninguno. Es muy mala señal.
+* Entonces ganó el sí. {}
+    ravi(sonrisa): Te quiero. Sin embargo... no. Sin embargo nada. Te quiero.
+    @rom 19
+* ¿Puedo dar mi testimonio? {}
+    ravi: Tiene la palabra. Toda la que quiera.
+    @rom 17
+
+== charla_amina_1
+amina: ¿Comiste? No te pregunto por cortesía. Traes cara de haber desayunado un café.
+* Comí un café. {}
+    amina: Eso no es comida. Toma. Es plátano frito. No me discutas.
+    @rel 6
+* Sí, doctora. {}
+    amina(sonrisa): Todavía no. Pero dilo otra vez.
+    @rel 5
+amina: Mi hermana menor quiere ser piloto. En mi casa somos pura gente que cuida cosas en el aire.
+@sabe piloto
+== charla_amina_2
+amina: Los martes voy al refugio de Cambridge. No curo a nadie. Doblo cobijas y platico.
+* ¿Puedo ir un martes? {}
+    amina: Hay que llegar a las seis y no hacerse el héroe. Si puedes con eso, sí.
+    @rel 7
+* Eres muy buena persona. {}
+    amina: Soy muy buena doblando cobijas.
+    @rel 3
+@sabe martes
+== charla_amina_3
+amina(triste): Hoy en la práctica se nos murió el maniquí. Ya sé que es de plástico. Me fui al baño a llorar.
+* Llorar por uno de plástico te hace mejor con los demás. {}
+    amina: ...Eso lo voy a usar. No te voy a dar crédito.
+    @rel 8
+* Pero era de plástico. {}
+    amina: Sí. El próximo no.
+    @rel 1
+== cita_amina_1
+voz: Amina llegó con dos horas libres exactas. Las tiene apuntadas en la mano.
+* Apagar tu teléfono y dárselo. {}
+    amina(sorpresa): Okay. Eso estuvo muy bien. Toma el mío.
+    @rom 12
+* Preguntarle qué quiere hacer ella. {}
+    amina: Nada. ¿Se puede? Quiero dos horas de nada.
+    voz: Se sientan en el pasto. No hacen absolutamente nada. Muy bien hecho.
+    @rom 11
+* Proponer estudiar juntos. {}
+    amina: ...Podemos. Sí. Qué romántico.
+    @rom 1
+== cita_amina_2
+voz: Martes, seis de la tarde. El refugio huele a sopa. Hay cuarenta cobijas.
+* Doblar cobijas y escuchar. {}
+    voz: Un señor te cuenta de su barco. Amina te mira desde el otro lado y no dice nada. Lo dice después.
+    amina: No hiciste preguntas para sentirte bien. Me fijé.
+    @rom 15
+* Hablar con todos y tomar fotos. {}
+    amina: Las fotos no. Aquí vienen a que nadie los mire así.
+    @rom -5
+* Doblar rápido para irse a cenar. {}
+    amina: Tienen que quedar bien. Alguien va a dormir ahí.
+    @rom 0
+== cita_amina_3
+amina: Mi hermana hizo su primer vuelo sola. Diecinueve minutos. Yo los conté aquí, viendo al techo.
+* Yo habría contado contigo. {}
+    amina(sonrisa): Hay otro el jueves. Son veinticinco.
+    @rom 14
+* ¡La piloto! {}
+    amina: Te acordaste. De una sola vez que lo dije. Hace meses.
+    @rom 15
+* ¿No es peligroso? {}
+    amina: Sí. Como todo lo que quiero.
+    @rom 4
+== pelea_amina
+amina: Te enfermaste y no me dijiste. Me enteré por Ravi. A mí. Que es lo único que sé hacer.
+* No quería ser un paciente para ti. {}
+    amina: No lo eres. Por eso me asusté.
+    @rom 5
+* No era para tanto. {}
+    amina: Eso dicen todos los que esperan de más.
+    @rom -6
+* Estabas ocupada. {}
+    amina: Yo decido cuándo estoy ocupada para ti.
+    @rom -3
+== hito_amina
+amina: Yo ordeno a la gente por urgencia todo el día. Tú no me cabes en la lista. Me desordenas la lista.
+* ¿Soy grave? {}
+    amina(sonrisa): Muy. No tiene cura. Te quiero, y no se te ocurra curarte.
+    @rom 19
+* Yo te espero en la sala. {}
+    amina: No. Pasa. Pasa ya.
+    @rom 17
+
+== charla_daniel_1
+daniel: ¿Cuál es tu canción de caminar rápido? No me digas que no tienes. Todos tienen.
+* Decirle la verdad, aunque dé pena. {}
+    daniel(sonrisa): ¡Esa! Mi abuela barría con esa. Ya somos familia.
+    @rel 6
+* No tengo. {}
+    daniel: Qué tristeza. Dame una semana. Te la encuentro.
+    @rel 4
+@sabe cancion
+== charla_daniel_2
+daniel: En el coro hago la percusión con la boca. Cuatro años de piano para terminar haciendo "pf".
+* Haz un "pf" ahorita. {}
+    voz: Hace un ritmo completo. Dos personas que pasaban se ponen a bailar.
+    @rel 6
+* ¿Extrañas el piano? {}
+    daniel: Todos los días. Aquí hay uno en el sótano de Holworthy. Le falta el fa.
+    @rel 6
+@sabe fa
+== charla_daniel_3
+daniel(triste): En mi casa todavía no saben de mí. Lo del coro sí. Lo otro no.
+* No tienes que apurarte. {}
+    daniel: Todos me dicen que sea valiente. Tú eres el primero que no.
+    @rel 9
+* ¿Quieres que practiquemos cómo decirlo? {}
+    daniel: ...Hoy no. Pero me gusta que digas "practiquemos".
+    @rel 8
+== cita_daniel_1
+daniel: Te encontré tu canción. Son tres opciones. Hay que probarlas caminando, si no, no cuenta.
+* Caminar las tres vueltas al Yard. {}
+    voz: A la tercera los sigue un perro. Es la buena.
+    @rom 13
+* Elegir la segunda sin oírla. {}
+    daniel: ¡Es la peor! ¿Cómo la elegiste? Me encanta. Es la peor.
+    @rom 8
+* ¿Y si mejor vamos por café? {}
+    daniel: Café sin canción. Bueno. Se puede. Se sufre, pero se puede.
+    @rom 2
+== cita_daniel_2
+voz: El piano del sótano de Holworthy. Daniel toca algo lento y se salta una tecla cada vez.
+* Cantar la nota que falta. {}
+    voz: La primera vez te equivocas. La segunda no. La tercera ya nadie nota que falta el fa.
+    daniel(sorpresa): Te acordaste del fa.
+    @rom 16
+* Cerrar los ojos y oír. {}
+    daniel: Es para alguien. Todavía no le digo quién.
+    @rom 10
+* Preguntar cuánto falta. {}
+    daniel: Nada. Ya acabó.
+    @rom -4
+== cita_daniel_3
+daniel: Le conté a mi hermana de ti. Dijo "¿él?" y luego dijo "¿come carne?". Creo que salió bien.
+* ¿Y tú cómo estás? {}
+    daniel(triste): Temblando. Bien. Las dos. Quédate tantito.
+    @rom 15
+* ¡Te dije que iba a salir bien! {}
+    daniel: Nadie me lo dijo. Pero gracias.
+    @rom 4
+* Abrazarlo. {}
+    voz: No hace ningún "pf". Es el silencio más largo que le has oído.
+    @rom 16
+== pelea_daniel
+daniel: En la fiesta me presentaste como "un amigo". Yo entiendo de presentar así a la gente. Por eso duele.
+* No lo pensé. Lo voy a decir bien. {}
+    daniel: No te lo pido para todos. Te lo pido para ti.
+    @rom 5
+* Es que no sabía qué éramos. {}
+    daniel: Se pregunta. Yo hubiera contestado.
+    @rom -4
+* Tú haces lo mismo con tu familia. {}
+    daniel: ...Sí. Qué buena puntería.
+    @rom -12
+== hito_daniel
+voz: Daniel escribió una canción. Le falta el fa a propósito. Hay un hueco justo donde iría tu voz.
+* Cantar en el hueco. {}
+    daniel(sonrisa): Ahí. Ahí es donde vas. Te quiero, por si no quedó claro en la partitura.
+    @rom 19
+* ¿Es para mí? {}
+    daniel: Es contigo. "Para" se regala. "Con" se queda.
+    @rom 18

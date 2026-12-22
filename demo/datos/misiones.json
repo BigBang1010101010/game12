@@ -1,0 +1,332 @@
+{
+ "_nota": "Misiones secundarias. Los datos historicos salen de The Crimson, Harvard Gazette, Boston Globe, Fast Company y la coleccion de instrumentos cientificos de Harvard; las situaciones son del juego.",
+ "misiones": [
+  {
+   "id": "placa",
+   "titulo": "La habitación sin placa",
+   "resumen": "Medio campus jura saber dónde nació Facebook. Casi todos señalan el edificio equivocado.",
+   "pide": "Un turista te detiene junto a la estatua. \"¿En cuál de estos edificios vivía Zuckerberg?\" No lo sabes. Te da coraje no saberlo.",
+   "donde": "estatua",
+   "pasos": [
+    {
+     "en": "estatua",
+     "uso": "Preguntarle a la guía del tour",
+     "obj": "Pregunta en la estatua",
+     "di": [
+      [
+       "voz",
+       "La guía señala un edificio de ladrillo cualquiera. \"Fue ahí\", dice. El grupo toma cuarenta fotos."
+      ],
+      [
+       "voz",
+       "Otro estudiante se acerca y te habla bajito: \"Lo dice en todos los tours. Pregunta en qué año iba. Con eso sale solo.\""
+      ]
+     ]
+    },
+    {
+     "en": "ciencias",
+     "uso": "Buscar en el archivo del Crimson",
+     "obj": "Busca la fecha en el Science Center",
+     "di": [
+      [
+       "voz",
+       "En la pantalla del Crimson aparece la nota: 4 de febrero de 2004. Thefacebook sale en línea desde un dormitorio."
+      ],
+      [
+       "voz",
+       "El autor iba en segundo año. Tú ya sabes algo que el turista no: en el Yard solo viven los de primero."
+      ]
+     ],
+     "p": "Si iba en segundo, ¿dónde vivía?",
+     "ops": [
+      "En una de las Houses, fuera del Yard",
+      "En Massachusetts Hall",
+      "En el Science Center"
+     ],
+     "r": 0,
+     "bien": "Claro. El tour está señalando el lado equivocado de la calle.",
+     "mal": "No cuadra. Los de segundo se mudan a las Houses, fuera del Yard."
+    },
+    {
+     "en": "entrada",
+     "uso": "Preguntar en la pizzería del Square",
+     "obj": "Pregunta en Harvard Square",
+     "di": [
+      [
+       "voz",
+       "En la pizzería te cuentan lo que él mismo dijo en su discurso de 2017: la noche del lanzamiento vino a cenar aquí con un amigo."
+      ],
+      [
+       "voz",
+       "\"¿Y de dónde venía?\", preguntas. El señor apunta hacia el río con la pala de la pizza. \"Kirkland House.\""
+      ]
+     ]
+    },
+    {
+     "en": [
+      -150,
+      60
+     ],
+     "uso": "Caminar hasta Kirkland House",
+     "obj": "Camina hacia las Houses del río",
+     "di": [
+      [
+       "voz",
+       "Kirkland House. Entrada H, tercer cuarto: H33. Buscas la placa. No hay placa. Ni una nota, ni una flecha."
+      ],
+      [
+       "voz",
+       "Es una puerta con una pizarrita que dice \"compren leche\". Adentro alguien se ríe de un video."
+      ]
+     ],
+     "p": "¿Qué haces?",
+     "ops": [
+      "Tocar y contarles por qué viniste",
+      "Irte sin molestar",
+      "Tomarle foto a la pizarrita"
+     ],
+     "r": -1,
+     "fin": [
+      "Abren dos estudiantes. Les pasa cada semana. Te dejan ver: es de los cuartos más chicos del edificio. \"Todos preguntan si trae suerte\", dicen. \"Trae visitas.\"",
+      "Bajas las escaleras. Te gusta saberlo y no necesitar que nadie te vea saberlo.",
+      "Es la mejor foto que has tomado aquí. Nadie va a entender por qué."
+     ]
+    }
+   ],
+   "premio": {
+    "hab.humanidades": 0.15,
+    "rep": 3,
+    "red": 2,
+    "estres": -4
+   },
+   "cierre": "La próxima vez que oigas el tour, vas a tener que decidir si corriges a la guía."
+  },
+  {
+   "id": "sobrevivio",
+   "titulo": "Lo que sobrevivió",
+   "resumen": "Un libro, cinco balas y un edificio que fue cuartel. Tres cosas que no debían seguir aquí.",
+   "pide": "En la contraportada de un libro usado alguien escribió a lápiz: \"Busca las tres cosas que sobrevivieron. Empieza donde ardió la biblioteca.\"",
+   "donde": "widener",
+   "pasos": [
+    {
+     "en": [
+      -99,
+      -28
+     ],
+     "uso": "Buscar en Harvard Hall",
+     "obj": "Donde ardió la biblioteca",
+     "di": [
+      [
+       "voz",
+       "Harvard Hall se quemó una noche de 1764 con los libros que había dejado John Harvard."
+      ]
+     ],
+     "p": "¿Cuántos de esos libros se salvaron?",
+     "ops": [
+      "Uno",
+      "Ninguno",
+      "La mitad"
+     ],
+     "r": 0,
+     "bien": "Uno solo. Estaba prestado. Quien no lo devolvió a tiempo lo salvó.",
+     "mal": "Uno. Uno solo. Piensa en eso la próxima vez que te cobren una multa de biblioteca."
+    },
+    {
+     "en": [
+      -74,
+      -30
+     ],
+     "uso": "Buscar en Hollis Hall",
+     "obj": "Donde dormían los soldados",
+     "di": [
+      [
+       "voz",
+       "En 1959, al arreglar el piso de Hollis, aparecieron cinco balas de mosquete entre las tablas."
+      ],
+      [
+       "voz",
+       "Llevaban ahí desde la Revolución. Thoreau durmió encima de ellas sin saberlo."
+      ]
+     ]
+    },
+    {
+     "en": [
+      -100,
+      18
+     ],
+     "uso": "Buscar en Massachusetts Hall",
+     "obj": "El más viejo de todos",
+     "di": [
+      [
+       "voz",
+       "Massachusetts Hall, 1720. Fue dormitorio, cuartel en el invierno de 1775 y hoy es oficina y dormitorio a la vez."
+      ],
+      [
+       "voz",
+       "Junto a la puerta hay otra nota a lápiz, muy vieja: \"La tercera cosa que sobrevivió eres tú. Ya pasaste octubre.\""
+      ]
+     ]
+    }
+   ],
+   "premio": {
+    "hab.humanidades": 0.2,
+    "estres": -10,
+    "rep": 1
+   },
+   "cierre": "Guardas el libro. Debajo de la nota escribes la fecha de hoy y lo dejas en la caja de dos dólares."
+  },
+  {
+   "id": "marki",
+   "titulo": "La computadora que se mudó",
+   "resumen": "Pesaba cinco toneladas y ya no está donde todos dicen.",
+   "pide": "En el Science Center alguien de primer año mira una pared vacía. \"Me dijeron que aquí estaba la Mark I\", dice.",
+   "donde": "ciencias",
+   "pasos": [
+    {
+     "en": "ciencias",
+     "uso": "Preguntar en el Science Center",
+     "obj": "Pregunta por la Mark I",
+     "di": [
+      [
+       "voz",
+       "\"Se la llevaron en julio de 2021\", te dice la encargada. \"Desarmada y en camión, al otro lado del río, al edificio nuevo de ingeniería en Allston.\""
+      ]
+     ],
+     "p": "¿Quién fue una de sus primeras programadoras?",
+     "ops": [
+      "Grace Hopper",
+      "Ada Lovelace",
+      "Katherine Johnson"
+     ],
+     "r": 0,
+     "bien": "Oficial de la Marina. Escribió el manual de una máquina que nadie más entendía.",
+     "mal": "Fue Grace Hopper, oficial de la Marina. Escribió el manual de una máquina que nadie más entendía."
+    },
+    {
+     "en": "ciencias",
+     "uso": "Buscar a quien se quedó mirando la pared",
+     "obj": "Cuéntaselo a quien la buscaba",
+     "di": [
+      [
+       "voz",
+       "Sigue ahí, con la mochila puesta. Se lo cuentas todo. Lo de Hopper, lo del camión, lo del río."
+      ],
+      [
+       "voz",
+       "\"Entonces sí es posible\", dice. \"¿Qué cosa?\" \"Que algo de cinco toneladas cambie de casa y siga funcionando.\""
+      ]
+     ]
+    }
+   ],
+   "premio": {
+    "hab.ciencias": 0.18,
+    "red": 1,
+    "estres": -5
+   },
+   "cierre": "Al día siguiente te saluda en el patio. Se llama Joy y ya encontró su salón."
+  },
+  {
+   "id": "llaves",
+   "titulo": "Las llaves de Walter",
+   "resumen": "Treinta y un años sin perderlas. Hasta hoy.",
+   "pide": "Walter está parado junto a la reja, tocándose los bolsillos. \"No me digas nada\", dice. \"Ya sé que las traía.\"",
+   "donde": "entrada",
+   "frio": true,
+   "pasos": [
+    {
+     "en": "azar",
+     "uso": "Recoger las llaves",
+     "obj": "Busca las llaves: caliente o frío",
+     "di": [
+      [
+       "voz",
+       "Ahí están, entre las hojas. Treinta llaves y un muñequito de plástico con la pintura gastada."
+      ]
+     ]
+    },
+    {
+     "en": "entrada",
+     "uso": "Devolverle las llaves a Walter",
+     "obj": "Llévaselas a Walter",
+     "di": [
+      [
+       "walter",
+       "El muñequito es de mi hija. Me lo dio cuando entré a trabajar aquí. Ella ya tiene dos niños."
+      ],
+      [
+       "walter",
+       "Las llaves las cambian en una tarde. Lo otro no lo venden."
+      ]
+     ]
+    }
+   ],
+   "premio": {
+    "estres": -8,
+    "rep": 2,
+    "dinero": 0
+   },
+   "cierre": "Desde hoy, cuando pasas, Walter levanta el llavero y lo hace sonar."
+  },
+  {
+   "id": "cartas",
+   "titulo": "Cartas que no llegaron",
+   "resumen": "Tres sobres para tres personas de tu generación. Solo sabes a qué clases van.",
+   "pide": "En el buzón de tu dormitorio hay tres sobres que no son tuyos. El cartero ya no pasa hasta el lunes.",
+   "donde": "dormitorio",
+   "personas": 3,
+   "pasos": [],
+   "premio": {
+    "rep": 3,
+    "red": 4,
+    "hab.social": 0.2,
+    "estres": -4
+   },
+   "cierre": "Una era de una abuela, otra de un banco y la tercera no traía remitente. Las tres personas te saludan ahora por tu nombre."
+  },
+  {
+   "id": "mentiras",
+   "titulo": "La cuarta mentira",
+   "resumen": "La estatua tiene tres mentiras famosas. Alguien pintó una cuarta con gis.",
+   "pide": "En la base de la estatua, con gis: \"Falta una. Pregúntale a quien lo ve todos los días.\"",
+   "donde": "estatua",
+   "pasos": [
+    {
+     "en": "estatua",
+     "uso": "Leer la base con calma",
+     "obj": "Lee la base de la estatua",
+     "di": [
+      [
+       "voz",
+       "JOHN HARVARD, FOUNDER, 1638."
+      ]
+     ],
+     "p": "¿Cuál de estas NO es una de las tres mentiras?",
+     "ops": [
+      "Que la estatua es de bronce",
+      "Que es su retrato",
+      "Que él fundó la universidad"
+     ],
+     "r": 0,
+     "bien": "Bronce sí es. Lo demás no: el modelo fue un alumno y Harvard ya existía en 1636.",
+     "mal": "Esa sí es mentira. Lo que sí es cierto es el bronce."
+    },
+    {
+     "en": "entrada",
+     "uso": "Preguntarle a Walter",
+     "obj": "Pregúntale a quien la ve todos los días",
+     "di": [
+      [
+       "walter",
+       "¿La cuarta? Que tocarle el zapato da suerte. Yo lo limpio cada mañana. Créeme: no quieres tocarlo."
+      ]
+     ]
+    }
+   ],
+   "premio": {
+    "estres": -7,
+    "hab.humanidades": 0.08
+   },
+   "cierre": "Vuelves a pasar. Hay una fila de veinte personas para tocar el zapato. No dices nada. O sí."
+  }
+ ]
+}

@@ -30,7 +30,7 @@ const CARRERAS := {
 const DORMS := ["Weld", "Grays", "Matthews", "Holworthy", "Hollis", "Stoughton", "Thayer", "Canaday", "Straus", "Wigglesworth", "Greenough", "Hurlbut", "Pennypacker", "Apley Court"]
 const DEPORTES := ["fútbol americano", "básquetbol", "hockey", "futbol", "remo", "natación", "atletismo", "lacrosse", "béisbol", "escuadra de esgrima"]
 const CLUBES := ["The Crimson", "debate", "coro a cappella", "teatro", "robótica", "voluntariado", "orquesta", "comedia", "consultoría", "ajedrez", "fotografía", "danza"]
-const FAMOSOS := {"theo": ["Ingeniería", "remo", "robótica"], "jiwoo": ["Biología", "natación", "orquesta"], "kai": ["Computación", "", "fotografía"], "camila": ["Gobierno", "", "The Crimson"], "lucia": ["Historia", "", "orquesta"], "zara": ["Inglés", "", "teatro"], "ravi": ["Gobierno", "atletismo", "debate"], "amina": ["Biología", "", "voluntariado"], "daniel": ["Economía", "", "coro a cappella"]}
+const FAMOSOS := {"theo": ["Ingeniería", "remo", "robótica"], "jiwoo": ["Biología", "remo", "orquesta"], "kai": ["Computación", "", "fotografía"], "camila": ["Gobierno", "", "The Crimson"], "lucia": ["Historia", "", "orquesta"], "zara": ["Inglés", "", "teatro"], "ravi": ["Gobierno", "atletismo", "debate"], "amina": ["Biología", "", "voluntariado"], "daniel": ["Economía", "", "coro a cappella"]}
 
 ## Azar que no depende del orden: el mismo (a, b, c) da siempre el mismo numero 0..1
 static func azar(a: int, b := 0, c := 0) -> float:

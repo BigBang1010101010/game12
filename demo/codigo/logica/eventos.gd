@@ -28,6 +28,7 @@ static func del_dia(v: Dictionary, d: int, rng: RandomNumberGenerator) -> Array:
 	for e in dat.fechados:
 		if int(e.semana) == Calendario.semana(d) and int(e.dia) == Calendario.dow(d) and _cumple(v, e.get("si", "")):
 			r.append(decision(e.id, e.titulo, e.texto, _grupo(v, e.opciones), 0))
+	r.append_array(_de_casa(v, d))
 	# uno al azar cada tanto, solo con clases
 	if Calendario.tipo(d) in ["clases", "lectura"] and rng.randf() < 0.12:
 		var pool: Array = dat.azar.filter(func(x): return _cumple(v, x.get("si", "")))
@@ -42,6 +43,27 @@ static func del_dia(v: Dictionary, d: int, rng: RandomNumberGenerator) -> Array:
 					Datos.suma(v, "contagio", 1.0)
 				r.append(decision(x.id + "_%d" % d, x.titulo, x.texto, _grupo(v, x.opciones), 0))
 				break
+	return r
+
+## Lo que te ensenaron tus papas aparece cuando hace falta (semanas 4 y 9), y los mensajes de casa
+static func _de_casa(v: Dictionary, d: int) -> Array:
+	var r := []
+	var fam: Dictionary = v.get("familia", {})
+	if fam.is_empty() or Calendario.dow(d) != 2:
+		return r
+	var h: Dictionary = Datos.de("herencias")
+	var ma: Dictionary = h.madres.get(str(fam.madre), {})
+	var pa: Dictionary = h.padres.get(str(fam.padre), {})
+	var sem := Calendario.semana(d)
+	for x in [[4, ma, "Tu mamá te enseñó a"], [9, pa, "Tu papá te enseñó a"], [23, ma, "Tu mamá te enseñó a"]]:
+		if sem == x[0] and not x[1].is_empty() and Datos.n(v, "flag.casa_%d" % sem) < 1:
+			Datos.pon(v, "flag.casa_%d" % sem, 1)
+			if sem == 23:
+				if str(v.historia) != "medicina":
+					Registro.mensaje(v, d, "Mamá", Vida._genero(str(ma.mensaje), v.genero == "f"))
+				continue
+			var m: Array = x[1].momento
+			r.append(decision("casa_%d" % sem, m[0], "%s\n\n%s %s." % [m[1], x[2], x[1].sabe], _grupo(v, m[2]), 0))
 	return r
 
 ## "rel.grupo" se reparte entre los miembros de tu grupo

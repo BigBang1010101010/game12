@@ -40,7 +40,8 @@ static func lineal(hex: String) -> Vector3:
 # ------------------------------------------------------------------ herencia
 
 ## Que hereda de cada quien: siempre igual para los mismos padres y nombre. 1 = del padre, 0 = de la madre
-static func herencia(madre: String, padre: String, genero: String, nombre: String) -> Dictionary:
+## "rasgos" (el espejo) manda sobre el azar: {zonas: [4], piel: 0..1, pelo: 0..1, ojo: "", pecas, estatura, robusto}
+static func herencia(madre: String, padre: String, genero: String, nombre: String, rasgos := {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%s|%s|%s" % [madre, padre, genero, nombre])
 	var p := []
@@ -71,7 +72,16 @@ static func herencia(madre: String, padre: String, genero: String, nombre: Strin
 	var ojo := oa if orden.find(oa) < orden.find(ob) else ob
 	if oa != ob and rng.randf() < 0.3:
 		ojo = ob if ojo == oa else oa
-	return {"zonas": p, "piel": piel, "pelo": pelo, "ojo": ojo, "padre": String(dp[0]), "madre": String(dm[0])}
+	if rasgos.has("zonas"):
+		p = rasgos.zonas
+	if rasgos.has("piel"):
+		t = float(rasgos.piel)
+		piel = Vector3(pow(a.x, t) * pow(b.x, 1.0 - t), pow(a.y, t) * pow(b.y, 1.0 - t), pow(a.z, t) * pow(b.z, 1.0 - t))
+	if rasgos.has("pelo"):
+		pelo = hb.lerp(ha, float(rasgos.pelo))
+	if str(rasgos.get("ojo", "")) != "":
+		ojo = str(rasgos.ojo)
+	return {"tono": t, "zonas": p, "piel": piel, "pelo": pelo, "ojo": ojo, "padre": String(dp[0]), "madre": String(dm[0])}
 
 static func piel_de(g: Array) -> Vector3:
 	return lineal(g[1]) if g[1] != null else v3(avatar(g[0]).piel)
@@ -214,6 +224,9 @@ static func mezcla(peinado: String, h: Dictionary) -> Mesh:
 
 # ------------------------------------------------------------------ materiales
 
+## Barbas: de que foto sale y que tan cerrada
+const BARBAS := {"sombra": ["construction_m_08", 0.55], "candado": ["business_m_05", 1.0], "bigote": ["medical_m_03", 1.0], "barba_corta": ["police_m_07", 0.85], "barba": ["m_adult_04", 1.0]}
+
 ## r: {avatar, piel: Vector3, pelo: Vector3 o null, ojo, herencia: {} o null}
 static func material(sup: String, r: Dictionary) -> Material:
 	var a: String = r.avatar
@@ -231,6 +244,15 @@ static func material(sup: String, r: Dictionary) -> Material:
 			m.set_shader_parameter("pelo_d", v3(av.pelo))
 			m.set_shader_parameter("pelo", r.pelo if r.pelo != null else v3(av.pelo))
 			m.set_shader_parameter("es_boca", sup == "boca")
+			if sup == "rostro":
+				m.set_shader_parameter("pecas", float(r.get("pecas", 0.0)))
+				var b: Array = BARBAS.get(str(r.get("barba", "")), [])
+				if not b.is_empty():
+					m.set_shader_parameter("foto_b", tex(b[0] + "_c.jpg"))
+					m.set_shader_parameter("piel_b", v3(avatar(b[0]).piel))
+					m.set_shader_parameter("barba", b[1])
+					var pb: Vector3 = r.pelo if r.pelo != null else v3(av.pelo)
+					m.set_shader_parameter("pelo_b", pb)
 			if r.get("herencia") != null and sup == "rostro":
 				var h: Dictionary = r.herencia
 				var hombre: bool = av.g == "m"
