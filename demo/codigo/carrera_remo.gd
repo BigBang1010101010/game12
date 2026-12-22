@@ -60,12 +60,14 @@ func _bote(i: int, color: Color, propio: bool, rng: RandomNumberGenerator) -> Ar
 	for k in 8:
 		var z := -5.6 + k * 1.45
 		var lado := 1.0 if k % 2 == 0 else -1.0
-		var g: Node3D
-		if propio:
-			var gid := "g%d" % (k % 10 + 1)
+		var g: Node3D = null
+		# gente de verdad en tu bote y en los rivales cercanos; en las regatas largas, los lejanos van simplificados
+		if propio or s.botes.size() <= 3:
+			var gid := "g%d" % ((k * (3 if not propio else 1) + i * 5) % 16 + 1)
 			Gente.uno(gid, rng).free()
-			var p := Persona.nueva(gid, {"tinte": "8b1e2d", "pantalon": "2a2a2a"})
+			var p := Persona.nueva(gid)
 			raiz.add_child(p)
+			p.uniformar("remo", "8b1e2d" if propio else color.to_html(false), "17171c")
 			p.position = Vector3(0, -0.2, z)
 			p.rotation.y = PI
 			Nado.preparar(p, "Sentado")
@@ -79,36 +81,64 @@ func _bote(i: int, color: Color, propio: bool, rng: RandomNumberGenerator) -> Ar
 			(g as MeshInstance3D).material_override = mp
 			g.position = Vector3(0, 0.3, z)
 			raiz.add_child(g)
+		g.set_meta("z", z)
 		gente.append(g)
+		# el soporte del remo sale 80 cm del casco; el remo gira ahi
+		var br := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.62, 0.02, 0.03)
+		br.mesh = bm
+		br.material_override = mr
+		br.position = Vector3(lado * 0.52, 0.16, z + 0.32)
+		br.rotation.z = lado * 0.25
+		raiz.add_child(br)
 		var piv := Node3D.new()
-		piv.position = Vector3(lado * 0.3, 0.25, z - 0.3)
+		piv.position = Vector3(lado * 0.8, 0.24, z + 0.32)
 		raiz.add_child(piv)
 		var remo := MeshInstance3D.new()
 		var rm := CylinderMesh.new()
-		rm.top_radius = 0.025
-		rm.bottom_radius = 0.025
-		rm.height = 3.7
+		rm.top_radius = 0.022
+		rm.bottom_radius = 0.022
+		rm.height = 3.6
 		remo.mesh = rm
 		remo.material_override = mr
-		remo.rotation.z = PI / 2
-		remo.position = Vector3(lado * 1.6, 0, 0)
+		remo.rotation.x = PI / 2
+		remo.position = Vector3(0, 0, -0.95)      # -Z del soporte es hacia el agua
 		piv.add_child(remo)
 		var pala := MeshInstance3D.new()
 		var pb := BoxMesh.new()
-		pb.size = Vector3(0.5, 0.02, 0.22)
+		pb.size = Vector3(0.02, 0.22, 0.52)
 		pala.mesh = pb
 		pala.material_override = mp
-		pala.position = Vector3(lado * 3.4, 0, 0)
+		pala.position = Vector3(0, 0, -2.9)
 		piv.add_child(pala)
 		piv.set_meta("lado", lado)
+		piv.set_meta("pala", pala)
 		remos.append(piv)
 	return [raiz, remos, gente]
 
+func _reman(vb: Dictionary) -> void:
+	var fx := fposmod(float(vb.fase), 1.0)
+	var jala := fx < 0.5
+	for q in vb.gente.size():
+		var g: Node3D = vb.gente[q]
+		var piv: Node3D = vb.remos[q]
+		var z: float = g.get_meta("z")
+		var mango: Vector3
+		if g is Persona:
+			mango = Nado.palada(g, fx, vb.nodo.to_global(Vector3(0, 0.10, z + 0.06)), vb.nodo.to_global(Vector3(0, 0.0, z + 0.50)), Vector3(0, 0, -1), 0.5 * (g as Persona).modelo.scale.x)
+		else:
+			mango = vb.nodo.to_global(Vector3(0, 0.45, z + 0.35 * cos(fx * TAU)))
+		var d := piv.global_position - mango
+		d.y = -0.17 if jala else 0.03
+		piv.look_at(piv.global_position + d, Vector3.UP)
+		(piv.get_meta("pala") as Node3D).rotation.z = 0.0 if jala else PI / 2
+
 func _camara(dt: float) -> void:
 	var b: Node3D = botes[mi].nodo
-	var meta := b.global_position + Vector3(11.0, 5.5, -9.0)
+	var meta := b.global_position + Vector3(7.5, 2.6, -8.5)
 	d.cine.global_position = meta if dt == 0.0 else d.cine.global_position.lerp(meta, clampf(dt * 2.5, 0.0, 1.0))
-	d.cine.look_at(b.global_position + Vector3(0, 0.4, -3.0))
+	d.cine.look_at(b.global_position + Vector3(0, 0.3, -0.5))
 
 func compas() -> Array:
 	var b: Dictionary = s.botes[mi]
@@ -154,13 +184,9 @@ func _process(dt: float) -> void:
 		if k == mi:
 			vb.fase = fmod(float(s.fase), 1.0) + floor(float(vb.fase))
 		vb.nodo.position.z = float(sala.inicio) - minf(float(b.pos), float(s.dist)) * escala
-		for piv in vb.remos:
-			var fx: float = float(vb.fase) * TAU
-			piv.rotation.y = 0.55 * cos(fx) * float(piv.get_meta("lado"))
-			piv.rotation.z = (0.12 if sin(fx) > 0.0 else -0.05) * float(piv.get_meta("lado"))
-		if k == mi:
-			for g in vb.gente:
-				Nado.remar(g, vb.fase)
+		# los rivales se turnan: cada cuadro se mueve la gente de uno
+		if k == mi or Engine.get_process_frames() % maxi(1, s.botes.size() - 1) == (k if k < mi else k - 1):
+			_reman(vb)
 	var yo: Dictionary = s.botes[mi]
 	var lugar := 1
 	for b in s.botes:

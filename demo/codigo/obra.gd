@@ -16,7 +16,7 @@ const HD := "res://demo/texturas/hd/"
 const FOTOS := {
 	"liso": ["liso", 0.7, 0.45, 0.35, 1.25, 0.0], "yeso": ["yeso", 1.1, 0.35, 0.55, 1.0, 0.0], "piso": ["parquet", 0.66, 0.9, 0.7, 1.75, 0.0], "tablones": ["tablones", 1.3, 0.85, 0.8, 1.5, 0.0],
 	"roble": ["roble", 0.62, 0.95, 0.6, 1.5, 0.0], "roble_claro": ["roble", 0.62, 0.8, 0.6, 1.3, 0.0], "nogal": ["nogal", 0.62, 0.95, 0.6, 1.6, 0.0], "tela": ["tela", 3.2, 0.35, 0.9, 0.9, 0.25], "manta": ["terciopelo", 1.0, 0.6, 1.0, 0.9, 0.4], "piel": ["piel", 1.2, 0.9, 1.0, 1.3, 0.05],
-	"losa": ["concreto", 0.8, 0.8, 0.5, 1.7, 0.0], "marmol": ["marmol", 1.0, 0.9, 0.3, 2.6, 0.0], "azulejo": ["azulejo", 0.9, 0.9, 0.8, 2.0, 0.0], "alfombra": ["alfombra", 1.4, 0.8, 1.2, 0.8, 0.3], "pasto": ["pasto", 0.9, 0.9, 1.0, 1.0, 0.0], "ladrillo": ["ladrillo", 1.1, 1.0, 1.0, 1.0, 0.0], "pizarra": ["pizarra", 1.0, 0.8, 0.8, 1.0, 0.0], "corteza": ["corteza", 1.0, 1.0, 1.0, 1.0, 0.0]}
+	"losa": ["concreto", 0.8, 0.8, 0.5, 1.7, 0.0], "marmol": ["marmol", 1.0, 0.9, 0.3, 2.6, 0.0], "azulejo": ["azulejo", 0.9, 0.9, 0.8, 2.0, 0.0], "alfombra": ["alfombra", 1.4, 0.8, 1.2, 0.8, 0.3], "pasto": ["pasto", 0.45, 1.0, 1.0, 0.7, 0.0], "tartan": ["asfalto", 1.6, 0.45, 1.0, 0.7, 0.0], "concreto": ["concreto", 0.6, 0.9, 1.0, 0.8, 0.0], "ladrillo": ["ladrillo", 1.1, 1.0, 1.0, 1.0, 0.0], "pizarra": ["pizarra", 1.0, 0.8, 0.8, 1.0, 0.0], "corteza": ["corteza", 1.0, 1.0, 1.0, 1.0, 0.0]}
 static var _medias := {}
 
 static func mat(n: String) -> Material:

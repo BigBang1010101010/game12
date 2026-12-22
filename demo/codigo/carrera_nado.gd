@@ -33,6 +33,8 @@ func correr(dir: Director, sl: Dictionary, ev_id: String, parts: Array, yo: int,
 			Gente.uno(gid, gente).free()
 			p = Persona.nueva(gid, {"tinte": Uniforme.color(parts[i].get("esc", "")), "pantalon": Uniforme.color(parts[i].get("esc", ""))})
 		sala.nodo.add_child(p)
+		var ue := "8b1e2d" if i == mi else Uniforme.color(parts[i].get("esc", ""))
+		p.uniformar("nado", ue, Color(ue).darkened(0.55).to_html(false))
 		p.position = Vector3(_x(i), 0.77, sala.largo / 2 + 0.6)
 		p.rotation = Vector3.ZERO
 		p.tocar("Quieto", 0.0)

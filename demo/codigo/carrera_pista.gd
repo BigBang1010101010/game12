@@ -37,6 +37,7 @@ func correr(dir: Director, sl: Dictionary, ev_id: String, parts: Array, yo: int,
 			Gente.uno(gid, gente).free()
 			p = Persona.nueva(gid, {"tinte": Uniforme.color(parts[i].get("esc", "")), "pantalon": "1d1d1d"})
 		sala.nodo.add_child(p)
+		p.uniformar("pista", "8b1e2d" if i == mi else Uniforme.color(parts[i].get("esc", "")), "17171c")
 		p.tocar("Quieto", 0.0)
 		figuras.append(p)
 	_mover()

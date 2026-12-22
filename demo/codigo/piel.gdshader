@@ -17,11 +17,25 @@ uniform float arrugas = 0.5;
 instance uniform vec4 cuero : source_color = vec4(0.1, 0.07, 0.05, 1.0);
 instance uniform float sombra_pelo = 0.0;
 instance uniform float sombra_barba = 0.0;
+// uniforme deportivo pintado sobre el cuerpo (tools/uniformes.py) y gorra de nadar sobre el cuero cabelludo
+uniform sampler2D uniforme : filter_nearest;
+uniform bool con_uniforme = false;
+instance uniform vec4 uni_a : source_color = vec4(0.5, 0.1, 0.15, 1.0);
+instance uniform vec4 uni_b : source_color = vec4(0.05, 0.05, 0.06, 1.0);
+instance uniform vec4 gorra : source_color = vec4(0.0);
+uniform sampler2D foto_gorra : filter_linear_mipmap;
+varying vec2 uni;
 varying float oculto;
 
 void vertex() {
 	// lo que queda debajo de la ropa no se dibuja (UV2 dice que vertice del cuerpo es)
 	oculto = con_tapa ? step(0.5, textureLod(tapa, UV2, 0.0).r) : 0.0;
+	uni = vec2(0.0);
+	if (con_uniforme) {
+		uni = textureLod(uniforme, UV2, 0.0).rg;
+		VERTEX += NORMAL * 0.0035 * smoothstep(0.5, 0.6, max(uni.r, uni.g));
+	}
+	if (gorra.a > 0.5) { VERTEX += NORMAL * 0.008 * smoothstep(0.5, 0.62, textureLod(foto_gorra, UV, 0.0).r); }
 }
 
 void fragment() {
@@ -48,6 +62,22 @@ void fragment() {
 	SPECULAR = 0.28;
 	RIM = 0.22;
 	RIM_TINT = 0.65;
+	float ga = 0.0;
+	if (gorra.a > 0.5) { float fg = texture(foto_gorra, UV).r; float gn = max(fwidth(fg), 0.001); ga = smoothstep(0.5 - gn, 0.5 + gn, fg); }
+	float b = max(uni.r, uni.g);
+	float an = max(fwidth(b), 0.001);
+	float te = con_uniforme ? smoothstep(0.5 - an, 0.5 + an, b) : 0.0;
+	if (te + ga > 0.0) {
+		vec3 tela = uni.r > uni.g ? uni_a.rgb : uni_b.rgb;
+		float ribete = 1.0 - smoothstep(0.55, 0.57, b);           // costura de la orilla
+		tela = mix(tela, tela * 0.55, ribete * 0.8);
+		tela = mix(tela, gorra.rgb, ga);
+		te = max(te, ga);
+		ALBEDO = mix(ALBEDO, tela * (0.94 + d1.a * 0.12), te);
+		NORMAL_MAP = mix(NORMAL_MAP, vec3((d1.xy - 0.5) * 0.12 + 0.5, 1.0), te);
+		ROUGHNESS = mix(ROUGHNESS, ga > 0.5 ? 0.38 : 0.62, te);
+		RIM = mix(RIM, 0.1, te);
+	}
 }
 
 void light() {

@@ -628,11 +628,11 @@ static func rio(m: Mundo) -> Dictionary:
 	# orillas
 	for s in [-1, 1]:
 		o.en(Vector3.ZERO)
-		o.caja("pasto", Vector3(s * (ancho / 2 + 30), -0.6, 0), Vector3(60, 1.2, largo), Color("9aa36a"), false, 0.15)
-		o.caja("liso", Vector3(s * (ancho / 2 + 0.8), -1.2, 0), Vector3(1.6, 1.4, largo), Color("8a8174"))
+		o.caja("pasto", Vector3(s * (ancho / 2 + 30), -0.6, 0), Vector3(60, 1.2, largo), Color("76853f"), false, 0.45)
+		o.caja("concreto", Vector3(s * (ancho / 2 + 0.8), -1.2, 0), Vector3(1.6, 1.4, largo), Color("8a8174"))
 	# cobertizo de botes en la orilla
 	o.en(Vector3(-ancho / 2 - 14, 0, -20))
-	o.caja("liso", Vector3(0, 0, 0), Vector3(18, 7, 30), Color("8a3a2a"), true)
+	o.caja("ladrillo", Vector3(0, 0, 0), Vector3(18, 7, 30), Color("8a3a2a"), true, 0.45)
 	for k in 3:
 		o.caja("liso", Vector3(9.05, 0.5, -9 + k * 9), Vector3(0.1, 4.0, 6.0), Color("3a2a22"))
 	for s in [-1, 1]:
@@ -641,16 +641,16 @@ static func rio(m: Mundo) -> Dictionary:
 	o.cil("liso", Vector3(0, 10.1, 0), 0.7, 0.05, 1.6, Color("2f5d4a"), 8)
 	# muelle
 	o.en(Vector3(-ancho / 2 + 2, 0, -20))
-	o.caja("roble", Vector3(0, -0.35, 0), Vector3(6, 0.3, 26), Color("7a6650"), true)
+	o.caja("tablones", Vector3(0, -0.35, 0), Vector3(6, 0.3, 26), Color("7a6650"), true)
 	# puente de arcos aguas abajo
 	o.en(Vector3(0, 0, -260))
 	for k in 5:
 		var x := -ancho / 2 + 12 + k * 24.0
 		for q in 9:
 			var a := PI * q / 8.0
-			o.caja("liso", Vector3(x + cos(a) * 10.0, sin(a) * 6.0 - 0.5, 0), Vector3(2.4, 1.2, 9.0), Color("b6a58e"), false, 0.8, Basis(Vector3.BACK, a - PI / 2))
-		o.caja("liso", Vector3(x - 12.0, -2.0, 0), Vector3(4.0, 8.4, 9.0), Color("a8977f"))
-	o.caja("liso", Vector3(0, 6.4, 0), Vector3(ancho + 10, 1.0, 9.6), Color("c3b39b"))
+			o.caja("concreto", Vector3(x + cos(a) * 10.0, sin(a) * 6.0 - 0.5, 0), Vector3(2.4, 1.2, 9.0), Color("b6a58e"), false, 0.8, Basis(Vector3.BACK, a - PI / 2))
+		o.caja("concreto", Vector3(x - 12.0, -2.0, 0), Vector3(4.0, 8.4, 9.0), Color("a8977f"))
+	o.caja("concreto", Vector3(0, 6.4, 0), Vector3(ancho + 10, 1.0, 9.6), Color("c3b39b"))
 	o.caja("liso", Vector3(0, 7.4, 4.6), Vector3(ancho + 10, 1.0, 0.4), Color("9a8b75"))
 	o.caja("liso", Vector3(0, 7.4, -4.6), Vector3(ancho + 10, 1.0, 0.4), Color("9a8b75"))
 	# boyas de la pista: 500 m en tres carriles
@@ -660,8 +660,8 @@ static func rio(m: Mundo) -> Dictionary:
 			o.cil("liso", Vector3(x, -0.1, 230 - k * 20.0), 0.25, 0.25, 0.3, Color("e85d2a") if k % 5 == 0 else Color("f2f2f2"), 10)
 	var nodo := o.fin()
 	for s in [-1, 1]:
-		for k in 36:
-			m.arbol_de(nodo, Vector3(s * (ancho / 2 + 8 + (k * 7) % 22), -0.05, 420 - k * 24.0), [0.05, 0.3, 0.55, 0.2, 0.8][k % 5], 1.0 + 0.15 * (k % 3))
+		for k in 66:
+			m.arbol_de(nodo, Vector3(s * (ancho / 2 + 7 + (k * 7) % 19), -0.05, 420 - k * 12.5), [0.05, 0.3, 0.55, 0.2, 0.8][k % 5], 1.0 + 0.15 * (k % 3))
 	var agua := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(ancho + 2, largo)
@@ -750,8 +750,8 @@ static func estadio(m: Mundo) -> Dictionary:
 	var campo_l := 110.0
 	var campo_a := 50.0
 	o.en(Vector3.ZERO)
-	o.caja("pasto", Vector3(0, -0.05, 0), Vector3(campo_a + 30, 0.06, campo_l + 40), Color("8fa060"), false, 0.12)
-	o.caja("pasto", Vector3(0, 0.012, 0), Vector3(campo_a, 0.01, campo_l), Color("6f8f4a"), false, 0.2)
+	o.caja("pasto", Vector3(0, -0.05, 0), Vector3(campo_a + 30, 0.06, campo_l + 40), Color("76853f"), false, 0.45)
+	o.caja("pasto", Vector3(0, 0.012, 0), Vector3(campo_a, 0.01, campo_l), Color("66783a"), false, 0.45)
 	for k in 23:
 		var z := -campo_l / 2 + 5.0 + k * 4.57
 		o.caja("liso", Vector3(0, 0.02, z), Vector3(campo_a, 0.005, 0.12 if k % 2 == 0 else 0.06), Color("f2f2ea"))
@@ -764,17 +764,17 @@ static func estadio(m: Mundo) -> Dictionary:
 		var y := k * 0.55
 		var r := campo_a / 2 + 6.0 + k * 0.8
 		for s in [-1, 1]:
-			o.caja("liso", Vector3(s * r, y, 10.0), Vector3(0.8, 0.55, campo_l + 10.0), conc.darkened(0.04 * (k % 2)), k == 0)
+			o.caja("concreto", Vector3(s * r, y, 10.0), Vector3(0.8, 0.55, campo_l + 10.0), conc.darkened(0.04 * (k % 2)), k == 0)
 		for q in 20:
 			var a := PI * (q + 0.5) / 20.0
-			o.caja("liso", Vector3(cos(a) * r, y, -campo_l / 2 - 6.0 - sin(a) * r * 0.9), Vector3(0.8, 0.55, r * PI / 20.0 + 0.3), conc.darkened(0.04 * (k % 2)), false, 0.8, Basis(Vector3.UP, -a + PI / 2))
+			o.caja("concreto", Vector3(cos(a) * r, y, -campo_l / 2 - 6.0 - sin(a) * r * 0.9), Vector3(0.8, 0.55, r * PI / 20.0 + 0.3), conc.darkened(0.04 * (k % 2)), false, 0.8, Basis(Vector3.UP, -a + PI / 2))
 	# la columnata de arcos en lo alto
 	for s in [-1, 1]:
 		var r := campo_a / 2 + 6.0 + 22 * 0.8
 		for k in 30:
 			var z := -campo_l / 2 + 4.0 + k * 4.1
-			o.caja("liso", Vector3(s * r, 12.1, z), Vector3(1.0, 4.0, 0.9), Color("9a9284"))
-		o.caja("liso", Vector3(s * r, 16.0, 10.0), Vector3(1.2, 1.0, campo_l + 10.0), Color("9a9284"))
+			o.caja("concreto", Vector3(s * r, 12.1, z), Vector3(1.0, 4.0, 0.9), Color("9a9284"))
+		o.caja("concreto", Vector3(s * r, 16.0, 10.0), Vector3(1.2, 1.0, campo_l + 10.0), Color("9a9284"))
 	# porterias
 	for s in [-1, 1]:
 		o.en(Vector3(0, 0, s * (campo_l / 2 + 1.0)))
@@ -792,15 +792,15 @@ static func pista(m: Mundo) -> Dictionary:
 	var r0 := 36.5
 	var ancho := 1.22
 	o.en(Vector3.ZERO)
-	o.caja("pasto", Vector3(0, -0.06, 0), Vector3(160, 0.06, 240), Color("8f9f62"), false, 0.12)
-	var rojo := Color("a8442f")
+	o.caja("pasto", Vector3(0, -0.06, 0), Vector3(520, 0.06, 560), Color("76853f"), false, 0.45)
+	var rojo := Color("8e3a2a")
 	var nseg := 24
 	for k in 8 + 1:
 		var r := r0 + k * ancho
 		# rectas
 		for s in [-1, 1]:
 			if k < 8:
-				o.caja("liso", Vector3(s * (r + ancho * 0.5), 0.0, 0), Vector3(ancho, 0.02, recta), rojo)
+				o.caja("tartan", Vector3(s * (r + ancho * 0.5), 0.0, 0), Vector3(ancho, 0.02, recta), rojo)
 			o.caja("liso", Vector3(s * r, 0.022, 0), Vector3(0.05, 0.004, recta), Color("f2efe6"))
 		# curvas
 		for c in [-1, 1]:
@@ -808,16 +808,65 @@ static func pista(m: Mundo) -> Dictionary:
 				var a := PI * (q + 0.5) / nseg
 				var p := Vector3(cos(a) * (r + ancho * 0.5), 0.0, c * (recta / 2 + sin(a) * (r + ancho * 0.5)))
 				if k < 8:
-					o.caja("liso", p, Vector3(ancho, 0.02, (r + ancho) * PI / nseg + 0.05), rojo, false, 0.8, Basis(Vector3.UP, -c * a + PI / 2 * (1 - c)))
+					o.caja("tartan", p, Vector3(ancho, 0.02, (r + ancho) * PI / nseg + 0.05), rojo, false, 0.8, Basis(Vector3.UP, -c * a + PI / 2 * (1 - c)))
 				var pl := Vector3(cos(a) * r, 0.022, c * (recta / 2 + sin(a) * r))
 				o.caja("liso", pl, Vector3(0.05, 0.004, r * PI / nseg + 0.02), Color("f2efe6"), false, 0.8, Basis(Vector3.UP, -c * a + PI / 2 * (1 - c)))
 	# gradas en la recta principal
 	for k in 8:
 		o.caja("liso", Vector3(r0 + 8 * ancho + 4.0 + k * 0.8, k * 0.45, 0), Vector3(0.8, 0.45, 70.0), Color("8b1e2d") if k % 2 == 0 else Color("6d1824"), true)
+	# caseta de jueces, bancas y vallas junto a la recta
+	for k in 9:
+		o.caja("liso", Vector3(r0 + 8 * ancho + 1.6, 0.0, -34.0 + k * 8.5), Vector3(0.06, 1.0, 0.06), Color("e9e4d8"))
+		o.caja("liso", Vector3(r0 + 8 * ancho + 1.6, 0.95, -34.0 + k * 8.5 + 4.2), Vector3(0.05, 0.06, 8.5), Color("e9e4d8"))
+	for k in 4:
+		o.caja("tablones", Vector3(r0 - 3.0, 0.42, -24.0 + k * 9.0), Vector3(0.4, 0.05, 2.4), Color("a88a62"))
+		for q in [-1.0, 1.0]:
+			o.caja("metal", Vector3(r0 - 3.0, 0.0, -24.0 + k * 9.0 + q), Vector3(0.34, 0.42, 0.06), Color("8a8f94"))
 	# meta al final de la recta principal
 	o.caja("liso", Vector3(r0 + 4 * ancho, 0.025, -recta / 2), Vector3(8 * ancho, 0.006, 0.1), Color("f2efe6"))
 	var nodo := o.fin()
-	for s in [-1, 1]:
-		for k in 14:
-			m.arbol_de(nodo, Vector3(s * 70.0, -0.05, -100 + k * 15.0), [0.1, 0.35, 0.6][k % 3], 1.1)
+	# bosque de otono alrededor, en dos filas, para que el horizonte no quede vacio
+	for k in 84:
+		var a := TAU * k / 84.0
+		var lejos := 1.0 + 0.16 * (k % 3) + 0.05 * (k % 5)
+		m.arbol_de(nodo, Vector3(cos(a) * 78.0 * lejos, -0.05, sin(a) * 128.0 * lejos), [0.05, 0.3, 0.55, 0.2, 0.8][k % 5], 1.0 + 0.12 * (k % 4))
 	return {"nodo": nodo, "recta": recta, "radio": r0, "carril": ancho, "marcas": {"entra": [Vector3(r0 + 10, 0.05, 10), PI / 2]}}
+
+## Sala de ergometros de la casa de botes: madera, ventanas al rio, botes colgados y cuatro maquinas
+static func ergometros(m: Mundo) -> Dictionary:
+	var o := Obra.new("Ergometros", 71)
+	var w := 12.0
+	var d := 9.0
+	var h := 4.2
+	o.piso(w, d, "tablones", Color("8a6a48"), 0.6)
+	o.techo(w, d, h, "tablones", Color("a5835a"))
+	o.cuarto(w, d, h, [[1.2, 3.6, 0.9, 3.2, "ventana", 0], [4.8, 7.2, 0.9, 3.2, "ventana", 0], [8.4, 10.8, 0.9, 3.2, "ventana", 0]], [], [], [], "ladrillo", Color("9a5a42"), 0.0)
+	exterior(o, m, [Vector3(0, 0, -d / 2 - 9)])
+	for k in 5:
+		o.en(Vector3(0, 0, -d / 2 + 0.9 + k * 1.8))
+		o.caja("roble", Vector3(0, h - 0.32, 0), Vector3(w, 0.3, 0.18), Color("6f4a32"))
+	# botes en sus soportes, contra la pared del fondo
+	for k in 3:
+		o.en(Vector3(0, 0, 0))
+		o.cil("liso", Vector3(-4.6, 1.0 + k * 0.85, d / 2 - 0.65), 0.21, 0.21, 9.2, [Color("8b1e2d"), Color("e9e4d8"), Color("8b1e2d")][k], 18, Basis(Vector3.FORWARD, PI / 2))
+		for x in [-3.0, 0.0, 3.0]:
+			o.caja("metal", Vector3(x, 0.72 + k * 0.85, d / 2 - 0.45), Vector3(0.06, 0.05, 0.75), Color("5b5f63"))
+	for x in [-3.0, 0.0, 3.0]:
+		o.caja("metal", Vector3(x, 0.0, d / 2 - 0.16), Vector3(0.08, 3.2, 0.08), Color("5b5f63"))
+	# remos parados en la esquina
+	for k in 7:
+		o.en(Vector3(-w / 2 + 0.35, 0, 1.2 + k * 0.22), 0.0)
+		o.cil("liso", Vector3(0, 0.05, 0), 0.022, 0.022, 3.3, Color("e9e4d8"), 8, Basis(Vector3.BACK, 0.05))
+		o.caja("liso", Vector3(-0.14, 2.95, 0), Vector3(0.02, 0.5, 0.2), Color("8b1e2d"))
+	for x in [-3.3, 0.0, 3.3]:
+		o.lampara_techo(Vector3(x, h - 0.1, -0.6), 0.24, 0.7, 1.1, 7.0)
+	o.reloj(Vector3(w / 2 - 0.02, 2.7, 0), PI / 2, 17, 20, 0.28)
+	for x in [-3.5, 0.0, 3.5]:
+		o.foco(Vector3(x, 2.9, -3.2), Color("eef2ff"), 1.5, 8.0)      # claridad de las ventanas
+	var maquinas := []
+	for k in 4:
+		var x := -3.6 + k * 2.4
+		o.sombra(Vector3(x, 0.03, 0.0), 0.0, 0.7, 2.4, 0.22)
+		maquinas.append(x)
+	var nodo := o.fin()
+	return {"nodo": nodo, "maquinas": maquinas, "marcas": {"entra": [Vector3(4.6, 0.05, 3.0), PI / 2]}}

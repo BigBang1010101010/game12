@@ -549,6 +549,16 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 	if not si:
 		poner_hora(hora)
 
+## Un lugar abierto fuera del campus (rio, pista, estadio): sin edificios, pero con el sol y el cielo de verdad
+func al_aire() -> void:
+	var e := amb.environment
+	e.fog_enabled = true
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	e.ambient_light_sky_contribution = 0.55
+	e.tonemap_exposure = 1.05
+	sol.directional_shadow_max_distance = 95.0
+	poner_hora(hora)
+
 ## Un arbol aislado para lo que se ve por las ventanas
 func arbol_de(padre: Node3D, p: Vector3, color: float, s := 1.0) -> void:
 	if not mats.has("_m"):

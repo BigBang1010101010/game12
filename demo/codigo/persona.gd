@@ -298,6 +298,24 @@ func ponerse(at: Dictionary) -> void:
 	modelo.position.y = suela * modelo.scale.y
 	_gorro_y_pelo()
 
+## Uniforme de competencia: que = "nado", "remo" o "pista"; a = color de arriba, b = color de abajo
+func uniformar(que: String, a: String, b: String, tenis := false) -> void:
+	ponerse({"zapatos": ["correr", ""]} if que == "pista" or tenis else {})
+	var mp: ShaderMaterial = cuerpo.get_surface_override_material(0)
+	mp.set_shader_parameter("uniforme", _t("unif_%s_%s.png" % [que, genero]))
+	mp.set_shader_parameter("con_uniforme", true)
+	cuerpo.set_instance_shader_parameter("uni_a", Color(a))
+	cuerpo.set_instance_shader_parameter("uni_b", Color(b))
+	if que == "nado":
+		peinar("", datos.color_pelo, "")
+		malla.set_instance_shader_parameter("gorra", Color(a))
+		malla.set_instance_shader_parameter("sombra_pelo", 0.0)
+		for s in malla.mesh.get_surface_count():
+			if malla.mesh.surface_get_name(s) == "piel":
+				var mc: ShaderMaterial = malla.get_surface_override_material(s).duplicate()
+				mc.set_shader_parameter("foto_gorra", _t("unif_gorra.png"))
+				malla.set_surface_override_material(s, mc)
+
 func _gorro_y_pelo() -> void:
 	# debajo de una gorra solo cabe pelo corto
 	var con := false

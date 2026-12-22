@@ -121,6 +121,13 @@ ajuste = {}
 def ajustes(g, C): return dict(pelo=a_y(afin(DEF, C, craneo)), ceja=a_y(afin(DEF, C, cejas_z)), barba=a_y(afin(DEF, C, barb)), gorro=a_y(afin(G[g]['T'], C, craneo)), lentes=a_y(afin(G[g]['T'], C, cejas_z)))
 if quiere('cuerpo'):
     for g in 'mf':
+        if g == 'f':   # busto liso, como debajo de tela: se promedia la punta con sus vecinos
+            T0 = G[g]['T']; hz = G[g]['H']['upperarm_l'][2]; E_ = np.unique(np.sort(np.concatenate([FQ[:, [0, 1]], FQ[:, [1, 2]], FQ[:, [2, 0]]]), 1), axis=0)
+            for sg in (-1, 1):
+                c_ = np.where((T0[:, 0] * sg > .04) & (T0[:, 0] * sg < .12) & (T0[:, 2] < hz - .03) & (T0[:, 2] > hz - .22) & idx_c)[0]; ap = T0[c_[T0[c_, 1].argmin()]]; w_ = np.clip(1.4 - np.linalg.norm(T0 - ap, axis=1) / .026, 0, 1)[:, None] * idx_c[:, None]
+                for _ in range(40):
+                    S_ = np.zeros_like(T0); K_ = np.zeros(len(T0)); np.add.at(S_, E_[:, 0], T0[E_[:, 1]]); np.add.at(S_, E_[:, 1], T0[E_[:, 0]]); np.add.at(K_, E_[:, 0], 1); np.add.at(K_, E_[:, 1], 1); T0 = T0 + w_ * .6 * (S_ / np.maximum(K_, 1)[:, None] - T0)
+            G[g] = dict(G[g], T=T0)
         q = G[g]; f = ~(q['m'][FQ][..., 0] > 0).any(1); escribe(f'cuerpo_{g}', [dict(mat='piel', V=q['T'], F=FQ[f], UV=FT[f], W=q['W'], N=normales(q['T'], FQ), id=np.arange(len(q['T'])), formas={'robusto': q['T'] + q['rob']})], ['robusto'])
 for k in [k for k in d if k.startswith('c_')]:
     i = k[2:]; g = i[1] if i[0] == 'j' and i[-1].isdigit() else None
