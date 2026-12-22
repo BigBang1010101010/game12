@@ -419,6 +419,8 @@ func _foto(n: String) -> void:
 
 ## Vive n días seguidos; se detiene en cada decisión y al final muestra el resumen
 func vivir(n: int) -> void:
+	if OS.has_environment("VERVIVIR"):
+		prints("    vivir", n, "dia", v.dia, "ocupado", _ocupado, "activo", campus.activo, "terminado", Anio.terminado(v))
 	if _ocupado or Anio.terminado(v):
 		return
 	_ocupado = true
@@ -442,10 +444,10 @@ func vivir(n: int) -> void:
 		if con != "":
 			await _pleito(con)
 	Partida.guardar()
-	_ocupado = false
 	await _resumen(lineas)
 	if Anio.terminado(v):
 		await _fin_del_anio()
+		_ocupado = false
 		return
 	if campus.se_vive(int(v.dia)):
 		if d.j.dentro or n >= 1:
@@ -460,6 +462,7 @@ func vivir(n: int) -> void:
 				ui.nota("%s. %s" % [Calendario.nombre(int(v.dia)), _hoy_hay()])
 	else:
 		campus.activo = false
+	_ocupado = false
 
 ## Una linea con lo que trae el dia
 func _hoy_hay() -> String:
@@ -481,9 +484,10 @@ func _examenes_de_hoy(dias: int) -> void:
 
 func _pleito(id: String) -> void:
 	Social.g(v, id).pelea = 1
+	var antes := _ocupado
 	_ocupado = false
 	await EscenasVida.cita(self, id, "pelea_" + id)
-	_ocupado = true
+	_ocupado = antes
 	if float(Social.g(v, id).rom) < 12.0:
 		Social.terminar(v, int(v.dia), id, "ellos")
 		await _aviso("Se acabó", "%s te pide que ya no se vean por un tiempo." % Social.p(id).nombre)
@@ -1236,6 +1240,7 @@ func _jugar_o_simular(que: String, con_todo := false) -> int:
 var _jugadas := 0
 
 func _jugar(id: String, carrera: Dictionary) -> Dictionary:
+	var antes := _ocupado
 	_ocupado = true
 	var j = load("res://demo/codigo/juego_%s.gd" % id).new()
 	var r: Dictionary = await j.jugar(self, carrera)
@@ -1243,7 +1248,7 @@ func _jugar(id: String, carrera: Dictionary) -> Dictionary:
 		await d.afuera(d.m.punto("patio", 0.1), 0.4, 16.0)
 		await ui.fundido(0.0, 0.8)
 	d.libre(true)
-	_ocupado = false
+	_ocupado = antes
 	return r
 
 ## Un encuentro del calendario: quién entra, tus carreras (jugadas o simuladas) y el resultado
@@ -1420,6 +1425,10 @@ func _probar_vida() -> void:
 	var t := func(q: String) -> void: print("VIDA ", q, "  hora ", snappedf(campus.hora(), 0.01) if campus.activo else -1.0, " usos ", d.usos.size(), " dentro ", d.j.dentro, " prestados ", campus._prestados.size(), " libre ", d.j.libre)
 	t.call("inicio, linea: " + campus.linea())
 	var solo := OS.get_environment("PRUEBA_VIDA")
+	if OS.has_environment("DIA0"):
+		v.dia = int(OS.get_environment("DIA0"))
+		v.erase("hoy")
+		campus.amanecer()
 	var ids := Academico.actuales(v, "otono")
 	for id in ids + ["gov20"] if solo == "1" else []:
 		var k: Dictionary = Academico.cat().cursos[id]
@@ -1579,8 +1588,62 @@ func _ver_vida() -> void:
 		campus.devolver_todos()
 	get_tree().quit()
 
+## VER_UI=1: una foto de cada pantalla nueva
+func _ver_ui() -> void:
+	for a in 12:
+		await vivir(1)
+	v.hoy.h = 14
+	campus.repartir()
+	for id in v.social.gente:
+		v.social.gente[id].rel = 30.0
+	misiones._usos.clear()
+	Datos.get_dict(v, "misiones")["placa"] = {"paso": 2, "hecho": false}
+	Datos.get_dict(v, "misiones")["cartas"] = {"paso": 0, "hecho": false, "gente": misiones._destinatarios(3), "entregadas": []}
+	for p in ["ahora", "cursos", "gente", "agenda"]:
+		call(p)
+		await get_tree().create_timer(0.4).timeout
+		await _foto("ui_" + p)
+		_cerrar()
+	misiones.panel()
+	await get_tree().create_timer(0.4).timeout
+	await _foto("ui_misiones")
+	_cerrar()
+	misiones.cartas()
+	await get_tree().create_timer(0.4).timeout
+	await _foto("ui_cartas")
+	_cerrar()
+	estudiar_aqui()
+	await get_tree().create_timer(0.1).timeout
+	var c := Minijuegos.Disco.new()
+	Minijuegos._lienzo(self, c, "Frisbee en el pasto", "Toca cuando el aro grande llegue al chico.")
+	c.lanza(60.0, 0.6)
+	c.t = 40.0
+	await get_tree().process_frame
+	await _foto("ui_frisbee")
+	_cerrar()
+	var t := Minijuegos.Tablero.new()
+	Minijuegos._lienzo(self, t, "Mate en una", "Juegas blancas.")
+	t.pon(Datos.de("ajedrez").mates[12][0])
+	await get_tree().process_frame
+	await _foto("ui_ajedrez")
+	_cerrar()
+	var n := Minijuegos.Nieve.new()
+	Minijuegos._lienzo(self, n, "Guerra de nieve", "Toca a quien se asome.")
+	n.t = 9.0
+	for i in 3: await get_tree().process_frame
+	await _foto("ui_nieve")
+	_cerrar()
+	ui.ocupado = false
+	d.libre(true)
+	for i in 5: await get_tree().process_frame
+	await _foto("ui_hud")
+	get_tree().quit()
+
 func _piloto() -> void:
 	await get_tree().create_timer(1.0).timeout
+	if OS.has_environment("VER_UI"):
+		await _ver_ui()
+		return
 	if OS.has_environment("VER_VIDA"):
 		await _ver_vida()
 		return
