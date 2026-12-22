@@ -124,7 +124,7 @@ func _cumple_hora(que: String) -> void:
 		_reacomodar_sala()
 
 func _noche() -> void:
-	if not activo:
+	if not activo or s._ocupado:
 		return
 	activo = false
 	await d.ui.titular("Se acabó el día", "Ya es hora de dormir.", 1.6)
