@@ -85,7 +85,8 @@ func _alarga(a: Array, bs: Array, cabeza: Array, cab: int, caras: Array) -> void
 			p[Mesh.ARRAY_VERTEX] = pv
 			for q in [Mesh.ARRAY_NORMAL]:
 				var x: PackedVector3Array = p[q]
-				x.append(x[i])
+				var ra := v[i] - c
+				x.append((x[i] * 0.3 + (ra - eje * ra.dot(eje)).normalized()).normalized())
 				p[q] = x
 			var tg: PackedFloat32Array = p[Mesh.ARRAY_TANGENT]
 			for m in 4:
