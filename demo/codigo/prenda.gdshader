@@ -40,6 +40,8 @@ void fragment() {
 		a *= 1.0 - trama * 0.5 + t.a * trama;
 		n.xy += (t.xy - 0.5) * 0.45;
 	}
+	// ni la tela mas blanca refleja todo: con sol de frente se quemaba y se perdian los pliegues
+	a /= 1.0 + max(max(a.r, max(a.g, a.b)) - 0.62, 0.0) * 0.75;
 	ALBEDO = a;
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = 1.1 * (1.0 - 0.62 * lavado);

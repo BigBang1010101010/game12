@@ -499,6 +499,11 @@ func _toma_foto(n: String) -> void:
 				if e.get_parent() and e.get_parent().get_parent() is Persona:
 					gente.append(e.get_parent().get_parent())
 			for i in gente.size():
+				# al hablar se escoge al azar entre dos posturas: en el clip siempre es la misma
+				if gente[i].actual in ["Quieto", "Hablar"]:
+					var n_: String = "Hablar" if habla and gente[i] == d.actores.get(ui.hablante) else "Quieto"
+					gente[i].actual = ""
+					gente[i].tocar(n_, 0.0)
 				gente[i].siembra(101 + i * 17)
 			# la camara se acomoda otra vez, ya con esa pose: asi todas las maquinas la ponen en el mismo punto
 			if ui._panel.visible and ui.opciones_visibles.is_empty() and ui.hablante != "" and d.actores.has(ui.hablante):
@@ -509,6 +514,9 @@ func _toma_foto(n: String) -> void:
 				d._plano = maxi(d._plano, 1)
 				d._camara_dialogo(ui.hablante, "")
 				for i in gente.size():
+					if gente[i] == d.actores.get(ui.hablante) and gente[i].actual in ["Quieto", "Hablar"]:
+						gente[i].actual = ""
+						gente[i].tocar("Hablar", 0.0)
 					gente[i].siembra(101 + i * 17)
 			if historia._al_clip.is_valid():
 				historia._al_clip.call()

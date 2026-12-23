@@ -1,13 +1,2 @@
-5* mateo4 44 c3_falta,c3_f3 ser 6 CLIP=60 CLIPDE=l7_mateo
-9* looks3 14 looks con 30 CLIP=108 CLIPDE=looks
-4* baile3 4 c1_fiesta con 4 CLIP=72 CLIPDE=baile
-2* casa2 21 c3_casa ser 4 CLIP=60 CLIPDE=l5_mateo
-2* prueba3 18 c2_prueba con 4 CLIP=60 CLIPDE=l5_eleanor
-2* zaraf3 4 c1_fiesta con 4 CLIP=48 CLIPDE=l5_zara
-2* finalc2 52 c3_final con 4 CLIP=60 CLIPDE=presentar
-2* biblio2 4 c1_walter,c1_pset con 5 CLIP=60 CLIPDE=l11_ravi
-cafe2 16 c2_cafe con 6
-practica2 16 c2_practica con 9
-kai2 21 c3_kai ser 5
-jiwoo2 44 c3_f1 ser 9
-patin3 0 c1_patin con 30
+5* mateo5 44 c3_falta,c3_f3 ser 6 CLIP=60 CLIPDE=l7_mateo
+looks3w 14 looks con 30 CLIP=108 CLIPDE=looks PARTE=5/9
