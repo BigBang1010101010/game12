@@ -1,0 +1,184 @@
+{"_nota": "Los capitulos de la historia. Cada dia clave tiene objetivos obligatorios (obl) y opcionales. hace: 'escena:<nombre>' la corre historia.gd; 'evento:<nombre>[:cuantos]' se cumple jugando. en: lugar del campus. pide: objetivos que van antes. si: condicion de Partida.",
+"capitulos": [
+{"n": 1, "titulo": "Llegar", "lema": "Sobrevivir la primera semana.", "dias": [
+  {"d": 0, "nombre": "Lunes", "obj": [
+    {"id": "c1_clase", "obl": true, "t": "Ve a una de tus clases", "hace": "evento:clase", "en": "clase"},
+    {"id": "c1_caja", "obl": true, "t": "Desempaca en tu cuarto", "hace": "escena:cuarto", "en": "cuarto"},
+    {"id": "c1_deco", "obl": true, "t": "Haz tuyo tu lado del cuarto", "s": "Mueve o cambia al menos 4 cosas.", "hace": "evento:deco:4", "en": "cuarto", "pide": ["c1_caja"]},
+    {"id": "c1_cena", "obl": true, "t": "Come en Annenberg", "hace": "evento:comer", "en": "comedor"},
+    {"id": "c1_patin", "t": "Kai vende un scooter", "hace": "escena:patin", "en": "plaza", "uso": "Ver el scooter de Kai"},
+    {"id": "c1_foto", "t": "Una foto para tu casa", "hace": "escena:foto", "en": "estatua", "uso": "Tomarte una foto aquí"},
+    {"id": "c1_llamada", "t": "Llama a tu casa", "s": "Desde tu teléfono.", "hace": "evento:llamada"}]},
+  {"d": 4, "nombre": "Viernes", "obj": [
+    {"id": "c1_pset", "obl": true, "t": "El problema cuatro no sale", "s": "Tu grupo está en Widener.", "hace": "escena:pset", "en": "widener", "uso": "Buscar a tu grupo en Widener"},
+    {"id": "c1_fiesta", "obl": true, "t": "La fiesta del pasillo", "hace": "escena:fiesta", "en": "dormitorio", "uso": "Subir a la fiesta", "h": 19, "pide": ["c1_pset"]},
+    {"id": "c1_walter", "t": "Pregúntale a Walter por tu cuarto", "hace": "escena:walter", "en": "entrada", "uso": "Hablar con Walter"},
+    {"id": "c1_sobre", "t": "El sobre de J. A.", "s": "En tu cuarto, debajo de la cama.", "hace": "escena:sobre", "en": "cuarto", "si": "ja>0"},
+    {"id": "c1_ropa", "t": "Estrena algo", "s": "En las tiendas o en tu armario.", "hace": "evento:ropa"}]}],
+ "premio": [["o:banderin"], ["o:corcho", "p:luna"], ["o:busto"]]},
+{"n": 2, "titulo": "La feria", "lema": "Elegir a qué puerta tocar.", "dias": [
+  {"d": 14, "nombre": "Lunes", "obj": [
+    {"id": "c2_mesas", "obl": true, "t": "La feria grande", "s": "Visita al menos 4 mesas.", "hace": "escena:feria", "en": "teatro", "uso": "Entrar a la feria"},
+    {"id": "c2_camila", "t": "Las cajas de Camila", "s": "Contra reloj por el campus.", "hace": "escena:cajas", "en": "patio", "uso": "Ayudar a Camila", "pide": ["c2_mesas"]},
+    {"id": "c2_grace", "t": "¿Por qué se abrió tu lugar?", "hace": "escena:grace", "en": "oficina", "uso": "Hablar con Grace"}]},
+  {"d": 16, "nombre": "Miércoles", "obj": [
+    {"id": "c2_elige", "obl": true, "t": "Elige tu prueba", "hace": "escena:elige", "en": "patio", "uso": "Sentarte a pensarlo"},
+    {"id": "c2_cafe", "obl": true, "t": "Café con quien decide", "hace": "escena:cafe", "en": "plaza", "uso": "Acercarte a la mesa", "pide": ["c2_elige"]},
+    {"id": "c2_practica", "t": "Practica antes del viernes", "hace": "escena:practica", "en": "widener", "uso": "Practicar en los escalones", "pide": ["c2_elige"]},
+    {"id": "c2_ropa", "t": "Arréglate para el viernes", "s": "En tu armario o en una tienda. Se va a notar.", "hace": "evento:ropa", "pide": ["c2_elige"]}]},
+  {"d": 18, "nombre": "Viernes", "obj": [
+    {"id": "c2_prueba", "obl": true, "t": "Tres de la tarde", "hace": "escena:entrevista", "en": "sever", "uso": "Entrar", "h": 14},
+    {"id": "c2_llamada", "t": "Cuéntalo en tu casa", "hace": "evento:llamada", "pide": ["c2_prueba"]},
+    {"id": "c2_comer", "t": "Come algo antes", "s": "Nadie piensa con hambre.", "hace": "evento:comer", "en": "comedor"}]}],
+ "premio": [["p:ciudad"], ["o:relojp", "p:turno"], ["o:micro"]]},
+{"n": 3, "titulo": "La prueba", "lema": "Tres semanas para ganarte el lugar, o perderlo.", "dias": [
+  {"d": 21, "nombre": "Lunes", "club": "con", "obj": [
+    {"id": "c3_rosario", "obl": true, "t": "Pregúntale a quien lo vive", "hace": "escena:con_rosario", "en": "plaza", "uso": "Hablar con Rosario"},
+    {"id": "c3_lucia", "obl": true, "t": "Pregúntale a quien dio clases ahí", "hace": "escena:con_lucia", "en": "widener", "uso": "Hablar con Lucía"},
+    {"id": "c3_ines", "obl": true, "t": "Averigua cuánto cuesta la camioneta", "hace": "escena:con_ines", "en": "oficina", "uso": "Preguntar en Admisiones"},
+    {"id": "c3_conteo", "t": "Cuenta tú", "s": "Lo que dice el papel contra lo que ves.", "hace": "escena:con_conteo", "en": "plaza2", "uso": "Contar quién llega"},
+    {"id": "c3_reporte", "t": "El reporte del año pasado", "hace": "escena:con_reporte", "en": "ciencias", "uso": "Pedir los reportes viejos"}]},
+  {"d": 21, "nombre": "Lunes", "club": "ser", "obj": [
+    {"id": "c3_casa", "obl": true, "t": "Tu primer día en la Casa", "hace": "escena:ser_1", "en": "sever", "uso": "Entrar a la Casa de la Tarde", "h": 14},
+    {"id": "c3_kai", "t": "La computadora que prende cuando quiere", "hace": "escena:ser_kai", "en": "ciencias", "uso": "Ayudar a Kai", "pide": ["c3_casa"]},
+    {"id": "c3_hoja", "t": "La hoja detrás del pizarrón", "hace": "escena:ser_hoja", "en": "sever", "uso": "Volver a la Casa", "pide": ["c3_casa"]}]},
+  {"d": 29, "nombre": "Martes", "club": "con", "obj": [
+    {"id": "c3_tablero", "obl": true, "t": "Nueve datos, una hoja", "hace": "escena:con_tablero", "en": "widener", "uso": "Juntarte con tu equipo"},
+    {"id": "c3_zara", "t": "Zara no está bien", "hace": "escena:con_zara", "en": "patio", "uso": "Sentarte con Zara"},
+    {"id": "c3_estudia", "t": "No descuides tus clases", "hace": "evento:practica", "s": "Practica una materia."}]},
+  {"d": 29, "nombre": "Martes", "club": "ser", "obj": [
+    {"id": "c3_horario", "obl": true, "t": "El horario imposible", "hace": "escena:ser_horario", "en": "sever", "uso": "Entrar a la Casa de la Tarde"},
+    {"id": "c3_estudia", "t": "No descuides tus clases", "hace": "evento:practica", "s": "Practica una materia."},
+    {"id": "c3_comida", "t": "Come con alguien", "hace": "evento:comer", "en": "comedor"}]},
+  {"d": 44, "nombre": "Miércoles", "club": "con", "obj": [
+    {"id": "c3_eleanor", "obl": true, "t": "Eleanor leyó el borrador", "hace": "escena:con_eleanor", "en": "sever", "uso": "Entrar a la sala"},
+    {"id": "c3_theo", "t": "El apellido de Theo", "hace": "escena:theo_abuelo", "en": "dormitorio", "uso": "Hablar con Theo"},
+    {"id": "c3_llamada", "t": "Llama a tu casa", "hace": "evento:llamada"}]},
+  {"d": 44, "nombre": "Miércoles", "club": "ser", "obj": [
+    {"id": "c3_falta", "obl": true, "t": "Mateo no vino", "hace": "escena:ser_falta", "en": "sever", "uso": "Entrar a la Casa de la Tarde"},
+    {"id": "c3_f1", "obl": true, "t": "Pregúntale a Ji-woo", "hace": "escena:ser_jiwoo", "en": "ciencias", "uso": "Hablar con Ji-woo", "pide": ["c3_falta"]},
+    {"id": "c3_f2", "obl": true, "t": "Pregunta en los escalones", "hace": "escena:ser_walter", "en": "widener", "uso": "Hablar con Walter", "pide": ["c3_f1"]},
+    {"id": "c3_f3", "obl": true, "t": "El carrito de la plaza", "hace": "escena:ser_mateo", "en": "plaza", "uso": "Acercarte al carrito", "pide": ["c3_f2"]},
+    {"id": "c3_theo", "t": "El apellido de Theo", "hace": "escena:theo_abuelo", "en": "dormitorio", "uso": "Hablar con Theo"}]},
+  {"d": 52, "nombre": "Jueves", "club": "con", "obj": [
+    {"id": "c3_ropa", "t": "Vístete para veinte minutos", "hace": "evento:ropa"},
+    {"id": "c3_final", "obl": true, "t": "Veinte minutos y mala cadera", "hace": "escena:final", "en": "sever", "uso": "Entrar a presentar", "h": 14}]},
+  {"d": 52, "nombre": "Jueves", "club": "ser", "obj": [
+    {"id": "c3_tutor2", "t": "El examen de Mateo", "hace": "escena:ser_tutor2", "en": "plaza", "uso": "Ayudar a Mateo"},
+    {"id": "c3_final", "obl": true, "t": "La noche de la sopa", "hace": "escena:final", "en": "sever", "uso": "Entrar a la Casa de la Tarde", "h": 17}]}],
+ "premio": [["p:remo"], ["o:tira", "p:verano"], ["o:sillon"]]}],
+"contactos": {
+ "eleanor": {
+  "nombre": "Eleanor Ashworth",
+  "que": "Dirige el club de consultoría",
+  "sirve": "Te consigue una entrevista. Una.",
+  "favor": [
+   "Te hace una llamada. Una. Al día siguiente te escriben para una entrevista de verano que ni sabías que existía.",
+   {
+    "rep": 3,
+    "red": 4,
+    "hab.negocios": 0.15
+   }
+  ]
+ },
+ "rosario": {
+  "nombre": "Rosario Medina",
+  "que": "La Casa de la Tarde",
+  "sirve": "Conoce a todas las personas que de verdad resuelven algo en Cambridge.",
+  "favor": [
+   "\"¿Estás comiendo?\", es lo primero que dice. Te manda con alguien que busca quien traduzca los sábados. Pagan bien y pagan ese día.",
+   {
+    "dinero": 90,
+    "estres": -6
+   }
+  ]
+ },
+ "whitcomb": {
+  "nombre": "Señor Whitcomb",
+  "que": "Fundación Whitcomb",
+  "sirve": "Contesta el teléfono en marzo.",
+  "favor": [
+   "Contesta al segundo timbre. \"Le dije que yo sí contesto\", dice. Escribe una carta de media página. No usa la palabra potencial.",
+   {
+    "rep": 8,
+    "red": 6
+   }
+  ],
+  "desde": 175,
+  "espera": "Contesta en marzo"
+ },
+ "zara": {
+  "nombre": "Zara",
+  "que": "Tu equipo, y la radio",
+  "sirve": "Te debe una papa. Y algo más.",
+  "favor": [
+   "Llega a tu cuarto con dos papas de la cafetería y ningún consejo. Se queda hasta que se te pasa.",
+   {
+    "estres": -18,
+    "rel.zara": 5
+   }
+  ]
+ },
+ "mateo": {
+  "nombre": "Mateo",
+  "que": "Quince años, 60% en tiros libres",
+  "sirve": "Te dice la verdad. No es poco.",
+  "favor": [
+   "\"¿Quieres la verdad?\" La quieres. \"Te estás haciendo bolas con lo que no importa.\" Tiene quince años y tiene razón.",
+   {
+    "estres": -10,
+    "energia": 10
+   }
+  ]
+ },
+ "grace": {
+  "nombre": "Grace Lindqvist",
+  "que": "Admisiones",
+  "sirve": "La puerta abre a las ocho.",
+  "favor": [
+   "Grace mueve una fecha que no se podía mover. \"No se acostumbre\", dice.",
+   {
+    "estres": -12,
+    "energia": 8
+   }
+  ]
+ },
+ "julian": {
+  "nombre": "Julian Ashworth",
+  "que": "Durmió en tu cama",
+  "sirve": "Sabe lo que pasa después.",
+  "favor": [
+   "Te contesta en la madrugada. Tres páginas a mano sobre cómo se sobrevive a los parciales, sin una sola frase motivacional.",
+   {
+    "estres": -8,
+    "hab.social": 0.1,
+    "rep": 1
+   }
+  ]
+ },
+ "kai": {
+  "nombre": "Kai",
+  "que": "Arregla lo que nadie quiere",
+  "sirve": "Taller abierto a cualquier hora.",
+  "favor": [
+   "Te arregla la laptop con un clip. Dice que el clip ya era tuyo.",
+   {
+    "dinero": 60
+   }
+  ]
+ },
+ "camila": {
+  "nombre": "Camila",
+  "que": "Once países en una mesa",
+  "sirve": "Siempre hay lugar.",
+  "favor": [
+   "Te aparta un plato con tu nombre toda la semana. En la etiqueta dice: \"NO TOCAR, ES FAMILIA\".",
+   {
+    "energia": 18,
+    "salud": 4,
+    "estres": -6
+   }
+  ]
+ }
+}
+}

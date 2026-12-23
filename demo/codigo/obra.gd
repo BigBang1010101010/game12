@@ -644,7 +644,7 @@ func lampara_mesa(p: Vector3, luz := 1.2) -> void:
 	cil("laton", p + Vector3(0, 0.02, 0), 0.012, 0.012, 0.3, Color("b88a3f"), 8)
 	cil("luz", p + Vector3(0, 0.28, 0), 0.15, 0.09, 0.17, Color("ffe1ab"), 14)
 	if luz > 0:
-		foco(p + Vector3(0, 0.45, 0), Color("ffd2a0"), luz * 0.75, 4.5)
+		foco(p + Vector3(0, 0.45, 0), Color("ffe0bd"), luz * 0.75, 4.5)
 
 func lampara_techo(p: Vector3, r := 0.22, cad := 0.6, luz := 1.5, rango := 8.0) -> void:
 	en(Vector3.ZERO)
@@ -652,7 +652,7 @@ func lampara_techo(p: Vector3, r := 0.22, cad := 0.6, luz := 1.5, rango := 8.0) 
 	cil("luz", p + Vector3(0, -0.16, 0), r, r * 0.55, 0.18, Color("ffe9c2"), 16)
 	cil("laton", p + Vector3(0, 0.02, 0), r * 0.58, 0.03, 0.06, Color("b88a3f"), 16)
 	if luz > 0:
-		foco(p + Vector3(0, -0.35, 0), Color("ffd39c"), luz, rango)
+		foco(p + Vector3(0, -0.35, 0), Color("ffe6cc"), luz, rango)
 
 func alfombra(p: Vector3, w: float, d: float, c := Color("6d1f2c"), g := 0.0) -> void:
 	en(p, g)

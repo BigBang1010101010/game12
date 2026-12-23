@@ -1,0 +1,53 @@
+{"_nota": "Llamadas a casa. Cada tema: cuando sale, lo que dicen y tus respuestas. {n} es tu nombre; {oficio} lo que hace. ef usa las claves de efectos.gd mas conf (confianza de quien contesta) y miente (se descubre semanas despues).",
+"temas": {
+ "primera": {"dice": ["Contesta al primer tono. \"¿{n}? Ay, qué bueno. Habla más fuerte, que aquí hay ruido. No, no cuelgues, me salgo.\" Se oye una puerta. \"Ahora sí. Cuéntame cómo es.\""], "ops": [
+  ["Contarle cómo se ven los árboles", {"conf": 6, "estres": -7}, "Se queda callado un rato el teléfono. \"Mándame una foto\", te dice. \"De los árboles no. De ti con los árboles.\""],
+  ["Decir que todavía no sabes si encajas", {"conf": 9, "estres": -9}, "\"El primer mes yo tampoco sabía\", contesta. \"En ningún lado. Nadie avisa que se quita solo.\""],
+  ["Decir que todo perfecto", {"conf": 0, "estres": 2, "miente": "encajas"}, "\"Qué bueno\", dice. Lo dice muy despacio, como quien guarda algo para después."]]},
+ "descubre": {"dice": ["\"{n}, me dijiste que todo iba bien.\" No suena a regaño. Suena peor. \"Me enteré por otro lado de {de_que}. No quiero que me cuides. Quiero que me digas.\""], "ops": [
+  ["Pedir perdón y contarlo completo", {"conf": 10, "estres": -6}, "Escucha sin interrumpir. Al final dice: \"Ya. Ahora somos dos.\""],
+  ["Decir que no querías preocuparle", {"conf": 3, "estres": -1}, "\"Me preocupo igual\", contesta. \"Nada más que a ciegas.\""],
+  ["Enojarte: es tu vida", {"conf": -9, "estres": 5}, "\"Sí es tu vida\", dice. Y luego: \"Abrígate\". Y cuelga."]]},
+ "calificaciones": {"dice": ["\"¿Y cómo vas en la escuela?\" Lo pregunta como si no importara. En tu casa eras <el|la> que sacaba puros dieces. Aquí tu promedio va en {gpa}."], "ops": [
+  ["Decirle el número", {"conf": 8, "estres": -6}, "\"¿Y eso es mucho o poco?\" Le explicas que aquí te comparan con los demás. \"Entonces estás a media tabla de los mejores del mundo\", concluye. \"Pues qué poca vergüenza la tuya, quejarte.\""],
+  ["Decir que ahí vas", {"conf": 0, "estres": 1}, "\"Ahí vas\", repite. \"Tu tía dice lo mismo de su rodilla.\""],
+  ["Decir que vas muy bien", {"conf": 1, "estres": 3, "miente": "tus calificaciones"}, "\"¡Ya sabía!\" Le grita la noticia a alguien más en la casa. Oyes que aplauden."]]},
+ "sin_dinero": {"dice": ["\"¿Estás comiendo bien?\" Es la forma en que en tu casa se pregunta por el dinero. En la cuenta te quedan ${dinero}."], "ops": [
+  ["Pedir que te manden algo", {"pide": 1, "conf": 0}, ""],
+  ["Decir la verdad sin pedir nada", {"conf": 7, "estres": -4}, "\"¿Y tiene remedio?\" Le cuentas de los turnos y de la ayuda de emergencia. \"Entonces no es tragedia, es quincena.\""],
+  ["Decir que te sobra", {"conf": 0, "estres": 3, "miente": "el dinero"}, "\"Qué bueno, porque aquí andamos justos\", dice, con alivio. Eso te dura todo el día."]]},
+ "agotado": {"dice": ["\"Traes voz de no haber dormido.\" No le has dicho nada todavía. \"¿Desde cuándo?\""], "ops": [
+  ["Desde hace semanas", {"conf": 9, "estres": -14, "energia": 5}, "\"Cuelga y duérmete\", dice. \"Lo que sea que tengas que entregar, entrégalo feo. Pero dormid<o|a>.\""],
+  ["Es que hay mucho que hacer", {"conf": 2, "estres": -3}, "\"Siempre va a haber\", contesta. \"Yo sigo esperando el día en que no.\""],
+  ["Cambiar de tema", {"conf": -2, "estres": 2}, "Te deja cambiarlo. Antes de colgar vuelve: \"Lo de dormir era en serio.\""]]},
+ "pareja": {"dice": ["\"¿Y quién es {pareja}?\" No recuerdas haber dicho ese nombre. \"Lo dijiste tres veces en la llamada pasada. Yo cuento.\""], "ops": [
+  ["Contarle de verdad", {"conf": 9, "estres": -6}, "Te hace una sola pregunta: \"¿Te ríes?\" Dices que sí. \"Entonces ya. Lo demás se aprende.\""],
+  ["Decir que es una amistad", {"conf": 0, "estres": 1}, "\"Ajá\", dice. Es el ajá más largo que has oído."],
+  ["Preguntarle cómo se conocieron ellos", {"conf": 7, "estres": -7}, "Es una historia que creías saberte. Esta vez incluye un camión equivocado y un paraguas robado. Nunca te la habían contado completa."]]},
+ "deporte": {"dice": ["\"Le dije a todo el mundo que mi <hijo|hija> está en el equipo de {deporte} de Harvard. No supe explicar qué es, pero lo dije.\""], "ops": [
+  ["Explicarle las reglas", {"conf": 7, "estres": -5}, "No entiende el puntaje, pero pide que le repitas la parte donde ganan. Dos veces."],
+  ["Decir que casi no juegas", {"conf": 5, "estres": -3}, "\"¿Pero te dieron uniforme?\" Sí. \"Entonces juegas.\""]]},
+ "frio": {"dice": ["\"Vi en las noticias que allá está nevando. ¿Tienes chamarra? No la bonita. Una que sirva.\""], "ops": [
+  ["Describirle la nieve", {"conf": 6, "estres": -6}, "\"¿Y hace ruido?\", pregunta. Sales a la ventana a comprobar. No hace. Se quedan los dos oyendo eso."],
+  ["Decir que ya te acostumbraste", {"conf": 2, "estres": -2}, "\"Nadie se acostumbra a menos diez grados\", dice. \"Se le olvida lo otro.\""]]},
+ "trabajo": {"dice": ["\"Hoy salí tarde\", te cuenta. {oficio_frase} \"No, no fue nada. ¿Tú qué hiciste?\""], "ops": [
+  ["Preguntarle más por su día", {"conf": 9, "estres": -4, "gusto": "cuida"}, "Se sorprende. Luego habla diez minutos seguidos. Al final dice: \"Nunca me habías preguntado eso.\""],
+  ["Contarle el tuyo", {"conf": 5, "estres": -6}, "Le explicas un problema de clase. No entiende una palabra y te hace la pregunta correcta de todos modos."]]},
+ "sueno": {"dice": ["\"¿Te acuerdas de lo que yo quería ser?\", te pregunta de la nada. {texto}"], "ops": [
+  ["Decirle que todavía puede", {"conf": 8, "estres": -3, "gusto": "cuida"}, "Se ríe. No es una risa de no. \"Búscame en tu computadora cuánto cuesta\", dice. \"Nada más por saber.\""],
+  ["Decirle que lo haces por los dos", {"conf": 4, "estres": 4}, "\"No\", contesta rápido. \"Hazlo por ti. Lo mío es mío.\""],
+  ["Quedarte escuchando", {"conf": 7, "estres": -5}, "Te lo cuenta entero. Hay partes que cambian de la última vez. Las de ahora son más tristes y mejores."]]},
+ "aprendido": {"dice": ["\"Oye, ¿y sí te sirvió de algo lo que te enseñé?\" Se refiere a {sabe}. Lo dice en broma. No es broma."], "ops": [
+  ["Contarle el día en que te sirvió", {"conf": 9, "estres": -6}, "\"¿En Harvard?\", pregunta. \"¿Con esa gente?\" Le dices que sí, con esa gente. Tarda en volver a hablar."],
+  ["Decir que todavía no", {"conf": 1}, "\"Dale tiempo\", dice. \"A mí me sirvió hasta los treinta.\""]]},
+ "comida": {"dice": ["Te contesta masticando. Es domingo y en tu casa hay {plato}. Te lo describe con crueldad."], "ops": [
+  ["Pedirle la receta", {"conf": 7, "estres": -6, "hab.social": 0.05}, "No hay receta. Hay \"un puño\", \"hasta que huela\" y \"tú vas a saber\". Lo apuntas todo."],
+  ["Decirle que ya no aguantas las ganas", {"conf": 5, "estres": -4}, "\"En junio\", promete. \"Doble.\""]]},
+ "orgullo": {"dice": ["\"Hoy en el camión le dije a una señora dónde estudias. No me creyó.\" Pausa. \"Le enseñé la foto. Tampoco. Se bajó pensando que yo le mentía.\""], "ops": [
+  ["Reírte", {"conf": 7, "estres": -8}, "Se ríen los dos hasta que ya no se acuerdan de qué."],
+  ["Decirle que a veces tú tampoco lo crees", {"conf": 9, "estres": -7}, "\"Yo tampoco\", dice. \"Pero paso por tu cuarto y no estás. Así que ha de ser cierto.\""]]}
+},
+"rota": ["trabajo", "comida", "sueno", "orgullo", "aprendido"],
+"extranan": ["¿Sigues ahí? No contestes si estás en clase.", "Nada más quería oírte. Ya le pregunté a tu {otro} y tampoco sabe nada.", "Te guardé un plato. Ya sé que no. Pero lo guardé."],
+"manda": {"baja": [20, "\"Te mando veinte\", dice. Sabes de dónde salen esos veinte. Los aceptas y te pesan más que la mochila."], "media": [60, "\"Mañana te deposito sesenta\", dice. \"Y no le digas a tu {otro}.\" Al rato te llegan otros veinte. De tu {otro}."], "alta": [250, "\"Ya te deposité\", dice antes de que termines la frase."]},
+"adios": ["\"Come. Duerme. Llama.\"", "\"Cuelga tú.\" \"No, cuelga tú.\" Cuelgan al mismo tiempo.", "\"Ya, que es larga distancia.\" No existe la larga distancia desde hace años."]}

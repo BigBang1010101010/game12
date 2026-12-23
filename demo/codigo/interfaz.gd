@@ -105,7 +105,13 @@ func _tema() -> void:
 	tema.set_color("caret_color", "LineEdit", VINO)
 	tema.set_color("font_placeholder_color", "LineEdit", Color("8a7d6e"))
 
+## En el telefono la letra chica crece: 17 puntos de la pantalla de una PC ahi no se leen
+static var grande := OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android") or OS.has_environment("GRANDE")
+static func _tam(t: int) -> int:
+	return t if not grande else (t + 4 if t < 19 else (t + 3 if t < 26 else t))
+
 func etiqueta(t: String, tam := 24, color := CREMA, centro := false) -> Label:
+	tam = _tam(tam)
 	var l := Label.new()
 	l.text = t
 	l.add_theme_font_size_override("font_size", tam)
@@ -115,6 +121,7 @@ func etiqueta(t: String, tam := 24, color := CREMA, centro := false) -> Label:
 	return l
 
 func boton(t: String, f: Callable, tam := 24) -> Button:
+	tam = _tam(tam)
 	var b := Button.new()
 	b.text = t
 	b.add_theme_font_size_override("font_size", tam)
@@ -236,7 +243,7 @@ func _process(dt: float) -> void:
 
 func mostrar_aviso(t: String) -> void:
 	_prompt.visible = t != "" and not ocupado
-	_prompt_lbl.text = "E   " + t if not t.begins_with("Haz clic") else t
+	_prompt_lbl.text = "E   " + t if not t.begins_with("Haz clic") and not Tactil.activo else t
 
 func objetivo(t: String, meta = null, hora := "") -> void:
 	_meta = meta
@@ -339,6 +346,7 @@ func decir(q: String, t: String, g := "") -> void:
 			suena("letra", -22, randf_range(0.9, 1.1))
 	_escribiendo = false
 	_texto.visible_characters = -1
+	_sigue_lbl.text = "Toca para seguir" if Tactil.activo else "E  continuar"
 	_sigue_lbl.visible = true
 	await _sigue
 	_sigue_lbl.visible = false
@@ -434,7 +442,7 @@ func carta(titulo: String, cuerpo: String, firma := "", inclina := -1.2, escrita
 		var l := etiqueta(firma, 24, Color("2c211c"))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.add_child(l)
-	var k := etiqueta("E  guardar", 17, Color("8b795f"))
+	var k := etiqueta("Toca para guardarla" if Tactil.activo else "E  guardar", 17, Color("8b795f"))
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(k)
 	raiz.add_child(p)

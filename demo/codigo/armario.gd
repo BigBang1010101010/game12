@@ -379,16 +379,29 @@ func mi_cuarto(sem: Node) -> void:
 	var u_re := d.uso(d.marca("repisa"), 1.3, "Ver tu repisa")
 	var u_ca := d.uso(d.marca("cama"), 1.3, "Dormir (vivir el día)")
 	var u_es := d.uso(d.marca("objeto"), 1.4, "Tu agenda")
+	var u_de := d.uso(d.marca("tuyo"), 1.2, "Decorar tu lado")
 	var u_sa := d.uso(d.marca("entra") + Vector3(0, 0, -0.6), 1.2, "Salir al campus")
 	var u_th = d.uso(d.actores.theo, 1.4, "Hablar con Theo") if esta else null
 	var u_es2 = d.uso(d.marca("objeto") + Vector3(0.6, 0, 0.6), 1.2, "Estudiar en tu escritorio") if vivo else null
-	if not esta:
+	if not esta and not (sem.get("historia") != null and "cuarto" in sem.historia.lugares_hoy() and not sem.historia.listo({"id": "c1_caja", "hace": ""})):
 		ui.nota("Theo no está: %s." % str(Vida.donde(Partida.v.anio, Vida.por_id(Partida.v.anio, "theo"), sem.campus.dia(), int(h)).hace))
 	var sigue := ""
+	if sem.get("historia") != null:
+		await sem.historia.en_cuarto()
 	while sigue == "":
 		var u = await d._usado
+		if sem.get("historia") != null:
+			await sem.historia.uso_cuarto(u)
 		if u == u_ar:
 			await abrir_armario(d.marca("probador"), d.sala.marcas.probador[1])
+		elif u == u_de:
+			var cambios := await EditorCuarto.abrir(d)
+			for x in [[u_ar, "armario"], [u_ca, "cama"], [u_es, "objeto"]]:
+				x[0].n = d.marca(x[1])
+			if cambios >= 3 and esta:
+				ui.nota(MiCuarto.ambiente()[1])
+			if sem.get("historia") != null and cambios > 0:
+				sem.historia.hecho("deco", cambios)
 		elif u == u_re:
 			var n := hallazgos().size()
 			await ui.titular("Tu repisa", "Todavía está vacía. Hay cosas escondidas por todo el campus." if n == 0 else "%d de %d objetos encontrados." % [n, datos().hallazgos.size()], 3.0)
@@ -403,7 +416,8 @@ func mi_cuarto(sem: Node) -> void:
 		elif u_th != null and u == u_th:
 			ui.nota(["“¿Viste mi cinta de aislar? No la muevas si la ves.”", "“Si el cohete se cae, no fui yo.”", "“Compré palomitas. La mitad es tuya.”"][randi() % 3])
 		elif u == u_ca:
-			sigue = "dormir"
+			if sem.get("historia") == null or await sem.historia.puede_dormir():
+				sigue = "dormir"
 		elif u == u_es:
 			sigue = "agenda"
 		elif u == u_sa:
@@ -652,9 +666,20 @@ func abrir_armario(p: Vector3, giro: float) -> void:
 	d.j.cuerpo.rotation.y = giro
 	await _probador({}, giro)
 
+const TINTE := 4
+const TINTES := ["8c1f2f", "c8503c", "d9a441", "e8e2d2", "9aa56a", "3f7d4e", "2f8f8a", "3f5f8a", "24344d", "6a4c93", "c77a9a", "6b4a34", "8d9094", "23262e"]
+
 signal _cerrado
 var _frase_v := ""
 func _probador(t: Dictionary, giro: float) -> void:
+	var como := str(d.j.persona.atuendo) + str(d.j.persona.datos.get("pelo", "")) + str(d.j.persona.datos.get("color_pelo", ""))
+	await _probador_abre(t, giro)
+	if como != str(d.j.persona.atuendo) + str(d.j.persona.datos.get("pelo", "")) + str(d.j.persona.datos.get("color_pelo", "")):
+		var sem = d.get_node_or_null("Semestre")
+		if sem and sem.historia:
+			sem.historia.hecho("ropa")
+
+func _probador_abre(t: Dictionary, giro: float) -> void:
 	d.libre(false)
 	ui.ocupado = true
 	d.j.fijo = true
@@ -816,6 +841,40 @@ func _probador(t: Dictionary, giro: float) -> void:
 					viste.call()
 					pinta.call()))
 			lista.add_child(ca)
+		if t.is_empty() and prueba.at.has(est.parte) and str(prueba.at[est.parte][1]) != "":
+			# la prenda que traes puesta, del color que quieras
+			var id: String = prueba.at[est.parte][0]
+			lista.add_child(ui.etiqueta("Teñir: %s   ·   $%d" % [Persona.prendas()[id].nombre, TINTE], 17, Interfaz.LATON))
+			var ft := HFlowContainer.new()
+			for c in TINTES:
+				var b: Button = swatch.call(c, prueba.at[est.parte][1] == c, func():
+					prueba.at = combinar(prueba.at, id, c)
+					viste.call()
+					pinta.call())
+				b.custom_minimum_size = Vector2(44, 36)
+				ft.add_child(b)
+			lista.add_child(ft)
+		if t.is_empty():
+			var fo := Historia.formal(prueba.at)
+			lista.add_child(ui.etiqueta("Se lee: " + ("para sentarte frente a alguien importante" if fo > 0.75 else "arreglado sin exagerar" if fo > 0.45 else "cómodo, de todos los días" if fo > 0.2 else "domingo sin planes"), 17, Color("d9c9a0")))
+			var fc := HFlowContainer.new()
+			var cj: Array = r.get("conjuntos", [null, null, null])
+			for i in 3:
+				var hay: bool = cj[i] != null
+				fc.add_child(ui.boton("Ponerte el %d" % (i + 1) if hay else "Guardar como %d" % (i + 1), func():
+					if hay:
+						prueba.at = (cj[i] as Dictionary).duplicate(true)
+						viste.call()
+					else:
+						cj[i] = prueba.at.duplicate(true)
+						r.conjuntos = cj
+						d.son.toca("bien", -14)
+					pinta.call(), 15))
+			if cj.any(func(q): return q != null):
+				fc.add_child(ui.boton("Borrar conjuntos", func():
+					r.conjuntos = [null, null, null]
+					pinta.call(), 15))
+			lista.add_child(fc)
 		if est.parte in ["lentes", "gorro"] and prueba.at.has(est.parte):
 			lista.add_child(ui.boton("Quitar", func():
 				prueba.at.erase(est.parte)
@@ -834,6 +893,9 @@ func _probador(t: Dictionary, giro: float) -> void:
 		for k in prueba.at:
 			var x: Array = prueba.at[k]
 			if not suyas.call(x[0], x[1]):
+				if t.is_empty():
+					l.append(x)
+					tot += TINTE
 				for v in t.get("vende", []):
 					if v[0] == x[0]:
 						l.append(x)

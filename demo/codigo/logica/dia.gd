@@ -128,6 +128,7 @@ static func cerrar(v: Dictionary, e: Dictionary, rng: RandomNumberGenerator) -> 
 	log.append_array(Economia.fin_dia(v, d, rng, float(e.salidas), int(e.cafes), int(e.bebidas)))
 	log.append_array(Cuerpo.fin_del_dia(v, d, rng))
 	log.append_array(Partidos.fin_dia(v, d))
+	Familia.fin_dia(v, d)
 	dec.append_array(Social.fin_dia(v, d, rng))
 	dec.append_array(Vida.fin_dia(v, d, rng))
 	dec.append_array(Clubes.fin_dia(v, d, rng))

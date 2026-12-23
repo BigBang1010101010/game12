@@ -62,7 +62,7 @@ func _ready() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	Guion.escenas = {}
-	Guion.cargar(["dia", "origen", "amor"])
+	Guion.cargar(["dia", "origen", "amor", "capitulos"])
 	cartas = Mundo.leer_json("res://demo/datos/cartas.json")
 	m = Mundo.new()
 	add_child(m)
@@ -227,6 +227,8 @@ func libre(si: bool) -> void:
 func platica(n: String, con := "") -> void:
 	if j.bici_puesta:
 		j.bajar_bici()
+	if j.en_patin:
+		j.bajar_patin()
 	libre(false)
 	ui.ocupado = true
 	if con == "":
@@ -556,6 +558,13 @@ func _se_ve(a: Vector3, b: Vector3) -> bool:
 	return r[0] >= 0.999
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_R and listo and j.libre and not ui.ocupado and not j.dentro and Patin.tengo():
+		if j.bici_puesta:
+			j.bajar_bici()
+		else:
+			j.subir_patin()
+			son.toca("bien", -16, 1.4)
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E and listo and j.libre and not ui.ocupado:
 		if _cerca:
 			_usado.emit(_cerca)
