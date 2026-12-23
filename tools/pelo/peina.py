@@ -31,8 +31,8 @@ def radio(g, d):
 def normal(g, d):
     az, el = polar(d); e = 3.0; f = lambda a, b: dirs(a, np.clip(b, -89, 89)) * radio(g, dirs(a, np.clip(b, -89, 89)))[..., None]
     n = np.cross(f(az, el + e) - f(az, el - e), f(az + e, el) - f(az - e, el)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-12); n *= np.sign((n * d).sum(-1, keepdims=True)); w = SS(70, 86, np.abs(el))[..., None]; n = n * (1 - w) + d * w; return n / np.linalg.norm(n, axis=-1, keepdims=True)
-LX = [0, 15, 30, 38, 45, 52, 60, 68, 76, 90, 102, 112, 125, 140, 160, 180]
-LY = {'m': [25, 24.5, 23.5, 20, 12, 2, -10, -13, 0, 4, -8, -24, -36, -42, -44, -44], 'f': [26, 25.5, 24, 20, 13, 5, -3, -5, 2, 5, -6, -22, -34, -41, -43, -43]}
+LX = [0, 15, 30, 38, 45, 52, 60, 68, 76, 90, 97, 104, 112, 125, 140, 160, 180]
+LY = {'m': [25, 24.5, 23.5, 20, 12, 2, -10, -13, 0, 4, -6, -26, -38, -46, -51, -54, -55], 'f': [26, 25.5, 24, 20, 13, 5, -3, -5, 2, 5, -4, -23, -35, -43, -49, -52, -53]}
 def linea(g, az): a = np.abs((np.asarray(az) + 180) % 360 - 180); return np.interp(a, LX, LY[g])
 HOM = {'m': (1.468, -.030, .083), 'f': (1.292, -.028, .076)}   # altura, fondo y radio del rollo de los hombros
 CUE = {'m': (.066, 1.60, .000, 1.47, -.030), 'f': (.054, 1.41, -.006, 1.30, -.028)}
@@ -40,9 +40,10 @@ CARA_X = ([-60, -42, -30, -15, 0, 12, 20, 25], [70, 66, 60, 57, 53, 47, 38, 24])
 def descubre(g, p):
     """nada de pelo encima de la cara: lo que cae al frente se recorre hacia los lados"""
     q = p - C[g]; r = np.linalg.norm(q, axis=-1); az, el = polar(q / np.maximum(r, 1e-6)[..., None]); a = (az + 180) % 360 - 180; lim = np.interp(el, *CARA_X); m = (np.abs(a) < lim) & (el < linea(g, az) - 1.5) & (el > -62); s = np.where(a >= 0, 1.0, -1.0); a2 = s * (lim + (np.abs(a) - lim) * .12); return np.where(m[..., None], C[g] + dirs(a2, el) * r[..., None], p)
-def empuja(g, p, off):
+def empuja(g, p, off, solo=False):
     """saca los puntos del craneo, del cuello y de los hombros"""
-    c = C[g]; q = p - c; r = np.linalg.norm(q, axis=-1); d = q / np.maximum(r, 1e-6)[..., None]; el = polar(d)[1]; s = radio(g, d) + off; dentro = (r < s) & (el > -52); p = np.where(dentro[..., None], c + d * s[..., None], p)
+    c = C[g]; q = p - c; r = np.linalg.norm(q, axis=-1); d = q / np.maximum(r, 1e-6)[..., None]; el = polar(d)[1]; s = radio(g, d) + off; dentro = (r < s) & (el > -58); p = np.where(dentro[..., None], c + d * s[..., None], p)
+    if solo: return p
     rc, y1, z1, y0, z0 = CUE[g]; t = np.clip((p[..., 1] - y0) / (y1 - y0), 0, 1); ej = np.stack([np.zeros_like(t), p[..., 1], z0 + (z1 - z0) * t], -1); q = p - ej; q[..., 1] = 0; r = np.linalg.norm(q, axis=-1); rr = rc * (1.25 - .25 * t) + off; m = (r < rr) & (p[..., 1] < y1) & (p[..., 1] > y0 - .03); p = np.where(m[..., None], ej + q / np.maximum(r, 1e-6)[..., None] * rr[..., None], p)
     # la ropa: un volumen medido en las prendas; el pelo descansa por fuera
     f, gx, gy, gz, o = ROPA[g]; k = [((p[..., i] - o[i]) / PA).ravel() for i in range(3)]; ev = lambda m: map_coordinates(m, k, order=1, mode='nearest').reshape(p.shape[:-1])
@@ -70,16 +71,16 @@ def capa(g, rng, c):
     f = F(p); tg = f - n0 * (f * n0).sum(1, keepdims=True); tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9); ru_d = np.cross(n0, tg); gi = np.radians(val('desorden', 6)) * rng.normal(0, 1, N); tg = tg * np.cos(gi)[:, None] + ru_d * np.sin(gi)[:, None]; d = tg * np.cos(levanta)[:, None] + n0 * np.sin(levanta)[:, None]; P = [p]; ab = np.array([0, -1.0, 0]); fas = ctx['ru'] * 2.2 + rng.normal(0, c.get('fase', .5), N); meta = c.get('meta')
     for i in range(seg):
         v = (i + 1) / seg; ds = L / seg; q = P[-1]; df = F(q); no = q - C[g]; no /= np.linalg.norm(no, axis=1, keepdims=True); pega = (1 - SS(-.10, .02, C[g][1] - .10 - q[:, 1]))[:, None]; tgt = df - no * (df * no).sum(1, keepdims=True) * pega; k = (sigue * (1 - v * .3))[:, None]; d = d * (1 - k) + tgt * k + ab * (gr * (.25 + .75 * v))[:, None]; d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
-        q2 = q + d * ds[:, None]; o = off + vol * np.sin(np.pi * min(1, v * c.get('vol_en', 1.4)) ** .8) if c.get('vol_en') else off + vol * SS(0, .35, np.full(N, v)); q2 = empuja(g, q2, o)
-        if c.get('cara', True): q2 = empuja(g, descubre(g, q2), o)
+        q2 = q + d * ds[:, None]; o = off + vol * np.sin(np.pi * min(1, v * c.get('vol_en', 1.4)) ** .8) if c.get('vol_en') else off + vol * SS(0, .35, np.full(N, v)); q2 = empuja(g, q2, o, c.get('corto', False))
+        if c.get('cara', True) and not c.get('corto', False): q2 = empuja(g, descubre(g, q2), o)
         # al llegar a los hombros el pelo pasa hacia el pecho o hacia la espalda, no se abre hacia los lados
-        yS = HOM[g][0]; w = SS(yS + .115, yS + .02, q2[:, 1]) if False else 1 - SS(yS + .02, yS + .115, q2[:, 1]); fr = np.where(ctx['a'] < 62, 1.0, -1.0); q2 = q2.copy(); xm = np.where(fr > 0, .082 + .018 * ctx['z'], .070 + .030 * ctx['z']); q2[:, 0] -= np.sign(q2[:, 0]) * np.maximum(np.abs(q2[:, 0]) - xm, 0) * w * .55; q2[:, 2] += fr * w * ds * .55; q2 = empuja(g, q2, o)
+        yS = HOM[g][0]; w = 1 - SS(yS + .02, yS + .115, q2[:, 1]); fr = np.where(ctx['a'] < 62, 1.0, -1.0); q2 = q2.copy(); xm = np.where(fr > 0, .082 + .018 * ctx['z'], .070 + .030 * ctx['z']); q2[:, 0] -= np.sign(q2[:, 0]) * np.maximum(np.abs(q2[:, 0]) - xm, 0) * w * .55; q2[:, 2] += fr * w * ds * .55; q2 = empuja(g, q2, o, c.get('corto', False))
         if meta is not None: w = SS(.55, 1, np.full(N, v))[:, None] * .85; q2 = q2 * (1 - w) + np.asarray(meta(ctx)) * w
         d = q2 - q; d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9); P.append(q2)
     P = np.stack(P, 1); P = c['camino'](ctx, seg) if 'camino' in c else P; L = np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1) if 'camino' in c else L; s = np.linspace(0, 1, seg + 1)[None, :, None] * L[:, None, None]; T = np.gradient(P, axis=1); T /= np.maximum(np.linalg.norm(T, axis=2, keepdims=True), 1e-9)
     # hacia afuera: del centro del craneo arriba, del eje del cuello abajo
     e1 = P - C[g]; ej = np.zeros_like(P); ej[..., 1] = P[..., 1]; ej[..., 2] = CUE[g][4] + .01; e2 = P - ej; w = SS(-.03, .07, C[g][1] - .05 - P[..., 1])[..., None]; n = e1 / np.linalg.norm(e1, axis=2, keepdims=True) * (1 - w) + e2 / np.maximum(np.linalg.norm(e2, axis=2, keepdims=True), 1e-6) * w; n = P - np.asarray(c['centro'](g)) if 'centro' in c else n; fuera = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6); n = fuera - T * (fuera * T).sum(2, keepdims=True); n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6); B = np.cross(T, n)
-    if amp.any(): en = SS(.05, .4, np.linspace(0, 1, seg + 1))[None, :, None]; an = 2 * np.pi * s / lam + fas[:, None, None]; P = P + (B * np.sin(an) + n * np.cos(an) * .55) * amp[:, None, None] * en; P = empuja(g, descubre(g, P.reshape(-1, 3)) if c.get('cara', True) else P.reshape(-1, 3), np.repeat(off * .6, seg + 1)).reshape(P.shape); T = np.gradient(P, axis=1); T /= np.maximum(np.linalg.norm(T, axis=2, keepdims=True), 1e-9); n = fuera - T * (fuera * T).sum(2, keepdims=True); n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6); B = np.cross(T, n)
+    if amp.any(): en = SS(.05, .4, np.linspace(0, 1, seg + 1))[None, :, None]; an = 2 * np.pi * s / lam + fas[:, None, None]; P = P + (B * np.sin(an) + n * np.cos(an) * .55) * amp[:, None, None] * en; P = empuja(g, descubre(g, P.reshape(-1, 3)) if c.get('cara', True) and not c.get('corto', False) else P.reshape(-1, 3), np.repeat(off * .6, seg + 1), c.get('corto', False)).reshape(P.shape); T = np.gradient(P, axis=1); T /= np.maximum(np.linalg.norm(T, axis=2, keepdims=True), 1e-9); n = fuera - T * (fuera * T).sum(2, keepdims=True); n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6); B = np.cross(T, n)
     ro = np.radians(c.get('giro', 10)) * rng.normal(0, 1, N); B2 = B * np.cos(ro)[:, None, None] + n * np.sin(ro)[:, None, None]; n2 = np.cross(B2, T); v = np.linspace(0, 1, seg + 1); per = c.get('perfil', (.75, 1.0, .75)); an = np.interp(v, [0, .4, 1], per)[None, :, None] * W[:, None, None] * .5
     X = np.stack([P - B2 * an, P + n2 * an * .32, P + B2 * an], 2); NN = np.stack([fuera * .75 + n2 * .35 - B2 * .35, fuera * .75 + n2 * .4, fuera * .75 + n2 * .35 + B2 * .35], 2); NN /= np.linalg.norm(NN, axis=3, keepdims=True); TT = np.repeat(T[:, :, None], 3, 2)
     col = rng.choice(c.get('cartas', [0, 1, 2, 3]), N); u0 = (col % 8) / 8; fila = col // 8; inv = rng.random(N) < .5; us = np.array([0.004, .0625, .121]); U = np.where(inv[:, None], us[None, ::-1], us[None]) + u0[:, None]; vv = c.get('v0', 0.0) + v * (1 - c.get('v0', 0.0)); UV = np.stack([np.repeat(U[:, None], seg + 1, 1), np.repeat((fila[:, None] * .5 + np.clip(vv, .002, .998)[None] * .5)[:, :, None], 3, 2)], -1)

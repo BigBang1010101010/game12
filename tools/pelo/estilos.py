@@ -23,7 +23,7 @@ def largo(L, x0=.012, onda=0.0, paso=.085, vol=.010, n=1.0, desorden=5, fleco=Fa
              dict(b, n=int(140 * n), largo=lambda c: cae(c) * .96, capa=.0055, vol=tapa, levanta=14, sombra=1.0, ancho=.018, cartas=cartas or [1, 2, 3, 4], onda=onda, desorden=desorden, seg=13, peso=.42),
              dict(b, n=int(60 * n), largo=lambda c: cae(c) * .97, capa=.0075, vol=lambda c: tapa(c) * 1.15, levanta=18, sombra=1.0, ancho=.014, cartas=[4, 5, 6], onda=onda * 1.2, desorden=desorden * 2, seg=13, peso=.40),
              linea_suave(fl, lambda c: L * .8, onda * .8, paso, donde=lambda a, e, t: (t < .05) & (AB(a) < 78) & ((AB(a) > 36) if fleco else True)),
-             dict(b, n=22, largo=lambda c: L * .9, capa=.010, vol=lambda c: tapa(c) * 1.5, levanta=24, sombra=1.0, ancho=.016, cartas=[7, 6], onda=onda * 1.3 + .003, desorden=14, seg=12, peso=.35)]
+             dict(b, n=20, largo=lambda c: L * .8, capa=.008, vol=lambda c: tapa(c) * 1.1, levanta=15, sombra=1.0, ancho=.012, cartas=[7, 6], onda=onda * 1.1 + .002, desorden=11, seg=12, peso=.45)]
         return R + (fleco_() if fleco else [])
     return capas
 # ---------------------------------------------------------------- recogidos
@@ -75,7 +75,7 @@ def corto(arriba, lados, flujo, vol=.012, levanta=20, desorden=14, onda=0.0, pas
     """cortes cortos: arriba largo, a los lados casi al ras"""
     def capas(g):
         cor = lambda c: np.clip((c['el'] - corta[0]) / (corta[1] - corta[0]), 0, 1) * np.clip(1.25 - c['a'] / 150, .35, 1); fr = lambda c: 1 + copete * np.clip(1 - c['a'] / 60, 0, 1) * np.clip(1 - c['t'] / .45, 0, 1); la = lambda c: lados + (arriba * (1 + (adelante - 1) * np.clip(1 - c['a'] / 70, 0, 1)) - lados) * cor(c); cs = cartas or [12, 13, 11]
-        lv = lambda e: (lambda c: levanta * e * (.35 + .65 * cor(c)) * fr(c)); vo = lambda e: (lambda c: vol * e * cor(c) * fr(c)); b = dict(flujo=flujo, paso=paso, seg=5, peso=peso)
+        lv = lambda e: (lambda c: levanta * e * (.35 + .65 * cor(c)) * fr(c)); vo = lambda e: (lambda c: vol * e * cor(c) * fr(c)); b = dict(flujo=flujo, paso=paso, seg=5, peso=peso, corto=True)
         return [dict(b, n=int(420 * n), largo=la, capa=.0010, vol=vo(.2), levanta=lv(.35), sombra=.45, ancho=.012 * ancho, cartas=dentro or [11, 15, 12], desorden=desorden * .7, onda=onda * .5, sigue=.35),
                 dict(b, n=int(460 * n), largo=la, capa=.0022, vol=vo(.65), levanta=lv(.75), sombra=.75, ancho=.0095 * ancho, cartas=cs, desorden=desorden, onda=onda, sigue=.35),
                 dict(b, n=int(330 * n), donde=lambda a, e, t: e > corta[0] - 3, largo=la, capa=.0036, vol=vo(1.0), levanta=lv(1.1), sombra=1.0, ancho=.0085 * ancho, cartas=cs, desorden=desorden * 1.2, onda=onda * 1.2, sigue=.3),
@@ -92,7 +92,7 @@ def radial(p, c): q = p - _C(c['g']); return q / np.linalg.norm(q, axis=1, keepd
 def chino(L, vol, ancho, n=1.0, cae=.0, lados=1.0, cartas=(8, 9, 10)):
     """rizo apretado: cada carta es un resorte que sale de la cabeza"""
     def capas(g):
-        la = lambda c: L * (lados + (1 - lados) * np.clip((c['el'] - 20) / 35, 0, 1)); b = dict(flujo=radial, sigue=.12, cara=cae > .3, desorden=34, seg=6, peso=cae, paso=.05)
+        la = lambda c: L * (lados + (1 - lados) * np.clip((c['el'] - 20) / 35, 0, 1)); b = dict(flujo=radial, sigue=.12, corto=cae <= .3, desorden=34, seg=6, peso=cae, paso=.05)
         return [dict(b, n=int(330 * n), largo=lambda c: la(c) * .55, capa=.001, vol=0, levanta=28, sombra=.38, ancho=ancho * .9, cartas=[15, 11], onda=.003), dict(b, n=int(420 * n), largo=lambda c: la(c) * .8, capa=.002, vol=vol * .5, levanta=48, sombra=.6, ancho=ancho, cartas=list(cartas), onda=.004), dict(b, n=int(420 * n), largo=la, capa=.004, vol=vol, levanta=62, sombra=1.0, ancho=ancho, cartas=list(cartas), onda=.005), dict(b, n=120, donde=lambda a, e, t: (t < .06) & (AB(a) < 76), largo=lambda c: la(c) * .5, capa=.001, vol=vol * .2, levanta=40, sombra=.8, ancho=ancho * .7, cartas=[10, 14], onda=.003, raiz=1.0)]
     return capas
 def peinado(meta, arriba, lados, alza_, corta=(20, 44), ab=.05, caida=.0, n=1.0, ancho=1.0):

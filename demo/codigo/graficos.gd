@@ -177,3 +177,8 @@ static func vineta(padre: Node, fuerza := 0.32) -> CanvasLayer:
 	capa.add_child(r)
 	padre.add_child(capa)
 	return capa
+
+
+## Sombras y reflejos dentro de los cuartos: solo se apagan en la calidad mas baja
+static func sombras_adentro() -> bool:
+	return int(Partida.cfg.get("calidad", 1)) > 0 and RenderingServer.get_current_rendering_method() != "gl_compatibility"

@@ -19,7 +19,7 @@ void vertex() {
 	tang = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 }
 void fragment() {
-	vec4 t = texture(mechones, UV);
+	vec4 t = texture(mechones, UV, -0.6);
 	float v = COLOR.b;
 	float a = t.a * mix(1.0, smoothstep(-0.02, 0.22, v), COLOR.a);
 	// las puntas y las orillas de lejos no se deben volver transparentes

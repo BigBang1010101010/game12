@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap;
-uniform sampler2D hojas : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D hojas : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 global uniform float nieve;
 global uniform float follaje;
 global uniform float verde;
@@ -18,7 +18,7 @@ void vertex() {
 }
 void fragment() {
 	vec2 u = vec2(clamp(UV.x, 0.01, 0.99) * 0.25 + dato.r, UV.y);
-	vec4 c = texture(hojas, u);
+	vec4 c = texture(hojas, u, -0.7);   // un poco mas nitida: la hoja debe leerse como hoja
 	vec3 col = c.rgb * COLOR.rgb * (0.92 + 0.35 * dato.g);
 	ALBEDO = mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 0.90);
 	// primavera y verano: la hoja verde se come el rojo; cada arbol con su tono

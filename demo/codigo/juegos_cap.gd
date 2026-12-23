@@ -588,6 +588,16 @@ class Pala extends Control:
 	var usados := {}
 	var ui
 	signal fin
+	var agua: ColorRect
+	func _ready() -> void:
+		agua = ColorRect.new()
+		agua.material = ShaderMaterial.new()
+		agua.material.shader = load("res://demo/codigo/agua_remo.gdshader")
+		agua.show_behind_parent = true
+		agua.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		agua.set_anchors_preset(Control.PRESET_FULL_RECT)
+		agua.anchor_top = 0.62
+		add_child(agua)
 	func _process(dt: float) -> void:
 		t += dt
 		ult_t -= dt
@@ -612,18 +622,23 @@ class Pala extends Control:
 			toca()
 	func _draw() -> void:
 		var w := size
-		var y := w.y * 0.66
-		draw_rect(Rect2(0, y, w.x, w.y - y), Color(0.12, 0.30, 0.40, 0.72))
-		for i in 26:
-			var x := fposmod(i * 71.0 - t * 150.0, w.x + 80) - 40
-			draw_line(Vector2(x, y + 22 + (i * 37) % 120), Vector2(x + 38, y + 22 + (i * 37) % 120), Color(1, 1, 1, 0.16), 3)
+		var y := w.y * 0.70
 		var f := fposmod(t / ciclo, 1.0)
-		var an := -0.1 + sin(f * TAU + PI * 0.5) * 0.42
-		var c := Vector2(w.x * 0.36, y - 60)
-		var punta := c + Vector2(cos(an) * w.x * 0.3, 30 + sin(f * TAU + PI * 0.5) * 48)
-		draw_line(c - Vector2(120, 18), punta, Color("d9b27a"), 9, true)
-		draw_circle(punta, 21, Color("a51c30"))
-		draw_circle(punta, 13, Color("c9404f"))
+		var o := sin(f * TAU + PI * 0.5)
+		var c := Vector2(w.x * 0.18, w.y * 0.60)
+		var punta := Vector2(w.x * (0.60 + 0.05 * sin(f * TAU)), y + 6 + o * 46)
+		var eje := (punta - c).normalized()
+		var lat := eje.orthogonal()
+		agua.material.set_shader_parameter("t", t)
+		agua.material.set_shader_parameter("pala", Vector2(punta.x / w.x, (punta.y - w.y * 0.62) / (w.y * 0.38)))
+		agua.material.set_shader_parameter("estela", smoothstep(-0.1, 0.6, o))
+		# el remo: mango de fibra que se adelgaza y pala con los colores del club
+		draw_colored_polygon(PackedVector2Array([c - lat * 9, c + lat * 9, punta + lat * 5, punta - lat * 5]), Color("2a2622"))
+		draw_line(c - lat * 4, punta - lat * 2, Color(1, 1, 1, 0.28), 2.5, true)
+		var b := PackedVector2Array([punta - lat * 7, punta + eje * 26 - lat * 25, punta + eje * 128 - lat * 30, punta + eje * 136 - lat * 6, punta + eje * 130 + lat * 27, punta + eje * 34 + lat * 20, punta + lat * 7])
+		draw_colored_polygon(b, Color("8f1b2c"))
+		draw_colored_polygon(PackedVector2Array([punta + eje * 92 - lat * 29, punta + eje * 128 - lat * 30, punta + eje * 136 - lat * 6, punta + eje * 130 + lat * 27, punta + eje * 96 + lat * 25]), Color("f1ebdf"))
+		draw_polyline(b, Color(1, 1, 1, 0.35), 2.0, true)
 		var cerca := absf(fposmod(t + ciclo * 0.5, ciclo) - ciclo * 0.5)
 		draw_arc(Vector2(w.x * 0.68, y), 30 + cerca * 110, 0, TAU, 48, Color(1, 0.9, 0.6, 0.9 - cerca * 0.6), 5, true)
 		draw_arc(Vector2(w.x * 0.68, y), 30, 0, TAU, 48, Color("ffd36b"), 4, true)

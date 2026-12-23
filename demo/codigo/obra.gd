@@ -307,6 +307,7 @@ func cil(m: String, c: Vector3, r0: float, r1: float, h: float, col := Color.WHI
 
 func fin() -> Node3D:
 	raiz.set_meta("asientos", asientos)
+	raiz.set_meta("ventanas", ventanas)
 	for n in FOTOS:
 		if mats.has(n):
 			mats[n].set_shader_parameter("sala", _sala)
@@ -348,6 +349,49 @@ func fin() -> Node3D:
 			raiz.add_child(rp)
 	st = {}
 	return raiz
+
+## La luz del cielo que entra por cada ventana: un haz con sombra que dibuja la cancela en el piso y un resplandor
+## suave cerca del vidrio. De dia manda ella; de noche apenas se nota la luna. Devuelve cuanta luz de dia hay (0 a 1)
+static func luz_de_ventanas(nodo: Node3D, hora: float) -> float:
+	var vs: Array = nodo.get_meta("ventanas", [])
+	if vs.is_empty():
+		return 0.0
+	var dia := smoothstep(6.2, 8.0, hora) * (1.0 - smoothstep(17.6, 19.2, hora))
+	var c := Color("ffe6c8").lerp(Color("eaf1ff"), smoothstep(8.5, 11.0, hora)).lerp(Color("ffcf9a"), smoothstep(15.5, 18.0, hora))
+	if dia < 0.05:
+		c = Color("9fb4ff")
+	var cada := maxi(1, int(ceil(vs.size() / 4.0)))
+	var k := 0
+	for i in vs.size():
+		var v: Array = vs[i]
+		var o := OmniLight3D.new()
+		o.position = v[0] + v[1] * 0.55
+		o.light_color = c
+		o.light_energy = (0.55 * dia + 0.05) * clampf(v[2] * v[3] / 3.0, 0.5, 1.4) / sqrt(cada)
+		o.omni_range = 6.5
+		o.omni_attenuation = 1.0
+		o.light_specular = 0.4
+		nodo.add_child(o)
+		if i % cada != 0 or k >= 4:
+			continue
+		k += 1
+		var l := SpotLight3D.new()
+		nodo.add_child(l)
+		var p: Vector3 = v[0] - v[1] * 1.9 + Vector3(0, 1.15, 0)
+		var q: Vector3 = v[0] + v[1] * 2.4 - Vector3(0, v[3] * 0.5 + 0.5, 0)
+		l.transform = Transform3D(Basis.looking_at(q - p), p)
+		l.light_color = c
+		l.light_energy = (6.5 * dia + 0.35) * (1.0 if cada == 1 else 1.35)
+		l.spot_range = 11.0
+		l.spot_attenuation = 0.9
+		l.spot_angle = 50.0
+		l.spot_angle_attenuation = 0.7
+		l.shadow_enabled = Graficos.sombras_adentro()
+		l.shadow_bias = 0.04
+		l.shadow_normal_bias = 1.2
+		l.shadow_blur = 2.2
+		l.light_specular = 0.6
+	return dia
 
 func foco(p: Vector3, c := Color("ffe2c2"), e := 1.6, r := 6.0) -> OmniLight3D:
 	var o := OmniLight3D.new()
@@ -403,7 +447,10 @@ func muro(a: Vector2, b: Vector2, alto: float, huecos := [], m := "yeso", col :=
 			ventana_en((h[0] + h[1]) * 0.5, h[2], h[1] - h[0], h[3] - h[2], grueso, h[5] if h.size() > 5 else 0)
 	T = antes
 
+## Por donde entra la luz de afuera: [centro, hacia adentro, ancho, alto]
+var ventanas := []
 func ventana_en(u: float, y: float, w: float, h: float, g: float, cortina: int) -> void:
+	ventanas.append([T * Vector3(u, y + h * 0.5, 0.0), (T.basis * Vector3(0, 0, -1)).normalized(), w, h])
 	var c := Color("f1ebdf")
 	for s in [-1, 1]:
 		caja("liso", Vector3(u + s * (w * 0.5 + 0.04), y - 0.05, g * 0.35), Vector3(0.09, h + 0.1, g + 0.1), c)

@@ -7,7 +7,7 @@ func _ready() -> void:
 	for v in JSON.parse_string(OS.get_environment("VISTAS")):
 		var d: Dictionary = Interiores.casa(m, "c9a27c") if v[0] == "casa" else Callable(Interiores, v[0]).call(m)
 		var n: Node3D = d.nodo; n.position = Vector3(3000, 0, 0); add_child(n)
-		m.poner_hora(v[1]); m.adentro(true, v[2], v[3])
+		m.poner_hora(v[1]); var dia := Obra.luz_de_ventanas(n, v[1]); m.adentro(true, v[2], v[3] * lerpf(1.0, 0.62, dia))
 		for k in v[4]:
 			if not d.marcas.has(k[1]): continue
 			var p := Persona.nueva(k[0]); n.add_child(p); p.position = d.marcas[k[1]][0]; p.rotation.y = d.marcas[k[1]][1]; p.tocar(k[2], 0.0); p.porte._w = 1.0

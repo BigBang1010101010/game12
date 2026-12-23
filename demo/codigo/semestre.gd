@@ -463,6 +463,16 @@ func _foto(n: String) -> void:
 	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.93 if alta else 0.85)
 	if alta:
 		print("FOTO ", n, " ", Time.get_ticks_msec() / 1000)
+		# CLIP=60: ademas de la foto graba ese numero de cuadros seguidos (con --fixed-fps 24 salen a tiempo real)
+		if OS.has_environment("CLIP"):
+			var vel := Engine.time_scale
+			Engine.time_scale = 1.0
+			for q in int(OS.get_environment("CLIP")):
+				await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				vp.get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/c%02d_%s_%03d.jpg" % [_n_foto, n, q], 0.93)
+			Engine.time_scale = vel
+			print("CLIP ", n, " ", Time.get_ticks_msec() / 1000)
 		vp.disable_3d = true
 
 # ================================================================ vivir

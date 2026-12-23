@@ -10,7 +10,7 @@ static func salon(m: Mundo, fiesta := false) -> Dictionary:
 	var h := 3.6
 	o.piso(w, d, "piso", Color("9a6d49"))
 	o.techo(w, d, h, "yeso", Color("ece3d2"))
-	o.cuarto(w, d, h, [], [], [], [[1.4, 3.0, 0.9, 2.9, "ventana", 1], [5.4, 7.0, 0.9, 2.9, "ventana", 1]], "yeso", Color("4f6b63") if not fiesta else Color("5b4a63"), 1.35, Color("6b452e"))
+	o.cuarto(w, d, h, [], [], [], [[1.4, 3.0, 0.9, 2.9, "ventana", 1], [5.4, 7.0, 0.9, 2.9, "ventana", 1]], "yeso", Color("8fa399") if not fiesta else Color("7d6a86"), 1.35, Color("7c553b"))
 	o.puerta(Vector3(3.6, 0, d / 2 - 0.06), PI, 1.1, 2.3)
 	# chimenea al fondo
 	o.en(Vector3(0, 0, -d / 2 + 0.26))
@@ -56,8 +56,12 @@ static func salon(m: Mundo, fiesta := false) -> Dictionary:
 			o.en(Vector3([-3.6, 3.6, -1.4, 1.8][i], h - 0.35, [-2.4, -1.6, 2.4, 2.9][i]))
 			o.cil("liso", Vector3(0, 0, 0), 0.09, 0.12, 0.2, Color("1b1b1d"), 14)
 			o.cil("luz", Vector3(0, -0.01, 0), 0.085, 0.085, 0.012, Color(c), 14)
-			o.foco(Vector3(0, -0.4, 0), Color(c), 2.4, 6.5)
+			o.foco(Vector3(0, -0.4, 0), Color(c), 2.9, 7.0)
 			i += 1
+		# dos lamparas calidas para que las caras se vean con su color
+		o.lampara_mesa(Vector3(-4.6, 0.42, -2.9), 0.0)
+		o.foco(Vector3(-3.9, 1.7, -2.2), Color("ffd3a0"), 1.5, 6.5)
+		o.foco(Vector3(1.2, 2.3, 0.6), Color("ffdcb4"), 1.25, 7.5)
 		# mesa de bocadillos y bocina
 		o.mesa(Vector3(3.9, 0, 2.6), PI / 2, 1.8, 0.7, 0.78, Color("8a6246"))
 		for k in 10:

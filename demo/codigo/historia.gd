@@ -1627,6 +1627,31 @@ func _solo_dia() -> void:
 				await get_tree().process_frame
 			await s._foto("campus")
 			continue
+		if id in ["paseo", "scooter"]:
+			# caminar o ir en scooter por el Yard, con el control de verdad apretado
+			_guia_sola()
+			d.libre(true)
+			var ini: Array = str_to_var(OS.get_environment("DONDE")) if OS.has_environment("DONDE") else [-44.0, 10.8, 90.0]
+			d.j.llevar(Vector3(ini[0], d.m.altura(ini[0], ini[1]) + 0.1, ini[1]), deg_to_rad(ini[2]))
+			if id == "scooter":
+				d.j.subir_patin()
+			Input.action_press("move_forward")
+			await get_tree().create_timer(1.6).timeout
+			await s._foto(id)
+			Input.action_release("move_forward")
+			if id == "scooter":
+				d.j.bajar_patin()
+			continue
+		if id == "peinados":
+			# el mismo protagonista probandose peinados, de frente, en el Yard
+			d.libre(false)
+			var q := Vector3(-44.0, d.m.altura(-44.0, 10.8) + 0.05, 10.8)
+			d.j.llevar(q, deg_to_rad(-90))
+			d.camara(q + Vector3(1.55, 1.66, -0.35), q + Vector3(0, 1.60, 0), 30.0) if d.has_method("camara") else null
+			for e in OS.get_environment("LISTA").split(","):
+				d.j.persona.peinar(e.get_slice(":", 0), e.get_slice(":", 1), "")
+				await s._foto("pelo_" + e.get_slice(":", 0))
+			continue
 		if id == "cuarto":
 			s._ir_a_cuarto()
 			while not d.usos.any(func(z): return z.t == "Salir al campus"):
