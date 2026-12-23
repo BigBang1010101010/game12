@@ -21,6 +21,9 @@ func _ready() -> void:
 			q.tocar(v[1][i][1], 0.0); q.anim.seek(v[1][i][2], true); q.anim.speed_scale = 0.0; q._parpadeo = 9.0
 			if v[1][i].size() > 3: q.gesto = v[1][i][3]
 			if v[1][i].size() > 4: q.rotation_degrees.y = v[1][i][4]
+			if v[1][i].size() > 5 and v[1][i][5].has("sin"): q.porte.active = false
+			if v[1][i].size() > 6:
+				q.hablando = true; q.habla_texto = str(v[1][i][6]).repeat(400); q.habla_inicio = Time.get_ticks_msec() * 0.001
 		cam.look_at_from_position(Vector3(0, v[2][1], -v[2][0]), Vector3(0, v[2][2], 0))
 		for i in (int(OS.get_environment("CUADROS")) if OS.has_environment("CUADROS") else 50): await get_tree().process_frame
 		await RenderingServer.frame_post_draw

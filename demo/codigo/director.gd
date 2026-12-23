@@ -141,6 +141,8 @@ func poner(id: String, p: Vector3, giro: float, an := "Quieto", cuerpo := "") ->
 	var x: Persona = actores.get(id)
 	if x == null:
 		x = Persona.nueva(id if cuerpo == "" else cuerpo)
+		if x.porte and Porte.DE.has(id):
+			x.porte.pose = Porte.DE[id]
 		var b := StaticBody3D.new()
 		b.collision_layer = 4
 		var c := CollisionShape3D.new()

@@ -246,6 +246,7 @@ static func material(sup: String, r: Dictionary) -> Material:
 			m.set_shader_parameter("es_boca", sup == "boca")
 			if sup == "rostro":
 				m.set_shader_parameter("pecas", float(r.get("pecas", 0.0)))
+				m.set_shader_parameter("barba_propia", 1.0 if av.get("barba", false) else 0.0)
 				var b: Array = BARBAS.get(str(r.get("barba", "")), [])
 				if not b.is_empty():
 					m.set_shader_parameter("foto_b", tex(b[0] + "_c.jpg"))

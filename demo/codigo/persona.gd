@@ -16,7 +16,8 @@ const FORMAS := {
 	"sonrisa": ["sonrisa", "mouthSmileLeft", "mouthSmileRight", "mouthSmile_L", "mouthSmile_R"],
 	"triste": ["triste", "mouthFrownLeft", "mouthFrownRight", "browInnerUp"],
 	"duda": ["duda", "browDownLeft", "mouthPressLeft"],
-	"sorpresa": ["sorpresa", "eyeWideLeft", "eyeWideRight", "browInnerUp"]}
+	"sorpresa": ["sorpresa", "eyeWideLeft", "eyeWideRight", "browInnerUp"],
+	"e": ["e", "mouthStretchLeft", "mouthStretchRight"], "u": ["u", "mouthPucker"], "mbp": ["mbp", "mouthClose"], "cejas": ["cejas", "browInnerUp"]}
 
 const DIR := "res://demo/personajes/"
 static var _ficha := {}
@@ -34,6 +35,20 @@ static var habla_texto := ""
 static var habla_inicio := 0.0
 const APERTURA := {"a": 0.9, "á": 0.95, "e": 0.55, "é": 0.6, "i": 0.32, "í": 0.36, "o": 0.72, "ó": 0.75, "u": 0.4, "ú": 0.42, "m": 0.0, "b": 0.0, "p": 0.0, "f": 0.12, "v": 0.08, " ": 0.06, ",": 0.0, ".": 0.0, "?": 0.0, "!": 0.0, "¿": 0.0, "¡": 0.0}
 var _boca := 0.0
+## Como se pone la boca en cada letra: [abierta, estirada, en trompita, apretada]
+const LETRAS := {"a": [0.85, 0.15, 0.0, 0.0], "e": [0.42, 0.55, 0.0, 0.0], "i": [0.20, 0.80, 0.0, 0.0], "o": [0.52, 0.0, 0.55, 0.0], "u": [0.20, 0.0, 0.95, 0.0],
+	"m": [0.0, 0.0, 0.0, 1.0], "b": [0.0, 0.0, 0.0, 1.0], "p": [0.0, 0.0, 0.0, 1.0], "f": [0.06, 0.25, 0.0, 0.5], "v": [0.08, 0.2, 0.0, 0.5],
+	"r": [0.22, 0.2, 0.12, 0.0], "l": [0.30, 0.2, 0.0, 0.0], "s": [0.10, 0.5, 0.0, 0.0], "z": [0.10, 0.45, 0.0, 0.0], "t": [0.14, 0.3, 0.0, 0.0], "d": [0.18, 0.25, 0.0, 0.0],
+	"n": [0.14, 0.25, 0.0, 0.0], "ñ": [0.16, 0.3, 0.0, 0.0], "q": [0.18, 0.0, 0.5, 0.0], "j": [0.24, 0.1, 0.1, 0.0], "g": [0.24, 0.1, 0.1, 0.0], "c": [0.18, 0.25, 0.0, 0.0]}
+const TILDES := {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u", "y": "i"}
+var _vis := [0.0, 0.0, 0.0, 0.0]
+var _letra := -1
+var _cejas := 0.0
+var _mirada := Vector2.ZERO
+var _salto := Vector2.ZERO
+var _salto_t := 0.0
+var _doble := false
+var porte: Porte
 var gesto := ""
 var _g := {}
 var _parpadeo := 2.0
@@ -182,6 +197,9 @@ func _armar(cambios: Dictionary) -> void:
 	tocar("Quieto", 0.0)
 	anim.seek(randf() * 3.0)
 	_capas()
+	porte = Porte.new()
+	porte.p = self
+	esqueleto.add_child(porte)
 
 func _parte(n: String) -> MeshInstance3D:
 	var x := MeshInstance3D.new()
@@ -355,7 +373,7 @@ func ponerse(at: Dictionary) -> void:
 		_junta(tapa, im)
 	_tapa = ImageTexture.create_from_image(tapa)
 	if pantalon:
-		pantalon.set_instance_shader_parameter("corte", bajo)
+		pantalon.set_instance_shader_parameter("corte", bajo + 0.014)   # la orilla de arriba no es pareja: se deja un poco mas de pantalon
 	# cada quien tapa distinto: material propio solo para el cuerpo
 	var mp: ShaderMaterial = cuerpo.get_surface_override_material(0).duplicate()
 	mp.set_shader_parameter("tapa", _tapa)
@@ -470,12 +488,17 @@ func mano(o: Node3D, p := Vector3.ZERO, r := Vector3.ZERO, lado := "r") -> void:
 	b.add_child(o)
 	o.position = p
 	o.rotation = r
+	if porte:
+		porte.libre[0 if lado == "l" else 1] = false
+
+## La sonrisa de las cabezas es timida: se le sube para que se note
+const FUERZA := {"sonrisa": 1.65, "sorpresa": 1.15}
 
 func _forma(n: String, v: float) -> void:
 	if _g.has(n) and absf(_g[n][1] - v) > 0.004:
 		_g[n][1] = v
 		for par in _g[n][0]:
-			par[0].set_blend_shape_value(par[1], v)
+			par[0].set_blend_shape_value(par[1], v * FUERZA.get(n, 1.0) * (1.3 if n == "sonrisa" and genero == "m" else 1.0))
 
 ## Lo que le falta a este modelo para cumplir el contrato de demo/PERSONAJES.md
 func validar(fondo := false) -> PackedStringArray:
@@ -492,32 +515,69 @@ func validar(fondo := false) -> PackedStringArray:
 	return f
 
 func _process(delta: float) -> void:
+	if porte and not porte.cerca:
+		return
+	# parpadea cada pocos segundos, a veces dos veces seguidas
 	_parpadeo -= delta
-	if _parpadeo < -0.14:
-		_parpadeo = randf_range(1.8, 5.0)
-	_forma("parpadeo", clampf(1.0 - absf(_parpadeo + 0.07) / 0.07, 0.0, 1.0) if _parpadeo < 0.0 else 0.0)
+	if _parpadeo < -0.17:
+		_doble = not _doble and randf() < 0.16
+		_parpadeo = 0.06 if _doble else randf_range(1.6, 5.2)
+	var cierra := 0.0
+	if _parpadeo < 0.0:
+		var u := -_parpadeo / 0.17
+		cierra = smoothstep(0.0, 0.32, u) * (1.0 - smoothstep(0.45, 1.0, u))
 	var t := Time.get_ticks_msec() * 0.001
-	var meta_boca := 0.0
+	var q := [0.0, 0.0, 0.0, 0.0]
 	if hablando:
 		var k := int((t - habla_inicio) * 15.0)
 		if k < habla_texto.length():
-			meta_boca = APERTURA.get(habla_texto[k].to_lower(), 0.22)
-	_boca = lerpf(_boca, meta_boca, clampf(delta * 22.0, 0.0, 1.0))
-	_forma("boca", _boca * 0.8)
+			var c := habla_texto[k].to_lower()
+			var fuerte: bool = TILDES.has(c) and c != "y"
+			c = TILDES.get(c, c)
+			q = LETRAS.get(c, [0.0, 0.0, 0.0, 0.0] if c in " ,.?!¿¡:;" else [0.18, 0.2, 0.0, 0.0])
+			if k != _letra:
+				# los acentos se marcan con la cabeza, la mano y las cejas
+				if (fuerte or habla_texto[k] in "¿¡!" or (c in "aeo" and randf() < 0.05)) and porte:
+					porte.acento()
+					_cejas = maxf(_cejas, randf_range(0.35, 0.8))
+				_letra = k
+	else:
+		_letra = -1
+	for i in 4:
+		_vis[i] = lerpf(_vis[i], q[i], clampf(delta * (20.0 if i < 3 else 28.0), 0.0, 1.0))
+	_boca = _vis[0]
+	_forma("boca", _boca * 0.86)
+	_forma("e", _vis[1] * 0.75)
+	_forma("u", _vis[2] * 0.85)
+	_forma("mbp", _vis[3] * 0.8)
+	_cejas = lerpf(_cejas, 0.0, clampf(delta * 1.9, 0.0, 1.0))
+	_forma("cejas", _cejas + maxf(0.0, sin(t * 0.37 + position.x * 3.0)) * 0.08)
 	for n in ["sonrisa", "triste", "duda", "sorpresa"]:
-		_forma(n, lerpf(_g[n][1], 1.0 if gesto == n else (0.12 if n == "sonrisa" and gesto == "" else 0.0), clampf(delta * 6.0, 0.0, 1.0)) if _g.has(n) else 0.0)
-	# la cabeza gira hacia quien le interesa, sin pasarse de lo natural
+		_forma(n, lerpf(_g[n][1], 0.9 if gesto == n else (0.13 + 0.06 * sin(t * 0.23 + position.z) if n == "sonrisa" and gesto == "" else 0.0), clampf(delta * 5.0, 0.0, 1.0)) if _g.has(n) else 0.0)
+	# voltea hacia quien le interesa, sin pasarse de lo natural: primero los ojos, luego la cabeza
 	var meta := Vector2.ZERO
+	var atento := false
 	if mirar_a and is_instance_valid(mirar_a):
 		var l := to_local(mirar_a.global_position + Vector3(0, 1.55, 0)) - Vector3(0, 1.5, 0)
 		if l.length() < 7.0:
 			var y := atan2(-l.x, -l.z)
 			if absf(y) < 1.9:
-				meta = Vector2(clampf(y, -1.0, 1.0), clampf(atan2(l.y, Vector2(l.x, l.z).length()), -0.35, 0.35))
-	_cuello = _cuello.lerp(meta, clampf(delta * 4.0, 0.0, 1.0))
-	if _cuello.length() > 0.01 and _hueso_cabeza >= 0:
-		var p := esqueleto.get_bone_global_pose_no_override(_hueso_cabeza)
-		p.basis = Basis(Vector3.UP, _cuello.x * 0.85) * Basis(Vector3.RIGHT, -_cuello.y * 0.8) * p.basis
-		esqueleto.set_bone_global_pose_override(_hueso_cabeza, p, 1.0, true)
-	elif _hueso_cabeza >= 0:
-		esqueleto.clear_bones_global_pose_override()
+				meta = Vector2(clampf(y, -1.15, 1.15), clampf(atan2(l.y, Vector2(l.x, l.z).length()), -0.40, 0.40))
+				atento = true
+	_salto_t -= delta
+	if _salto_t < 0.0:
+		var aparta: bool = atento and randf() < (0.30 if hablando else 0.12)
+		_salto_t = randf_range(0.5, 1.1) if aparta else randf_range(0.4, 2.2)
+		# mirando a alguien, los ojos brincan entre sus ojos y su boca; a ratos se van a otro lado, a pensar
+		_salto = Vector2(randf_range(0.14, 0.26) * (1.0 if randf() < 0.5 else -1.0), randf_range(-0.12, 0.10)) if aparta else Vector2(randf_range(-0.045, 0.045), randf_range(-0.05, 0.02)) * (1.0 if atento else 2.6)
+		if aparta and randf() < 0.5 and _parpadeo > 0.3:
+			_parpadeo = 0.0
+	_cuello = _cuello.lerp(meta, clampf(delta * 3.6, 0.0, 1.0))
+	if porte:
+		porte.gira = _cuello
+	var ojo := meta - _cuello * 0.90 + _salto
+	ojo = Vector2(clampf(ojo.x, -0.30, 0.30), clampf(ojo.y, -0.20, 0.16))
+	_mirada = _mirada.lerp(ojo, clampf(delta * 26.0, 0.0, 1.0))
+	malla.set_instance_shader_parameter("mirada", Vector2(sin(_mirada.x), -sin(_mirada.y)) * 0.40)
+	# el parpado baja con la mirada
+	_forma("parpadeo", clampf(maxf(cierra, clampf(-_mirada.y, 0.0, 0.2) * 1.6 + (_g.sonrisa[1] * 0.16 if _g.has("sonrisa") else 0.0)), 0.0, 1.0))

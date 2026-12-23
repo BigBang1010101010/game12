@@ -48,6 +48,7 @@ LISTA = [a for a in usa]
 for a in LISTA:
     r = np.load(f'{NPZ}/{a}.npz'); g = gen(a); b = B[g]; s = esc[g]; oj = r['ojos'].mean(0); pone = lambda P, oj=oj, s=s, bo_=b['ojo']: (P - np.array([0, oj[1], oj[2]])) * s + bo_
     form = {n: pone(r['s_' + n].astype(float)) for n in r['formas']}; V = pone(r['V'].astype(float)); ab = .12 if g == 'm' else .10; dp = form['parpadeo'] - V; V0 = V.copy(); V = V + dp * ab; form = {n: (V + (f - V0) if n != 'parpadeo' else f) for n, f in form.items()}
+    alto_ = SS(b['ojo'][2] + .006, b['ojo'][2] + .017, V[:, 2])[:, None]; form['cejas'] = V + (form['sorpresa'] - V) * alto_   # solo la frente y las cejas
     mats = [str(m) for m in r['mats']]; M = r['M']; F = r['F']; UV = r['UV'].astype(float); hd = [i for i, m in enumerate(mats) if 'head' in m][0]; op = [i for i, m in enumerate(mats) if 'opacity' in m]; bo = mats.index('boca')
     # campo de posiciones en UV (solo piel de la cara)
     f = M == hd; uvv = UV[f].reshape(-1, 2); vi = F[f].reshape(-1); q = (np.abs(uvv[:, 0] - .5) < .30) & (uvv[:, 1] > .34) & (uvv[:, 1] < .95); k, i1 = np.unique(np.round(uvv[q] * 4096).astype(int), axis=0, return_index=True); pu = uvv[q][i1]; pv = V[vi[q][i1]]
@@ -120,7 +121,7 @@ for a in LISTA:
         if (Nn[:n2_ * 3] @ vista).mean() < 0: Fs = Fs[:, ::-1]
         cp = np.zeros((len(Fs), 3, 4)); cp[..., 3] = 1; sups.append(sup(nom, Vs, Fs, Us[Fs], np.tile(cab, (len(Vs), 1)), {}, cp, Us[Fs]))
     # ------- escribe
-    f = open(f'{TMP}/rostro_{P}.bin', 'wb'); hh = []; FO = ['parpadeo', 'boca', 'sonrisa', 'triste', 'duda', 'sorpresa']
+    f = open(f'{TMP}/rostro_{P}.bin', 'wb'); hh = []; FO = ['parpadeo', 'boca', 'sonrisa', 'triste', 'duda', 'sorpresa', 'e', 'u', 'mbp', 'cejas']
     def pon(x, t): x = np.ascontiguousarray(x, t); o_ = f.tell(); f.write(x.tobytes()); return [o_, x.size]
     for s in sups:
         if not len(s['F']): continue

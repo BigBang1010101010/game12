@@ -1,11 +1,13 @@
 shader_type spatial;
 uniform sampler2D foto : source_color, filter_linear_mipmap_anisotropic;
+instance uniform vec2 mirada : instance_index(2) = vec2(0.0);
 void fragment() {
 	// la cornea refracta: el iris parece mas hondo y sigue a quien mira
-	vec2 p = UV - 0.5;
+	vec2 centro = UV - mirada;
+	vec2 p = centro - 0.5;
 	float ri = length(p) / 0.23;
 	vec3 vt = normalize(vec3(dot(VIEW, TANGENT), dot(VIEW, BINORMAL), max(dot(VIEW, NORMAL), 0.35)));
-	vec2 u = UV - vt.xy * vec2(1.0, 1.0) * 0.020 * (1.0 - smoothstep(0.7, 1.05, ri));
+	vec2 u = centro - vt.xy * vec2(1.0, 1.0) * 0.020 * (1.0 - smoothstep(0.7, 1.05, ri));
 	vec3 c = texture(foto, u).rgb;
 	// el parpado de arriba siempre le hace sombra al globo
 	float som = smoothstep(0.80, 0.52, 1.0 - UV.y > 0.5 ? 1.0 - UV.y : UV.y);

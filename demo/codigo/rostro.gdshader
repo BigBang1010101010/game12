@@ -29,6 +29,7 @@ uniform vec3 piel_b = vec3(0.4);
 uniform float barba = 0.0;
 uniform vec3 pelo_b = vec3(0.02);
 uniform float pecas = 0.0;
+uniform float barba_propia = 0.0;   // la foto ya trae barba: solo se le marca el pelo
 instance uniform vec4 gorra : source_color, instance_index(0) = vec4(0.0);
 instance uniform float gorro : instance_index(1) = 0.0;
 varying float vpelo;
@@ -46,6 +47,24 @@ void vertex() {
 }
 
 float azar(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+// Pelo por pelo: rayitas que bajan y se abren hacia la mandibula. x = que tanto pelo hay aqui, y = si se alcanza a ver
+vec2 pelitos(vec2 u) {
+	float abre = 1.0 + (u.y - 0.36) * 1.5;
+	vec2 q = vec2((u.x - 0.5) / abre * 760.0, u.y * 105.0);
+	float ve = clamp(1.6 - fwidth(q.x) * 1.5, 0.0, 1.0);
+	float r = 0.0;
+	for (int k = 0; k < 2; k++) {
+		vec2 w = q * (k == 0 ? 1.0 : 0.73) + float(k) * 31.7;
+		w.x += sin(w.y * 1.1 + azar(vec2(floor(w.x), 3.0)) * 6.28) * 0.38;
+		float col = floor(w.x);
+		float y = w.y + azar(vec2(col, 1.0 + float(k))) * 9.0;
+		float z = azar(vec2(col, floor(y)));
+		float f = fract(y);
+		r = max(r, (1.0 - abs(fract(w.x) * 2.0 - 1.0)) * smoothstep(0.0, 0.25, f) * (1.0 - smoothstep(0.65, 1.0, f)) * step(0.22, z) * (0.55 + 0.45 * z));
+	}
+	return vec2(r, ve);
+}
 
 void fragment() {
 	// el cuello se deshace punto por punto sobre el cuerpo: sin orilla dentada
@@ -97,7 +116,17 @@ void fragment() {
 		vec3 rb = texture(foto_b, UV).rgb / piel_b;
 		float baja = smoothstep(0.372, 0.392, UV.y) * (1.0 - smoothstep(0.52, 0.60, UV.y)) * exp(-pow(abs(UV.x - 0.5) / 0.27, 6.0));
 		pb = (1.0 - smoothstep(0.40, 0.82, rb.r)) * baja * barba * (1.0 - h);
-		cp = mix(cp, pelo_b * (0.55 + 1.1 * rb.g), clamp(pb * 1.15, 0.0, 0.96));
+		vec2 pl = pelitos(UV);
+		// la orilla se deshace en pelos sueltos y adentro se ve la piel entre uno y otro
+		pb = mix(pb, clamp(pb * 0.62 + smoothstep(0.12, 0.62, pb) * pl.x * 0.95, 0.0, 1.0), pl.y);
+		cp = mix(cp, pelo_b * (0.55 + 1.1 * rb.g) * mix(1.0, 0.55 + 1.05 * pl.x, pl.y), clamp(pb * 1.12, 0.0, 0.95));
+	}
+	if (!es_boca && barba_propia > 0.0 && barba <= 0.0) {
+		float baja = smoothstep(0.372, 0.392, UV.y) * (1.0 - smoothstep(0.52, 0.60, UV.y)) * exp(-pow(abs(UV.x - 0.5) / 0.27, 6.0));
+		float q = (1.0 - smoothstep(0.40, 0.85, f.r / piel_d.r)) * baja * (1.0 - h);
+		vec2 pl = pelitos(UV);
+		cp *= mix(1.0, 0.72 + 0.75 * pl.x, q * pl.y);
+		pb = q * 0.8;
 	}
 	if (es_boca) { cp = f * 0.9; }
 	vec3 ch = f * (pelo / pelo_d);
