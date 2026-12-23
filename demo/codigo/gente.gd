@@ -36,7 +36,11 @@ static func uno(i: String, rng: RandomNumberGenerator) -> Persona:
 	if rng.randf() < 0.12:
 		at["gorro"] = [de.call(["gorra", "boina", "gorra", "fedora"]), de.call(ROPA)]
 	# nadie trae el mismo corte: largo, volumen y uno que otro reflejo
-	var corte := {"corte_pelo": [0, 0, 1, 2][rng.randi() % 4], "volumen_pelo": [0, 1, 1, 2][rng.randi() % 4]}
+	var corte := {"corte_pelo": 0, "volumen_pelo": [0, 1, 1, 2][rng.randi() % 4]}
+	var suyo: Array = Rostro.datos().gente.get(i, [])
+	if suyo.size() > 4 and rng.randf() < 0.75:
+		var rizado: bool = suyo[4] in ["rizos", "afro_f", "afro", "rizos_cortos", "chongo_alto"]
+		corte.peinado = de.call(["rizos", "afro_f", "chongo_alto", "cola", "chongo"] if rizado else ["lacio", "ondas", "melena", "bob", "bob_fleco", "fleco", "cola", "cola_baja", "chongo", "pixie", "chongo_alto"]) if g == F else de.call(["afro", "rizos_cortos"] if rizado else ["lado", "texturizado", "copete", "degradado", "atras", "medio"])
 	if g == F and rng.randf() < 0.24:
 		corte.merge({"puntas_pelo": de.call(["b5793c", "8a4a26", "d9b27a", "a8342a", "2f6f9e"]), "mechas_pelo": rng.randi() % 3})
 	Persona.ficha("theo")

@@ -119,8 +119,9 @@ func _respira(e: Skeleton3D, parado: bool) -> void:
 	var k := 1.0 if parado or p.actual.begins_with("Sentado") else 0.4
 	_rota(e, "spine_02", Basis(Vector3.RIGHT, deg_to_rad(-0.9 * s * k)))
 	_rota(e, "spine_03", Basis(Vector3.RIGHT, deg_to_rad(-0.8 * s * k + _n(0.33, 2.0) * 0.6 * k)) * Basis(Vector3.UP, deg_to_rad(_n(0.27, 7.0) * 1.4 * k)))
-	_rota(e, "clavicle_l", Basis(Vector3.BACK, deg_to_rad(0.9 * s * k)))
-	_rota(e, "clavicle_r", Basis(Vector3.BACK, deg_to_rad(-0.9 * s * k)))
+	var ho := 6.5 if parado else 3.0
+	_rota(e, "clavicle_l", Basis(Vector3.BACK, deg_to_rad(0.9 * s * k - ho)))
+	_rota(e, "clavicle_r", Basis(Vector3.BACK, deg_to_rad(-0.9 * s * k + ho)))
 	_rota(e, "neck_01", Basis(Vector3.RIGHT, deg_to_rad(1.5 * s * k)))
 
 func _voltea(e: Skeleton3D) -> void:

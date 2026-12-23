@@ -680,90 +680,98 @@
  "peinados": {
   "m": [
    [
-    "casual",
-    "Casual"
+    "lado",
+    "De lado"
    ],
    [
-    "corto",
-    "Corto"
+    "texturizado",
+    "Texturizado"
    ],
    [
-    "ondulado",
-    "Ondulado"
+    "copete",
+    "Copete"
    ],
    [
-    "chino",
-    "Chino"
+    "degradado",
+    "Degradado"
    ],
    [
-    "rapado",
-    "Casi rapado"
+    "atras",
+    "Hacia atrás"
    ],
    [
-    "cerrado",
-    "Corto muy rizado"
+    "medio",
+    "Medio largo"
    ],
    [
-    "lacio",
-    "Lacio con coleta"
-   ],
-   [
-    "peinado",
-    "Lacio corto"
-   ],
-   [
-    "trenzas",
-    "Trenzas"
-   ],
-   [
-    "clasico",
-    "Clásico"
-   ]
-  ],
-  "f": [
-   [
-    "recogido",
-    "Chongo"
-   ],
-   [
-    "largo",
-    "Largo y lacio"
-   ],
-   [
-    "ondulado",
-    "Largo ondulado"
-   ],
-   [
-    "cola",
-    "Cola de caballo"
-   ],
-   [
-    "bob",
-    "Bob"
-   ],
-   [
-    "flequillo",
-    "Flequillo y cola"
-   ],
-   [
-    "lacio_corto",
-    "Corto y lacio"
-   ],
-   [
-    "corto",
-    "Corto"
+    "rizos_cortos",
+    "Rizos cortos"
    ],
    [
     "afro",
     "Afro"
    ],
    [
-    "chongo",
-    "Chongo rizado"
+    "al_ras",
+    "Al ras"
    ],
    [
-    "lado",
-    "De lado"
+    "rapado",
+    "Casi rapado"
+   ]
+  ],
+  "f": [
+   [
+    "lacio",
+    "Largo y lacio"
+   ],
+   [
+    "ondas",
+    "Largo con ondas"
+   ],
+   [
+    "fleco",
+    "Largo con fleco"
+   ],
+   [
+    "melena",
+    "Melena"
+   ],
+   [
+    "bob",
+    "Bob"
+   ],
+   [
+    "bob_fleco",
+    "Bob con fleco"
+   ],
+   [
+    "rizos",
+    "Rizos"
+   ],
+   [
+    "cola",
+    "Cola de caballo"
+   ],
+   [
+    "cola_baja",
+    "Cola baja"
+   ],
+   [
+    "chongo",
+    "Chongo"
+   ],
+   [
+    "chongo_alto",
+    "Chongo alto"
+   ],
+   [
+    "pixie",
+    "Pixie"
+   ],
+   [
+    "afro_f",
+    "Afro"
    ]
   ]
  },

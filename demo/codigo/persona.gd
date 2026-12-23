@@ -253,10 +253,10 @@ func _elige_rostro() -> void:
 		if not todos.has(p):
 			p = peinado_inicial(x)
 		datos.pelo = p
-		rostro = {"avatar": todos[p][0], "piel": h.piel, "pelo": h.pelo, "ojo": h.ojo, "herencia": h, "pecas": float(ra.get("pecas", 0.0))}
+		rostro = {"avatar": todos[p][0], "piel": h.piel, "pelo": h.pelo, "ojo": h.ojo, "herencia": h, "pecas": float(ra.get("pecas", 0.0)), "peinado": p}
 	else:
 		var g: Array = Rostro.datos().gente.get(id, Rostro.datos().gente["g1" if genero == "m" else "g6"])
-		rostro = {"avatar": g[0], "piel": Rostro.piel_de(g), "pelo": Rostro.lineal(g[2]) if g[2] != null else null, "ojo": g[3], "herencia": null}
+		rostro = {"avatar": g[0], "piel": Rostro.piel_de(g), "pelo": Rostro.lineal(g[2]) if g[2] != null else null, "ojo": g[3], "herencia": null, "peinado": g[4] if g.size() > 4 else ""}
 	rostro.barba = str(datos.get("barba", ""))
 	if datos.get("pelo_nuevo", "") != "":
 		rostro.pelo = Rostro.lineal(datos.pelo_nuevo)
@@ -274,8 +274,8 @@ static func peinado_inicial(x: Dictionary) -> String:
 				for i in 3:
 					r[i] += float(q.raza[i]) * 0.5
 	if x.get("genero", "m") == "m":
-		return "cerrado" if r[2] > 0.62 else "chino" if r[2] > 0.3 else "peinado" if r[0] > 0.45 else "ondulado"
-	return "afro" if r[2] > 0.45 else "largo" if r[0] > 0.45 else "ondulado"
+		return "afro" if r[2] > 0.62 else "rizos_cortos" if r[2] > 0.3 else "texturizado" if r[0] > 0.45 else "lado"
+	return "afro_f" if r[2] > 0.45 else "lacio" if r[0] > 0.45 else "ondas"
 
 func _rostro() -> void:
 	_elige_rostro()
@@ -294,6 +294,7 @@ func _rostro() -> void:
 		var nombre := String(malla.mesh.get_blend_shape_name(f))
 		if FORMAS.has(nombre):
 			_g[nombre] = [[[malla, f]], 0.0]
+	_cabello()
 	# el cuerpo toma la piel de este rostro
 	var av := Rostro.avatar(rostro.avatar)
 	var meta := Rostro.v3(av.cuello) / Rostro.v3(av.piel) * (rostro.piel as Vector3) * 0.88
@@ -312,6 +313,25 @@ func _rostro() -> void:
 	datos.tinte_piel = meta / Rostro.v3(Rostro.datos().cuerpos[mejor])
 	for s in cuerpo.mesh.get_surface_count():
 		cuerpo.set_surface_override_material(s, _material(cuerpo.mesh.surface_get_name(s), datos))
+
+var cabello: MeshInstance3D
+func _cabello() -> void:
+	if cabello:
+		cabello.queue_free()
+		cabello = null
+	var av := Rostro.avatar(rostro.avatar)
+	var n: String = str(datos.get("peinado", rostro.get("peinado", av.get("peinado", ""))))
+	if n == "" or not av.has("calva"):
+		return
+	cabello = MeshInstance3D.new()
+	cabello.name = "cabello"
+	cabello.mesh = load("res://demo/pelo/pelo_%s_%s.res" % [genero, n])
+	esqueleto.add_child(cabello)
+	cabello.skin = _skin
+	cabello.skeleton = NodePath("..")
+	cabello.material_override = Rostro.cabello(rostro)
+	cabello.set_blend_shape_value(0, (float(av.get("talla", 1.0)) - 1.0) / 0.06)
+	cabello.set_blend_shape_value(1, [-0.45, 0.0, 0.8][clampi(int(rostro.get("volumen", 1)), 0, 2)])
 
 ## Cambia peinado y color (la peluqueria). El peinado solo cambia en el protagonista; "color" vacio = el suyo
 ## extra: {corte_pelo: 0..2, volumen_pelo: 0..2, puntas_pelo: "color", mechas_pelo: 0..2}
@@ -408,6 +428,8 @@ func _gorro_y_pelo() -> void:
 	for x in _puesto:
 		con = con or x.get_meta("que", "") == "gorro"
 	malla.set_instance_shader_parameter("gorro", 0.022 if con else 0.0)
+	if cabello:
+		cabello.set_instance_shader_parameter("gorro", 1.0 if con else 0.0)
 
 static var _tapas := {}
 static func _tapa_de(n: String) -> Image:

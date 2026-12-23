@@ -260,7 +260,12 @@ static func material(sup: String, r: Dictionary) -> Material:
 			m.set_shader_parameter("pelo_d", v3(av.pelo))
 			m.set_shader_parameter("pelo", r.pelo if r.pelo != null else v3(av.pelo))
 			m.set_shader_parameter("es_boca", sup == "boca")
-			_corte(m, r, av)
+			if av.has("calva"):
+				m.set_shader_parameter("calva", 1.0)
+				if r.pelo == null:
+					m.set_shader_parameter("pelo", v3(av.get("color_pelo", [0.03, 0.017, 0.009])))
+			else:
+				_corte(m, r, av)
 			if sup == "rostro":
 				m.set_shader_parameter("pecas", float(r.get("pecas", 0.0)))
 				m.set_shader_parameter("barba_propia", 1.0 if av.get("barba", false) else 0.0)
@@ -324,3 +329,23 @@ static func _m(clave: String, f: Callable) -> Material:
 	if not _mats.has(clave):
 		_mats[clave] = f.call()
 	return _mats[clave]
+
+
+## Pelo de cartas: una hebra tras otra, del color que sea. "corte" 0..2, "puntas" y "mechas" pintan reflejos
+static func cabello(r: Dictionary) -> Material:
+	var av := avatar(r.avatar)
+	var col: Vector3 = r.pelo if r.pelo != null else v3(av.get("color_pelo", [0.03, 0.017, 0.009]))
+	return _m("cab%s%s%s" % [av.g, col, [r.get("corte", 0), r.get("puntas", ""), r.get("mechas", 0)]], func():
+		var m := ShaderMaterial.new()
+		m.shader = load("res://demo/codigo/cabello.gdshader")
+		m.set_shader_parameter("mechones", load("res://demo/pelo/mechones.png"))
+		m.set_shader_parameter("color", col)
+		var hombre: bool = av.g == "m"
+		m.set_shader_parameter("corte", [-9.0, 1.50 if hombre else 1.315, 1.56 if hombre else 1.385][clampi(int(r.get("corte", 0)), 0, 2)])
+		m.set_shader_parameter("coronilla", 1.70 if hombre else 1.505)
+		var pu: String = str(r.get("puntas", ""))
+		m.set_shader_parameter("puntas", 1.0 if pu != "" and int(r.get("mechas", 0)) == 0 else 0.0)
+		m.set_shader_parameter("mechas", [0.0, 0.28, 0.5][clampi(int(r.get("mechas", 0)), 0, 2)] if pu != "" else 0.0)
+		if pu != "":
+			m.set_shader_parameter("color_puntas", lineal(pu))
+		return m)

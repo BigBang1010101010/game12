@@ -11,6 +11,7 @@ uniform vec3 piel = vec3(0.6, 0.33, 0.22);
 uniform vec3 pelo_d = vec3(0.02);
 uniform vec3 pelo = vec3(0.02);
 uniform bool es_boca = false;
+uniform float calva = 0.0;           // 1 = el pelo va aparte (cabello.gdshader): aqui solo se pinta la raiz
 uniform float tenido = 0.0;          // 1 = el pelo lleva otro color que el de la foto
 uniform vec3 color_puntas = vec3(0.05);
 uniform float puntas = 0.0;
@@ -151,10 +152,15 @@ void fragment() {
 	float baja_p = 1.0 - smoothstep(alturas.x + 0.02, mix(alturas.x, alturas.y, 0.62), alto + (hilo - 0.5) * 0.05);
 	ch = mix(ch, color_puntas * rel, clamp(baja_p * puntas, 0.0, 1.0));
 	ch = mix(ch, color_puntas * rel, smoothstep(0.70, 0.86, suave(giro * 52.0)) * smoothstep(alturas.y, mix(alturas.y, alturas.x, 0.35), alto) * mechas);
+	if (calva > 0.5) {
+		// cuero cabelludo: la piel se asoma apenas entre raices del color del pelo
+		ch = mix(cp * vec3(0.80, 0.74, 0.70), pelo * (0.35 + 0.9 * dot(f, vec3(0.33)) / 0.095 * 0.35), 0.86);
+	}
 	float cav = mix(1.0, smoothstep(0.30, 0.52, d.b), 0.45);
 	vec3 col = mix(cp * 0.88, ch * 0.85, h);
 	float rug = mix(mix(0.66, 0.42, clamp(d.r * 2.2, 0.0, 1.0)) + (0.5 - d.b) * 0.30, 0.60, h);
 	float esp = mix(0.30 * cav, 0.03, h);
+	if (calva > 0.5) { rug = mix(rug, 0.95, h); esp = mix(esp, 0.0, h); }
 	rug = mix(rug, 0.72, pb);
 	esp = mix(esp, 0.12, pb);
 	vec3 nm = texture(relieve, UV).rgb;

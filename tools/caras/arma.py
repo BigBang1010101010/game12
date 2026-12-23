@@ -43,6 +43,8 @@ def mascara_pelo(c):
 REG = np.stack([1 - SS(.29, .335, yy), SS(.29, .335, yy) * (1 - SS(.385, .405, yy)) * np.exp(-(np.abs(xx - .5) / .075) ** 4), SS(.385, .405, yy) * (1 - SS(.445, .47, yy)) * np.exp(-(np.abs(xx - .5) / .095) ** 4), np.zeros_like(xx)], -1); REG[..., 3] = 1 - REG[..., :3].sum(-1)
 CARA = (1 - SS(.155, .235, np.abs(xx - .5))) * SS(.105, .165, yy) * (1 - SS(.50, .60, yy))
 cv2.imwrite(D + '/rostros/tex/regiones.png', (np.dstack([REG[..., 2], REG[..., 1], REG[..., 0], CARA]) * 255).astype('u1'))
+CALVA = os.environ.get('CALVA') == '1'; KA = {}
+if CALVA: sys.path.insert(0, AQ + '/../pelo'); import peina as pc
 geo = {}; info = {}; campos = {}
 LISTA = [a for a in usa]
 for a in LISTA:
@@ -85,6 +87,21 @@ for a in LISTA:
     pone = e['pone']; sups = []; NG = normales(V2, F)
     def sup(mat, V, F, UV, W, formas, C, UV2, N=None): return dict(mat=mat, V=V, F=F, UV=UV, W=W, formas=formas, C=C, UV2=UV2, N=N)
     qp = ft & ~((zp2[F] < corte).all(1) & (hv[F] < .5).all(1)); luv = UV.copy(); boc_uv = np.array([.5, 1 - .415])
+    if CALVA:
+        # el casco de pelo se pega al craneo comun y su foto se vuelve piel abajo de la linea del pelo y raiz arriba
+        Cb = pc.C[g]; Y = yup(V2); q_ = Y - Cb; r0 = np.linalg.norm(q_, axis=1); d_ = q_ / r0[:, None]; az_, el_ = pc.polar(d_); sr = pc.radio(g, d_); lim = (hv < .15) & (el_ > 6) & (el_ < 20) & (np.abs((az_ + 180) % 360 - 180) < 42); ka = float(np.clip(np.median(r0[lim] / sr[lim]), .92, 1.08)) if lim.sum() > 20 else 1.0
+        pega = (hv > .30) & (r0 > sr * ka + .0002); d2 = pc.dirs(az_, np.maximum(el_, -48)); V3 = V2.copy(); Yn = Cb + d2 * (pc.radio(g, d2) * ka + .0002)[:, None]; V3[pega] = np.stack([Yn[:, 0], -Yn[:, 2], Yn[:, 1]], 1)[pega]; dV = V3 - V2; V2 = V3; form = {k: f + dV for k, f in form.items()}; NG = normales(V2, F)
+        n_ = 1024; AE = np.zeros((n_, n_, 3), 'f'); pes = np.zeros((n_, n_), 'f'); ft_ = np.where(ft)[0]; Pw = Cb + (yup(V2) - Cb); rng_ = np.random.default_rng(0); ab_ = rng_.random((60, 2)); ab_ = np.where(ab_.sum(1, keepdims=True) > 1, 1 - ab_, ab_); wb = np.concatenate([1 - ab_.sum(1, keepdims=True), ab_], 1)
+        puv = np.einsum('kj,fjd->fkd', wb, UV[ft_]).reshape(-1, 2); ppo = np.einsum('kj,fjd->fkd', wb, Pw[F[ft_]]).reshape(-1, 3); ii_ = (np.clip(((1 - puv[:, 1]) * n_).astype(int), 0, n_ - 1), np.clip((puv[:, 0] * n_).astype(int), 0, n_ - 1)); np.add.at(AE, ii_, ppo.astype('f')); np.add.at(pes, ii_, 1)
+        kf = G(pes, 1.2) + 1e-6; PT_ = np.dstack([G(AE[..., i], 1.2) / kf for i in range(3)]); hay = G((pes > 0).astype('f'), 2) > .05; dq = PT_ - Cb; rq = np.linalg.norm(dq, axis=2); azq, elq = pc.polar(dq / np.maximum(rq, 1e-6)[..., None]); sq = pc.radio(g, dq / np.maximum(rq, 1e-6)[..., None]) * ka
+        rn = np.random.default_rng(5); tr = G(rn.random((n_, n_)).astype('f'), .8); tr = cv2.GaussianBlur(tr, (0, 0), sigmaX=.6, sigmaY=5); tr = (tr - tr.mean()) / tr.std(); fuera_o = (rq > sq + .0035) & (np.abs(np.abs((azq + 180) % 360 - 180) - 88) < 24) & (elq < 12) & (elq > -34)   # orejas
+        hn = SS(-1.6, 2.2, elq - pc.linea(g, azq) + tr * 1.0) * (elq > -46) * ~fuera_o * hay; hn = G(hn.astype('f'), .7); hn2 = cv2.resize(hn, (2048, 2048)); viejo = np.clip(hb * 1.5, 0, 1); malo = np.clip(G((viejo > .14).astype('f'), 5) * 2.2, 0, 1) * (1 - hn2); ef = cv2.resize(((elq < 40) & hay).astype('f'), (2048, 2048))
+        # piel de relleno: lo que hay cerca sin pelo, con el poro de la mejilla
+        bien = ((viejo < .05) & (hn2 < .05)).astype('f'); por = c2 - G(c2, 5); parche = por[int(.50 * 2048):int(.56 * 2048), int(.30 * 2048):int(.36 * 2048)]; por = np.tile(np.concatenate([np.concatenate([parche, parche[:, ::-1]], 1), np.concatenate([parche[::-1], parche[::-1, ::-1]], 1)], 0), (9, 9, 1))[:2048, :2048]; rel_ = None
+        for sg in (18, 50, 140): w_ = G(bien, sg); x_ = np.dstack([G(c2[..., i] * bien, sg) for i in range(3)]) / (w_[..., None] + 1e-4); rel_ = x_ if rel_ is None else np.where((wp_ > .06)[..., None], rel_, x_); wp_ = w_ if sg == 18 else np.maximum(wp_, w_)
+        c2 = np.clip(c2 * (1 - malo[..., None]) + (rel_ + por * .9) * malo[..., None], 0, 1); gris = np.clip(.34 + .075 * cv2.resize(tr, (2048, 2048)), .12, .6)[..., None] * np.ones(3, 'f'); c2 = c2 * (1 - hn2[..., None]) + gris * hn2[..., None]; pel = np.full(3, float(LIN(np.array(.34)))); mm_ = np.maximum(malo, hn2)[..., None]; n2 = n2 * (1 - mm_) + np.array([.5, .5, 1.], 'f') * mm_
+        Image.fromarray((c2 * 255).astype('u1')).save(f'{D}/rostros/tex/{P}_c.jpg', quality=93); Image.fromarray(cv2.resize((n2 * 255).astype('u1'), (1024, 1024), interpolation=cv2.INTER_AREA)).save(f'{D}/rostros/tex/{P}_n.png'); sp = sp * (1 - mm_[..., 0]) + .2 * mm_[..., 0]
+        Image.fromarray(cv2.resize((np.dstack([sp, hn2, np.clip(.5 + hp * 2 * (1 - mm_[..., 0]), 0, 1)]) * 255).astype('u1'), (1024, 1024), interpolation=cv2.INTER_AREA)).save(f'{D}/rostros/tex/{P}_s.png'); h = cv2.resize(hn, (512, 512), interpolation=cv2.INTER_AREA); hv = np.zeros(len(V)); np.maximum.at(hv, F[ft].reshape(-1), smp(UV[ft].reshape(-1, 2), h)); KA[a.lower()] = round(ka, 4)
     cf = np.stack([escl(UV) * (1 - np.clip(smp(UV, h) * 1.6, 0, 1)), fade[F], hv[F], np.ones(F.shape)], -1)
     ovcol = lambda q: cf[q]
     sups.append(sup('rostro', V2, F[qp], UV[qp], We, form, cf[qp], UV[qp], NG))
@@ -99,6 +116,7 @@ for a in LISTA:
         rz = np.array([raiz_(t_[0]) for t_ in F[qo]]); ztop = {k_: V2[F[qo][rz == k_]].reshape(-1, 3)[:, 2].max() for k_ in np.unique(rz)}; fuera_ = np.array([ztop[k_] < zn + .045 for k_ in rz]); qi = np.where(qo)[0][fuera_]; qo[qi] = False
     if qo.any():
         co = np.zeros((qo.sum(), 3, 4)); co[..., 3] = 1; cen = np.array([0, b['ojo'][1] + .09, b['ojo'][2] + .02]); nr = V2 - cen; nr /= np.linalg.norm(nr, axis=1, keepdims=True); sups.append(sup('mechon', V2, F[qo], UV[qo], We, form, co, UV[qo], nr * .6 + NG * .4))
+    if CALVA: sups = [x_ for x_ in sups if x_['mat'] != 'mechon']; qo[:] = False
     # ------- pestanas y ojos
     PV = pone(r['p_Basis'].astype(float)); PF = r['PF']; ra = r['raiz']; pf = {k: pone(r['p_' + k].astype(float)) for k in r['formas']}; ab = .12 if g == 'm' else .10; PV0 = PV; PV = PV + (pf['parpadeo'] - PV) * ab; pf = {k: (PV + (f - PV0) if k != 'parpadeo' else f) for k, f in pf.items()}
     uvr = np.zeros((len(e['V']), 2)); uvr[F[ft].reshape(-1)] = UV[ft].reshape(-1, 2); PT = np.concatenate([PF[:, [0, 1, 2]], PF[:, [0, 2, 3]]]); WP = np.tile(cab, (len(PV), 1)); cp = np.zeros((len(PT), 3, 4)); cp[..., 0] = 1; cp[..., 3] = 1; sups.append(sup('pestana', PV, PT, np.zeros((len(PT), 3, 2)), WP, pf, cp, uvr[ra][PT]))
@@ -134,6 +152,6 @@ for a in LISTA:
     f.close(); meta['mallas']['rostro_' + P] = dict(sups=hh, formas=FO, nota={})
     # campo de rasgos: delta contra el promedio de su genero, alfa = piel visible
     dl = yup(campos[a] - media[g]); av = 1 - np.clip(cv2.resize(h, (256, 256), interpolation=cv2.INTER_AREA) * 1.6, 0, 1); dl = np.dstack([G(dl.astype('f'), 1.0), av]).astype('<f2'); open(f'{D}/rostros/{P}.campo', 'wb').write(dl.tobytes())
-    info[a.lower()] = dict(g=g, piel=piel.round(4).tolist(), cuello=cue.round(4).tolist(), pelo=pel.round(4).tolist(), pelo_o=pel_o.round(4).tolist(), ojos=ojos, parpados=Lj, barba=a in RP['barbas'], mechon=bool(qo.any())); print(a, 'piel', piel.round(3), 'pelo', pel.round(3), len(V), 'cuello z', zn.round(3), flush=True)
+    info[a.lower()] = dict(g=g, piel=piel.round(4).tolist(), cuello=cue.round(4).tolist(), pelo=pel.round(4).tolist(), pelo_o=pel_o.round(4).tolist(), ojos=ojos, parpados=Lj, barba=a in RP['barbas'], mechon=bool(qo.any()), **({'calva': 1, 'talla': KA[a.lower()]} if CALVA else {})); print(a, 'piel', piel.round(3), 'pelo', pel.round(3), len(V), 'cuello z', zn.round(3), flush=True)
 old = json.load(open(D + '/rostros/rostros.json')) if SOLO and os.path.exists(D + '/rostros/rostros.json') else {'avatares': {}}; old['avatares'].update(info); old['gente'] = {k: [v[0].lower()] + v[1:] for k, v in RP['gente'].items()}; old['peinados'] = {g: {k: [v[0].lower(), v[1]] for k, v in p.items()} for g, p in RP['peinados'].items()}; json.dump(old, open(D + '/rostros/rostros.json', 'w'), ensure_ascii=False)
 json.dump(meta, open(TMP + '/meta_caras.json', 'w'))

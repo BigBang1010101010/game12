@@ -7,9 +7,12 @@ func _initialize() -> void:
 	var filtro := ""
 	if OS.get_cmdline_user_args().size() > 0:
 		filtro = OS.get_cmdline_user_args()[0]
-	var arch := "meta_arboles.json" if filtro == "arbol" else "meta_caras.json" if filtro == "cara" else "meta.json"
+	var arch := "meta_arboles.json" if filtro == "arbol" else "meta_caras.json" if filtro == "cara" else "meta_pelo.json" if filtro == "pelo" else "meta.json"
 	if filtro == "arbol":
 		out = "res://demo/modelos/"
+	if filtro == "pelo":
+		out = "res://demo/pelo/"
+		filtro = ""
 	if filtro == "cara":
 		out = "res://demo/rostros/mallas/"
 		filtro = ""

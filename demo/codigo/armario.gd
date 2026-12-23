@@ -110,8 +110,7 @@ const TONOS_PUNTAS := ["d9b27a", "b5793c", "8a4a26", "a8342a", "c86a8c", "6a4fa0
 
 ## Solo tiene caso cortar lo que pasa de los hombros
 static func pelo_largo(p: Persona) -> bool:
-	var a := Rostro.avatar(p.rostro.avatar)
-	return float(a.get("pelo_y", [9.0])[0]) < (1.54 if a.g == "m" else 1.335) and a.get("mechon", false)
+	return str(p.rostro.get("peinado", "")) in ["lacio", "ondas", "fleco", "melena", "rizos", "medio"]
 
 static func reflejo_de(p: Persona) -> int:
 	return -1 if str(p.datos.get("puntas_pelo", "")) == "" else int(p.datos.get("mechas_pelo", 0))
