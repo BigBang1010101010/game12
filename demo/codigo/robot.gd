@@ -31,7 +31,7 @@ func _ready() -> void:
 	rng.seed = int(cfg[3])
 	Engine.time_scale = float(OS.get_environment("VEL")) if OS.has_environment("VEL") else 3.0
 	Partida.cfg.calidad = int(OS.get_environment("CAL")) if OS.has_environment("CAL") else 0
-	if not OS.has_environment("FOTOS"):
+	if not OS.has_environment("FOTOS") or OS.has_environment("ALTA"):
 		get_viewport().disable_3d = true
 
 func tecla(k: int, si := true, uni := 0) -> void:

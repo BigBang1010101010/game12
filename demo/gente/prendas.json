@@ -433,5 +433,131 @@
 "capa": 4,
 "_n": 2016,
 "alfa_": false
+},
+"falda_encaje": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Falda con encaje",
+"capa": 3,
+"_n": 4000,
+"alfa_": true
+},
+"falda_holanes": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Falda de holanes",
+"capa": 3,
+"_n": 4000,
+"alfa_": false
+},
+"acampanados": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Jeans acampanados",
+"capa": 2,
+"_n": 4000,
+"alfa_": false
+},
+"rectos": {
+"tipo": "abajo",
+"g": "f",
+"color": "tinte",
+"nombre": "Jeans rectos",
+"capa": 2,
+"_n": 4000,
+"alfa_": false
+},
+"pinzas": {
+"tipo": "abajo",
+"g": "m",
+"color": "tinte",
+"nombre": "Pantalón de pinzas",
+"capa": 2,
+"_n": 4000,
+"alfa_": false
+},
+"hebilla": {
+"tipo": "zapatos",
+"g": "m",
+"color": "propio",
+"nombre": "Zapatos de hebilla",
+"capa": 1,
+"_n": 4000,
+"alfa_": false
+},
+"hebilla_f": {
+"tipo": "zapatos",
+"g": "f",
+"color": "propio",
+"nombre": "Zapatos de hebilla",
+"capa": 1,
+"_n": 4000,
+"alfa_": false
+},
+"tacon": {
+"tipo": "zapatos",
+"g": "f",
+"color": "propio",
+"nombre": "Botines de tacón",
+"capa": 1,
+"_n": 4000,
+"alfa_": true
+},
+"fedora": {
+"tipo": "gorro",
+"g": "u",
+"color": "tinte",
+"nombre": "Sombrero fedora",
+"capa": 4,
+"_n": 4000,
+"alfa_": false
+},
+"campana": {
+"tipo": "gorro",
+"g": "u",
+"color": "tinte",
+"nombre": "Sombrero de campana",
+"capa": 4,
+"_n": 4000,
+"alfa_": false
+},
+"blusa_cordon": {
+"tipo": "arriba",
+"g": "f",
+"color": "tinte",
+"nombre": "Blusa de cordones",
+"capa": 2,
+"_n": 4000,
+"alfa_": false
+},
+"cuello_v": {
+"tipo": "arriba",
+"g": "f",
+"color": "tinte",
+"nombre": "Blusa cuello V",
+"capa": 2,
+"_n": 4000,
+"alfa_": true
+},
+"sastre": {
+"tipo": "completo",
+"g": "f",
+"color": "propio",
+"nombre": "Traje sastre de falda",
+"capa": 1,
+"_n": 4000,
+"alfa_": false
+},
+"lentes_sol": {
+"tipo": "lentes",
+"g": "u",
+"color": "propio",
+"nombre": "Lentes de sol",
+"capa": 0,
+"_n": 4000,
+"alfa_": true
 }
 }

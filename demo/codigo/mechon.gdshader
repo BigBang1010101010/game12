@@ -74,7 +74,7 @@ void light() {
 	vec3 t1 = normalize(hebra + NORMAL * (corre + 0.10));
 	vec3 t2 = normalize(hebra + NORMAL * (corre - 0.14));
 	float mira = clamp(dot(NORMAL, LIGHT) * 0.8 + 0.4, 0.0, 1.0);
-	SPECULAR_LIGHT += (vec3(0.050) * brillo(t1, h, 110.0) + ALBEDO * 0.85 * brillo(t2, h, 26.0)) * mira * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (vec3(0.010) * brillo(t1, h, 90.0) + ALBEDO * 0.60 * brillo(t2, h, 22.0)) * mira * ATTENUATION * LIGHT_COLOR;
 	// a contraluz la orilla se enciende
 	float at = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 5.0);
 	SPECULAR_LIGHT += ALBEDO * at * 0.55 * ATTENUATION * LIGHT_COLOR;

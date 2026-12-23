@@ -45,11 +45,11 @@ func _process(dt: float) -> void:
 	# de noche y en cuartos oscuros el relleno baja con la escena
 	var amb := 1.0
 	if mundo:
-		amb = clampf(mundo.amb.environment.ambient_light_energy / 0.6, 0.25, 1.1)
+		amb = mundo.claridad
 	var b := c.global_transform.basis
 	var k := clampf(dt * 8.0, 0.0, 1.0)
 	rel.global_position = c.global_position + b.x * -0.35 + b.y * 0.35
-	rel.light_energy = lerpf(rel.light_energy, 0.42 * fuerza * amb, k)
+	rel.light_energy = lerpf(rel.light_energy, 0.56 * fuerza * amb, k)
 	var hay: bool = sujeto != null
 	pri.visible = hay or fuerza > 1.5
 	con.visible = pri.visible
@@ -57,5 +57,5 @@ func _process(dt: float) -> void:
 		var s: Vector3 = sujeto if hay else c.global_position - b.z * 6.0
 		pri.global_position = s + b.x * -0.95 + b.y * 0.75 + b.z * 1.25
 		con.global_position = s + b.x * 0.75 + b.y * 0.65 - b.z * 1.15
-		pri.light_energy = 0.85 * amb
+		pri.light_energy = 1.05 * amb
 		con.light_energy = 1.1 * amb

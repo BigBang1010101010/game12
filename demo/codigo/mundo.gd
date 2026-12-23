@@ -565,6 +565,7 @@ func _foto_cielo(n: String) -> Texture2D:
 
 var _cae: GPUParticles3D
 var _nieve := 0.0
+var claridad := 1.0        # que tanta luz hay alrededor: la usa la luz de las caras
 var _expo := 1.1
 
 ## Nieve, hojas y verdor de la fecha. Con {} regresa al otoño de la llegada.
@@ -657,6 +658,7 @@ func poner_hora(h: float) -> void:
 	if _nieve > 0.3:
 		piso *= 3.2
 	cielo.set_shader_parameter("suelo", piso)
+	claridad = clampf(f.call(6) / 0.28, 0.22, 1.15)
 	var no := smoothstep(18.9, 20.4, h)
 	cielo.set_shader_parameter("noche", no)
 	cielo.set_shader_parameter("luna", hacia if no > 0.0 else Vector3.DOWN)
@@ -699,6 +701,7 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 	if si:
 		e.ambient_light_color = Color(color)
 		e.ambient_light_energy = energia
+		claridad = clampf(energia / 0.6, 0.25, 1.1)
 		sol.light_energy *= sol_k
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_SKY
 	# adentro la luz es la del cuarto, no la del cielo

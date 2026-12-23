@@ -444,11 +444,26 @@ var _n_foto := 0
 func _foto(n: String) -> void:
 	if not OS.has_environment("FOTOS"):
 		return
+	# ALTA=2: el 3D solo se enciende (con todo) para la foto; lo demas corre rapido y sin dibujar
+	var alta := OS.has_environment("ALTA")
+	var vp := get_viewport()
+	if alta:
+		if n in ["reparto", "preferencias", "cursos_otono"]:
+			return
+		vp.disable_3d = false
+		Partida.cfg.calidad = int(OS.get_environment("ALTA"))
+		d.m.poner_calidad()
+		vp.scaling_3d_scale = 1.0
+		for i in 4:
+			await get_tree().process_frame
 	if OS.has_environment("MEMORIA"):
 		prints("MEM", n, "texturas MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) >> 20, "buffers MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) >> 20, "video MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) >> 20, "estatica MB", OS.get_static_memory_usage() >> 20, "tri", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "draw", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	await RenderingServer.frame_post_draw
 	_n_foto += 1
-	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.85)
+	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.93 if alta else 0.85)
+	if alta:
+		print("FOTO ", n, " ", Time.get_ticks_msec() / 1000)
+		vp.disable_3d = true
 
 # ================================================================ vivir
 
