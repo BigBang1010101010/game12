@@ -1,0 +1,80 @@
+name: Fotos y video del juego
+
+# Corre solo cuando cambia .github/fotos.txt en la rama personajes: dibuja escenas del juego en calidad alta.
+on:
+  push:
+    branches: [personajes]
+    paths: [".github/fotos.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fotos
+  cancel-in-progress: false
+
+env:
+  VER: "4.8"
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      lista: ${{ steps.l.outputs.lista }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "lista=$(python3 -c "import json;print(json.dumps([l.strip() for l in open('.github/fotos.txt') if l.strip() and l[0]!='#']))")" >> "$GITHUB_OUTPUT"
+      - name: Texturas ya convertidas
+        uses: actions/cache/restore@v4
+        with:
+          path: .godot
+          key: texturas-${{ github.sha }}
+          restore-keys: texturas-
+      - name: Convertir las que cambiaron
+        run: |
+          curl -sSL -o g.zip "https://github.com/godotengine/godot/releases/download/${VER}-stable/Godot_v${VER}-stable_linux.x86_64.zip"
+          unzip -q g.zip && mv Godot_v${VER}-stable_linux.x86_64 godot && chmod +x godot
+          nproc; free -g | head -2
+          (time ./godot --headless --import > imp.log 2>&1) 2>&1 | grep real || true
+          ./godot --headless --import >> imp.log 2>&1 || true
+          tail -3 imp.log; du -sh .godot
+      - uses: actions/cache/save@v4
+        with:
+          path: .godot
+          key: texturas-${{ github.sha }}
+      - name: Donde se guardan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view fotos > /dev/null 2>&1 || gh release create fotos --prerelease --target personajes --title "Fotos de prueba" --notes "Fotos y clips de prueba del juego."
+
+  toma:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        toma: ${{ fromJson(needs.preparar.outputs.lista) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: .godot
+          key: texturas-${{ github.sha }}
+      - name: Dibujar
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers xvfb ffmpeg libxcursor1 libxinerama1 libxrandr2 libxi6 > /dev/null 2>&1
+          curl -sSL -o g.zip "https://github.com/godotengine/godot/releases/download/${VER}-stable/Godot_v${VER}-stable_linux.x86_64.zip"
+          unzip -q g.zip && mv Godot_v${VER}-stable_linux.x86_64 godot && chmod +x godot
+          time ./.github/foto.sh "${{ matrix.toma }}"
+      - name: Guardar
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ls salida && gh release upload fotos salida/* --clobber

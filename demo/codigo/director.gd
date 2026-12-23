@@ -292,7 +292,7 @@ func entrar(n: String, hora: float, donde := "entra", amb := ["c9b9a4", 0.6], to
 	add_child(sala.nodo)
 	m.poner_hora(hora)
 	var dia := Obra.luz_de_ventanas(sala.nodo, hora)
-	m.adentro(true, amb[0], amb[1] * lerpf(1.0, 0.62, dia))
+	m.adentro(true, amb[0], amb[1] * lerpf(1.0, 0.86, dia))
 	if n in ["rio", "pista", "estadio"]:
 		m.al_aire()
 	gente.visible = false

@@ -367,9 +367,9 @@ static func luz_de_ventanas(nodo: Node3D, hora: float) -> float:
 		var o := OmniLight3D.new()
 		o.position = v[0] + v[1] * 0.55
 		o.light_color = c
-		o.light_energy = (0.55 * dia + 0.05) * clampf(v[2] * v[3] / 3.0, 0.5, 1.4) / sqrt(cada)
-		o.omni_range = 6.5
-		o.omni_attenuation = 1.0
+		o.light_energy = (0.85 * dia + 0.05) * clampf(v[2] * v[3] / 3.0, 0.5, 1.4) / sqrt(cada)
+		o.omni_range = 8.0
+		o.omni_attenuation = 0.8
 		o.light_specular = 0.4
 		nodo.add_child(o)
 		if i % cada != 0 or k >= 4:

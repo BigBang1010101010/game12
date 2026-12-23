@@ -148,7 +148,7 @@ static func centro(m: Mundo) -> Dictionary:
 	for k in 28:
 		var u := k / 27.0
 		o.en(Vector3(lerpf(-5.2, 5.2, u), h - 0.35 - sin(u * PI) * 0.35, 0.3))
-		o.caja("liso", Vector3(0, -0.2, 0), Vector3(0.24, 0.2, 0.004), cs[k % 4].lightened(0.15), false, 0.8, Basis(Vector3.BACK, sin(k * 2.0) * 0.12))
+		o.caja("liso", Vector3(0, -0.2, 0), Vector3(0.24, 0.2, 0.004), cs[k % 4].lightened(0.45), false, 0.8, Basis(Vector3.BACK, sin(k * 2.0) * 0.12))
 	o.en(Vector3.ZERO)
 	for k in 14:
 		o.en(Vector3(5.38, 1.35 + (k % 2) * 0.36, 0.6 + (k / 2) * 0.42), -PI / 2)
