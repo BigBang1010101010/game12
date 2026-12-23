@@ -306,7 +306,7 @@ func _objetivo() -> Vector3:
 func _moverse(dt: float) -> void:
 	var j := d.j
 	# ayudar a Ji-woo si pasa cerca
-	if d._cerca and _punto_desvio() == Vector3.INF and (d.ui._meta == null or _cerca_de(d._cerca) or (d._cerca.t.begins_with("Ver") and cfg[4] != "ultima")):
+	if d._cerca and d._cerca in d.usos and _punto_desvio() == Vector3.INF and (d.ui._meta == null or _cerca_de(d._cerca) or (d._cerca.t.begins_with("Ver") and cfg[4] != "ultima")):
 		camina(false)
 		_esp = 0.5
 		toque.call_deferred(KEY_E)

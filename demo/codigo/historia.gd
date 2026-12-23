@@ -181,13 +181,13 @@ func _process(_dt: float) -> void:
 		_avanza_solo()
 	if _panel == null:
 		return
-	_panel.visible = not hoy().is_empty() and s._panel == null and not ui.ocupado and not s._ocupado and (d.armario == null or d.armario._panel == null) and ui._hud_on and not _corriendo
+	_panel.visible = (not hoy().is_empty() or siguiente_dia() >= 0) and s._panel == null and not ui.ocupado and not s._ocupado and (d.armario == null or d.armario._panel == null) and ui._hud_on and not _corriendo
 	if _panel.visible:
 		var f := str(h.hechos) + str(int(s.campus.hora() * 2.0)) + str(_plegado) + _activo + str(v.dia)
 		if f != _firma:
 			_firma = f
 			_pinta()
-		if _activo == "" and not d.j.dentro:
+		if _activo == "" and not d.j.dentro and not hoy().is_empty():
 			_guia_sola()
 		if frena() and _aviso_noche != int(v.dia):
 			_aviso_noche = int(v.dia)
@@ -201,6 +201,14 @@ func _pinta() -> void:
 		_lista.remove_child(x)
 	var t := hoy()
 	if t.is_empty():
+		# dia libre: se vive o se brinca
+		var n := siguiente_dia()
+		if n >= 0:
+			var l := _boton("Día libre. La historia sigue el %s." % Calendario.nombre(n).split(",")[0].to_lower(), func(): pass, 16, Interfaz.CREMA)
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_lista.add_child(l)
+			_lista.add_child(_boton("Ir directo a ese día (%d)" % (n - int(v.dia)), func(): if s._libre(): s.vivir(n - int(v.dia)), 16, Interfaz.LATON))
+		_panel.reset_size()
 		return
 	var cb := _boton("Capítulo %d   ·   %s %s" % [cap().n, cap().titulo, "+" if _plegado else ""], func(): _plegado = not _plegado, 16, Interfaz.LATON)
 	_lista.add_child(cb)
@@ -289,11 +297,11 @@ func lugar(en: String) -> Vector3:
 		"oficina": return d.m.punto("puerta_oficina")
 		"sever": return s.campus._libre(Vector3(95.0, 0, 21.5))
 		"ciencias": return s.campus._libre(d.m.punto("puerta_ciencias") + Vector3(-7, 0, 7))
-		"widener": return s.campus._libre(d.m.punto("escalinata_abajo") + Vector3(-9, 0, -8))
+		"widener": return s.campus._libre(d.m.punto("escalinata_abajo") + Vector3(3, 0, -13))
 		"teatro": return Vector3(64, 0.06, 9)
 		"plaza2": return s.campus._libre(Vector3(-93, 0, 8))
 		"dormitorio": return s.campus._libre(Vector3(-79, 0, -47))
-		"entrada": return s.campus._libre(d.m.punto("entrada") + Vector3(11, 0, -3))
+		"entrada": return s.campus._libre(d.m.punto("entrada") + Vector3(7.5, 0, 6))
 	return s.campus._libre(CampusVivo.LUGAR.get(en, Vector3(-46, 0, -2)))
 
 # ------------------------------------------------------------------ lo que se pone en el campus
