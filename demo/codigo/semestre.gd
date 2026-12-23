@@ -596,7 +596,11 @@ func clases_en(edif: String) -> void:
 			var pronto := campus.hora() >= float(k.ini) - 0.5
 			if h >= int(k.fin) or not pronto:
 				if mia and h < int(k.fin):
-					_texto(vb, "%s (tuya) empieza a las %d:00." % [k.nombre, k.ini], 17, Interfaz.LATON)
+					hay = true
+					_fila(vb, ["%s (tuya)" % k.nombre, "Empieza a las %d:00." % int(k.ini)], [ui.boton("Esperar", func():
+						_cerrar()
+						await campus.pasar(maxi(0, int(k.ini) - int(campus.hora())), "agenda", true)
+						clases_en(edif), 17)])
 				continue
 			hay = true
 			var n: int = Vida.en(v, "aula:" + id, di, maxi(h, int(k.ini))).size()

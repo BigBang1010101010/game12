@@ -494,7 +494,9 @@ func _guion(e: String) -> void:
 
 ## Que tan bien vas vestido para algo formal (1) o para algo de manga remangada (0)
 func traje() -> float:
-	var a: Dictionary = d.j.persona.atuendo
+	return Historia.formal(d.j.persona.atuendo)
+
+static func formal(a: Dictionary) -> float:
 	var t := 0.0
 	var f := {"traje": 1.0, "traje_cruzado": 1.0, "traje_f": 1.0, "traje_falda": 1.0, "esmoquin": 0.7, "camisa_corbata": 0.9, "camisa": 0.6, "cuello_alto": 0.6, "polo": 0.4, "blusa_volantes": 0.6, "sueter": 0.45, "sueter_ochos": 0.45, "tirantes": 0.6}
 	var g := {"vestir": 0.3, "chinos": 0.25, "chinos_f": 0.25, "lana": 0.25, "falda_larga": 0.25, "falda": 0.15}
@@ -615,6 +617,12 @@ func modo_foto(nombre: String, titulo: String, guion := "") -> bool:
 	ui.hud(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var e := {"a": d.j.cuerpo.rotation.y + PI + 0.35, "l": 2.5, "alt": 1.45, "pose": 0, "gira": 0.0}
+	var est: Node3D = d.m.find_child("EstatuaJohnHarvard", true, false)
+	if est and est.global_position.distance_to(d.j.global_position) < 25.0:
+		var q := d.j.global_position - est.global_position
+		e.a = atan2(q.x, q.z) + 0.28
+		e.l = 3.0
+		d.j.cuerpo.rotation.y = e.a + PI
 	var poses := [["Natural", "Quieto"], ["Saludar", "Saludar"], ["Con pena", "Timido"], ["Leyendo", "Leer"]]
 	var capa := Control.new()
 	capa.set_anchors_preset(Control.PRESET_FULL_RECT)

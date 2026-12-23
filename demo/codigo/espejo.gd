@@ -16,7 +16,7 @@ func abrir(dir: Director) -> void:
 	var h := Rostro.herencia(ma.id, pa.id, g, Partida.v.get("nombre", ""))
 	var r := {"zonas": h.zonas.duplicate(), "piel": h.tono, "pelo": 0.5, "ojo": h.ojo, "pecas": 0.0, "estatura": 1.0, "robusto": 0.0}
 	r.erase("pelo")
-	var extra := {"pelo": "", "barba": ""}
+	var extra := {"pelo": "", "barba": "", "color": ""}
 	var c := d.m.punto("entrada", 0.1) + Vector3(6, 0, 3)
 	await d.afuera(c, 0.9, 9.4)
 	d.libre(false)
@@ -107,6 +107,12 @@ func abrir(dir: Director) -> void:
 		fila.call("Ojos", ojos.map(func(q): return chip.call({"cafe": "Café"}.get(q, str(q).capitalize()), r.ojo == q, func(): r.ojo = q; rehace.call())))
 		var ps: Dictionary = Rostro.datos().peinados[g]
 		fila.call("Pelo", ps.keys().map(func(q): return chip.call(ps[q][1], extra.pelo == q, func(): extra.pelo = q; d.j.persona.peinar(q, d.j.persona.datos.get("pelo_nuevo", ""), extra.barba))))
+		fila.call("Tinte", [chip.call("El tuyo", extra.color == "", func(): extra.color = ""; d.j.persona.peinar(extra.pelo, "", extra.barba); rehace.call())] + Armario.datos().colores_pelo.map(func(q):
+			var b: Button = chip.call("", false, func(): extra.color = q[0]; d.j.persona.peinar(extra.pelo, q[0], extra.barba))
+			b.custom_minimum_size = Vector2(38, 34)
+			b.tooltip_text = q[1]
+			b.add_theme_stylebox_override("normal", Interfaz.caja(Color(q[0]).lightened(0.08), 8, Interfaz.CREMA if extra.color == q[0] else Color("5a4632"), 3 if extra.color == q[0] else 1, 6))
+			return b))
 		if g == "m":
 			fila.call("Barba", Armario.datos().barbas.map(func(q): return chip.call(q[1], extra.barba == q[0], func(): extra.barba = q[0]; d.j.persona.peinar(extra.pelo, d.j.persona.datos.get("pelo_nuevo", ""), q[0]))))
 		fila.call("Pecas", [["No", 0.0], ["Pocas", 0.45], ["Muchas", 0.9]].map(func(q): return chip.call(q[0], absf(float(r.pecas) - q[1]) < 0.05, func(): r.pecas = q[1]; rehace.call())))
@@ -141,6 +147,8 @@ func abrir(dir: Director) -> void:
 	var ro: Dictionary = Armario.ropa()
 	ro.pelo = extra.pelo
 	ro.barba = extra.barba
+	if extra.color != "":
+		ro.color = extra.color
 	Partida.v.ropa = ro
 	Partida.guardar()
 	_p.queue_free()

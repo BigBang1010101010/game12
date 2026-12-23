@@ -665,6 +665,9 @@ func abrir_armario(p: Vector3, giro: float) -> void:
 	d.j.cuerpo.rotation.y = giro
 	await _probador({}, giro)
 
+const TINTE := 4
+const TINTES := ["8c1f2f", "c8503c", "d9a441", "e8e2d2", "9aa56a", "3f7d4e", "2f8f8a", "3f5f8a", "24344d", "6a4c93", "c77a9a", "6b4a34", "8d9094", "23262e"]
+
 signal _cerrado
 var _frase_v := ""
 func _probador(t: Dictionary, giro: float) -> void:
@@ -837,6 +840,40 @@ func _probador_abre(t: Dictionary, giro: float) -> void:
 					viste.call()
 					pinta.call()))
 			lista.add_child(ca)
+		if t.is_empty() and prueba.at.has(est.parte) and str(prueba.at[est.parte][1]) != "":
+			# la prenda que traes puesta, del color que quieras
+			var id: String = prueba.at[est.parte][0]
+			lista.add_child(ui.etiqueta("Teñir: %s   ·   $%d" % [Persona.prendas()[id].nombre, TINTE], 17, Interfaz.LATON))
+			var ft := HFlowContainer.new()
+			for c in TINTES:
+				var b: Button = swatch.call(c, prueba.at[est.parte][1] == c, func():
+					prueba.at = combinar(prueba.at, id, c)
+					viste.call()
+					pinta.call())
+				b.custom_minimum_size = Vector2(44, 36)
+				ft.add_child(b)
+			lista.add_child(ft)
+		if t.is_empty():
+			var fo := Historia.formal(prueba.at)
+			lista.add_child(ui.etiqueta("Se lee: " + ("para sentarte frente a alguien importante" if fo > 0.75 else "arreglado sin exagerar" if fo > 0.45 else "cómodo, de todos los días" if fo > 0.2 else "domingo sin planes"), 17, Color("d9c9a0")))
+			var fc := HFlowContainer.new()
+			var cj: Array = r.get("conjuntos", [null, null, null])
+			for i in 3:
+				var hay: bool = cj[i] != null
+				fc.add_child(ui.boton("Ponerte el %d" % (i + 1) if hay else "Guardar como %d" % (i + 1), func():
+					if hay:
+						prueba.at = (cj[i] as Dictionary).duplicate(true)
+						viste.call()
+					else:
+						cj[i] = prueba.at.duplicate(true)
+						r.conjuntos = cj
+						d.son.toca("bien", -14)
+					pinta.call(), 15))
+			if cj.any(func(q): return q != null):
+				fc.add_child(ui.boton("Borrar conjuntos", func():
+					r.conjuntos = [null, null, null]
+					pinta.call(), 15))
+			lista.add_child(fc)
 		if est.parte in ["lentes", "gorro"] and prueba.at.has(est.parte):
 			lista.add_child(ui.boton("Quitar", func():
 				prueba.at.erase(est.parte)
@@ -855,6 +892,9 @@ func _probador_abre(t: Dictionary, giro: float) -> void:
 		for k in prueba.at:
 			var x: Array = prueba.at[k]
 			if not suyas.call(x[0], x[1]):
+				if t.is_empty():
+					l.append(x)
+					tot += TINTE
 				for v in t.get("vende", []):
 					if v[0] == x[0]:
 						l.append(x)
