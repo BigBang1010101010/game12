@@ -125,7 +125,7 @@ static func comedor(m: Mundo) -> Dictionary:
 	var h := 11.0
 	var cumbre := 19.0
 	var nogal := Color("3e281b")
-	o.piso(w, d, "losa", Color("8a7a66"), 0.4)
+	o.piso(w, d, "piso", Color("80604a"), 0.34)
 	o.cuarto(w, d, h, [], [], [[7.9, 10.1, 0.0, 3.4]], [], "yeso", Color("b9a582"), 3.6, Color("4a3020"))
 	# cornisa sobre el lambrin
 	for s in [-1, 1]:
@@ -267,7 +267,7 @@ static func comedor(m: Mundo) -> Dictionary:
 	for z in [-12.0, 0.0, 12.0]:
 		var l := OmniLight3D.new()
 		l.position = Vector3(0, 13.5, z)
-		l.light_color = Color("ffcf9a")
+		l.light_color = Color("ffe6c8")
 		l.light_energy = 1.1
 		l.omni_range = 11.0
 		nodo.add_child(l)

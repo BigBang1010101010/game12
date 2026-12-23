@@ -704,6 +704,8 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 	# adentro la luz es la del cuarto, no la del cielo
 	e.ambient_light_sky_contribution = 0.0 if si else 1.0
 	e.tonemap_exposure = 1.3 if si else _expo
+	# con lampara todo se va a naranja: adentro se baja un poco la viveza, como hace el ojo
+	e.adjustment_saturation = 1.02 if si else 1.15
 	if Graficos.es_pc():
 		e.sdfgi_enabled = not si
 		e.volumetric_fog_enabled = not si

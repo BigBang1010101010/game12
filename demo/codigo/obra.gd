@@ -14,7 +14,7 @@ var asientos := []
 const HD := "res://demo/texturas/hd/"
 ## material: [foto, escala, fuerza de la veta, relieve, brillo, pelusa]
 const FOTOS := {
-	"liso": ["liso", 0.7, 0.45, 0.35, 1.25, 0.0], "yeso": ["yeso", 1.1, 0.35, 0.55, 1.0, 0.0], "piso": ["parquet", 0.66, 0.9, 0.7, 1.75, 0.0], "tablones": ["tablones", 1.3, 0.85, 0.8, 1.5, 0.0],
+	"liso": ["liso", 0.7, 0.45, 0.35, 1.25, 0.0], "yeso": ["yeso", 1.1, 0.20, 0.45, 1.0, 0.0], "piso": ["parquet", 0.66, 0.9, 0.7, 1.75, 0.0], "tablones": ["tablones", 1.3, 0.85, 0.8, 1.5, 0.0],
 	"roble": ["roble", 0.62, 0.95, 0.6, 1.5, 0.0], "roble_claro": ["roble", 0.62, 0.8, 0.6, 1.3, 0.0], "nogal": ["nogal", 0.62, 0.95, 0.6, 1.6, 0.0], "tela": ["tela", 3.2, 0.35, 0.9, 0.9, 0.25], "manta": ["terciopelo", 1.0, 0.6, 1.0, 0.9, 0.4], "piel": ["piel", 1.2, 0.9, 1.0, 1.3, 0.05],
 	"losa": ["concreto", 0.8, 0.8, 0.5, 1.7, 0.0], "marmol": ["marmol", 1.0, 0.9, 0.3, 2.6, 0.0], "azulejo": ["azulejo", 0.9, 0.9, 0.8, 2.0, 0.0], "alfombra": ["alfombra", 1.4, 0.8, 1.2, 0.8, 0.3], "pasto": ["pasto", 0.45, 1.0, 1.0, 0.7, 0.0], "tartan": ["asfalto", 1.6, 0.45, 1.0, 0.7, 0.0], "concreto": ["concreto", 0.6, 0.9, 1.0, 0.8, 0.0], "ladrillo": ["ladrillo", 1.1, 1.0, 1.0, 1.0, 0.0], "pizarra": ["pizarra", 1.0, 0.8, 0.8, 1.0, 0.0], "corteza": ["corteza", 1.0, 1.0, 1.0, 1.0, 0.0]}
 static var _medias := {}
@@ -39,6 +39,7 @@ static func mat(n: String) -> Material:
 		x.set_shader_parameter("media", Vector3(c.r, c.g, c.b))
 		for i in 5:
 			x.set_shader_parameter(["escala", "fuerza", "relieve", "brillo", "pelusa"][i], f[i + 1])
+		x.set_shader_parameter("viveza", 0.74 if n in ["roble", "roble_claro", "nogal", "piso", "tablones"] else 0.82 if n == "ladrillo" else 1.0)
 		mats[n] = x
 		return x
 	var m := StandardMaterial3D.new()
@@ -306,10 +307,24 @@ func cil(m: String, c: Vector3, r0: float, r1: float, h: float, col := Color.WHI
 
 func fin() -> Node3D:
 	raiz.set_meta("asientos", asientos)
+	for n in FOTOS:
+		if mats.has(n):
+			mats[n].set_shader_parameter("sala", _sala)
+	# en cuartos chicos las dos lamparas mas fuertes dan sombra de verdad
+	if Graficos.alto() and _sala.x > 0.0 and _sala.x * _sala.z < 90.0:
+		var fs := raiz.get_children().filter(func(x): return x is OmniLight3D)
+		fs.sort_custom(func(a, b): return a.light_energy * a.omni_range > b.light_energy * b.omni_range)
+		for i in mini(2, fs.size()):
+			fs[i].shadow_enabled = true
+			fs[i].shadow_blur = 1.6
+			fs[i].shadow_bias = 0.05
+			fs[i].light_size = 0.12
 	for m in st:
 		var mi := MeshInstance3D.new()
 		mi.mesh = st[m].malla()
 		mi.material_override = mat(m)
+		if FOTOS.has(m):
+			mi.material_override.set_shader_parameter("sala", _sala)
 		if m in ["vidrio", "luz"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		raiz.add_child(mi)
@@ -334,7 +349,7 @@ func fin() -> Node3D:
 	st = {}
 	return raiz
 
-func foco(p: Vector3, c := Color("ffcf94"), e := 1.6, r := 6.0) -> OmniLight3D:
+func foco(p: Vector3, c := Color("ffe2c2"), e := 1.6, r := 6.0) -> OmniLight3D:
 	var o := OmniLight3D.new()
 	o.position = T * p
 	o.light_color = c
@@ -414,7 +429,10 @@ func piso(w: float, d: float, m := "piso", col := Color("b58a63"), esc := 0.45) 
 func techo(w: float, d: float, h: float, m := "yeso", col := Color("efe9dd")) -> void:
 	caja(m, Vector3(0, h, 0), Vector3(w + 0.6, 0.25, d + 0.6), col, true, 0.4)
 
+var _sala := Vector3.ZERO
+
 func cuarto(w: float, d: float, h: float, norte := [], este := [], sur := [], oeste := [], m := "yeso", col := Color("e9dfcb"), zoc := 1.05, cz := Color("8a6246")) -> void:
+	_sala = Vector3(w, h, d)
 	# la madera pintada (verde, gris) no lleva veta
 	var mz := "roble" if cz.r > cz.b * 1.15 else "liso"
 	muro(Vector2(-w / 2, d / 2), Vector2(w / 2, d / 2), h, sur, m, col, zoc, mz, cz)
@@ -644,7 +662,7 @@ func lampara_mesa(p: Vector3, luz := 1.2) -> void:
 	cil("laton", p + Vector3(0, 0.02, 0), 0.012, 0.012, 0.3, Color("b88a3f"), 8)
 	cil("luz", p + Vector3(0, 0.28, 0), 0.15, 0.09, 0.17, Color("ffe1ab"), 14)
 	if luz > 0:
-		foco(p + Vector3(0, 0.45, 0), Color("ffe0bd"), luz * 0.75, 4.5)
+		foco(p + Vector3(0, 0.45, 0), Color("ffead2"), luz * 0.75, 4.5)
 
 func lampara_techo(p: Vector3, r := 0.22, cad := 0.6, luz := 1.5, rango := 8.0) -> void:
 	en(Vector3.ZERO)
@@ -652,7 +670,7 @@ func lampara_techo(p: Vector3, r := 0.22, cad := 0.6, luz := 1.5, rango := 8.0) 
 	cil("luz", p + Vector3(0, -0.16, 0), r, r * 0.55, 0.18, Color("ffe9c2"), 16)
 	cil("laton", p + Vector3(0, 0.02, 0), r * 0.58, 0.03, 0.06, Color("b88a3f"), 16)
 	if luz > 0:
-		foco(p + Vector3(0, -0.35, 0), Color("ffe6cc"), luz, rango)
+		foco(p + Vector3(0, -0.35, 0), Color("fff0e0"), luz, rango)
 
 func alfombra(p: Vector3, w: float, d: float, c := Color("6d1f2c"), g := 0.0) -> void:
 	en(p, g)
