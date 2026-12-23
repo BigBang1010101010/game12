@@ -419,16 +419,22 @@ func _camara_dialogo(q: String, g: String) -> void:
 					retrato.sujeto = a
 					return
 	# se prueban muchos lugares y gana el que mejor deja ver la cara, sin nadie enfrente
+	# el angulo se mide desde su cara, no desde el otro: sentados a la mesa miran de lado
+	var quien: Persona = j.persona if q == "yo" else actores[q]
+	var cara := quien.frente_cara()
+	cara.y = 0.0
+	cara = cara.normalized() if cara.length() > 0.2 else dir
+	var hacia_otro := signf(cara.cross(dir).y) if absf(cara.cross(dir).y) > 0.12 else gira
 	var mejor := INF
 	var toma := []
 	for d in [1.52, 1.90, 2.40]:
 		for k in range(-8, 9):
 			var ang := k * 9.0 + 3.0
-			var p: Vector3 = a + dir.rotated(Vector3.UP, deg_to_rad(ang * gira)) * d + Vector3(0, 0.03, 0)
+			var p: Vector3 = a + cara.rotated(Vector3.UP, deg_to_rad(ang * hacia_otro)) * d + Vector3(0, 0.03, 0)
 			var c := _estorbo(a, p, [q])
 			if c == INF:
 				continue
-			c += absf(absf(ang) - 28.0) * 0.013 + (0.22 if ang < 0.0 else 0.0) + (d - 1.52) * 0.30
+			c += absf(absf(ang) - 26.0) * 0.014 + (0.16 if ang < 0.0 else 0.0) + (d - 1.52) * 0.30
 			if c < mejor:
 				mejor = c
 				toma = [p, ang, d]
@@ -436,7 +442,7 @@ func _camara_dialogo(q: String, g: String) -> void:
 		var p: Vector3 = toma[0]
 		var va := (a - p).normalized()
 		# mira hacia donde esta el otro: se le deja aire de ese lado. De mas lejos, lente mas largo
-		_encuadra(p, a + Vector3(0, -0.15, 0) + va.cross(Vector3.UP) * signf(toma[1] * gira) * 0.12, rad_to_deg(2.0 * atan(tan(deg_to_rad(15.0)) * 1.52 / toma[2])), toma[2])
+		_encuadra(p, a + Vector3(0, -0.15, 0) + va.cross(Vector3.UP) * signf(toma[1] * hacia_otro) * 0.12, rad_to_deg(2.0 * atan(tan(deg_to_rad(15.0)) * 1.52 / toma[2])), toma[2])
 		retrato.sujeto = a
 		return
 	var lado := dir.cross(Vector3.UP) * (1.0 if q != "yo" else -1.0)

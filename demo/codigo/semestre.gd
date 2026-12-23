@@ -460,7 +460,7 @@ func _toma_foto(n: String) -> void:
 	var alta := OS.has_environment("ALTA")
 	var vp := get_viewport()
 	if alta:
-		if n in ["reparto", "preferencias", "cursos_otono"]:
+		if n in ["reparto", "preferencias", "cursos_otono", "pregunta"] and not OS.has_environment("CONMENU"):
 			return
 		vp.disable_3d = OS.has_environment("TESTIGO")
 		Partida.cfg.calidad = int(OS.get_environment("ALTA"))

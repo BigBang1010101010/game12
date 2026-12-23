@@ -110,6 +110,17 @@ static func bajar_brazos(a: Animation, sk: Skeleton3D, grados: float) -> void:
 		for i in a.track_get_key_count(t):
 			a.track_set_key_value(t, i, r * (a.track_get_key_value(t, i) as Quaternion))
 
+## Hacia donde le queda la cara cuando termina de voltear con quien habla
+func frente_cara() -> Vector3:
+	var y := 0.0
+	if mirar_a and is_instance_valid(mirar_a):
+		var l := to_local(mirar_a.global_position)
+		if Vector2(l.x, l.z).length() < 7.0 and Vector2(l.x, l.z).length() > 0.2:
+			var q := atan2(-l.x, -l.z)
+			if absf(q) < 1.9:
+				y = clampf(q, -1.15, 1.15) * 0.9
+	return (global_transform.basis.orthonormalized() * Vector3.FORWARD.rotated(Vector3.UP, y)).normalized()
+
 func siembra(n: int) -> void:
 	seed(n)
 	_parpadeo = randf_range(0.5, 4.0)

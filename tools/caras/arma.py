@@ -74,10 +74,11 @@ def en_uv(U, X, q, k=24):
 def limpia(a):
     e = geo[a]; g = e['g']; t = geo[PLANTILLA[g]]; arr = .285 if a in SIN_FRENTE else .165; Va, Fa, Ma, Ua = e['V'], e['F'], e['M'], e['UV']; Vt, Ft, Mt, Ut = t['V'], t['F'], t['M'], t['UV']; ks = list(e['form'])
     ca = Ua.mean(1); ox, oy, oz = B[g]['ojo']; nucleo = lambda P: (np.abs(P[:, 0]) < .042) & (P[:, 2] > oz - .105) & (P[:, 2] < oz + .012) & (P[:, 1] < oy + .050)   # boca y nariz por dentro
-    keep = (Ma != e['hd']) | zona_cara(ca[:, 0], 1 - ca[:, 1], arr) | (nucleo(Va[Fa].mean(1)) & ~zona_cara(ca[:, 0], 1 - ca[:, 1], arr, -.035)); qt = Mt == t['hd']; Ft, Ut = Ft[qt], Ut[qt]; ct = Ut.mean(1); qf = ~(zona_cara(Ut[..., 0], 1 - Ut[..., 1], arr, .016).all(1) | (nucleo(Vt[Ft].mean(1)) & ~zona_cara(ct[:, 0], 1 - ct[:, 1], arr, -.035))); Ft, Ut = Ft[qf], Ut[qf]
+    keep = (Ma != e['hd']) | zona_cara(ca[:, 0], 1 - ca[:, 1], arr) | (zona_cara(Ua[..., 0], 1 - Ua[..., 1], arr).sum(1) >= 2) | (nucleo(Va[Fa].mean(1)) & ~zona_cara(ca[:, 0], 1 - ca[:, 1], arr, -.035)); qt = Mt == t['hd']; Ft, Ut = Ft[qt], Ut[qt]; ct = Ut.mean(1); qf = ~(zona_cara(Ut[..., 0], 1 - Ut[..., 1], arr, .042).all(1) | (nucleo(Vt[Ft].mean(1)) & ~zona_cara(ct[:, 0], 1 - ct[:, 1], arr, -.035))); Ft, Ut = Ft[qf], Ut[qf]
     uv = np.zeros((len(Vt), 2)); uv[Ft.reshape(-1)] = Ut.reshape(-1, 2); usado = np.zeros(len(Vt), bool); usado[Ft.reshape(-1)] = True
     # cuanto se mueve la plantilla para quedar exactamente sobre la cara de esta persona
-    fh = Ma == e['hd']; todo = np.concatenate([Va] + [e['form'][k] - Va for k in ks], 1); val, ok = en_uv(Ua[fh], todo[Fa[fh]], uv); fijo = usado & ok & zona_cara(uv[:, 0], 1 - uv[:, 1], arr, -.004)
+    fh = Ma == e['hd']; todo = np.concatenate([Va] + [e['form'][k] - Va for k in ks], 1); val, ok = en_uv(Ua[fh], todo[Fa[fh]], uv); ha_ = mascara_pelo(tex(a)[0]); hu_ = ha_[np.clip(((1 - uv[:, 1]) * 512).astype(int), 0, 511), np.clip((uv[:, 0] * 512).astype(int), 0, 511)]; cerca_ = np.linalg.norm(val[:, :3] - Vt, axis=1) < .022
+    fijo = usado & ok & (zona_cara(uv[:, 0], 1 - uv[:, 1], arr, -.004) | (zona_cara(uv[:, 0], 1 - uv[:, 1], arr, -.026) & (hu_ < .06) & cerca_))
     zf = t['form']; D_ = np.zeros((len(Vt), 3 * (len(ks) + 1))); D_[fijo, :3] = (val[:, :3] - Vt)[fijo]; D_[fijo, 3:] = val[fijo, 3:]
     cen = np.array([0, oy + .09, oz + .02]); quieto = usado & ~fijo & ((Vt[:, 1] > cen[1] + .035) | (Vt[:, 2] < B[g]['H']['neck_01'][2] + .035))
     E = np.unique(np.sort(np.concatenate([Ft[:, [0, 1]], Ft[:, [1, 2]], Ft[:, [2, 0]]]), 1), axis=0); gr = np.zeros(len(Vt)); np.add.at(gr, E[:, 0], 1); np.add.at(gr, E[:, 1], 1); libre = usado & ~fijo & ~quieto
