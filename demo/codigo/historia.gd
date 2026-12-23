@@ -1671,6 +1671,17 @@ func piloto() -> void:
 				break
 			await s.vivir(q - int(v.dia))
 			continue
+		# como si se guardara y se volviera a abrir
+		v.hist = JSON.parse_string(JSON.stringify(h))
+		h = v.hist
+		for o in t.obj:
+			if o.has("en"):
+				var a := d.m.punto("puerta_dormitorio") + Vector3(-3, 0, 2)
+				var b := lugar(o.en)
+				var ca := Rutas.camino(a, b)
+				var f: float = INF if ca.is_empty() else Vector2(ca[-1].x - b.x, ca[-1].z - b.z).length()
+				if f > 3.0:
+					print("  SIN CAMINO ", o.id, " ", o.en, " ", b, " ", f)
 		print("DIA ", v.dia, " cap ", cap().n, " ", t.nombre, " club ", h.club, " hora ", s.campus.hora())
 		if vueltas == 1 or OS.has_environment("FOTOS"):
 			await get_tree().create_timer(0.6).timeout

@@ -64,7 +64,7 @@ func _acomoda() -> void:
 	v.x -= o.y * 0.7
 	_base.position = _centro - _base.size * 0.5
 	_bolita.position = _centro - _bolita.size * 0.5
-	var pos := {"Usar": Vector2(v.x - 110, v.y - 120), "Foto": Vector2(v.x - 210, v.y - 70), "Mapa": Vector2(v.x - 90, 90), "Correr": Vector2(v.x - 200, v.y - 190), "Patín": Vector2(v.x - 300, v.y - 130)}
+	var pos := {"Usar": Vector2(v.x - 110, v.y - 120), "Foto": Vector2(v.x - 210, v.y - 70), "Mapa": Vector2(v.x - 370, 64), "Correr": Vector2(v.x - 200, v.y - 190), "Patín": Vector2(v.x - 300, v.y - 130)}
 	for k in _botones:
 		_botones[k][0].position = pos[k] - _botones[k][0].size * 0.5
 
