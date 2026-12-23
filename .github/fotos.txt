@@ -1,2 +1,1 @@
-elenco 21 elenco con 30
-6* elencoc 21 elenco con 30 CLIP=72 CLIPDE=elenco
+9* looks2 14 looks con 30 CLIP=108 CLIPDE=looks

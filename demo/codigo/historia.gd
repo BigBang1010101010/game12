@@ -1740,16 +1740,20 @@ func _solo_dia() -> void:
 			ui.ocupado = true
 			ui.hud(false)
 			ui.objetivo("")
-			var c0 := Vector3(51.35, 0.0, 43.7)
+			for k in d.actores:
+				d.actores[k].visible = false
+			var c0 := Vector3(49.5, 0.0, 50.4)
 			c0.y = maxf(d.m.altura(c0.x, c0.z), 0.03)
-			var ha := Vector3(-0.27, 0.0, 0.96).normalized()
+			var ha := Vector3(-0.16, 0.0, 0.99).normalized()
 			d.j.llevar(c0 + Vector3(0, 0.03, 0), 0.0)
 			d.j.fijo = true
-			d.j.cuerpo.rotation.y = atan2(-ha.x, -ha.z) + 0.38
+			d.j.cuerpo.rotation.y = atan2(-ha.x, -ha.z) + 0.34
 			d.j.persona.tocar("Quieto", 0.0)
 			await get_tree().create_timer(0.6).timeout
-			d._encuadra(c0 + ha * 1.95 + Vector3(0, 1.46, 0), c0 + Vector3(0.10, 1.26, 0), 34.0, 1.95)
-			d.retrato.sujeto = d._cabeza("yo")
+			var pone_cam := func() -> void:
+				d._encuadra(c0 + ha * 2.15 + Vector3(0, 1.50, 0), c0 + Vector3(0.0, 1.33, 0), 33.0, 2.15)
+				d.retrato.sujeto = d._cabeza("yo")
+			pone_cam.call()
 			var r := [["lado", "", ["sueter", "8c1f2f"], ["jeans", "48566b"]], ["texturizado", "6b4a30", ["sudadera", "2f4a6e"], ["jeans", "2a2f3a"]], ["copete", "1a120e", ["traje", ""], []], ["medio", "8a5a34", ["nordico", ""], ["chinos", "a8946f"]],
 				["degradado", "1a120e", ["playera", "2f7a76"], ["cargo", "66704e"]], ["atras", "3c2a1c", ["esmoquin", ""], []], ["afro", "17110e", ["sudadera", "d08a24"], ["jeans", "48566b"]], ["rizos_cortos", "7a4426", ["camisa", "9fb4c6"], ["chinos", "2f3a4a"]], ["lado", "d9b27a", ["cuello_alto", "23262e"], ["pinzas", "3a3a40"]]]
 			var pose := ["", "bolsillos", "cruzados", "cadera", "bolsillos", "atras", "cruzados", "", "juntas"]
@@ -1762,6 +1766,7 @@ func _solo_dia() -> void:
 				pon.call(q)
 			pon.call(r[0])
 			var cambia := func() -> void:
+				pone_cam.call()
 				for q in r.slice(1):
 					await get_tree().create_timer(0.5).timeout
 					pon.call(q)
