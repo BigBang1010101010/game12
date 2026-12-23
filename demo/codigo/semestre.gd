@@ -64,7 +64,7 @@ func _arrancar() -> void:
 	d._usado.connect(_al_usar)
 	if Datos.n(v, "flag.tuto_vida") < 1 and campus.activo and not auto:
 		Datos.pon(v, "flag.tuto_vida", 1)
-		await _aviso("El campus tiene su propio reloj", "Una hora aquí dura poco más de un minuto y corre mientras caminas. Las clases empiezan contigo o sin ti: si no estás en el salón, es falta.\n\nTodos los que ves tienen nombre, carrera y horario. En \"Ahora\" ves qué clases hay en este momento, qué partidos van corriendo y dónde está cada conocido.\n\nSi no quieres caminar un día completo, \"Terminar el día\" sigue tu agenda por ti.")
+		await _aviso("El campus tiene su propio reloj", "Una hora aquí dura poco más de un minuto y corre mientras caminas. Las clases empiezan contigo o sin ti: si no estás en el salón, es falta.\n\nA la izquierda está lo de hoy. Lo dorado no se puede dejar para mañana; lo azul es lo que decide si pasas, pasas bien o pasas con todo. Toca cualquiera y la marca te lleva.\n\nTodos los que ves tienen nombre, carrera y horario. En \"Ahora\" ves qué clases hay en este momento, qué partidos van corriendo y dónde está cada conocido.\n\nSi no quieres caminar un día completo, \"Terminar el día\" sigue tu agenda por ti.")
 	await historia.amanece()
 	if not historia.viva() and int(v.dia) > 0 and not v.has("sin_hist") and not auto:
 		v.sin_hist = 1
@@ -306,7 +306,7 @@ func _hud() -> void:
 	hud.position = Vector2(d.ui.raiz.size.x - 300 - Graficos.orillas(get_viewport()).y, 80)
 
 func _libre() -> bool:
-	return _panel == null and not ui.ocupado and not _ocupado and not d.j.dentro
+	return _panel == null and not ui.ocupado and not _ocupado and not d.j.dentro and not (historia and historia._corriendo)
 
 func _process(_dt: float) -> void:
 	if hud == null or v.is_empty():
@@ -343,7 +343,7 @@ func _al_usar(u) -> void:
 	if u == _usos.get("cuarto"):
 		_ir_a_cuarto()
 		return
-	if d.j.dentro:
+	if d.j.dentro or historia._corriendo:
 		return
 	if historia.al_usar(u) or campus.al_usar(u) or misiones.al_usar(u):
 		return

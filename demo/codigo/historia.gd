@@ -124,6 +124,10 @@ func hecho(ev: String, n := 1) -> void:
 			else:
 				_pinta()
 
+## Los lugares que la historia ocupa hoy: ahi no se monta nada mas
+func lugares_hoy() -> Array:
+	return hoy().get("obj", []).filter(func(o): return str(o.hace).begins_with("escena") and not listo(o)).map(func(o): return str(o.get("en", "")))
+
 func _marca(id: String) -> void:
 	for o in hoy().get("obj", []):
 		if o.id == id and not listo(o):
@@ -307,7 +311,7 @@ func poner() -> void:
 		return
 	for o in hoy().obj:
 		var p := str(o.hace).split(":")
-		if p[0] != "escena" or not abierto(o) or not o.has("en") or o.en == "cuarto":
+		if p[0] != "escena" or not abierto(o) or not o.has("en") or o.en == "cuarto" or (p[1] == "feria" and not _feria.is_empty()):
 			continue
 		var q := lugar(o.en)
 		var en = q
@@ -430,9 +434,10 @@ func uso_cuarto(u) -> void:
 	for k in _sala_usos.keys():
 		if u == _sala_usos[k]:
 			await d.platica("c1_sobre")
-			d.usos.erase(u)
-			_sala_usos.erase(k)
-			_marca(k)
+			if _p("sobre") > 0:
+				d.usos.erase(u)
+				_sala_usos.erase(k)
+				_marca(k)
 
 # ------------------------------------------------------------------ ayudas para las escenas
 
@@ -822,7 +827,9 @@ func _mientras(n: Node) -> Dictionary:
 const MESAS := [["eleanor", "consultoria", "Consultoría"], ["rosario", "servicio", "La Casa de la Tarde"], ["zara", "radio", "La radio"], ["jiwoo", "remo", "Remo"], ["nour", "crimson", "El periódico"], ["daniel", "teatro", "Teatro"], ["theo", "cohetes", "Cohetes"], ["camila", "comida", "Once países"]]
 
 func _e_feria() -> bool:
-	_feria = {"vistas": {}, "usos": {}, "nodo": null}
+	if not h.has("mesas"):
+		h.mesas = {}
+	_feria = {"vistas": h.mesas, "usos": {}, "nodo": null}
 	_pon_feria()
 	d.son.ambientes({"aves_viento": -20.0, "murmullo": -14.0})
 	ui.titular("La feria", "Más de cuatrocientas organizaciones. Dos te importan y todavía no lo sabes.", 2.2)
@@ -1363,12 +1370,17 @@ func _final_ser() -> void:
 # ------------------------------------------------------------------ dias y capitulos
 
 ## Antes de dormir. Devuelve falso si todavia no se puede
+func puede_dormir() -> bool:
+	if not pendiente():
+		return true
+	var l := faltan().map(func(o): return "·  " + str(o.t))
+	await s._aviso("Todavía no", "Hoy pasa algo que no se puede dejar para mañana.\n\n" + "\n".join(l))
+	return false
+
 func antes_de_dormir() -> bool:
 	if hoy().is_empty():
 		return true
-	if pendiente():
-		var l := faltan().map(func(o): return "·  " + str(o.t))
-		await s._aviso("Todavía no", "Hoy pasa algo que no se puede dejar para mañana.\n\n" + "\n".join(l))
+	if not await puede_dormir():
 		return false
 	var c := cap()
 	var ultimo: bool = int(h.k) + 1 >= dias().size() or int(dias()[int(h.k) + 1][0].n) != int(c.n)
@@ -1525,9 +1537,12 @@ func pedir_favor(id: String) -> void:
 var _t_auto := 0.0
 func _avanza_solo() -> void:
 	_t_auto += get_process_delta_time()
-	if _t_auto < 0.03 or not ui._panel.visible:
+	if _t_auto < 0.03 or not (ui._panel.visible or ui._hoja):
 		return
 	_t_auto = 0.0
+	if ui._hoja:
+		ui._avanza()
+		return
 	if not ui.opciones_visibles.is_empty():
 		if ui._ops.get_child_count() >= ui.opciones_visibles.size():
 			var n: int = ui.opciones_visibles.size()

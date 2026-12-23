@@ -109,13 +109,15 @@ static func _inicio(s: Semestre, c: Control) -> void:
 	var nuevos: int = v.get("mensajes", []).filter(func(m): return int(m[2]) >= int(v.dia) - 1).size()
 	for x in [["Mensajes", "mensajes", Color("3f8f5a"), nuevos], ["Llamar a casa", "casa", Color("b0533c"), 0], ["Patio", "patio", Color("8a4a8f"), 0], ["Banco", "banco", Color("2f6d7a"), 0], ["Contactos", "contactos", Color("b58a35"), 0], ["Agenda", "*agenda", Color("4b5f94"), 0]]:
 		var b := Button.new()
-		b.text = x[0] + ("\n(%d)" % x[3] if x[3] > 0 else "")
+		b.text = x[0]
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		b.draw.connect(func(): _icono(b, str(x[1]), int(x[3])))
 		b.custom_minimum_size = Vector2(118, 96)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_override("font", s.ui.serif)
 		b.add_theme_font_size_override("font_size", 17)
 		for e in [["normal", 0.0], ["hover", 0.12], ["pressed", -0.12], ["focus", 0.06]]:
-			b.add_theme_stylebox_override(e[0], Interfaz.caja((x[2] as Color).lightened(e[1]) if e[1] >= 0 else (x[2] as Color).darkened(-e[1]), 22, Color(1, 1, 1, 0.10), 1, 8))
+			b.add_theme_stylebox_override(e[0], _arriba(Interfaz.caja((x[2] as Color).lightened(e[1]) if e[1] >= 0 else (x[2] as Color).darkened(-e[1]), 22, Color(1, 1, 1, 0.10), 1, 8)))
 		b.pressed.connect(func():
 			s.d.son.toca("toque", -10)
 			if x[1] == "*agenda":
@@ -130,6 +132,45 @@ static func _inicio(s: Semestre, c: Control) -> void:
 		_t(s, t, "Se dice en el campus", 14, TENUE, 340)
 		_t(s, t, str(ns[0][1]), 16, Interfaz.CREMA, 340)
 	_t(s, c, "%d horas de pantalla este año" % Datos.n(v, "social.pantalla"), 14, TENUE)
+
+static func _arriba(b: StyleBoxFlat) -> StyleBoxFlat:
+	b.content_margin_top = 58
+	return b
+
+## Dibujo de cada app, arriba de su nombre
+static func _icono(b: Button, q: String, n: int) -> void:
+	var c := Vector2(b.size.x * 0.5, 33)
+	var w := Color(1, 1, 1, 0.92)
+	match q:
+		"mensajes":
+			b.draw_style_box(Interfaz.caja(w, 9, Color.TRANSPARENT, 0, 0), Rect2(c - Vector2(20, 15), Vector2(40, 26)))
+			b.draw_colored_polygon([c + Vector2(-10, 10), c + Vector2(0, 10), c + Vector2(-12, 20)], w)
+			for i in 3:
+				b.draw_circle(c + Vector2(-10 + i * 10, -2), 2.6, Color("3f8f5a"))
+		"casa":
+			b.draw_colored_polygon([c + Vector2(-20, -1), c + Vector2(0, -18), c + Vector2(20, -1)], w)
+			b.draw_rect(Rect2(c + Vector2(-14, -1), Vector2(28, 18)), w)
+			b.draw_rect(Rect2(c + Vector2(-4, 5), Vector2(8, 12)), Color("b0533c"))
+		"patio":
+			for i in 3:
+				b.draw_circle(c + Vector2(-14 + i * 14, [2, -7, 4][i]), 7, w)
+			b.draw_polyline([c + Vector2(-14, 2), c + Vector2(0, -7), c + Vector2(14, 4)], w, 3, true)
+		"banco":
+			b.draw_colored_polygon([c + Vector2(-21, -5), c + Vector2(0, -17), c + Vector2(21, -5)], w)
+			for i in 4:
+				b.draw_rect(Rect2(c + Vector2(-16 + i * 9.5, -2), Vector2(4, 13)), w)
+			b.draw_rect(Rect2(c + Vector2(-20, 12), Vector2(40, 4)), w)
+		"contactos":
+			b.draw_circle(c + Vector2(0, -8), 8, w)
+			b.draw_arc(c + Vector2(0, 17), 11, PI, TAU, 24, w, 9, true)
+		_:
+			b.draw_style_box(Interfaz.caja(w, 6, Color.TRANSPARENT, 0, 0), Rect2(c - Vector2(17, 15), Vector2(34, 31)))
+			b.draw_rect(Rect2(c + Vector2(-17, -8), Vector2(34, 4)), Color("4b5f94"))
+			for i in 6:
+				b.draw_circle(c + Vector2(-9 + (i % 3) * 9, 2 + (i / 3) * 8), 2, Color("4b5f94"))
+	if n > 0:
+		b.draw_circle(Vector2(b.size.x - 13, 13), 12, Color("d0402f"))
+		b.draw_string(b.get_theme_default_font(), Vector2(b.size.x - 25, 19), str(mini(n, 99)), HORIZONTAL_ALIGNMENT_CENTER, 24, 16, Color.WHITE)
 
 static func _mensajes(s: Semestre, c: Control) -> void:
 	_t(s, c, "Mensajes", 26)

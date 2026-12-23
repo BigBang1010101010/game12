@@ -20,7 +20,7 @@ theo: Bueno. Saca lo tuyo. Los cuartos vacíos me ponen nervioso.
 [sobre] fin
 voz: El sobre dice "Para quien duerma aquí". Hoy, quien duerme aquí eres tú.
 * Abrirlo. {sobre=1, ja+1}
-    voz: "No es un error que estés aquí. El error fue mío, y no tiene que ver contigo. Cuida la libreta. J."
+    @carta_julian1
     voz: La libreta tiene nombres de niños. Junto a cada uno, una hora y un número de camión.
 * Dejarlo cerrado un día más. {}
     voz: Lo pones debajo de la lámpara. Ahí se nota menos. No es cierto, se nota igual.
@@ -505,12 +505,10 @@ voz: Diecinueve lugares. Uno es tuyo. Alguien te da la mano y no sientes cuál.
 
 == c3_carta
 voz: En la noche hay un sobre debajo de tu puerta. La letra ya la conoces.
-[dato=dicho] voz: "Me contó mi hermana. Es la primera vez que me llama desde agosto. Hiciste lo que yo hice tarde."
-[dato=dicho] voz: "La cama era buena. El lado de la ventana es frío en enero. J."
-[dato=callado] voz: "Me contó mi hermana. No te juzgo, yo escribí la primera hoja. Solo te aviso cómo se siente después."
-[dato=callado] voz: "Los jueves son lo peor. Si un día quieres arreglarlo, yo todavía estoy intentando. J."
-[club=ser] voz: "Rosario dice que Mateo volvió a dejar la pelota en la entrada. Conmigo nunca la dejó. J."
-[club=ser] voz: "El lado de la ventana es frío en enero. Quédate de todos modos."
+[club=ser] @carta_julian_ser
+[club=con & dato=dicho] @carta_julian_dicho
+[club=con & dato=callado] @carta_julian_callado
+voz: Lo lees dos veces. La segunda, en voz baja.
 
 == c3_abre_ser
 rosario: Llave, trapeador, muchachos. En ese orden. La camioneta llega a las cuatro. Bueno, hoy. Mañana no hay.

@@ -442,7 +442,7 @@ func carta(titulo: String, cuerpo: String, firma := "", inclina := -1.2, escrita
 		var l := etiqueta(firma, 24, Color("2c211c"))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.add_child(l)
-	var k := etiqueta("E  guardar", 17, Color("8b795f"))
+	var k := etiqueta("Toca para guardarla" if Tactil.activo else "E  guardar", 17, Color("8b795f"))
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.add_child(k)
 	raiz.add_child(p)

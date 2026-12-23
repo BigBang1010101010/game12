@@ -416,7 +416,8 @@ func mi_cuarto(sem: Node) -> void:
 		elif u_th != null and u == u_th:
 			ui.nota(["“¿Viste mi cinta de aislar? No la muevas si la ves.”", "“Si el cohete se cae, no fui yo.”", "“Compré palomitas. La mitad es tuya.”"][randi() % 3])
 		elif u == u_ca:
-			sigue = "dormir"
+			if sem.get("historia") == null or await sem.historia.puede_dormir():
+				sigue = "dormir"
 		elif u == u_es:
 			sigue = "agenda"
 		elif u == u_sa:

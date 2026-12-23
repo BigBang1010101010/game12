@@ -353,12 +353,13 @@ func _montar_sucesos() -> void:
 	_sucesos.clear()
 	var h := int(hora())
 	var hechos: Array = v.hoy.get("sucesos", [])
+	var tomados: Array = s.historia.lugares_hoy() if s.historia else []
 	for x in sucesos_de(v, dia()):
-		if h < x.ini or h >= x.fin or x.def.id in hechos:
+		if h < x.ini or h >= x.fin or x.def.id in hechos or str(x.def.lugar) in tomados:
 			continue
 		_montar(x)
 	for p in Partidos.del_dia(v, dia()):
-		if p.has("local") and h == int(p.h):
+		if p.has("local") and h == int(p.h) and not "patio" in tomados:
 			_montar({"def": {"id": "cascarita", "titulo": p.titulo, "lugar": "patio", "n": 6, "anim": "Quieto", "cosa": "frisbee", "texto": "Los dos dormitorios juegan en el pasto. Van %d a %d y a uno de los equipos le falta gente." % Partidos.marcador(v, p, Partidos.minuto(p, hora())), "opciones": [["Entrar a jugar", {"juego": "frisbee"}, ""], ["Gritar desde la orilla", {"estres": -4, "rel.grupo": 1}, "Terminas ronco. No sabes bien a quién le ibas."]]}, "ini": h, "fin": h + 1, "k": 9})
 
 func _montar(x: Dictionary) -> void:
