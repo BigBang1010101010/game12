@@ -26,6 +26,11 @@ func _ready() -> void:
 				q.hablando = true; q.habla_texto = str(v[1][i][6]).repeat(400); q.habla_inicio = Time.get_ticks_msec() * 0.001
 		cam.look_at_from_position(Vector3(0, v[2][1], -v[2][0]), Vector3(0, v[2][2], 0))
 		for i in (int(OS.get_environment("CUADROS")) if OS.has_environment("CUADROS") else 50): await get_tree().process_frame
+		for i in v[1].size():
+			if v[1][i].size() > 5 and v[1][i][5].has("ojos"):   # obliga la mirada: angulos en radianes, izquierda/arriba de quien mira
+				var o: Array = v[1][i][5].ojos
+				l[i].set_process(false); l[i].malla.set_instance_shader_parameter("mirada", Vector2(sin(o[0]), -sin(o[1])) * 0.40)
+		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("/tmp/cap_%s.jpg" % v[0], 0.92)
 		for q in l: q.queue_free()
