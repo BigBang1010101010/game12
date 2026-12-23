@@ -1,3 +1,2 @@
-8* postal 21 postal con 30 CLIP=96 CLIPDE=postal RUTA=[50.0,1.5,55.0,48.6,4.4,47.0,54.2,7.2,20.0,55.6,8.6,20.0,54]
-5* mateo2 44 c3_falta,c3_f3 ser 6 CLIP=60 CLIPDE=l7_mateo
-5* scooter2 14 scooter con 9 CLIP=60 CLIPDE=scooter DONDE=[-40.0,8.2,90.0]
+elenco 21 elenco con 30
+6* elencoc 21 elenco con 30 CLIP=72 CLIPDE=elenco

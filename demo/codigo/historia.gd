@@ -1664,6 +1664,46 @@ func _solo_dia() -> void:
 			if id == "scooter":
 				d.j.bajar_patin()
 			continue
+		if id == "elenco":
+			# todos los de la historia, juntos en el Yard
+			d.libre(false)
+			ui.ocupado = true
+			ui.hud(false)
+			ui.objetivo("")
+			var filas := [["lucia", "zara", "mateo", "camila", "yo", "eleanor", "jiwoo", "rosario", "nour"], ["walter", "kai", "ines", "theo", "ravi", "daniel", "whitcomb", "amina", "grace"]]
+			var ce := Vector3(50.6, 0, 45.6)
+			for f in 2:
+				var n: int = filas[f].size()
+				for i in n:
+					var x := (i - (n - 1) * 0.5) * 0.68 + (0.34 if f == 1 else 0.0)
+					var q := Vector3(ce.x + x, 0, ce.z - f * 0.85 + absf(x) * 0.13)
+					q.y = maxf(d.m.altura(q.x, q.z), 0.03) + 0.02
+					var gi := PI - x * 0.09
+					if filas[f][i] == "yo":
+						d.j.llevar(q, 0.0)
+						d.j.fijo = true
+						d.j.cuerpo.rotation.y = gi
+						d.j.persona.mirar_a = null
+						d.j.persona.tocar("Quieto", 0.0)
+					else:
+						_suelta_amigo(filas[f][i])
+						var z := d.poner(filas[f][i], q, gi, "Quieto", _cuerpo(filas[f][i]))
+						z.mirar_a = null
+						z.gesto = "sonrisa" if i % 3 != 1 else ""
+			var va2 := func(u: float) -> void:
+				u = u * u * (3.0 - 2.0 * u)
+				var de := ce + Vector3(lerpf(-1.5, 1.3, u), 0, 6.3)
+				d.cine.look_at_from_position(Vector3(de.x, d.m.altura(de.x, de.z) + 1.62, de.z), ce + Vector3(0, d.m.altura(ce.x, ce.z) + 1.42, 0))
+			d.cine.fov = 34
+			va2.call(0.5)
+			d.cine.current = true
+			await get_tree().create_timer(1.2).timeout
+			d.cine.current = true
+			d.retrato.sujeto = null
+			if OS.has_environment("CLIP"):
+				_al_clip = func(): create_tween().tween_method(va2, 0.0, 1.0, int(OS.get_environment("CLIP")) / 24.0)
+			await s._foto("elenco")
+			continue
 		if id == "postal":
 			# un paseo de camara por el campus: RUTA=[de x,y,z, a x,y,z, mira de x,y,z, mira a x,y,z, fov]; las alturas van sobre el piso
 			d.libre(false)
