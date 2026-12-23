@@ -197,6 +197,7 @@ func _armar(cambios: Dictionary) -> void:
 	tocar("Quieto", 0.0)
 	anim.seek(randf() * 3.0)
 	_capas()
+	add_child(_sombra_pies())
 	porte = Porte.new()
 	porte.p = self
 	esqueleto.add_child(porte)
@@ -259,6 +260,9 @@ func _elige_rostro() -> void:
 	rostro.barba = str(datos.get("barba", ""))
 	if datos.get("pelo_nuevo", "") != "":
 		rostro.pelo = Rostro.lineal(datos.pelo_nuevo)
+	for k in ["corte", "volumen", "puntas", "mechas"]:
+		if datos.has(k + "_pelo"):
+			rostro[k] = datos[k + "_pelo"]
 
 ## Peinado con el que empieza el protagonista, segun el pelo de sus papas
 static func peinado_inicial(x: Dictionary) -> String:
@@ -310,14 +314,17 @@ func _rostro() -> void:
 		cuerpo.set_surface_override_material(s, _material(cuerpo.mesh.surface_get_name(s), datos))
 
 ## Cambia peinado y color (la peluqueria). El peinado solo cambia en el protagonista; "color" vacio = el suyo
-func peinar(estilo: String, color: String, barba := "") -> void:
-	var antes: String = rostro.avatar + str(rostro.pelo) + str(rostro.get("barba", ""))
+## extra: {corte_pelo: 0..2, volumen_pelo: 0..2, puntas_pelo: "color", mechas_pelo: 0..2}
+func peinar(estilo: String, color: String, barba := "", extra := {}) -> void:
+	var firma := func() -> String: return str([rostro.avatar, rostro.pelo, rostro.get("barba", ""), rostro.get("corte", 0), rostro.get("volumen", 1), rostro.get("puntas", ""), rostro.get("mechas", 0)])
+	var antes: String = firma.call()
+	datos.merge(extra, true)
 	datos.pelo = estilo
 	datos.color_pelo = color
 	datos.barba = barba
 	datos.pelo_nuevo = color
 	_elige_rostro()
-	if rostro.avatar + str(rostro.pelo) + str(rostro.barba) != antes:
+	if firma.call() != antes:
 		var u: Dictionary = atuendo
 		_rostro()
 		if not u.is_empty():
@@ -440,6 +447,7 @@ static func _material_prenda(n: String, color: String) -> Material:
 		m.set_shader_parameter("arrugas", 0.0 if p.tipo in ["zapatos", "gorro"] or n in ["sueter", "sueter_ochos", "nordico"] else 0.32 if n in ["camisa", "camisa_corbata", "playera", "playera_f", "polo", "sudadera", "rayas", "sin_mangas", "cuello_alto"] else 0.1)
 		m.set_shader_parameter("tinte", Color(color) if color != "" else Color.WHITE)
 		m.set_shader_parameter("tenir", 1.0 if p.get("color", "") == "tinte" else 0.0)
+		m.set_shader_parameter("lavado", {"chinos": 0.88, "camisa": 0.5, "sudadera": 0.35, "pantalon": 0.5}.get(n, 0.0))
 		m.set_shader_parameter("rugosidad", 0.5 if p.tipo == "zapatos" else 0.88)
 		m.set_shader_parameter("pelusa", 0.05 if p.tipo == "zapatos" else 0.3)
 		m.set_shader_parameter("hilos", 0.0 if p.tipo == "zapatos" else 34.0 if "traje" in n or n in ["camisa", "vestir"] else 24.0)
@@ -513,6 +521,35 @@ func validar(fondo := false) -> PackedStringArray:
 		if not _g.has(g):
 			f.append("sin forma para '%s' (no parpadea o no mueve la boca)" % g)
 	return f
+
+static var _mat_pies: ShaderMaterial
+
+## La sombra suave que queda pegada a los pies: sin ella la gente parece flotar cuando no le da el sol
+static func _sombra_pies() -> MeshInstance3D:
+	if _mat_pies == null:
+		var sh := Shader.new()
+		sh.code = """shader_type spatial;
+render_mode unshaded, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
+void fragment() {
+	vec2 q = UV * 2.0 - 1.0;
+	float r = length(q);
+	float pies = exp(-dot((q - vec2(0.16, 0.0)) * vec2(3.4, 2.2), (q - vec2(0.16, 0.0)) * vec2(3.4, 2.2))) + exp(-dot((q + vec2(0.16, 0.0)) * vec2(3.4, 2.2), (q + vec2(0.16, 0.0)) * vec2(3.4, 2.2)));
+	float s = clamp(pies * 0.55 + 0.32 * exp(-r * r * 3.2), 0.0, 0.8) * smoothstep(1.0, 0.7, r);
+	ALBEDO = vec3(0.012, 0.012, 0.016);
+	ALPHA = s;
+}"""
+		_mat_pies = ShaderMaterial.new()
+		_mat_pies.shader = sh
+	var m := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(1.15, 1.15)
+	m.mesh = q
+	m.name = "sombra_pies"
+	m.material_override = _mat_pies
+	m.position.y = 0.018
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visibility_range_end = 22.0
+	return m
 
 func _process(delta: float) -> void:
 	if porte and not porte.cerca:

@@ -16,6 +16,8 @@ uniform sampler2D concreto : source_color, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D concreto_nr : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform float noche = 0.0;
+uniform sampler2D oclusion : filter_linear, repeat_disable;
+uniform vec4 marco = vec4(-520.0, -560.0, 1120.0, 990.0);
 varying vec3 mundo;
 varying vec3 nm;
 void vertex() {
@@ -71,6 +73,10 @@ void fragment() {
 	ROUGHNESS = mix(rug, 0.04, vidrio);
 	SPECULAR = mix(0.3, 1.0, vidrio);
 	METALLIC = vidrio * 0.35;
+	// entre edificios juntos y al pie del muro llega menos cielo
+	float oc = texture(oclusion, (mundo.xz + n.xz * 1.6 - marco.xy) / marco.zw).r;
+	AO = mix(clamp(oc / 0.62, 0.30, 1.0), 1.0, smoothstep(2.0, 16.0, mundo.y)) * mix(0.62, 1.0, smoothstep(0.0, 0.7, mundo.y)) * (vidrio > 0.5 ? 1.0 : 0.94);
+	AO_LIGHT_AFFECT = 0.12;
 	// COLOR.a es un numero al azar por ventana: decide si esta encendida
 	float on = step(COLOR.a, 0.48) * smoothstep(0.15, 0.6, noche);
 	EMISSION = lz * on * (0.55 + COLOR.a);

@@ -30,7 +30,7 @@ func _ready() -> void:
 	cfg = OS.get_environment("AUTO").split(",")
 	rng.seed = int(cfg[3])
 	Engine.time_scale = float(OS.get_environment("VEL")) if OS.has_environment("VEL") else 3.0
-	Partida.cfg.calidad = 0
+	Partida.cfg.calidad = int(OS.get_environment("CAL")) if OS.has_environment("CAL") else 0
 	if not OS.has_environment("FOTOS"):
 		get_viewport().disable_3d = true
 

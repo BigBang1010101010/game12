@@ -61,6 +61,7 @@ func _ready() -> void:
 	_terreno()
 	_arboles()
 	_objetos()
+	_oficina()
 	_luz()
 	poner_hora(8.6)
 
@@ -129,7 +130,7 @@ func _materiales() -> void:
 	mats["_ruido"] = ruido
 	# tono claro, tono oscuro, metros que cubre la foto, relieve, hojas, mezcla de escalas
 	var suelos := {
-		"pasto": ["86a050", "5f7a38", 2.2, 1.0, 1.0, 0.6],
+		"pasto": ["84985c", "5d7142", 2.2, 1.0, 1.0, 0.6],
 		"asfalto": ["f4eee6", "cfc8c0", 3.0, 0.8, 0.35, 0.5],
 		"adoquin": ["ffe2d2", "e0b8a4", 1.9, 1.2, 0.5, 0.0],
 		"grava": ["fff4e4", "ddd2c0", 2.1, 0.9, 0.55, 0.5],
@@ -147,14 +148,17 @@ func _materiales() -> void:
 		s.set_shader_parameter("donde_hojas", load("res://demo/datos/hojarasca_mascara.png"))
 		s.set_shader_parameter("altura", _tex_altura)
 		s.set_shader_parameter("marco", marco)
-		s.set_shader_parameter("tono_a", Color(suelos[k][0]) * (1.6 if k in ["pasto", "losa"] else 1.15))
-		s.set_shader_parameter("tono_b", Color(suelos[k][1]) * (1.6 if k in ["pasto", "losa"] else 1.15))
+		s.set_shader_parameter("tono_a", Color(suelos[k][0]) * (1.45 if k == "pasto" else 1.6 if k == "losa" else 1.15))
+		s.set_shader_parameter("tono_b", Color(suelos[k][1]) * (1.45 if k == "pasto" else 1.6 if k == "losa" else 1.15))
 		s.set_shader_parameter("metros", suelos[k][2])
 		s.set_shader_parameter("relieve", suelos[k][3])
 		s.set_shader_parameter("cantidad_hojas", suelos[k][4])
 		s.set_shader_parameter("mezcla", suelos[k][5])
 		s.set_shader_parameter("orilla", load("res://demo/datos/orilla.png"))
 		s.set_shader_parameter("pasto", _hd("pasto"))
+		s.set_shader_parameter("pasto_a", Color(suelos.pasto[0]) * 1.45)
+		s.set_shader_parameter("pasto_b", Color(suelos.pasto[1]) * 1.45)
+		s.set_shader_parameter("oclusion", load("res://demo/datos/oclusion.png"))
 		s.set_shader_parameter("sueltas", load(HD + "hojas_sueltas.png"))
 		s.set_shader_parameter("detalle", 0.0 if k == "pizarra" or not Graficos.alto() else 1.0)
 		mats[k] = s
@@ -173,6 +177,8 @@ func _materiales() -> void:
 	f.set_shader_parameter("relieve", _tex("fachadas_normal"))
 	f.set_shader_parameter("muro", load(HD + "fachadas_muro.png"))
 	f.set_shader_parameter("ruido", ruido)
+	f.set_shader_parameter("oclusion", load("res://demo/datos/oclusion.png"))
+	f.set_shader_parameter("marco", marco)
 	for k in ["ladrillo", "piedra", "arenisca", "concreto"]:
 		f.set_shader_parameter(k, _hd(k))
 		f.set_shader_parameter(k + "_nr", _hd(k + "_nr"))
@@ -295,6 +301,10 @@ func _hierba() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://demo/codigo/hierba.gdshader")
 	m.set_shader_parameter("mascara", load("res://demo/datos/pasto_mascara.png"))
+	m.set_shader_parameter("pasto", _hd("pasto"))
+	m.set_shader_parameter("oclusion", load("res://demo/datos/oclusion.png"))
+	for k in ["pasto_a", "pasto_b"]:
+		m.set_shader_parameter(k, mats.pasto.get_shader_parameter(k))
 	m.set_shader_parameter("altura", _tex_altura)
 	m.set_shader_parameter("donde_hojas", load("res://demo/datos/hojarasca_mascara.png"))
 	m.set_shader_parameter("ruido", mats["_ruido"])
@@ -463,6 +473,23 @@ func _objetos() -> void:
 	for k in g:
 		_grupo(m[k[0]], g[k], 0.0, 190.0 if k[0] == "farol" else 110.0, k[0] != "farol")
 
+## Lo que le faltaba a la oficina del director: la banda de piedra donde se apoyan las pilastras y su cornisa
+func _oficina() -> void:
+	var c := Vector2(-14.15, 5.7)
+	var v := Vector2(-0.9725, -0.232)
+	for s in [1.0, -1.0]:
+		var o: Vector2 = c + v * 8.62 * float(s)
+		for q in [[14.9, 0.34, 0.44, 3.93], [14.6, 0.10, 0.58, 4.15], [15.2, 0.56, 0.70, 12.05], [15.7, 0.18, 1.00, 12.42]]:
+			var n := MeshInstance3D.new()
+			var b := BoxMesh.new()
+			b.size = Vector3(q[0], q[1], q[2])
+			n.mesh = b
+			n.material_override = mats.liso
+			add_child(n)
+			n.position = Vector3(o.x, q[3], o.y)
+			n.rotation.y = atan2(v.x, v.y)
+			n.visibility_range_end = 200.0
+
 func carpa(i: int, pos: Vector3, giro: float) -> void:
 	var m := _mallas("res://demo/modelos/objetos.glb")
 	var n := MeshInstance3D.new()
@@ -485,23 +512,23 @@ func _luz() -> void:
 	var e := Environment.new()
 	cielo = ShaderMaterial.new()
 	cielo.shader = load("res://demo/codigo/cielo.gdshader")
-	cielo.set_shader_parameter("nubes", load(TEX + "cielo_dia.jpg"))
-	cielo.set_shader_parameter("giro", 0.18)
 	var s := Sky.new()
 	s.sky_material = cielo
 	s.radiance_size = Sky.RADIANCE_SIZE_64
 	e.background_mode = Environment.BG_SKY
 	e.sky = s
-	# la luz ambiente sale del cielo: azul desde arriba, calida desde el suelo; se mezcla con un color por hora
+	# la luz ambiente sale completa del cielo: azul desde arriba y calida desde el suelo, como afuera de verdad
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	e.ambient_light_sky_contribution = 0.55
+	e.ambient_light_sky_contribution = 1.0
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.fog_enabled = true
 	# la niebla por profundidad tapa todo en WebGL; la exponencial se ve igual en los dos
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	e.fog_density = 0.0024
+	e.fog_density = 0.0011
 	e.fog_sky_affect = 0.0
-	e.fog_sun_scatter = 0.35
+	e.fog_sun_scatter = 0.22
+	# lo lejano toma el color del pedazo de cielo que tiene atras
+	e.fog_aerial_perspective = 0.75
 	amb.environment = e
 	Graficos.ajustar_entorno(e, "exterior")
 	Graficos.ajustar_sol(sol)
@@ -516,24 +543,35 @@ func _luz() -> void:
 		add_child(o)
 		luces_farol.append(o)
 
-## Claves de luz: hora, altura y rumbo del sol, color, energia, ambiente,
-## energia ambiente, cielo alto, horizonte, niebla, encendido de ventanas
+## Claves de luz: hora, altura y rumbo del sol, color del sol, energia, cielos posibles (uno por dia), brillo del cielo,
+## tono del cielo, luz de relleno, encendido de ventanas, exposicion
 const CLAVES := [
-	[6.5, 6.0, 100.0, "ff9a5c", 1.35, "8494cc", 0.55, "3f68b4", "ffb48a", "c99a7e", 0.5],
-	[8.6, 24.0, 118.0, "ffd49c", 2.15, "8eb0ea", 0.6, "2a6ad2", "cde2f4", "b8a585", 0.0],
-	[12.0, 40.0, 172.0, "fff4e2", 2.3, "93b6ee", 0.6, "1e60cc", "bcd8f4", "aea688", 0.0],
-	[15.5, 24.0, 232.0, "ffd292", 2.2, "8cace8", 0.58, "2866c4", "e4dcc2", "bca283", 0.0],
-	[17.4, 8.0, 252.0, "ffa860", 1.9, "98a2c4", 0.55, "3a66ac", "ffc592", "c98c66", 0.35],
-	[18.6, 3.0, 262.0, "ff6a48", 0.7, "6a70bc", 0.36, "22387a", "e2766e", "6f5a80", 0.8],
-	[20.5, 38.0, 150.0, "9db6ff", 0.18, "4258a6", 0.15, "0a1432", "24386e", "182448", 1.0],
-	[24.0, 45.0, 170.0, "9db6ff", 0.15, "3a4e98", 0.13, "070e22", "1e2c58", "141d3c", 1.0]]
+	[6.4, 5.0, 100.0, "ffa36a", 1.5, ["alba"], 0.26, "ffffff", 0.0, 0.5, 1.35],
+	[8.6, 26.0, 118.0, "ffe0b4", 2.75, ["manana", "tarde", "manana"], 0.27, "ffffff", 0.0, 0.0, 1.12],
+	[12.0, 42.0, 172.0, "fff3e0", 3.05, ["mediodia", "tarde", "mediodia"], 0.40, "ffffff", 0.0, 0.0, 1.0],
+	[15.5, 27.0, 232.0, "ffe2b6", 2.85, ["tarde", "mediodia", "manana"], 0.26, "ffffff", 0.0, 0.0, 1.1],
+	[17.4, 11.0, 252.0, "ffbe7a", 2.9, ["dorado"], 0.40, "fff4ea", 0.0, 0.2, 1.3],
+	[18.6, 3.5, 262.0, "ff8450", 1.15, ["ocaso", "morado", "ocaso"], 0.17, "ffffff", 0.0, 0.8, 1.5],
+	[19.6, 30.0, 150.0, "8fa8f0", 0.12, ["morado", "ocaso", "morado"], 0.045, "8f9cff", 0.03, 1.0, 1.7],
+	[20.8, 38.0, 150.0, "9db6ff", 0.24, ["noche"], 0.045, "5a74c8", 0.05, 1.0, 1.7],
+	[24.0, 45.0, 170.0, "9db6ff", 0.20, ["noche"], 0.038, "5a74c8", 0.05, 1.0, 1.7]]
+static var _fotos_cielo := {}
+var _datos_cielo := {}
+
+func _foto_cielo(n: String) -> Texture2D:
+	if not _fotos_cielo.has(n):
+		_fotos_cielo[n] = load(TEX + "cielos/%s.jpg" % n)
+	return _fotos_cielo[n]
 
 var _cae: GPUParticles3D
+var _nieve := 0.0
+var _expo := 1.1
 
 ## Nieve, hojas y verdor de la fecha. Con {} regresa al otoño de la llegada.
 func estacion(e: Dictionary, nevando := false) -> void:
 	for k in ["nieve", "follaje", "verde", "hojarasca"]:
 		RenderingServer.global_shader_parameter_set(k, float(e.get(k, 0.0 if k in ["nieve", "verde"] else 1.0)))
+	_nieve = float(e.get("nieve", 0.0))
 	if nevando and _cae == null:
 		_cae = GPUParticles3D.new()
 		_cae.amount = 2600
@@ -567,6 +605,8 @@ func estacion(e: Dictionary, nevando := false) -> void:
 	if _cae:
 		_cae.emitting = nevando
 		_cae.visible = nevando
+		if sol:
+			poner_hora(hora)
 
 func _process(_dt: float) -> void:
 	if _cae and _cae.visible:
@@ -576,30 +616,64 @@ func _process(_dt: float) -> void:
 
 func poner_hora(h: float) -> void:
 	hora = h
+	if _datos_cielo.is_empty():
+		_datos_cielo = leer_json("res://demo/datos/cielos.json")
 	var i := 0
 	while i < CLAVES.size() - 2 and h > CLAVES[i + 1][0]:
 		i += 1
 	var a: Array = CLAVES[i]
 	var b: Array = CLAVES[i + 1]
 	var t := clampf((h - a[0]) / (b[0] - a[0]), 0.0, 1.0)
-	var c := func(k: int) -> Color: return Color(a[k]).lerp(Color(b[k]), t)
 	var f := func(k: int) -> float: return lerpf(a[k], b[k], t)
 	var alt := deg_to_rad(f.call(1))
 	var rum := deg_to_rad(f.call(2))
 	var hacia := Vector3(sin(rum) * cos(alt), sin(alt), -cos(rum) * cos(alt))
 	sol.look_at_from_position(hacia * 100.0, Vector3.ZERO)
-	sol.light_color = c.call(3)
-	sol.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY if h > 18.8 or h < 6.0 else DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
-	sol.light_energy = f.call(4)
+	var luz := Color(a[3]).lerp(Color(b[3]), t)
+	var en: float = f.call(4)
+	# nublado: el sol se queda atras de las nubes y casi no hay sombras
+	var gris: bool = _cae != null and _cae.visible
+	if gris:
+		en *= 0.16
+		luz = luz.lerp(Color(0.86, 0.92, 1.0), 0.7)
+	sol.light_color = luz
+	sol.light_energy = en
+	sol.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY if h > 18.9 or h < 6.0 or gris else DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
+	var di := absi(int(Partida.v.get("dia", 0)) * 7 + 3) if not Partida.v.is_empty() else 0
+	for q in [["a", a], ["b", b]]:
+		var k: Array = q[1]
+		var n: String = k[5][di % k[5].size()]
+		if gris and float(k[0]) < 19.0:
+			n = "nieve" if float(k[0]) > 10.0 else "gris"
+		cielo.set_shader_parameter("foto_" + q[0], _foto_cielo(n))
+		cielo.set_shader_parameter("giro_" + q[0], float(_datos_cielo[n].sol_u) - 0.5 - deg_to_rad(float(k[2])) / TAU)
+		var c := Color(k[7])
+		cielo.set_shader_parameter("nivel_" + q[0], Vector3(c.r, c.g, c.b) * float(k[6]) * (1.5 if gris and float(k[0]) < 19.0 else 1.0))
+	cielo.set_shader_parameter("cruce", t)
+	var ls := luz.srgb_to_linear()
+	cielo.set_shader_parameter("color_sol", Vector3(ls.r, ls.g, ls.b) * minf(en, 2.0))
+	# lo que el pasto y los caminos devuelven hacia arriba
+	var piso: Vector3 = Vector3(0.20, 0.19, 0.12) * Vector3(ls.r, ls.g, ls.b) * en * sin(alt) + Vector3(0.10, 0.11, 0.10) * f.call(6)
+	if _nieve > 0.3:
+		piso *= 3.2
+	cielo.set_shader_parameter("suelo", piso)
+	var no := smoothstep(18.9, 20.4, h)
+	cielo.set_shader_parameter("noche", no)
+	cielo.set_shader_parameter("luna", hacia if no > 0.0 else Vector3.DOWN)
 	var e := amb.environment
-	e.ambient_light_color = c.call(5)
-	e.ambient_light_energy = f.call(6)
-	cielo.set_shader_parameter("alto", c.call(7))
-	cielo.set_shader_parameter("horizonte", c.call(8))
-	cielo.set_shader_parameter("suelo", c.call(9))
-	cielo.set_shader_parameter("dia", clampf(f.call(4) / 1.6, 0.0, 1.0))
-	e.fog_light_color = c.call(8).lerp(c.call(5), 0.35)
-	var n: float = f.call(10)
+	# de noche se agrega un relleno azul para que se alcance a jugar
+	e.ambient_light_color = Color("6f86cc")
+	e.ambient_light_energy = 1.0
+	e.ambient_light_sky_contribution = 1.0 if f.call(8) < 0.001 else 0.6
+	if f.call(8) >= 0.001:
+		e.ambient_light_color = Color("6f86cc") * float(f.call(8)) * 3.0
+	var hz: Array = _datos_cielo[a[5][di % a[5].size()]].horizonte
+	var ho := Vector3(hz[0], hz[1], hz[2]) * float(a[6])
+	e.fog_light_color = Color(minf(ho.x, 1.2), minf(ho.y, 1.2), minf(ho.z, 1.2)).linear_to_srgb()
+	e.fog_light_energy = 0.8
+	e.tonemap_exposure = f.call(10)
+	_expo = f.call(10)
+	var n: float = f.call(9)
 	mats.fachadas.set_shader_parameter("noche", n)
 	mats.luz.emission_energy_multiplier = n * 2.2
 	for o in luces_farol:
@@ -628,8 +702,8 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 		sol.light_energy *= sol_k
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_SKY
 	# adentro la luz es la del cuarto, no la del cielo
-	e.ambient_light_sky_contribution = 0.0 if si else 0.55
-	e.tonemap_exposure = 1.3 if si else 1.45
+	e.ambient_light_sky_contribution = 0.0 if si else 1.0
+	e.tonemap_exposure = 1.3 if si else _expo
 	if Graficos.es_pc():
 		e.sdfgi_enabled = not si
 		e.volumetric_fog_enabled = not si
@@ -642,8 +716,8 @@ func al_aire() -> void:
 	var e := amb.environment
 	e.fog_enabled = true
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	e.ambient_light_sky_contribution = 0.55
-	e.tonemap_exposure = 1.45
+	e.ambient_light_sky_contribution = 1.0
+	e.tonemap_exposure = _expo
 	sol.directional_shadow_max_distance = 95.0
 	poner_hora(hora)
 

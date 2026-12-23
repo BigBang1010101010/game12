@@ -35,9 +35,13 @@ static func uno(i: String, rng: RandomNumberGenerator) -> Persona:
 		at["lentes"] = [de.call(["lentes_pasta", "lentes_finos"]), ""]
 	if rng.randf() < 0.12:
 		at["gorro"] = [de.call(["gorra", "boina"]), de.call(ROPA)]
+	# nadie trae el mismo corte: largo, volumen y uno que otro reflejo
+	var corte := {"corte_pelo": [0, 0, 1, 2][rng.randi() % 4], "volumen_pelo": [0, 1, 1, 2][rng.randi() % 4]}
+	if g == F and rng.randf() < 0.24:
+		corte.merge({"puntas_pelo": de.call(["b5793c", "8a4a26", "d9b27a", "a8342a", "2f6f9e"]), "mechas_pelo": rng.randi() % 3})
 	Persona.ficha("theo")
 	Persona._ficha[i] = {"piel": b[0], "ojo": b[1], "pelo": de.call(b[2]), "color_pelo": de.call(b[3]), "estatura": b[4] * rng.randf_range(0.985, 1.015), "robusto": b[5], "rasurado": rng.randf_range(0.0, 0.35), "atuendo": at, "fondo": true}
-	return Persona.nueva(i)
+	return Persona.nueva(i, corte)
 
 func poblar(n: int, grupos: Array, semilla := 7) -> void:
 	var rng := RandomNumberGenerator.new()

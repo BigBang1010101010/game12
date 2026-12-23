@@ -11,6 +11,14 @@ uniform vec3 piel = vec3(0.6, 0.33, 0.22);
 uniform vec3 pelo_d = vec3(0.02);
 uniform vec3 pelo = vec3(0.02);
 uniform bool es_boca = false;
+uniform float tenido = 0.0;          // 1 = el pelo lleva otro color que el de la foto
+uniform vec3 color_puntas = vec3(0.05);
+uniform float puntas = 0.0;
+uniform float mechas = 0.0;
+uniform float corte = -9.0;
+uniform float volumen = 0.0;
+uniform vec2 alturas = vec2(1.30, 1.72);
+uniform vec3 centro = vec3(0.0, 1.60, 0.0);
 uniform bool mezcla = false;
 uniform sampler2D regiones : filter_linear_mipmap;
 uniform sampler2D foto_p : source_color, filter_linear_mipmap_anisotropic;
@@ -34,10 +42,13 @@ instance uniform vec4 gorra : source_color, instance_index(0) = vec4(0.0);
 instance uniform float gorro : instance_index(1) = 0.0;
 varying float vpelo;
 varying float alto;
+varying float giro;
 
 void vertex() {
 	vpelo = COLOR.b;
 	alto = VERTEX.y;
+	giro = atan(VERTEX.x - centro.x, VERTEX.z - centro.z);
+	VERTEX += normalize((VERTEX - centro) * vec3(1.0, 0.45, 1.0)) * volumen * COLOR.b;
 	// la orilla del cuello queda por encima del cuerpo, no revuelta con el
 	VERTEX += NORMAL * 0.0026 * smoothstep(0.25, 1.0, COLOR.g);
 	// bajo una gorra el pelo se aplasta
@@ -47,6 +58,7 @@ void vertex() {
 }
 
 float azar(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float suave(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(azar(vec2(i, 7.0)), azar(vec2(i + 1.0, 7.0)), f); }
 
 // Pelo por pelo: rayitas que bajan y se abren hacia la mandibula. x = que tanto pelo hay aqui, y = si se alcanza a ver
 vec2 pelitos(vec2 u) {
@@ -129,8 +141,16 @@ void fragment() {
 		pb = q * 0.8;
 	}
 	if (es_boca) { cp = f * 0.9; }
-	vec3 ch = f * (pelo / pelo_d);
-	ch = mix(ch, vec3(dot(ch, vec3(0.3, 0.59, 0.11))) * pelo / max(dot(pelo, vec3(0.3, 0.59, 0.11)), 0.001), 0.6);
+	// el color del pelo se pone por brillo, no multiplicando: asi los reflejos de la foto no salen como manchas
+	float hilo = suave(giro * 26.0) * 0.6 + suave(giro * 95.0) * 0.4;
+	if (corte > 0.0 && vpelo > 0.55 && alto < corte + (hilo - 0.5) * 0.042) { discard; }
+	float lp = dot(pelo, vec3(0.3, 0.59, 0.11));
+	float rel = clamp(pow(dot(f, vec3(0.3, 0.59, 0.11)) / max(dot(pelo_d, vec3(0.3, 0.59, 0.11)), 0.0005), 0.62), 0.32, mix(1.9, 1.16, smoothstep(0.10, 0.45, lp)));
+	rel = mix(rel, clamp(rel, 0.52, 1.24), tenido * 0.8);
+	vec3 ch = mix(f, pelo * rel, tenido);
+	float baja_p = 1.0 - smoothstep(alturas.x + 0.02, mix(alturas.x, alturas.y, 0.62), alto + (hilo - 0.5) * 0.05);
+	ch = mix(ch, color_puntas * rel, clamp(baja_p * puntas, 0.0, 1.0));
+	ch = mix(ch, color_puntas * rel, smoothstep(0.70, 0.86, suave(giro * 52.0)) * smoothstep(alturas.y, mix(alturas.y, alturas.x, 0.35), alto) * mechas);
 	float cav = mix(1.0, smoothstep(0.30, 0.52, d.b), 0.45);
 	vec3 col = mix(cp * 0.88, ch * 0.85, h);
 	float rug = mix(mix(0.66, 0.42, clamp(d.r * 2.2, 0.0, 1.0)) + (0.5 - d.b) * 0.30, 0.60, h);

@@ -6,6 +6,7 @@ uniform sampler2D relieve : hint_normal, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D tejido : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tinte : source_color = vec3(1.0);
 uniform float tenir = 1.0;
+uniform float lavado = 0.0;     // quita manchas grandes de la foto y deja solo la trama
 uniform sampler2D pliegues : filter_linear_mipmap, repeat_enable;   // xy = relieve, z = alto
 uniform float arrugas = 0.0;
 uniform float hilos = 24.0;
@@ -21,6 +22,11 @@ void vertex() {
 void fragment() {
 	if (alto > corte + 0.045) { discard; }   // ya tapado por la prenda de arriba
 	vec4 c = texture(tela, UV);
+	if (lavado > 0.0) {
+		vec3 local = textureLod(tela, UV, 4.5).rgb;
+		vec3 medio = textureLod(tela, vec2(0.5), 12.0).rgb;
+		c.rgb = mix(c.rgb, c.rgb / max(local, vec3(0.03)) * medio, lavado);
+	}
 	vec3 a = mix(c.rgb, c.rgb * mix(vec3(dot(tinte, vec3(0.3, 0.59, 0.11))), tinte, 0.86) * 1.75, tenir);
 	vec3 n = texture(relieve, UV).rgb;
 	if (arrugas > 0.0) {
@@ -35,10 +41,10 @@ void fragment() {
 	}
 	ALBEDO = a;
 	NORMAL_MAP = n;
-	NORMAL_MAP_DEPTH = 1.1;
+	NORMAL_MAP_DEPTH = 1.1 * (1.0 - 0.62 * lavado);
 	ROUGHNESS = rugosidad;
 	SPECULAR = 0.3;
-	RIM = pelusa;
+	RIM = pelusa * 0.45;
 	RIM_TINT = 0.8;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; ALBEDO *= 0.45; }
 }

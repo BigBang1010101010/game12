@@ -113,6 +113,17 @@ func abrir(dir: Director) -> void:
 			b.tooltip_text = q[1]
 			b.add_theme_stylebox_override("normal", Interfaz.caja(Color(q[0]).lightened(0.08), 8, Interfaz.CREMA if extra.color == q[0] else Color("5a4632"), 3 if extra.color == q[0] else 1, 6))
 			return b))
+		if Armario.pelo_largo(d.j.persona):
+			fila.call("Largo", Armario.LARGOS.map(func(q): return chip.call(q[0], int(d.j.persona.datos.get("corte_pelo", 0)) == q[1], func(): Armario.retoque(d.j.persona, {"corte_pelo": q[1]}))))
+		fila.call("Volumen", Armario.VOLUMENES.map(func(q): return chip.call(q[0], int(d.j.persona.datos.get("volumen_pelo", 1)) == q[1], func(): Armario.retoque(d.j.persona, {"volumen_pelo": q[1]}))))
+		fila.call("Reflejos", Armario.REFLEJOS.map(func(q): return chip.call(q[0], Armario.reflejo_de(d.j.persona) == q[1], func(): Armario.retoque(d.j.persona, Armario.reflejo(d.j.persona, q[1])))))
+		if Armario.reflejo_de(d.j.persona) >= 0:
+			fila.call("Su color", Armario.TONOS_PUNTAS.map(func(q):
+				var on: bool = str(d.j.persona.datos.get("puntas_pelo", "")) == q
+				var b: Button = chip.call("", false, func(): Armario.retoque(d.j.persona, {"puntas_pelo": q}))
+				b.custom_minimum_size = Vector2(38, 34)
+				b.add_theme_stylebox_override("normal", Interfaz.caja(Color(q), 8, Interfaz.CREMA if on else Color("5a4632"), 3 if on else 1, 6))
+				return b))
 		if g == "m":
 			fila.call("Barba", Armario.datos().barbas.map(func(q): return chip.call(q[1], extra.barba == q[0], func(): extra.barba = q[0]; d.j.persona.peinar(extra.pelo, d.j.persona.datos.get("pelo_nuevo", ""), q[0]))))
 		fila.call("Pecas", [["No", 0.0], ["Pocas", 0.45], ["Muchas", 0.9]].map(func(q): return chip.call(q[0], absf(float(r.pecas) - q[1]) < 0.05, func(): r.pecas = q[1]; rehace.call())))
@@ -147,6 +158,7 @@ func abrir(dir: Director) -> void:
 	var ro: Dictionary = Armario.ropa()
 	ro.pelo = extra.pelo
 	ro.barba = extra.barba
+	ro.retoques = Armario.retoques_de(d.j.persona)
 	if extra.color != "":
 		ro.color = extra.color
 	Partida.v.ropa = ro

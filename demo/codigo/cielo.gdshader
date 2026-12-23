@@ -1,37 +1,49 @@
 shader_type sky;
-// Cielo con nubes reales (foto HDRI de Poly Haven) que se tiñe con la hora del día.
-uniform sampler2D nubes : source_color, filter_linear_mipmap, repeat_enable;
-uniform vec3 alto : source_color = vec3(0.3, 0.5, 0.8);
-uniform vec3 horizonte : source_color = vec3(0.85, 0.85, 0.8);
-uniform vec3 suelo : source_color = vec3(0.6, 0.6, 0.6);
-uniform float dia = 1.0;
-uniform float giro = 0.0;
-uniform float brillo = 1.0;
+// Cielos de verdad: fotos HDRI (Poly Haven, CC0) que se cruzan segun la hora. Cada foto viene dividida entre su
+// brillo medio y comprimida con x/(1+x). El sol, la luna y las estrellas se dibujan encima.
+uniform sampler2D foto_a : source_color, filter_linear, repeat_enable;
+uniform sampler2D foto_b : source_color, filter_linear, repeat_enable;
+uniform float cruce = 0.0;
+uniform float giro_a = 0.0;
+uniform float giro_b = 0.0;
+uniform vec3 nivel_a = vec3(0.4);
+uniform vec3 nivel_b = vec3(0.4);
+uniform vec3 suelo = vec3(0.15);
+uniform vec3 color_sol = vec3(0.0);
+uniform vec3 luna = vec3(0.0, -1.0, 0.0);
+uniform float noche = 0.0;
 
 float azar(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
+vec3 foto(sampler2D t, vec3 d, float giro) {
+	float v = acos(clamp(d.y, 0.0, 1.0)) / (PI * 0.5);
+	vec3 e = textureLod(t, vec2(atan(d.x, -d.z) / TAU + 0.5 + giro, v * 0.996), 0.0).rgb;
+	return e / max(vec3(1.0) - e, vec3(0.05));
+}
+
 void sky() {
 	vec3 d = EYEDIR;
-	float y = max(d.y, 0.0);
-	vec3 grad = mix(horizonte, alto, pow(y, 0.55));
-	vec2 uv = vec2(atan(d.x, -d.z) / TAU + 0.5 + giro, acos(clamp(y, 0.0, 1.0)) / (PI * 0.5));
-	vec3 foto = texture(nubes, uv).rgb;
-	// nubes = lo que es mas blanco que el azul de fondo
-	float nube = smoothstep(0.05, 0.4, dot(foto, vec3(0.33)) - foto.b * 0.62 + 0.18);
-	float lum = dot(foto, vec3(0.3, 0.59, 0.11));
-	vec3 tinte_nube = mix(horizonte * 1.05, vec3(1.0), 0.45) * (0.55 + lum * 0.7);
-	vec3 c = mix(grad, foto * mix(horizonte, alto, 0.35) * 2.1, 0.55 * dia);
-	c = mix(c, tinte_nube, nube * (0.35 + 0.6 * dia));
-	// sol
-	if (LIGHT0_ENABLED) {
-		float s = max(dot(d, LIGHT0_DIRECTION), 0.0);
-		c += LIGHT0_COLOR * (pow(s, 900.0) * 6.0 + pow(s, 30.0) * 0.18) * min(LIGHT0_ENERGY, 1.5);
+	vec3 c = mix(foto(foto_a, d, giro_a) * nivel_a, foto(foto_b, d, giro_b) * nivel_b, cruce);
+	if (!AT_CUBEMAP_PASS) {
+		if (LIGHT0_ENABLED) {
+			float s = dot(d, LIGHT0_DIRECTION);
+			c += color_sol * (smoothstep(0.99994, 0.99998, s) * 34.0 + pow(max(s, 0.0), 700.0) * 1.3 + pow(max(s, 0.0), 60.0) * 0.16);
+		}
+		if (noche > 0.01) {
+			vec2 q = vec2(atan(d.x, -d.z) * 210.0 * sqrt(max(1.0 - d.y * d.y, 0.0)), d.y * 210.0);
+			vec2 i = floor(q);
+			float r = azar(i);
+			float br = smoothstep(0.985, 1.0, r) * (1.0 - smoothstep(0.10, 0.42, length(fract(q) - 0.5)));
+			c += vec3(0.75, 0.85, 1.0) * br * noche * smoothstep(0.03, 0.3, d.y) * 0.9;
+			float l = dot(d, luna);
+			float disco = smoothstep(0.99985, 0.99989, l);
+			vec3 tx = normalize(cross(luna, vec3(0.0, 1.0, 0.0)));
+			vec2 m = vec2(dot(d, tx), dot(d, cross(tx, luna))) * 62.0;
+			float mar = azar(floor(m * 5.0)) * 0.16 + smoothstep(0.2, 0.8, sin(m.x * 3.1 + 1.0) * cos(m.y * 2.7)) * 0.25;
+			c = mix(c, vec3(1.9, 1.85, 1.7) * (1.0 - mar), disco * noche);
+			c += vec3(0.35, 0.45, 0.65) * pow(max(l, 0.0), 260.0) * 0.35 * noche;
+		}
 	}
-	// estrellas de noche
-	float n = 1.0 - smoothstep(0.0, 0.25, dia);
-	vec2 q = floor(uv * vec2(900.0, 260.0));
-	c += vec3(step(0.9975, azar(q)) * n * smoothstep(0.02, 0.2, y) * (1.0 - nube));
-	// abajo del horizonte
-	c = mix(c, suelo, smoothstep(0.0, -0.08, d.y));
-	COLOR = c * brillo;
+	// abajo del horizonte esta el suelo: de ahi sale la luz que rebota hacia arriba
+	COLOR = mix(c, suelo, smoothstep(0.0, -0.05, d.y));
 }

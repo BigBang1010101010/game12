@@ -22,6 +22,10 @@ uniform sampler2D orilla : filter_linear, repeat_disable;
 uniform sampler2D pasto : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D sueltas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float detalle = 0.0;
+uniform vec3 pasto_a : source_color = vec3(1.0);
+uniform vec3 pasto_b : source_color = vec3(1.0);
+// r cielo que se alcanza a ver, g sombra de las copas, b altura del techo (tools/oclusion.py)
+uniform sampler2D oclusion : filter_linear_mipmap, repeat_disable;
 global uniform float nieve;
 global uniform float hojarasca;
 global uniform float verde;
@@ -89,19 +93,20 @@ void fragment() {
 		float sd = (texture(orilla, (mundo.xz - marco.xy) / marco.zw).r - 0.5) * 4.0;
 		float dien = (texture(ruido, q * 0.55).r - 0.5) * 0.75 + (g3 - 0.5) * 0.5;
 		vec3 pa = texture(pasto, q / 2.2).rgb;
+		vec3 verdor = pa * mix(pasto_a, pasto_b, smoothstep(0.3, 0.7, g2)) * (0.84 + 0.32 * g1);
 		vec3 tierra = vec3(0.115, 0.082, 0.052) * (0.55 + 3.2 * dot(pa, vec3(0.33)));
 		if (terreno) {
 			// el pasto ralea y deja ver tierra antes de llegar al camino
 			float t = 1.0 - smoothstep(0.02, 0.42, sd + dien * 0.55);
 			c = mix(c, tierra, t * 0.85);
 			// zonas gastadas y mas secas
-			c *= mix(vec3(1.0), vec3(1.22, 1.02, 0.72), smoothstep(0.55, 0.8, g1) * 0.55);
+			c *= mix(vec3(1.0), vec3(1.12, 1.0, 0.80), smoothstep(0.55, 0.8, g1) * 0.5);
 		} else {
 			// el camino se deshace en tierra y pasto pisado
 			float t = 1.0 - smoothstep(0.03, 0.22, -sd + dien * 0.55);
 			float polvo = 1.0 - smoothstep(0.0, 1.1, -sd + dien);
 			c = mix(c, c * vec3(0.80, 0.74, 0.64), polvo * 0.6);
-			c = mix(c, mix(tierra, pa * vec3(0.78, 0.98, 0.40), step(0.62, t)), smoothstep(0.35, 0.6, t));
+			c = mix(c, mix(tierra, verdor * 0.92, step(0.62, t)), smoothstep(0.35, 0.6, t));
 			rug = mix(rug, 0.95, smoothstep(0.3, 0.6, t));
 			limpio = smoothstep(0.1, 0.9, -sd + dien * 0.8);
 			// manchas de humedad y paso de la gente
@@ -155,4 +160,9 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(n + t * rel.x + b * rel.y), 0.0)).xyz);
 	ROUGHNESS = clamp(rug, 0.3, 1.0);
 	SPECULAR = 0.3;
+	vec4 oc = texture(oclusion, (mundo.xz - marco.xy) / marco.zw);
+	// al pie de los muros y bajo las copas llega menos cielo; el sol directo casi no lo nota
+	float ao = mix(1.0, oc.r, step(abs(mundo.y), 3.0) * step(0.6, n.y)) * (1.0 - 0.42 * oc.g * step(0.6, n.y));
+	AO = clamp(ao * 1.08, 0.0, 1.0);
+	AO_LIGHT_AFFECT = 0.18;
 }

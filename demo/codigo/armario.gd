@@ -100,6 +100,37 @@ static func ficha() -> Dictionary:
 		f.pelo_nuevo = r.color
 	if r.has("barba"):
 		f.barba = r.barba
+	f.merge(r.get("retoques", {}), true)
+	return f
+
+const LARGOS := [["Completo", 0], ["A los hombros", 1], ["A la barbilla", 2]]
+const VOLUMENES := [["Poco", 0], ["Normal", 1], ["Mucho", 2]]
+const REFLEJOS := [["Sin reflejos", -1], ["Puntas", 0], ["Mechas suaves", 1], ["Mechas marcadas", 2]]
+const TONOS_PUNTAS := ["d9b27a", "b5793c", "8a4a26", "a8342a", "c86a8c", "6a4fa0", "2f6f9e", "2f7d6b", "cfc8bc"]
+
+## Solo tiene caso cortar lo que pasa de los hombros
+static func pelo_largo(p: Persona) -> bool:
+	var a := Rostro.avatar(p.rostro.avatar)
+	return float(a.get("pelo_y", [9.0])[0]) < (1.54 if a.g == "m" else 1.335) and a.get("mechon", false)
+
+static func reflejo_de(p: Persona) -> int:
+	return -1 if str(p.datos.get("puntas_pelo", "")) == "" else int(p.datos.get("mechas_pelo", 0))
+
+static func reflejo(p: Persona, cual: int) -> Dictionary:
+	if cual < 0:
+		return {"puntas_pelo": "", "mechas_pelo": 0}
+	var c := str(p.datos.get("puntas_pelo", ""))
+	return {"puntas_pelo": c if c != "" else TONOS_PUNTAS[0], "mechas_pelo": cual}
+
+## Cambia solo eso y deja lo demas como estaba
+static func retoque(p: Persona, que: Dictionary) -> void:
+	p.peinar(p.datos.pelo, str(p.datos.get("pelo_nuevo", "")), str(p.datos.get("barba", "")), que)
+
+static func retoques_de(p: Persona) -> Dictionary:
+	var f := {}
+	for k in ["corte_pelo", "volumen_pelo", "puntas_pelo", "mechas_pelo"]:
+		if p.datos.has(k):
+			f[k] = p.datos[k]
 	return f
 
 # ------------------------------------------------------------------ el campus
@@ -797,6 +828,29 @@ func _probador_abre(t: Dictionary, giro: float) -> void:
 				b.tooltip_text = c[1]
 				fc.add_child(b)
 			lista.add_child(fc)
+			var q: Persona = d.j.persona
+			var grupo := func(titulo: String, op: Array, como: Callable, al: Callable) -> void:
+				lista.add_child(ui.etiqueta(titulo, 19, Interfaz.LATON))
+				var w := HFlowContainer.new()
+				for o in op:
+					var b := ui.boton(o[0], func():
+						al.call(o[1])
+						pinta.call(), 17)
+					if como.call() == o[1]:
+						b.add_theme_stylebox_override("normal", Interfaz.caja(Color("7a2231"), 8, Interfaz.CREMA, 2, 18))
+					w.add_child(b)
+				lista.add_child(w)
+			if pelo_largo(q):
+				grupo.call("Largo", LARGOS, func(): return int(q.datos.get("corte_pelo", 0)), func(x): retoque(q, {"corte_pelo": x}))
+			grupo.call("Volumen", VOLUMENES, func(): return int(q.datos.get("volumen_pelo", 1)), func(x): retoque(q, {"volumen_pelo": x}))
+			grupo.call("Reflejos", REFLEJOS, func(): return reflejo_de(q), func(x): retoque(q, reflejo(q, x)))
+			if reflejo_de(q) >= 0:
+				var fr := HFlowContainer.new()
+				for c in TONOS_PUNTAS:
+					fr.add_child(swatch.call(c, str(q.datos.get("puntas_pelo", "")) == c, func():
+						retoque(q, {"puntas_pelo": c})
+						pinta.call()))
+				lista.add_child(fr)
 			if g == "m":
 				lista.add_child(ui.etiqueta("Barba", 19, Interfaz.LATON))
 				var fb := HFlowContainer.new()
@@ -886,7 +940,7 @@ func _probador_abre(t: Dictionary, giro: float) -> void:
 		var l := []
 		var tot := 0.0
 		if peluqueria:
-			if prueba.pelo != d.j.persona.get_meta("pelo0") or prueba.color != d.j.persona.get_meta("color0") or prueba.barba != d.j.persona.get_meta("barba0"):
+			if prueba.pelo != d.j.persona.get_meta("pelo0") or prueba.color != d.j.persona.get_meta("color0") or prueba.barba != d.j.persona.get_meta("barba0") or str(retoques_de(d.j.persona)) != str(d.j.persona.get_meta("retoques0")):
 				l.append("corte")
 				tot = float(t.precio)
 			return [l, tot]
@@ -904,6 +958,7 @@ func _probador_abre(t: Dictionary, giro: float) -> void:
 	d.j.persona.set_meta("pelo0", prueba.pelo)
 	d.j.persona.set_meta("color0", prueba.color)
 	d.j.persona.set_meta("barba0", prueba.barba)
+	d.j.persona.set_meta("retoques0", retoques_de(d.j.persona))
 	var hecho := {"si": false}
 	var comprar := ui.boton("Comprar", func():
 		var x: Array = pend.call()
@@ -940,12 +995,13 @@ func _probador_abre(t: Dictionary, giro: float) -> void:
 			r.pelo = prueba.pelo
 			r.color = prueba.color
 			r.barba = prueba.barba
+			r.retoques = retoques_de(d.j.persona)
 		else:
 			r.puesto = prueba.at
 	Partida.v.ropa = r
 	Partida.guardar()
 	d.j.persona.ponerse(r.puesto.duplicate(true))
-	d.j.persona.peinar(r.get("pelo", d.j.persona.get_meta("pelo0")), r.get("color", d.j.persona.get_meta("color0")), r.get("barba", d.j.persona.get_meta("barba0")))
+	d.j.persona.peinar(r.get("pelo", d.j.persona.get_meta("pelo0")), r.get("color", d.j.persona.get_meta("color0")), r.get("barba", d.j.persona.get_meta("barba0")), {"corte_pelo": 0, "volumen_pelo": 1, "puntas_pelo": "", "mechas_pelo": 0}.merged(r.get("retoques", d.j.persona.get_meta("retoques0")), true))
 	luz.queue_free()
 	girar.queue_free()
 	_panel.queue_free()

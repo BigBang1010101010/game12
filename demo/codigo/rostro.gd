@@ -227,6 +227,22 @@ static func mezcla(peinado: String, h: Dictionary) -> Mesh:
 ## Barbas: de que foto sale y que tan cerrada
 const BARBAS := {"sombra": ["construction_m_08", 0.55], "candado": ["business_m_05", 1.0], "bigote": ["medical_m_03", 1.0], "barba_corta": ["police_m_07", 0.85], "barba": ["m_adult_04", 1.0]}
 
+## Largo, volumen, puntas y mechas: valen igual para el pelo de la cabeza y para los mechones sueltos
+## corte: 0 completo, 1 a los hombros, 2 a la barbilla
+static func _corte(m: ShaderMaterial, r: Dictionary, av: Dictionary) -> void:
+	var y: Array = av.get("pelo_y", [1.3, 1.72])
+	var hombre: bool = av.g == "m"
+	m.set_shader_parameter("tenido", 1.0 if r.pelo != null else 0.0)
+	m.set_shader_parameter("alturas", Vector2(y[0], y[1]))
+	m.set_shader_parameter("centro", Vector3(0, float(y[1]) - 0.115, 0.0))
+	m.set_shader_parameter("corte", [-9.0, 1.50 if hombre else 1.315, 1.55 if hombre else 1.372][clampi(int(r.get("corte", 0)), 0, 2)])
+	m.set_shader_parameter("volumen", [-0.008, 0.0, 0.014][clampi(int(r.get("volumen", 1)), 0, 2)])
+	var pu: String = str(r.get("puntas", ""))
+	m.set_shader_parameter("puntas", 1.0 if pu != "" and int(r.get("mechas", 0)) == 0 else 0.0)
+	m.set_shader_parameter("mechas", [0.0, 0.55, 0.95][clampi(int(r.get("mechas", 0)), 0, 2)] if pu != "" else 0.0)
+	if pu != "":
+		m.set_shader_parameter("color_puntas", lineal(pu))
+
 ## r: {avatar, piel: Vector3, pelo: Vector3 o null, ojo, herencia: {} o null}
 static func material(sup: String, r: Dictionary) -> Material:
 	var a: String = r.avatar
@@ -244,6 +260,7 @@ static func material(sup: String, r: Dictionary) -> Material:
 			m.set_shader_parameter("pelo_d", v3(av.pelo))
 			m.set_shader_parameter("pelo", r.pelo if r.pelo != null else v3(av.pelo))
 			m.set_shader_parameter("es_boca", sup == "boca")
+			_corte(m, r, av)
 			if sup == "rostro":
 				m.set_shader_parameter("pecas", float(r.get("pecas", 0.0)))
 				m.set_shader_parameter("barba_propia", 1.0 if av.get("barba", false) else 0.0)
@@ -271,11 +288,13 @@ static func material(sup: String, r: Dictionary) -> Material:
 				m.set_shader_parameter("fuerza_m", Vector4(0.55 if hombre else 1.0, 1.0, 0.35 if hombre else 0.95, 0.8 if hombre else 1.0))
 			return m
 		"mechon":
-			return _m("me%s%s" % [a, r.pelo], func():
+			return _m("me%s%s%s" % [a, r.pelo, [r.get("corte", 0), r.get("volumen", 0), r.get("puntas", ""), r.get("mechas", 0)]], func():
 				var m := ShaderMaterial.new()
 				m.shader = load("res://demo/codigo/mechon.gdshader")
 				m.set_shader_parameter("foto", tex(a + "_o.png"))
-				m.set_shader_parameter("tinte", (r.pelo / v3(av.pelo_o)) if r.pelo != null else Vector3.ONE)
+				m.set_shader_parameter("propio", v3(av.pelo_o))
+				m.set_shader_parameter("color", r.pelo if r.pelo != null else v3(av.pelo_o))
+				_corte(m, r, av)
 				return m)
 		"globo":
 			return _m("ojo" + r.ojo, func():
