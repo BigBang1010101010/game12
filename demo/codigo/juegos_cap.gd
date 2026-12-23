@@ -70,10 +70,11 @@ class Baile extends Control:
 		var w := size
 		var base := w.y * 0.80
 		var cs := [Color("ff6f8a"), Color("ffd36b"), Color("6fb8ff")]
-		draw_rect(Rect2(w.x * 0.29, 0, w.x * 0.42, w.y), Color(0.05, 0.03, 0.08, 0.38))
 		for i in 3:
-			var x := w.x * (0.36 + 0.14 * i)
-			draw_line(Vector2(x, 0), Vector2(x, base), Color(cs[i], 0.18), 3)
+			# un carril en el centro de cada tercio: el dedo cae donde cae el circulo y se ve bailar a la gente entre uno y otro
+			var x := w.x * (i + 0.5) / 3.0
+			draw_rect(Rect2(x - 46, 0, 92, w.y), Color(0.05, 0.03, 0.08, 0.30 + 0.16 * brillo[i]))
+			draw_line(Vector2(x, 0), Vector2(x, base), Color(cs[i], 0.30), 3)
 			draw_circle(Vector2(x, base), 40.0 + 5.0 * (1.0 - pulso), Color(cs[i], 0.20 + 0.5 * brillo[i]))
 			draw_arc(Vector2(x, base), 40, 0, TAU, 40, cs[i], 4, true)
 		for g in golpes:
@@ -81,7 +82,7 @@ class Baile extends Control:
 				continue
 			var u: float = (g[0] - t) / 1.6
 			if u < 1.0 and u > -0.2:
-				var p := Vector2(w.x * (0.36 + 0.14 * g[1]), base * (1.0 - u))
+				var p := Vector2(w.x * (g[1] + 0.5) / 3.0, base * (1.0 - u))
 				draw_circle(p, 27, cs[g[1]])
 				draw_circle(p, 17, Color(1, 1, 1, 0.35))
 		if dicho_t > 0.0:

@@ -38,6 +38,12 @@ var _g_p := [Vector3.ZERO, Vector3.ZERO]
 var _g_m := [Vector3(-0.5, 0.7, -0.3), Vector3(-0.5, 0.7, -0.3)]
 var _golpe := 0.0
 var _s := 0.0
+## Bailar: cuanto (0 a 1), en que segundo cayo un golpe de la cancion y a que paso va. Cada quien baila a su manera
+var ritmo := 0.0
+var estilo := 0
+static var cero := 0.0
+static var compas := 112.0
+var _r := 0.0
 
 func _ready() -> void:
 	var e := get_skeleton()
@@ -91,6 +97,7 @@ func _process_modification_with_delta(dt: float) -> void:
 		return
 	_t += dt
 	var parado: bool = p.actual in ["Quieto", "Hablar", "Timido"]
+	_r = move_toward(_r, ritmo, dt * 1.4)
 	if p.actual in ["Quieto", "Hablar"]:
 		_cadera(e, dt)
 	_respira(e, parado)
@@ -118,6 +125,19 @@ func _cadera(e: Skeleton3D, dt: float) -> void:
 	var rod := [e.get_bone_global_pose(_h.calf_l).origin, e.get_bone_global_pose(_h.calf_r).origin]
 	var x := e.get_bone_global_pose(_h.pelvis)
 	x.origin += Vector3(_peso * 0.024 + _n(0.5, 1.0) * 0.003, -0.007 * absf(_peso) - 0.002, _n(0.41, 5.0) * 0.004)
+	if _r > 0.01:
+		# el cuerpo baja en cada golpe y el peso pasa de un pie al otro; el pie que descansa se levanta tantito
+		var f := golpe_de()
+		var la := sin(f * PI)
+		x.origin += Vector3(la * 0.052, -0.016 - 0.030 * (0.5 + 0.5 * cos(f * TAU)), 0.014 * sin(f * TAU)) * _r
+		x.basis = Basis(Vector3.UP, deg_to_rad(sin(f * PI + 0.5) * 9.0 * _r)) * Basis(Vector3.BACK, deg_to_rad(la * -5.0 * _r)) * x.basis
+		for i in 2:
+			var alza := maxf(0.0, (la if i == 1 else -la) - 0.25) * _r
+			pies[i].origin += Vector3((0.03 if i == 1 else -0.03) * alza * float(estilo % 2), 0.050 * alza, 0.0)
+			pies[i].basis = Basis(Vector3.RIGHT, deg_to_rad(16.0 * alza)) * pies[i].basis
+		_rota(e, "spine_01", Basis(Vector3.BACK, deg_to_rad(la * 6.0 * _r)))
+		_rota(e, "spine_03", Basis(Vector3.UP, deg_to_rad(sin(f * PI + 0.5) * -13.0 * _r)) * Basis(Vector3.BACK, deg_to_rad(sin(f * PI + 0.9) * 4.0 * _r)))
+		_rota(e, "head", Basis(Vector3.RIGHT, deg_to_rad((0.5 + 0.5 * cos(f * TAU)) * 7.0 * _r)) * Basis(Vector3.BACK, deg_to_rad(la * -5.0 * _r)))
 	x.basis = Basis(Vector3.BACK, deg_to_rad(_peso * 1.7)) * x.basis
 	e.set_bone_global_pose(_h.pelvis, x)
 	_rota(e, "spine_01", Basis(Vector3.BACK, deg_to_rad(-_peso * 2.1)))
@@ -128,6 +148,10 @@ func _cadera(e: Skeleton3D, dt: float) -> void:
 		var m: Vector3 = (rod[i] as Vector3) - a.lerp(pies[i].origin, 0.5) + Vector3(0, 0, 0.05)
 		_dos(e, _h["thigh_" + l], _h["calf_" + l], _h["foot_" + l], pies[i].origin, m)
 		e.set_bone_global_pose(_h["foot_" + l], pies[i])
+
+## En que golpe va la cancion (con decimales)
+func golpe_de() -> float:
+	return (Persona.ahora() - cero) * compas / 60.0 + float(estilo) * 0.06
 
 func _respira(e: Skeleton3D, parado: bool) -> void:
 	var s := sin(_t * TAU / (3.7 if not p.hablando else 2.9))
@@ -155,7 +179,16 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 	var de_pie: bool = p.actual in ["Quieto", "Hablar"]
 	_w = move_toward(_w, 1.0 if p.actual == "Quieto" and libre[0] and libre[1] else 0.0, dt * 1.5)
 	# al hablar, una mano o las dos suben, marcan el ritmo y descansan
-	if p.hablando and de_pie:
+	if _r > 0.05 and de_pie:
+		var f := golpe_de()
+		_g_a = [_r, _r] if estilo != 3 else [0.35 * _r, _r]
+		for i in 2:
+			var o := f * PI + (PI if i == 1 else 0.0)
+			# 0 manos al pecho, 1 mas arriba, 2 sueltas a los lados, 3 una arriba
+			var al: float = [0.50, 0.72, 0.34, 0.86][estilo % 4]
+			_g_p[i] = Vector3([0.86, 0.98, 1.22, 1.02][estilo % 4] + 0.10 * sin(o + 0.6), al + 0.11 * sin(o), 0.27 + 0.05 * cos(f * TAU))
+			_g_m[i] = Vector3(-0.75, 0.15 + 0.25 * sin(o), -0.3)
+	elif p.hablando and de_pie:
 		_g_t -= dt
 		if _g_t < 0.0:
 			_g_t = randf_range(0.8, 1.9)

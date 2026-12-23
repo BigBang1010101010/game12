@@ -803,35 +803,62 @@ func _bailan(gs: Array) -> float:
 	d.libre(false)
 	ui.ocupado = true
 	d.j.persona.mirar_a = null
-	d.cine.look_at_from_position(d.sala.nodo.position + Vector3(-3.4, 2.2, 3.4), d.sala.nodo.position + Vector3(1.6, 0.9, 0.2))
-	d.cine.fov = 55
+	# tu y Daniel al frente, entre los tres carriles; todos los demas bailan atras
+	var c: Vector3 = d.sala.nodo.position + Vector3(-2.75, 1.52, 2.75)
+	var va := Vector3(0.77, 0, -0.64).normalized()
+	var der := va.cross(Vector3.UP)
+	d.cine.look_at_from_position(c, c + va * 3.0 + Vector3(0, -0.40, 0))
+	d.cine.fov = 40
 	d.cine.current = true
-	var b := {"si": true}
-	_brinca(gs + [d.j.persona, d.actores.daniel, d.actores.zara], b)
+	var piso: float = d.j.global_position.y
+	var antes := [d.j.global_position, d.j.cuerpo.rotation.y]
+	d.j.fijo = true
+	d.j.global_position = Vector3(c.x, piso, c.z) + va * 3.05 - der * 0.80
+	d.j.cuerpo.rotation.y = d.mirar_hacia(d.j.global_position, c)
+	d.j.persona.tocar("Quieto", 0.0)
+	var da: Persona = d.actores.daniel
+	da.mirar_a = null
+	da.global_position = Vector3(c.x, da.global_position.y, c.z) + va * 3.15 + der * 0.84
+	da.rotation.y = d.mirar_hacia(da.global_position, c) + 0.25
+	var atras := gs.filter(func(p): return is_instance_valid(p)) + [d.actores.zara, d.actores.theo]
+	for k in atras.size():
+		var fila := k % 2
+		var q: Vector3 = Vector3(c.x, 0, c.z) + va * (4.35 + fila * 0.95) + der * ((k / 2) - (atras.size() / 2 - 1) * 0.5) * (1.15 + fila * 0.2) + der * (0.4 if fila == 1 else 0.0)
+		atras[k].global_position = Vector3(q.x, atras[k].global_position.y, q.z)
+		atras[k].rotation.y = d.mirar_hacia(q, c) - (k % 3 - 1) * 0.5
+	_a_bailar([d.j.persona, da] + atras, 1.0)
+	d.retrato.sujeto = d.j.global_position + Vector3(0, 1.6, 0)
 	var r := await JuegosCap.bailar(s)
-	b.si = false
+	for p in [d.j.persona, da]:
+		p.porte.ritmo = 0.0
+		p.gesto = ""
+	for p in atras:
+		if is_instance_valid(p) and p.porte:
+			p.porte.ritmo = 0.55
+	d.j.global_position = antes[0]
+	d.j.cuerpo.rotation.y = antes[1]
+	d.j.fijo = false
+	var v2: Vector3 = d.marca("frente")
+	da.global_position = v2
+	da.rotation.y = d.sala.marcas.frente[1]
+	d.j.cam.current = true
 	ui.ocupado = false
 	return r
 
-## Baile de fiesta: peso de un pie al otro, giro y brazos del saludo, al ritmo de la cancion
-func _brinca(gs: Array, b: Dictionary) -> void:
-	var t := 0.0
-	var paso := TAU / (60.0 / 112.0) * 0.5
-	var base := gs.map(func(p): return [p.position, p.rotation.y])
-	var casa := gs.map(func(p): return p.get_parent())
-	while b.si:
-		await get_tree().process_frame
-		t += get_process_delta_time()
-		for i in gs.size():
-			if not is_instance_valid(gs[i]) or gs[i].get_parent() != casa[i]:
-				continue
-			var f := t * paso + i * 0.7
-			gs[i].position = base[i][0] + Vector3(sin(f) * 0.07, absf(sin(f)) * 0.035, cos(f * 0.5) * 0.05)
-			gs[i].rotation.y = base[i][1] + sin(f * 0.5) * 0.35
+## Todos al compas de la cancion que suena, cada quien con su modo
+func _a_bailar(gs: Array, fuerza: float) -> void:
+	Porte.compas = 112.0
+	var paso := 60.0 / 112.0
+	Porte.cero = Persona.ahora() - (fposmod(d.son._mus.get_playback_position(), paso) if d.son._mus.playing else 0.0)
 	for i in gs.size():
-		if is_instance_valid(gs[i]) and gs[i].get_parent() == casa[i]:
-			gs[i].position = base[i][0]
-			gs[i].rotation.y = base[i][1]
+		var p: Persona = gs[i]
+		if not is_instance_valid(p) or p.porte == null:
+			continue
+		p.tocar("Quieto", 0.3)
+		p.porte.pose = ""
+		p.porte.estilo = [0, 1, 2, 0, 3, 1, 2][i % 7]
+		p.porte.ritmo = fuerza * (1.0 if i < 2 else 0.72 + 0.28 * Vida.azar(i, 5))
+		p.gesto = "sonrisa"
 
 ## Presta gente de la que camina afuera y la para adentro, en puntos de la sala
 func _multitud(puntos: Array, baila := false, an := "") -> Array:
@@ -852,7 +879,7 @@ func _multitud(puntos: Array, baila := false, an := "") -> Array:
 		p.anim.seek(i * 0.7)
 		r.append(p)
 	if baila:
-		_brinca(r.slice(0, 6), _mientras(d.sala.nodo))
+		_a_bailar(r.slice(0, 6), 0.75)
 	return r
 
 func _mientras(n: Node) -> Dictionary:

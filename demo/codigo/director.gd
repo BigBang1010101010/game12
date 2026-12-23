@@ -470,6 +470,7 @@ func _encuadra(p: Vector3, mira: Vector3, fov: float, foco: float) -> void:
 	cine.current = true
 	_toma_t = 0.0
 	_toma_fov = fov
+	_toma_en = cine.global_transform
 	# el fondo se desenfoca un poco, como con un lente de retrato
 	if int(Partida.cfg.get("calidad", 1)) >= 2 and Graficos.alto():
 		if cine.attributes == null:
@@ -483,10 +484,12 @@ func _encuadra(p: Vector3, mira: Vector3, fov: float, foco: float) -> void:
 ## La camara de las platicas nunca esta congelada: se acerca despacito y respira apenas, como en la mano
 var _toma_t := -1.0
 var _toma_fov := 30.0
+var _toma_en := Transform3D()
 func _mueve_toma(dt: float) -> void:
 	if _toma_t < 0.0:
 		return
-	if cine.current and ui.ocupado:
+	# si otra escena ya movio la camara (el baile, el scooter), esta toma se acabo
+	if cine.current and ui.ocupado and cine.global_transform.is_equal_approx(_toma_en):
 		_toma_t += dt
 		cine.fov = _toma_fov - 1.9 * (1.0 - exp(-_toma_t * 0.24))
 		cine.h_offset = sin(_toma_t * 0.71) * 0.0045
