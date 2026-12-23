@@ -17,6 +17,7 @@ var actores := {}
 var usos := []            # cosas que se pueden usar con E
 var fijos := []           # lo que siempre esta en el campus: tiendas, objetos escondidos, gente
 var armario: Armario
+var recorrido: Recorrido
 var sala := {}
 var cartas: Dictionary
 var listo := false
@@ -91,7 +92,7 @@ func _ready() -> void:
 	bici = load("res://demo/codigo/bici.gd").crear()
 	add_child(bici)
 	bici.visible = false
-	Recorrido.crear(self)
+	recorrido = Recorrido.crear(self)
 	Tactil.crear(self)
 	c.queue_free()
 	listo = true

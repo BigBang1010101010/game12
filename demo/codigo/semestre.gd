@@ -311,7 +311,7 @@ func _libre() -> bool:
 func _process(_dt: float) -> void:
 	if hud == null or v.is_empty():
 		return
-	hud.visible = _panel == null and not ui.ocupado and not d.j.dentro and not (historia and historia._corriendo)
+	hud.visible = _panel == null and not ui.ocupado and not d.j.dentro and not (historia and historia._corriendo) and not (d.recorrido and d.recorrido.leyendo())
 	var di := int(v.dia)
 	_info.text = "%s%s\n$%d   ·   %s" % [Calendario.nombre(mini(di, Calendario.ultimo_dia())), ("\n" + campus.linea()) if campus and campus.activo else "", Economia.dinero(v), ("promedio %.2f" % float(v.academico.gpa)) if float(v.academico.gpa) > 0 else "sin promedio aún"]
 	_barras.energia.max_value = Cuerpo.maximo(v)

@@ -163,7 +163,11 @@ func _mostrar(l: Dictionary) -> void:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Interfaz.caja(Color("1b1311e8"), 12, Interfaz.LATON, 1, 22))
 	p.custom_minimum_size = Vector2(430, 0)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# toma el lugar del panel de estado (no se enciman) y se quita con un toque
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed and _tarjeta == p:
+			_quita_tarjeta())
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -174,10 +178,10 @@ func _mostrar(l: Dictionary) -> void:
 	tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tx.custom_minimum_size.x = 400
 	v.add_child(tx)
-	v.add_child(ui.etiqueta("M  mapa y todo lo que has descubierto", 15, Interfaz.GRIS))
+	v.add_child(ui.etiqueta("Toca para cerrar   ·   M  mapa y lo que has descubierto", 15, Interfaz.GRIS))
 	ui.raiz.add_child(p)
 	p.reset_size()
-	p.position = Vector2(get_viewport().get_visible_rect().size.x - p.size.x - 28 - Graficos.orillas(get_viewport()).y, 150)
+	p.position = Vector2(get_viewport().get_visible_rect().size.x - p.size.x - 28 - Graficos.orillas(get_viewport()).y, 80)
 	p.modulate.a = 0.0
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.5)
 	ui.suena("papel", -10)
@@ -224,6 +228,10 @@ func _ecos(lista: Array) -> void:
 		t.parallel().tween_property(tx, "modulate:a", 0.0, 0.5)
 	t.tween_property(capa, "color:a", 0.0, 0.8)
 	t.tween_callback(func(): capa.queue_free(); lb.queue_free(); tx.queue_free())
+
+## Mientras se lee una tarjeta, el panel de estado se esconde
+func leyendo() -> bool:
+	return _tarjeta != null
 
 func _quita_tarjeta() -> void:
 	if _tarjeta and is_instance_valid(_tarjeta):

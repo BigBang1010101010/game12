@@ -518,7 +518,7 @@ rosario: Tú a lo tuyo. Mateo ya preguntó si venías. No le digas que te dije.
 == c3s_1
 mateo: Metí doce de veinte. ¿Eso es bueno? Mi primo mete nueve de doce y dice que es mejor.
 * ¿Tú qué crees que se compara? {mateo+2, aprende+2}
-    mateo: ¿...Cuántos meto si los dos tiramos lo mismo?
+    mateo: ...¿Cuántos meto si los dos tiramos lo mismo?
     mateo: O sea, él de veinte metería quince. Me lleva tres. Qué coraje. Pero ya entendí.
 * Es sesenta por ciento contra setenta y cinco. {aprende+1}
     mateo: ¿Cómo lo sacaste tan rápido? No, no me digas. Bueno, sí dime.

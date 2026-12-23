@@ -233,7 +233,7 @@ static func comedor(s: Semestre) -> void:
 	var d := s.d
 	var v := s.v
 	c.entrar()
-	await d.entrar("comedor", c.hora(), "entra", ["c9b299", 0.6])
+	await d.entrar("comedor", c.hora(), "entra", ["d8c1a0", 0.86])
 	d.son.ambientes({"murmullo": -15.0})
 	var aqui: Array = Vida.en(v, "comedor", c.dia(), int(c.hora()))
 	var asientos: Array = d.sala.asientos

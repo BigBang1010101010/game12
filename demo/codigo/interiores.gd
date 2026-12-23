@@ -124,9 +124,9 @@ static func comedor(m: Mundo) -> Dictionary:
 	var d := 44.0
 	var h := 11.0
 	var cumbre := 19.0
-	var nogal := Color("3e281b")
+	var nogal := Color("6e4931")
 	o.piso(w, d, "piso", Color("80604a"), 0.34)
-	o.cuarto(w, d, h, [], [], [[7.9, 10.1, 0.0, 3.4]], [], "yeso", Color("b9a582"), 3.6, Color("4a3020"))
+	o.cuarto(w, d, h, [], [], [[7.9, 10.1, 0.0, 3.4]], [], "yeso", Color("c4b08c"), 3.6, Color("85593c"))
 	# cornisa sobre el lambrin
 	for s in [-1, 1]:
 		o.en(Vector3.ZERO)
@@ -136,8 +136,8 @@ static func comedor(m: Mundo) -> Dictionary:
 	var lado := sqrt(81.0 + 64.0)
 	var ang := atan2(cumbre - h, w / 2)
 	o.en(Vector3.ZERO)
-	o.caja("roble", Vector3(-w / 4, (h + cumbre) / 2, 0), Vector3(lado + 0.6, 0.25, d + 0.4), Color("5e4130"), false, 0.6, Basis(Vector3.BACK, ang))
-	o.caja("roble", Vector3(w / 4, (h + cumbre) / 2, 0), Vector3(lado + 0.6, 0.25, d + 0.4), Color("5e4130"), false, 0.6, Basis(Vector3.BACK, -ang))
+	o.caja("roble", Vector3(-w / 4, (h + cumbre) / 2, 0), Vector3(lado + 0.6, 0.25, d + 0.4), Color("80583d"), false, 0.6, Basis(Vector3.BACK, ang))
+	o.caja("roble", Vector3(w / 4, (h + cumbre) / 2, 0), Vector3(lado + 0.6, 0.25, d + 0.4), Color("80583d"), false, 0.6, Basis(Vector3.BACK, -ang))
 	# frontones de los extremos
 	for z in [-d / 2, d / 2]:
 		var n := 16
@@ -181,11 +181,11 @@ static func comedor(m: Mundo) -> Dictionary:
 	for f in 3:
 		for k in 7:
 			var p := Vector3((f - 1) * 5.0, 0, 15.6 - k * 5.4)
-			o.mesa(p, 0, 1.1, 4.6, 0.76, Color("5e3d27"))
+			o.mesa(p, 0, 1.1, 4.6, 0.76, Color("8f6040"))
 			for s in [-1, 1]:
 				for q in 5:
 					var sp := p + Vector3(s * 0.86, 0, -1.8 + q * 0.9)
-					o.silla(sp, s * PI / 2, Color("3e281b"), Color("5b1f26"))
+					o.silla(sp, s * PI / 2, Color("64432d"), Color("64242b"))
 					asientos.append([sp + Vector3(0, 0.05, 0), s * PI / 2, f, k, s, q])
 			for q in 3:
 				o.en(p + Vector3(0, 0.76, -1.5 + q * 1.5))
@@ -200,7 +200,7 @@ static func comedor(m: Mundo) -> Dictionary:
 						o.cil("vidrio", Vector3(s * 0.16, 0, -0.12), 0.03, 0.035, 0.11, Color(0.85, 0.93, 1.0, 0.45), 10)
 	# barra de servicio al fondo
 	o.en(Vector3(0, 0, -d / 2 + 1.4))
-	o.caja("roble", Vector3(0, 0, 0), Vector3(9.0, 0.95, 0.8), Color("4a3020"), true)
+	o.caja("roble", Vector3(0, 0, 0), Vector3(9.0, 0.95, 0.8), Color("7d5439"), true)
 	o.caja("liso", Vector3(0, 0.95, 0), Vector3(9.2, 0.05, 0.95), Color("d9d2c4"))
 	for k in 8:
 		o.cil("metal", Vector3(-3.9 + k * 1.1, 1.0, 0), 0.2, 0.22, 0.14, Color("b9bcc0"), 18)
@@ -229,7 +229,20 @@ static func comedor(m: Mundo) -> Dictionary:
 				for i in piso[2]:
 					var a: float = TAU * i / piso[2]
 					o.cil("luz", Vector3(x + cos(a) * piso[1], piso[0] + 0.06, sin(a) * piso[1]), 0.04, 0.03, 0.14, Color("ffe1a4"), 6)
-		o.foco(Vector3(0, 6.2, 0), Color("ffc98a"), 3.2, 16)
+		o.foco(Vector3(0, 6.2, 0), Color("ffcf96"), 4.6, 18)
+	# lo mas bonito de Annenberg es su techo de madera: los candiles tambien lo alumbran desde abajo
+	for z in [-14.0, 0.0, 14.0]:
+		for x in [-1, 1]:
+			var arriba := SpotLight3D.new()
+			arriba.transform = Transform3D(Basis.looking_at(Vector3(x * 0.42, 1.0, 0.02), Vector3.BACK), Vector3(-x * 2.6, 6.9, z))
+			arriba.light_color = Color("ffc483")
+			arriba.light_energy = 7.0
+			arriba.spot_range = 17.0
+			arriba.spot_angle = 68.0
+			arriba.spot_attenuation = 0.8
+			arriba.spot_angle_attenuation = 0.5
+			arriba.light_specular = 0.25
+			o.raiz.add_child(arriba)
 	o.en(Vector3.ZERO)
 	o.puerta(Vector3(0, 0, d / 2 - 0.06), 0, 2.2, 3.4)
 	var nodo := o.fin()
