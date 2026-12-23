@@ -478,9 +478,9 @@ func _encuadra(p: Vector3, mira: Vector3, fov: float, foco: float) -> void:
 			cine.attributes = CameraAttributesPractical.new()
 		var at: CameraAttributesPractical = cine.attributes
 		at.dof_blur_far_enabled = true
-		at.dof_blur_far_distance = foco + 0.75
+		at.dof_blur_far_distance = foco + 0.9
 		at.dof_blur_far_transition = 3.2
-		at.dof_blur_amount = 0.055
+		at.dof_blur_amount = 0.036
 
 ## La camara de las platicas nunca esta congelada: se acerca despacito y respira apenas, como en la mano
 var _toma_t := -1.0

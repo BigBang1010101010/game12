@@ -7,6 +7,7 @@ uniform sampler2D textura : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D detalle : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float brillo = 1.0;
 uniform vec3 tinte_piel = vec3(1.0);
+uniform vec3 en_cuello = vec3(1.0);   // junto a la cara, el tono exacto de esa cara (zonas.b dice donde)
 uniform float poros = 0.55;
 uniform float manchas = 1.0;
 uniform sampler2D relieve : hint_normal, filter_linear_mipmap_anisotropic;
@@ -41,7 +42,8 @@ void vertex() {
 
 void fragment() {
 	if (oculto > 0.995) { discard; }
-	vec3 c = texture(textura, UV).rgb * brillo * tinte_piel;
+	vec3 zo = texture(zonas, UV).rgb;
+	vec3 c = texture(textura, UV).rgb * brillo * tinte_piel * mix(vec3(1.0), en_cuello, zo.b);
 	vec4 d1 = texture(detalle, UV * 7.0);
 	vec4 d2 = texture(detalle, UV * 2.3 + vec2(0.37, 0.61));
 	// un poco mas de color en zonas claras para que no se vea gris
@@ -52,7 +54,7 @@ void fragment() {
 	c *= 1.0 + m * 0.12 + (d1.a - 0.5) * 0.10;
 	c = mix(c, c * vec3(1.08, 0.9, 0.88), clamp(m * 1.2, 0.0, 0.15));
 	// cuero cabelludo y barba al ras: el color del pelo se transparenta en la piel
-	vec2 z = texture(zonas, UV).rg;
+	vec2 z = zo.rg;
 	c = mix(c, cuero.rgb * 0.75 + c * 0.08, clamp(z.r * sombra_pelo, 0.0, 0.95));
 	c = mix(c, c * (0.45 + cuero.rgb * 0.6), z.g * sombra_barba * (0.75 + d1.a * 0.5));
 	ALBEDO = c;

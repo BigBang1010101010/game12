@@ -64,7 +64,9 @@ void light() {
 	float s1 = smoothstep(-1.0, 0.0, d1) * pow(sqrt(max(0.0, 1.0 - d1 * d1)), 130.0);
 	float s2 = smoothstep(-1.0, 0.0, d2) * pow(sqrt(max(0.0, 1.0 - d2 * d2)), 22.0);
 	float ve = clamp(nl * 1.6 + 0.35, 0.0, 1.0) * (0.35 + 0.9 * br);
-	SPECULAR_LIGHT += lz * ve * (vec3(0.085) * s1 + (base * 1.5 + vec3(0.012)) * s2);
+	// el pelo muy oscuro brilla menos: si no, con luz de fiesta parece liston de metal
+	float os = clamp(0.42 + dot(base, vec3(0.3, 0.5, 0.2)) * 14.0, 0.42, 1.0);
+	SPECULAR_LIGHT += lz * ve * (vec3(0.085) * os * s1 + (base * 1.5 + vec3(0.012) * os) * s2);
 	// a contraluz la orilla se enciende
 	SPECULAR_LIGHT += lz * base * pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 5.0) * 0.9;
 }

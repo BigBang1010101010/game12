@@ -99,8 +99,8 @@ vec2 raicitas(vec2 u) {
 }
 
 void fragment() {
-	// el cuello se deshace punto por punto sobre el cuerpo: sin orilla dentada
-	if (!es_boca && vpelo < 0.5 && COLOR.g > 0.32 + 0.3 * azar(floor(FRAGCOORD.xy))) { discard; }
+	// el cuello termina sobre el del cuerpo, que ya es del mismo tono: basta un corte limpio
+	if (!es_boca && vpelo < 0.5 && COLOR.g > 0.35 + 0.04 * azar(floor(FRAGCOORD.xy))) { discard; }
 	vec3 f = texture(foto, UV).rgb;
 	vec4 d = texture(datos, UV);
 	float h = es_boca ? 0.0 : max(d.g, smoothstep(0.60, 0.95, vpelo) * tenido);   // los rayitos rubios de la foto tambien son pelo
@@ -139,7 +139,7 @@ void fragment() {
 	c = pow(max(c, vec3(0.0)), vec3(1.0 - 0.08 * min(cambio, 2.0)));
 	vec3 cp = c * piel;
 	// la orilla del cuello se funde con la piel del cuerpo
-	cp = mix(cp, cuello_d / piel_d * piel, es_boca ? 0.0 : smoothstep(0.0, 0.42, COLOR.g));
+	cp = mix(cp, cuello_d / piel_d * piel, es_boca ? 0.0 : smoothstep(0.0, 0.20, COLOR.g));
 	float pb = 0.0;
 	if (!es_boca && pecas > 0.0) {
 		float zona = smoothstep(0.285, 0.33, UV.y) * (1.0 - smoothstep(0.375, 0.42, UV.y)) * exp(-pow(abs(UV.x - 0.5) / 0.15, 4.0));
