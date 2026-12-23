@@ -660,13 +660,19 @@ static func ritmo(s: Semestre, titulo: String, ayuda: String, n: int, por_min: f
 	s.ui.raiz.add_child(c)
 	_pinta_txt(s, c, titulo, 28, Interfaz.CREMA, Vector2(50, 30))
 	_pinta_txt(s, c, ayuda, 17, Color("ffe3a8"), Vector2(50, 70))
+	# el rio tapa toda la pantalla: mientras tanto el campus no se dibuja y el telefono descansa
+	var vp := s.get_viewport()
+	var habia := vp.disable_3d
 	if s.auto:
 		c.t = 3.2
 		await s.get_tree().create_timer(0.2).timeout
 		await s._foto("ritmo")
 		c.puntos = n * 0.8
 		c.t = 999.0
+	else:
+		vp.disable_3d = true
 	await c.fin
+	vp.disable_3d = habia
 	var r := clampf(c.puntos / n, 0.0, 1.0)
 	c.queue_free()
 	return r

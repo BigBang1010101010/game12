@@ -10,6 +10,7 @@ uniform float lavado = 0.0;     // quita manchas grandes de la foto y deja solo 
 uniform sampler2D pliegues : filter_linear_mipmap, repeat_enable;   // xy = relieve, z = alto
 uniform float arrugas = 0.0;
 uniform float hilos = 24.0;
+uniform float trama = 0.2;      // que tanto se nota el tejido
 uniform float rugosidad = 0.88;
 uniform float pelusa = 0.3;
 instance uniform float corte = 9.0;
@@ -36,7 +37,7 @@ void fragment() {
 	}
 	if (hilos > 0.0) {
 		vec4 t = texture(tejido, UV * hilos);
-		a *= 0.90 + t.a * 0.2;
+		a *= 1.0 - trama * 0.5 + t.a * trama;
 		n.xy += (t.xy - 0.5) * 0.45;
 	}
 	ALBEDO = a;
@@ -44,7 +45,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.1 * (1.0 - 0.62 * lavado);
 	ROUGHNESS = rugosidad;
 	SPECULAR = 0.3;
-	RIM = pelusa * 0.45;
+	RIM = pelusa * 0.26;
 	RIM_TINT = 0.8;
 	if (!FRONT_FACING) { NORMAL = -NORMAL; ALBEDO *= 0.45; }
 }

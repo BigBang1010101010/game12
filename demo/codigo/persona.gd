@@ -526,7 +526,10 @@ static func _material_prenda(n: String, color: String) -> Material:
 		m.set_shader_parameter("lavado", {"chinos": 0.88, "camisa": 0.5, "sudadera": 0.35, "pantalon": 0.5}.get(n, 0.0))
 		m.set_shader_parameter("rugosidad", 0.5 if p.tipo == "zapatos" else 0.88)
 		m.set_shader_parameter("pelusa", 0.05 if p.tipo == "zapatos" else 0.3)
-		m.set_shader_parameter("hilos", 0.0 if p.tipo == "zapatos" else 34.0 if "traje" in n or n in ["camisa", "vestir"] else 24.0)
+		m.set_shader_parameter("hilos", 0.0 if p.tipo == "zapatos" else 34.0 if "traje" in n or n == "vestir" else 15.0 if n == "camisa" else 24.0)
+		m.set_shader_parameter("trama", 0.46 if n == "camisa" else 0.2)
+		if n == "camisa":
+			m.set_shader_parameter("arrugas", 0.5)
 		return m)
 
 func _material(n: String, d: Dictionary) -> Material:
