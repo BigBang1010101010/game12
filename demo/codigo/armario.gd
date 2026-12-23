@@ -383,7 +383,7 @@ func mi_cuarto(sem: Node) -> void:
 	var u_sa := d.uso(d.marca("entra") + Vector3(0, 0, -0.6), 1.2, "Salir al campus")
 	var u_th = d.uso(d.actores.theo, 1.4, "Hablar con Theo") if esta else null
 	var u_es2 = d.uso(d.marca("objeto") + Vector3(0.6, 0, 0.6), 1.2, "Estudiar en tu escritorio") if vivo else null
-	if not esta:
+	if not esta and not (sem.get("historia") != null and "cuarto" in sem.historia.lugares_hoy() and not sem.historia.listo({"id": "c1_caja", "hace": ""})):
 		ui.nota("Theo no está: %s." % str(Vida.donde(Partida.v.anio, Vida.por_id(Partida.v.anio, "theo"), sem.campus.dia(), int(h)).hace))
 	var sigue := ""
 	if sem.get("historia") != null:

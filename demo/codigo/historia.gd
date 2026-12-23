@@ -382,7 +382,7 @@ func _adorno(q: String, p: Vector3) -> void:
 		for k in 5:
 			o.cil("liso", Vector3(0.15 + (k % 3) * 0.13, 1.05, -0.1 + (k / 3) * 0.2), 0.035, 0.045, 0.11, Color("f4efe2"), 12)
 		o.foco(Vector3(0, 1.95, -0.6), Color("ffd9a0"), 1.4, 5.0)
-		_suelta(o.fin(), p + Vector3(0.2, 0, 1.0), 0.0)
+		_suelta(o.fin(), p + Vector3(-1.25, 0, 0.5), PI / 2)
 
 func _suelta(n: Node3D, p: Vector3, giro: float) -> void:
 	for x in n.find_children("*", "ReflectionProbe", true, false):
@@ -436,8 +436,8 @@ func en_cuarto() -> void:
 	for o in hoy().get("obj", []):
 		if str(o.hace) == "escena:cuarto" and abierto(o):
 			_corriendo = true
-			if not d.actores.has("theo"):
-				d.poner_en("theo", "theo_silla", "Sentado")
+			# Theo se levanta a recibirte
+			d.poner_en("theo", "theo")
 			await d.platica("c1_cuarto", "theo")
 			_corriendo = false
 			_marca(o.id)
@@ -1368,8 +1368,8 @@ func _final_con() -> void:
 	await _fuera("sever", 2)
 
 func _final_ser() -> void:
-	await _dentro("centro", ["e0c090", 0.75], [["rosario", "cocina"], ["whitcomb", 5], ["eleanor", 8], ["zara", 9], ["mateo", 13]])
-	_multitud_sentada([0, 2, 3, 6, 10, 14], 0.3)
+	await _dentro("centro", ["e0c090", 0.75], [["rosario", "cocina"], ["whitcomb", 4], ["eleanor", 7], ["zara", 3], ["mateo", 15]])
+	_multitud_sentada([0, 8, 11, 12, 1, 14], 0.3)
 	d.sala.pizarra.text = "Bienvenidos. Hay sopa."
 	d.j.llevar(d.marca("frente"), d.sala.marcas.frente[1])
 	await ui.fundido(0.0, 0.8)

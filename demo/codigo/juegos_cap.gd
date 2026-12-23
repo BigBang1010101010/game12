@@ -241,6 +241,9 @@ static func contar(s: Semestre, titulo: String, ayuda: String, ops: Array, real:
 	_pinta_txt(s, c, ayuda, 17, Color("ffe3a8"), Vector2(50, 70))
 	quienes.call(c)
 	if s.auto:
+		if OS.has_environment("HDIA"):
+			await s.get_tree().create_timer(9.0).timeout
+			await s._foto("conteo")
 		c.t = 99.0
 	await c.fin
 	c.queue_free()
@@ -280,7 +283,7 @@ static func tablero(s: Semestre, titulo: String, pide: String, datos: Array, n: 
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			b.custom_minimum_size = Vector2(262, 104)
 			b.focus_mode = Control.FOCUS_NONE
-			b.add_theme_font_size_override("font_size", 17)
+			b.add_theme_font_size_override("font_size", Interfaz._tam(17))
 			for q in ["font_color", "font_hover_color", "font_pressed_color"]:
 				b.add_theme_color_override(q, Color("2a1d16"))
 			b.pressed.connect(func():
@@ -368,7 +371,7 @@ static func horario(s: Semestre, nombres: Array, puede: Array, maneja: Array, di
 			b.focus_mode = Control.FOCUS_NONE
 			b.disabled = not puede[p][i]
 			b.text = "" if puede[p][i] else "no puede"
-			b.add_theme_font_size_override("font_size", 13)
+			b.add_theme_font_size_override("font_size", Interfaz._tam(13))
 			b.pressed.connect(func():
 				m[[p, i]] = not m.get([p, i], false)
 				s.ui.suena("toque", -10)
