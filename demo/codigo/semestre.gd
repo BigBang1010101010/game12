@@ -462,7 +462,7 @@ func _toma_foto(n: String) -> void:
 	if alta:
 		if n in ["reparto", "preferencias", "cursos_otono"]:
 			return
-		vp.disable_3d = false
+		vp.disable_3d = OS.has_environment("TESTIGO")
 		Partida.cfg.calidad = int(OS.get_environment("ALTA"))
 		d.m.poner_calidad()
 		vp.scaling_3d_scale = 1.0
@@ -472,9 +472,10 @@ func _toma_foto(n: String) -> void:
 		prints("MEM", n, "texturas MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) >> 20, "buffers MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) >> 20, "video MB", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) >> 20, "estatica MB", OS.get_static_memory_usage() >> 20, "tri", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "draw", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	await RenderingServer.frame_post_draw
 	_n_foto += 1
-	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.93 if alta else 0.85)
+	if not OS.has_environment("CLIPDE"):
+		get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.93 if alta else 0.85)
 	if alta:
-		print("FOTO ", n, " ", Time.get_ticks_msec() / 1000, " triangulos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, "k dibujos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		print("FOTO ", n, " ", Time.get_ticks_msec() / 1000, " triangulos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, "k dibujos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " cam ", vp.get_camera_3d().global_position, " ve ", -vp.get_camera_3d().global_basis.z, " yo ", d._cabeza("yo"), " otros ", d.actores.keys().map(func(k): return [k, d._cabeza(k)]), " plano ", d._plano)
 		# CLIP=60: ademas de la foto graba ese numero de cuadros seguidos (con --fixed-fps 24 salen a tiempo real)
 		# PARTE=2/8: varias maquinas simulan lo mismo y cada una solo dibuja su tramo
 		if OS.has_environment("CLIP"):
@@ -492,7 +493,32 @@ func _toma_foto(n: String) -> void:
 			if habla:
 				Persona.habla_inicio = Persona.ahora()
 				d._toma_t = 0.0
+			# cada maquina arranca igual: misma pose, mismo parpadeo, mismo azar en cada cuadro
+			var gente := []
+			for e in get_tree().root.find_children("*", "Skeleton3D", true, false):
+				if e.get_parent() and e.get_parent().get_parent() is Persona:
+					gente.append(e.get_parent().get_parent())
+			for i in gente.size():
+				gente[i].siembra(101 + i * 17)
+			if historia._al_clip.is_valid():
+				historia._al_clip.call()
+			# TESTIGO=1: no dibuja; escribe donde quedo cada quien, para saber si dos corridas salen iguales
+			if OS.has_environment("TESTIGO"):
+				de = total
+				a = total
+				vp.disable_3d = true
+				for q in total:
+					seed(5000 + q)
+					await get_tree().process_frame
+				var su := []
+				for e in get_tree().root.find_children("*", "Skeleton3D", true, false):
+					var po: Vector3 = e.global_position + e.get_bone_global_pose(e.find_bone("head")).origin
+					su.append("%.3f,%.3f,%.3f" % [po.x, po.y, po.z])
+				su.sort()
+				print("TESTIGO ", n, " cuadro ", Engine.get_process_frames(), " azar ", randi(), " n ", su.size(), " ", hash(str(su)), " cam ", get_viewport().get_camera_3d().global_transform, " fov ", get_viewport().get_camera_3d().fov)
+				print("QUIENES ", su)
 			for q in a:
+				seed(5000 + q)
 				vp.disable_3d = q < de - 1
 				if habla:
 					ui._texto.visible_characters = int(q / 24.0 * 46.0)

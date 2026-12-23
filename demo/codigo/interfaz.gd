@@ -237,7 +237,8 @@ func _process(dt: float) -> void:
 				s = tam - s
 				s.y = tam.y
 			s = s.clamp(Vector2(60, 110), tam - Vector2(60, 150))
-			_marca.visible = d > 2.2
+			# adentro de un edificio el campus queda a kilometros: esa flecha no sirve de nada
+			_marca.visible = d > 2.2 and lejos < 1500.0
 			_marca.position = s
 			_marca.get_node("L").text = "%d m" % int(lejos) if lejos > 8 else ""
 

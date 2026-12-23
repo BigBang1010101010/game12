@@ -164,7 +164,7 @@
    },
    {
     "arriba": [
-     "blusa_cordon",
+     "sueter_ochos",
      "e8e2d2"
     ],
     "abajo": [
@@ -212,8 +212,8 @@
    },
    {
     "arriba": [
-     "polo",
-     "2f5a45"
+     "nordico",
+     ""
     ],
     "abajo": [
      "jeans",
@@ -330,8 +330,8 @@
    },
    {
     "arriba": [
-     "blusa_cordon",
-     "e8e2d2"
+     "rayas",
+     ""
     ],
     "abajo": [
      "acampanados",
@@ -404,7 +404,7 @@
    },
    {
     "arriba": [
-     "cuello_v",
+     "sueter_ochos",
      "2f5a45"
     ],
     "abajo": [
@@ -434,7 +434,7 @@
    },
    {
     "arriba": [
-     "blusa_cordon",
+     "cuello_alto",
      "7d2230"
     ],
     "abajo": [
@@ -578,7 +578,7 @@
    },
    {
     "arriba": [
-     "blusa_cordon",
+     "cuello_alto",
      "9fb4c6"
     ],
     "abajo": [
@@ -609,30 +609,30 @@
   },
   "zara": {
    "arriba": [
-    "cuello_v",
+    "cuello_alto",
     "c9992f"
    ],
    "abajo": [
-    "falda_encaje",
+    "acampanados",
     "23262e"
    ],
    "zapatos": [
-    "tacon",
-    "23262e"
+    "botines_f",
+    "2a2024"
    ]
   },
   "eleanor": {
    "arriba": [
-    "blusa_cordon",
+    "cuello_alto",
     "23262e"
    ],
    "abajo": [
-    "falda_encaje",
-    "7d2230"
+    "falda_larga",
+    ""
    ],
    "zapatos": [
-    "tacon",
-    "23262e"
+    "botines_f",
+    "2a2024"
    ]
   },
   "daniel": {
@@ -697,7 +697,7 @@
   },
   "rosario": {
    "arriba": [
-    "blusa_cordon",
+    "sueter_ochos",
     "e8e2d2"
    ],
    "abajo": [

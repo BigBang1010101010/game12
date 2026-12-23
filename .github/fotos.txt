@@ -1,18 +1,14 @@
-camila 14 c2_camila con 6
-feria 14 c2_mesas con 6
-fiesta 4 c1_fiesta con 4
-walter 4 c1_walter,c1_pset con 5
-patin 0 c1_patin con 4
+7* paseo 14 paseo con 9 CLIP=84 CLIPDE=paseo
+6* scooter 14 scooter con 9 CLIP=72 CLIPDE=scooter
+9* looks 21 looks con 30 CLIP=108 CLIPDE=looks
+5* mateo 44 c3_falta,c3_f3 ser 6 CLIP=60 CLIPDE=l7_mateo
+2* casa 21 c3_casa ser 4 CLIP=60 CLIPDE=l5_mateo
+3* baile 4 c1_fiesta con 4 CLIP=72 CLIPDE=baile
+2* zaraf 4 c1_fiesta con 4 CLIP=48 CLIPDE=l5_zara
+2* prueba 18 c2_prueba con 4 CLIP=60 CLIPDE=l5_eleanor
+3* comedor 14 comedor con 3 HHORA=18 CLIP=72 CLIPDE=comedor
+2* finalc 52 c3_final con 4 CLIP=60 CLIPDE=presentar
+2* biblio 4 c1_walter,c1_pset con 5 CLIP=60 CLIPDE=l11_ravi
+2* remo 14 c2_mesas con 30 CLIP=48 CLIPDE=ritmo
+patin 0 c1_patin con 30
 cafe 16 c2_cafe con 6
-prueba 18 c2_prueba con 4
-rosario 21 c3_rosario,c3_ines con 4
-lucia 21 c3_lucia con 6
-zara 29 c3_zara,c3_tablero con 6
-eleanor 44 c3_eleanor,c3_theo con 5
-final 52 c3_final con 4
-casa 21 c3_casa ser 4
-falta 44 c3_falta,c3_f3 ser 6
-finalb 52 c3_final ser 5
-paseo 14 paseo,scooter con 9
-cuarto 0 cuarto,c1_deco con 3
-comedor 14 comedor con 3 HHORA=18

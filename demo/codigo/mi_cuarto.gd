@@ -211,7 +211,7 @@ static func _armario(o: Obra) -> void:
 	for y in [0.04, 0.36, 2.02]:
 		o.caja("nogal", Vector3(0, y, 0), Vector3(1.16 if y > 2.0 else 1.08, 0.04, 0.56), mad)
 	o.cil("laton", Vector3(-0.54, 1.86, 0), 0.012, 0.012, 1.08, Color("c79a4b"), 8, Basis(Vector3.FORWARD, PI / 2))
-	o.caja("nogal", Vector3(0.83, 0.08, -0.42), Vector3(0.54, 1.92, 0.035), mad.lightened(0.05), false, 0.8, Basis(Vector3.UP, 0.9))
+	o.caja("nogal", Vector3(0.83, 0.08, -0.42), Vector3(0.54, 1.92, 0.035), mad.lightened(0.05), true, 0.8, Basis(Vector3.UP, 0.9))
 	o.tope(Vector3.ZERO, Vector3(1.16, 2.1, 0.56))
 	o.sombra(Vector3.ZERO, 0.0, 1.16, 0.56)
 	var i := 0

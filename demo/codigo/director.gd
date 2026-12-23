@@ -228,6 +228,24 @@ func libre(si: bool) -> void:
 		if not OS.has_environment("AUTO"):
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+## Para platicar se paran a metro y cuarto, no a dos metros y medio
+func _arrima(x: Persona) -> void:
+	if j.fijo or j.persona.actual in ["Sentado", "Leer"] or x.actual.begins_with("Sentado"):
+		return
+	var v := j.global_position - x.global_position
+	v.y = 0.0
+	var l := v.length()
+	if l < 1.35 or l > 4.5:
+		return
+	var meta := x.global_position + v / l * 1.28
+	meta.y = j.global_position.y
+	var q := PhysicsRayQueryParameters3D.create(j.global_position + Vector3(0, 0.7, 0), meta + Vector3(0, 0.7, 0), 1, [j.get_rid()])
+	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return
+	if not j.dentro:
+		meta.y = maxf(m.altura(meta.x, meta.z), 0.03) + 0.02
+	j.global_position = meta
+
 ## Corre una escena escrita y devuelve el control al jugador
 func platica(n: String, con := "") -> void:
 	if j.bici_puesta:
@@ -240,6 +258,7 @@ func platica(n: String, con := "") -> void:
 	if con == "":
 		j.cam.current = true
 	if con != "" and actores.has(con):
+		_arrima(actores[con])
 		var d: Vector3 = actores[con].global_position - j.global_position
 		if j.persona.actual not in ["Sentado", "Leer"]:
 			j.cuerpo.rotation.y = atan2(-d.x, -d.z)
@@ -399,15 +418,27 @@ func _camara_dialogo(q: String, g: String) -> void:
 					_encuadra(p2, medio + Vector3(0, -0.22, 0), 34.0, p2.distance_to(medio))
 					retrato.sujeto = a
 					return
-	var d := 1.52 if not sentado else 1.62
-	for ang in [30.0, 40.0, 20.0, 52.0, -30.0, -42.0, 66.0, -60.0, 8.0]:
-		var p: Vector3 = a + dir.rotated(Vector3.UP, deg_to_rad(ang * gira)) * d + Vector3(0, 0.03, 0)
-		if _toma_libre(a, p, [q]):
-			var va := (a - p).normalized()
-			# mira hacia donde esta el otro: se le deja aire de ese lado
-			_encuadra(p, a + Vector3(0, -0.15, 0) + va.cross(Vector3.UP) * signf(ang * gira) * 0.12, 30.0, d)
-			retrato.sujeto = a
-			return
+	# se prueban muchos lugares y gana el que mejor deja ver la cara, sin nadie enfrente
+	var mejor := INF
+	var toma := []
+	for d in [1.52, 1.90, 2.40]:
+		for k in range(-8, 9):
+			var ang := k * 9.0 + 3.0
+			var p: Vector3 = a + dir.rotated(Vector3.UP, deg_to_rad(ang * gira)) * d + Vector3(0, 0.03, 0)
+			var c := _estorbo(a, p, [q])
+			if c == INF:
+				continue
+			c += absf(absf(ang) - 28.0) * 0.013 + (0.22 if ang < 0.0 else 0.0) + (d - 1.52) * 0.30
+			if c < mejor:
+				mejor = c
+				toma = [p, ang, d]
+	if not toma.is_empty():
+		var p: Vector3 = toma[0]
+		var va := (a - p).normalized()
+		# mira hacia donde esta el otro: se le deja aire de ese lado. De mas lejos, lente mas largo
+		_encuadra(p, a + Vector3(0, -0.15, 0) + va.cross(Vector3.UP) * signf(toma[1] * gira) * 0.12, rad_to_deg(2.0 * atan(tan(deg_to_rad(15.0)) * 1.52 / toma[2])), toma[2])
+		retrato.sujeto = a
+		return
 	var lado := dir.cross(Vector3.UP) * (1.0 if q != "yo" else -1.0)
 	var largo := clampf(b.distance_to(a) + 0.45, 1.25, 1.9)
 	for s in [1.0, -1.0]:
@@ -463,29 +494,42 @@ func _mueve_toma(dt: float) -> void:
 
 ## Se puede poner la camara en p para ver a? Nada en medio, nadie en el cuadro que no toque y la camara no se mete en nadie
 func _toma_libre(a: Vector3, p: Vector3, salen: Array) -> bool:
+	return _estorbo(a, p, salen) < 0.3
+
+## Que tanto estorba lo que hay entre la camara y la cara: 0 nada, INF no se puede
+func _estorbo(a: Vector3, p: Vector3, salen: Array) -> float:
 	var es := get_world_3d().direct_space_state
 	if not es.intersect_ray(PhysicsRayQueryParameters3D.create(a, p + (p - a).normalized() * 0.18, 1)).is_empty():
-		return false
+		return INF
 	var va := (a - p).normalized()
 	# que tampoco tapen los hombros ni el pecho: una lampara, un respaldo, el borde de una mesa
 	var der := va.cross(Vector3.UP).normalized()
+	var c := 0.0
 	for o in [der * 0.19 + Vector3(0, -0.10, 0), der * -0.19 + Vector3(0, -0.10, 0), Vector3(0, -0.26, 0)]:
 		if not es.intersect_ray(PhysicsRayQueryParameters3D.create(p, a + o - va * 0.24, 1)).is_empty():
-			return false
+			c += 0.45
 	var largo := a.distance_to(p)
 	for k in actores.keys() + ["yo"]:
-		if k in salen:
+		if k in salen or (k == "yo" and not j.visible):
 			continue
-		var c := _cabeza(k)
-		if c == Vector3.ZERO:
+		var h3 := _cabeza(k)
+		if h3 == Vector3.ZERO:
 			continue
-		var h := Vector2(c.x - p.x, c.z - p.z)
-		if h.length() < 0.55:
-			return false
+		var h := Vector2(h3.x - p.x, h3.z - p.z)
+		if h.length() < 0.50:
+			return INF
 		var av := h.dot(Vector2(va.x, va.z))
-		if av > 0.0 and av < largo + 0.15 and h.distance_to(Vector2(va.x, va.z) * av) < 0.34 + av * 0.10:
-			return false
-	return true
+		var fuera_eje := h.distance_to(Vector2(va.x, va.z) * av)
+		if av > 0.0 and av < largo + 0.10:
+			# delante o a la altura de quien habla: encima de la cara, nunca; asomado en la orilla, solo si no hay de otra
+			if fuera_eje < 0.24 + 0.06 * av:
+				return INF
+			var orilla := 0.12 + av * 0.60 * 1.52 / maxf(largo, 1.52)
+			if fuera_eje < orilla:
+				c += 0.55 + 0.6 * (1.0 - fuera_eje / orilla) if av < largo * 0.86 else 0.12
+		elif av > 0.0 and av < largo + 1.2 and fuera_eje < 0.34 + av * 0.10:
+			c += 0.18
+	return c
 
 func orden(t: String) -> void:
 	var a := Partida.texto(t).split(" ")

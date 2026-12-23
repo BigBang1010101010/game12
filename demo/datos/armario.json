@@ -475,24 +475,6 @@
      ]
     ],
     [
-     "blusa_cordon",
-     46,
-     [
-      "e8e2d2",
-      "23262e",
-      "7d2230"
-     ]
-    ],
-    [
-     "cuello_v",
-     38,
-     [
-      "2f5a45",
-      "c98a94",
-      "e8e2d2"
-     ]
-    ],
-    [
      "falda_encaje",
      54,
      [
@@ -522,7 +504,7 @@
    "quien": "g13",
    "dice": "Si vas a cruzar el campus cinco veces al día, empieza por los pies.",
    "muestra": [
-    "polo",
+    "sueter",
     ""
    ],
    "vende": [
@@ -587,16 +569,6 @@
       "23262e",
       "7d2230",
       "c98a94"
-     ]
-    ],
-    [
-     "polo",
-     30,
-     [
-      "2f5a45",
-      "e8e2d2",
-      "2f4a6e",
-      "7d2230"
      ]
     ],
     [

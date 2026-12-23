@@ -1601,6 +1601,8 @@ func _avanza_solo() -> void:
 		ui._avanza()
 
 var _lineas := 0
+## Lo que tiene que pasar mientras se graba un clip
+var _al_clip := Callable()
 ## HDIA=14 HOBJ=c2_mesas,c2_grace HCLUB=con: solo esas escenas, con una foto cada tantas lineas
 func _solo_dia() -> void:
 	v.dia = int(OS.get_environment("HDIA"))
@@ -1641,6 +1643,9 @@ func _solo_dia() -> void:
 				if not d.sala.is_empty() and d.usos.size() > 0:
 					break
 			await get_tree().create_timer(1.2).timeout
+			if OS.has_environment("CLIP"):
+				d.libre(true)
+				_al_clip = func(): Input.action_press("move_forward")
 			await s._foto("comedor")
 			get_tree().quit()
 			return
@@ -1659,15 +1664,44 @@ func _solo_dia() -> void:
 			if id == "scooter":
 				d.j.bajar_patin()
 			continue
-		if id == "peinados":
-			# el mismo protagonista probandose peinados, de frente, en el Yard
+		if id == "looks":
+			# el mismo protagonista cambiandose de pelo, ropa y postura en el Yard, sin cortes
 			d.libre(false)
-			var q := Vector3(-44.0, d.m.altura(-44.0, 10.8) + 0.05, 10.8)
-			d.j.llevar(q, deg_to_rad(-90))
-			d.camara(q + Vector3(1.55, 1.66, -0.35), q + Vector3(0, 1.60, 0), 30.0) if d.has_method("camara") else null
-			for e in OS.get_environment("LISTA").split(","):
-				d.j.persona.peinar(e.get_slice(":", 0), e.get_slice(":", 1), "")
-				await s._foto("pelo_" + e.get_slice(":", 0))
+			ui.ocupado = true
+			ui.hud(false)
+			ui.objetivo("")
+			var c0 := Vector3(51.35, 0.0, 43.7)
+			c0.y = maxf(d.m.altura(c0.x, c0.z), 0.03)
+			var ha := Vector3(-0.27, 0.0, 0.96).normalized()
+			d.j.llevar(c0 + Vector3(0, 0.03, 0), 0.0)
+			d.j.fijo = true
+			d.j.cuerpo.rotation.y = atan2(-ha.x, -ha.z) + 0.38
+			d.j.persona.tocar("Quieto", 0.0)
+			await get_tree().create_timer(0.6).timeout
+			d._encuadra(c0 + ha * 1.95 + Vector3(0, 1.46, 0), c0 + Vector3(0.10, 1.26, 0), 34.0, 1.95)
+			d.retrato.sujeto = d._cabeza("yo")
+			var r := [["lado", "", ["sueter", "8c1f2f"], ["jeans", "48566b"]], ["texturizado", "6b4a30", ["sudadera", "2f4a6e"], ["jeans", "2a2f3a"]], ["copete", "1a120e", ["traje", ""], []], ["medio", "8a5a34", ["nordico", ""], ["chinos", "a8946f"]],
+				["degradado", "1a120e", ["playera", "2f7a76"], ["cargo", "66704e"]], ["atras", "3c2a1c", ["esmoquin", ""], []], ["afro", "17110e", ["sudadera", "d08a24"], ["jeans", "48566b"]], ["rizos_cortos", "7a4426", ["camisa", "9fb4c6"], ["chinos", "2f3a4a"]], ["lado", "d9b27a", ["cuello_alto", "23262e"], ["pinzas", "3a3a40"]]]
+			var pose := ["", "bolsillos", "cruzados", "cadera", "bolsillos", "atras", "cruzados", "", "juntas"]
+			var pon := func(q: Array) -> void:
+				d.j.persona.porte.pose = pose[r.find(q)]
+				d.j.persona.peinar(q[0], q[1], "")
+				var at := {"completo": q[2], "zapatos": ["oxford", ""]} if q[3].is_empty() else {"arriba": q[2], "abajo": q[3], "zapatos": ["tenis", ""]}
+				d.j.persona.ponerse(at)
+			for q in r:
+				pon.call(q)
+			pon.call(r[0])
+			var cambia := func() -> void:
+				for q in r.slice(1):
+					await get_tree().create_timer(0.5).timeout
+					pon.call(q)
+			if OS.has_environment("CLIP"):
+				_al_clip = cambia
+			await s._foto("looks")
+			if not OS.has_environment("CLIP"):
+				for k in [2, 6]:
+					pon.call(r[k])
+					await s._foto("looks%d" % k)
 			continue
 		if id == "cuarto":
 			s._ir_a_cuarto()

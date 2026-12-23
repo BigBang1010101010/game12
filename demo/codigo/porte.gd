@@ -50,6 +50,21 @@ func _ready() -> void:
 	_s = randf() * 90.0
 	elegir()
 
+## Mismo punto de partida siempre (para grabar un clip por tramos en varias maquinas)
+func siembra() -> void:
+	_t = randf() * 60.0
+	_s = randf() * 90.0
+	_peso_t = randf_range(5.0, 12.0)
+	_peso_a = randf_range(-0.8, 0.8)
+	_peso = _peso_a
+	_g_t = 0.4
+	_golpe = 0.0
+	_g = [0.0, 0.0]
+	_g_a = [0.0, 0.0]
+	_rev = randf() * 0.3
+	cerca = true
+	_w = 1.0 if p.actual == "Quieto" and libre[0] and libre[1] else 0.0
+
 func elegir() -> void:
 	if p.datos.has("pose"):
 		pose = str(p.datos.pose)

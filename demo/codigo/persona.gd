@@ -110,6 +110,22 @@ static func bajar_brazos(a: Animation, sk: Skeleton3D, grados: float) -> void:
 		for i in a.track_get_key_count(t):
 			a.track_set_key_value(t, i, r * (a.track_get_key_value(t, i) as Quaternion))
 
+func siembra(n: int) -> void:
+	seed(n)
+	_parpadeo = randf_range(0.5, 4.0)
+	_doble = false
+	_salto_t = randf_range(0.2, 0.8)
+	_salto = Vector2.ZERO
+	_letra = -1
+	_vis = [0.0, 0.0, 0.0, 0.0]
+	_cejas = 0.0
+	_cuello = Vector2.ZERO
+	_mirada = Vector2.ZERO
+	if anim.current_animation != "":
+		anim.seek(fmod(n * 0.731, maxf(anim.current_animation_length, 0.1)), true)
+	if porte:
+		porte.siembra()
+
 static func nueva(i: String, cambios := {}) -> Persona:
 	var p := Persona.new()
 	p.id = i
