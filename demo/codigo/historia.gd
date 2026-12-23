@@ -523,6 +523,7 @@ func _guion(e: String) -> void:
 		if leia:
 			d.j.persona.tocar("Leer", 0.0)
 	d.lado_k = 0.45
+	d._plano = 0
 	await Guion.correr(e, ui, d)
 	d.lado_k = 0.7
 
@@ -1627,6 +1628,18 @@ func _solo_dia() -> void:
 				await get_tree().process_frame
 			await s._foto("campus")
 			continue
+		if id == "comedor":
+			# Annenberg a la hora de la comida, con la gente que le toca
+			s.auto = false
+			EscenasVida.comedor(s)
+			for i in 400:
+				await get_tree().process_frame
+				if not d.sala.is_empty() and d.usos.size() > 0:
+					break
+			await get_tree().create_timer(1.2).timeout
+			await s._foto("comedor")
+			get_tree().quit()
+			return
 		if id in ["paseo", "scooter"]:
 			# caminar o ir en scooter por el Yard, con el control de verdad apretado
 			_guia_sola()

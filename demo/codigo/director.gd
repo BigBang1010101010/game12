@@ -233,6 +233,7 @@ func platica(n: String, con := "") -> void:
 		j.bajar_patin()
 	libre(false)
 	ui.ocupado = true
+	_plano = 0
 	if con == "":
 		j.cam.current = true
 	if con != "" and actores.has(con):
@@ -379,12 +380,35 @@ func _camara_dialogo(q: String, g: String) -> void:
 	if dir.length() < 0.3 or dir.length() > 9:
 		dir = Vector3.BACK.rotated(Vector3.UP, (actores[q].rotation.y if q != "yo" else j.cuerpo.rotation.y) + PI)
 	dir = dir.normalized()
+	# siempre del mismo lado del eje, para que nadie "brinque" de lugar entre un plano y otro
+	var gira := -1.0 if q != "yo" else 1.0
+	var sentado: bool = q != "yo" and actores[q].actual.begins_with("Sentado")
+	var hay_otro := b.distance_to(a) < 2.8 and b.distance_to(a) > 0.8 and b != Vector3.ZERO
+	_plano += 1
+	# la primera linea presenta a los dos; despues, planos cerrados de quien habla, sin el hombro del otro encima
+	if _plano == 1 and hay_otro and not sentado:
+		var medio := (a + b) * 0.5
+		var fuera := dir.rotated(Vector3.UP, deg_to_rad(90.0 * gira))
+		for s in [1.0, -1.0]:
+			for giro in [18.0, 38.0, 0.0, -20.0]:
+				var p2: Vector3 = medio + fuera.rotated(Vector3.UP, deg_to_rad(giro * -gira)) * s * (1.75 + b.distance_to(a) * 0.42) + Vector3(0, 0.05, 0)
+				if _toma_libre(medio, p2, [q, "yo" if q != "yo" else otro]):
+					_encuadra(p2, medio + Vector3(0, -0.22, 0), 34.0, p2.distance_to(medio))
+					retrato.sujeto = a
+					return
+	var d := 1.52 if not sentado else 1.62
+	for ang in [30.0, 40.0, 20.0, 52.0, -30.0, -42.0, 66.0, -60.0, 8.0]:
+		var p: Vector3 = a + dir.rotated(Vector3.UP, deg_to_rad(ang * gira)) * d + Vector3(0, 0.03, 0)
+		if _toma_libre(a, p, [q]):
+			var va := (a - p).normalized()
+			# mira hacia donde esta el otro: se le deja aire de ese lado
+			_encuadra(p, a + Vector3(0, -0.15, 0) + va.cross(Vector3.UP) * signf(ang * gira) * 0.12, 30.0, d)
+			retrato.sujeto = a
+			return
 	var lado := dir.cross(Vector3.UP) * (1.0 if q != "yo" else -1.0)
-	# por encima del hombro de quien escucha, siempre del mismo lado del eje
-	var largo := clampf(b.distance_to(a) + 0.45, 1.25, 1.75 if q != "yo" and actores[q].actual.begins_with("Sentado") and not j.dentro or (j.dentro and sala.has("asientos")) else 2.2)
+	var largo := clampf(b.distance_to(a) + 0.45, 1.25, 1.9)
 	for s in [1.0, -1.0]:
 		var p: Vector3 = a + dir * largo + lado * lado_k * s + Vector3(0, 0.06, 0)
-		# la cabeza de quien escucha queda al borde del cuadro, nunca tapando
 		var cerca := Vector2(p.x - b.x, p.z - b.z)
 		if cerca.length() < 0.62 and lado_k > 0.3:
 			p += lado * s * (0.62 - cerca.length())
@@ -394,12 +418,46 @@ func _camara_dialogo(q: String, g: String) -> void:
 			p = a + (h.position - a) * 0.86
 			if a.distance_to(p) < 0.7 and s > 0:
 				continue
-		# quien habla en un tercio del cuadro y con la cara arriba del texto
-		cine.look_at_from_position(p, a + Vector3(0, -0.17, 0) - lado * s * 0.13)
+		_encuadra(p, a + Vector3(0, -0.17, 0) - lado * s * 0.13, 28.0, a.distance_to(p))
 		break
-	cine.fov = 28
-	cine.current = true
 	retrato.sujeto = a
+
+var _plano := 0
+
+func _encuadra(p: Vector3, mira: Vector3, fov: float, foco: float) -> void:
+	cine.look_at_from_position(p, mira)
+	cine.fov = fov
+	cine.current = true
+	# el fondo se desenfoca un poco, como con un lente de retrato
+	if int(Partida.cfg.get("calidad", 1)) >= 2 and Graficos.alto():
+		if cine.attributes == null:
+			cine.attributes = CameraAttributesPractical.new()
+		var at: CameraAttributesPractical = cine.attributes
+		at.dof_blur_far_enabled = true
+		at.dof_blur_far_distance = foco + 0.75
+		at.dof_blur_far_transition = 3.2
+		at.dof_blur_amount = 0.055
+
+## Se puede poner la camara en p para ver a? Nada en medio, nadie en el cuadro que no toque y la camara no se mete en nadie
+func _toma_libre(a: Vector3, p: Vector3, salen: Array) -> bool:
+	var es := get_world_3d().direct_space_state
+	if not es.intersect_ray(PhysicsRayQueryParameters3D.create(a, p + (p - a).normalized() * 0.18, 1)).is_empty():
+		return false
+	var va := (a - p).normalized()
+	var largo := a.distance_to(p)
+	for k in actores.keys() + ["yo"]:
+		if k in salen:
+			continue
+		var c := _cabeza(k)
+		if c == Vector3.ZERO:
+			continue
+		var h := Vector2(c.x - p.x, c.z - p.z)
+		if h.length() < 0.55:
+			return false
+		var av := h.dot(Vector2(va.x, va.z))
+		if av > 0.0 and av < largo + 0.15 and h.distance_to(Vector2(va.x, va.z) * av) < 0.34 + av * 0.10:
+			return false
+	return true
 
 func orden(t: String) -> void:
 	var a := Partida.texto(t).split(" ")

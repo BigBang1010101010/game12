@@ -87,6 +87,15 @@ static func salon(m: Mundo, fiesta := false) -> Dictionary:
 		q.material_override = mt
 		q.position = Vector3(5.3, 1.95, 1.0)
 		nodo.add_child(q)
+		# la pantalla estorba de verdad: la camara de las platicas no se puede meter atras de ella
+		var cu := StaticBody3D.new()
+		var fo := CollisionShape3D.new()
+		var bo := BoxShape3D.new()
+		bo.size = Vector3(0.5, 1.6, 2.6)
+		fo.shape = bo
+		fo.position = Vector3(0.24, 0, 0)
+		cu.add_child(fo)
+		q.add_child(cu)
 		pant.font = load("res://demo/fuentes/GoudyBookletter1911.otf")
 		pant.font_size = 80
 		pant.pixel_size = 0.0026

@@ -45,7 +45,7 @@ def recogido(el, vol=.006, sueltos=True, **k):
     """todo el pelo va pegado a la cabeza hacia un nudo atras"""
     def capas(g):
         G, d = _nudo(g, el, 0.0); G2 = G - _C(g); al = lambda b, v: (lambda c, u: b + v * np.sin(np.pi * np.clip(u * 1.05, 0, 1)) * (.55 + .45 * np.clip(c['t'], 0, 1))[:, None] + .006 * u ** 3); meta = lambda c: G2 + c['rng'].normal(0, .006, (c['N'], 3))
-        b = dict(centro=lambda g_: _C(g_), flujo=lambda p, c: d, largo=.1, seg=10, perfil=(.95, 1.0, .5), giro=5); m = lambda bb, v, ab=.02: arco(meta, None, al(bb, v), abre=ab)
+        b = dict(centro=lambda g_: _C(g_), flujo=lambda p, c: d, largo=.1, seg=10, perfil=(.95, 1.0, .5), giro=5, nace_suave=1.0, jitter=1.6); m = lambda bb, v, ab=.02: arco(meta, None, al(bb, v), abre=ab)
         R = [dict(b, n=170, camino=m(.0012, vol * .3), sombra=.5, ancho=.022, cartas=[0, 1, 15]), dict(b, n=180, camino=m(.0026, vol * .8, .03), sombra=.85, ancho=.016, cartas=[0, 1, 2]), dict(b, n=120, camino=m(.0036, vol, .04), sombra=1.0, ancho=.011, cartas=[2, 3, 4]),
              dict(b, n=110, donde=lambda a, e, t: t < .05, camino=m(.0008, vol * .5, .02), sombra=.9, ancho=.009, cartas=[3, 4, 5], raiz=1.0), dict(b, n=22, camino=m(.0050, vol * 1.5, .07), sombra=1.0, ancho=.010, cartas=[6, 7])]
         if sueltos: R += [dict(n=16, donde=lambda a, e, t: (t < .12) & (AB(a) > 38) & (AB(a) < 72), flujo=raya(0), largo=.15, capa=.003, vol=.004, levanta=10, sombra=1.0, ancho=.009, cartas=[5, 6], onda=.006, paso=.09, desorden=8, seg=11, peso=.6), dict(n=14, donde=lambda a, e, t: (t < .05) & (AB(a) > 130), flujo=lambda p, c: np.array([0, -1., -.1]), largo=.045, capa=.002, vol=.003, levanta=10, sombra=.8, ancho=.009, cartas=[14, 6], desorden=18, seg=6, peso=.4)]
@@ -99,9 +99,9 @@ def peinado(meta, arriba, lados, alza_, corta=(20, 44), ab=.05, caida=.0, n=1.0,
     """corte combinado y peinado hacia una direccion: cada mechon se acuesta sobre el de atras"""
     def capas(g):
         cor = lambda c: np.clip((c['el'] - corta[0]) / (corta[1] - corta[0]), 0, 1); L = lambda c: lados + (arriba(c) if callable(arriba) else arriba) * cor(c) - lados * cor(c)
-        al = lambda b, k: (lambda c, u: b + (alza_(c) * cor(c) * k)[:, None] * np.sin(np.pi * np.clip(u * .62 + .10, 0, 1)) + .0035 * k * u * cor(c)[:, None]); m = lambda bb, k, a: arco(meta, L, al(bb, k), caida=caida, abre=a); b = dict(centro=lambda g_: _C(g_), flujo=lambda p, c: np.array([0, 0, -1.]), largo=.1, seg=6, perfil=(.9, 1.0, .55), giro=8)
+        al = lambda b, k: (lambda c, u: b + (alza_(c) * cor(c) * k)[:, None] * np.sin(np.pi * np.clip(u * .62 + .10, 0, 1)) + .0035 * k * u * cor(c)[:, None]); m = lambda bb, k, a: arco(meta, L, al(bb, k), caida=caida, abre=a); b = dict(centro=lambda g_: _C(g_), flujo=lambda p, c: np.array([0, 0, -1.]), largo=.1, seg=6, perfil=(.9, 1.0, .55), giro=8, nace_suave=1.0, jitter=1.8)
         return [dict(b, n=int(330 * n), camino=m(.0010, .25, ab * .6), sombra=.45, ancho=.014 * ancho, cartas=[11, 15, 12]), dict(b, n=int(360 * n), camino=m(.0022, .7, ab), sombra=.75, ancho=.011 * ancho, cartas=[11, 12, 13]), dict(b, n=int(300 * n), donde=lambda a, e, t: e > corta[0] - 6, camino=m(.0036, 1.0, ab * 1.3), sombra=1.0, ancho=.010 * ancho, cartas=[12, 13, 2, 3]),
-                dict(b, n=140, donde=lambda a, e, t: (t < .06) & (AB(a) < 76), camino=m(.0010, .55, ab), sombra=.85, ancho=.0075, cartas=[13, 14, 4], raiz=1.0), dict(b, n=46, donde=lambda a, e, t: e > corta[0], camino=m(.0050, 1.3, ab * 2.6), sombra=1.0, ancho=.009, cartas=[14, 6])]
+                dict(b, n=280, donde=lambda a, e, t: (t < .08) & (AB(a) < 80), camino=m(.0010, .55, ab), sombra=.85, ancho=.0062, cartas=[13, 14, 4], raiz=1.0), dict(b, n=46, donde=lambda a, e, t: e > corta[0], camino=m(.0050, 1.3, ab * 2.6), sombra=1.0, ancho=.009, cartas=[14, 6])]
     return capas
 def _atras(c): import peina as pe; s = np.sign(c['x'] + 1e-6); return pe.dirs(180 - s * np.clip(c['a'] * -.55 + 60, 0, 45), np.full(c['N'], -22.))
 def _lado(x0):

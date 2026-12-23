@@ -314,24 +314,32 @@ func _rostro() -> void:
 	for s in cuerpo.mesh.get_surface_count():
 		cuerpo.set_surface_override_material(s, _material(cuerpo.mesh.surface_get_name(s), datos))
 
-var cabello: MeshInstance3D
+var cabello := []
 func _cabello() -> void:
-	if cabello:
-		cabello.queue_free()
-		cabello = null
+	for x in cabello:
+		x.queue_free()
+	cabello = []
 	var av := Rostro.avatar(rostro.avatar)
 	var n: String = str(datos.get("peinado", rostro.get("peinado", av.get("peinado", ""))))
 	if n == "" or not av.has("calva"):
 		return
-	cabello = MeshInstance3D.new()
-	cabello.name = "cabello"
-	cabello.mesh = load("res://demo/pelo/pelo_%s_%s.res" % [genero, n])
-	esqueleto.add_child(cabello)
-	cabello.skin = _skin
-	cabello.skeleton = NodePath("..")
-	cabello.material_override = Rostro.cabello(rostro)
-	cabello.set_blend_shape_value(0, (float(av.get("talla", 1.0)) - 1.0) / 0.06)
-	cabello.set_blend_shape_value(1, [-0.45, 0.0, 0.8][clampi(int(rostro.get("volumen", 1)), 0, 2)])
+	# de cerca, cada mechon; a mas de 9 metros, una version ligera con menos cartas y mas anchas
+	for suf in ["", "_l"]:
+		var c := MeshInstance3D.new()
+		c.name = "cabello" + suf
+		c.mesh = load("res://demo/pelo/pelo_%s_%s%s.res" % [genero, n, suf])
+		if suf == "":
+			c.visibility_range_end = 9.0
+		else:
+			c.visibility_range_begin = 9.0
+			c.visibility_range_end = 70.0
+		esqueleto.add_child(c)
+		c.skin = _skin
+		c.skeleton = NodePath("..")
+		c.material_override = Rostro.cabello(rostro)
+		c.set_blend_shape_value(0, (float(av.get("talla", 1.0)) - 1.0) / 0.06)
+		c.set_blend_shape_value(1, [-0.45, 0.0, 0.8][clampi(int(rostro.get("volumen", 1)), 0, 2)])
+		cabello.append(c)
 
 ## Cambia peinado y color (la peluqueria). El peinado solo cambia en el protagonista; "color" vacio = el suyo
 ## extra: {corte_pelo: 0..2, volumen_pelo: 0..2, puntas_pelo: "color", mechas_pelo: 0..2}
@@ -428,8 +436,8 @@ func _gorro_y_pelo() -> void:
 	for x in _puesto:
 		con = con or x.get_meta("que", "") == "gorro"
 	malla.set_instance_shader_parameter("gorro", 0.022 if con else 0.0)
-	if cabello:
-		cabello.set_instance_shader_parameter("gorro", 1.0 if con else 0.0)
+	for x in cabello:
+		x.set_instance_shader_parameter("gorro", 1.0 if con else 0.0)
 
 static var _tapas := {}
 static func _tapa_de(n: String) -> Image:
