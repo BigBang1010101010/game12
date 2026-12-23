@@ -355,8 +355,8 @@ func _rostro() -> void:
 	datos.piel = mejor
 	datos.tinte_piel = meta / Rostro.v3(Rostro.datos().cuerpos[mejor])
 	# en el cuello, la piel del cuerpo es la de la cara: sin escalon arriba de la ropa
-	var ec: Vector3 = (meta / 0.88) / (Rostro.v3(Rostro.datos().cuerpos_cuello[mejor]) * (datos.tinte_piel as Vector3))
-	datos.en_cuello = ec.clamp(Vector3.ONE * 0.6, Vector3.ONE * 2.4)
+	datos.tono_cuello = meta
+	datos.tono_nuca = Rostro.v3(av.get("nuca", av.cuello)) / Rostro.v3(av.piel) * (rostro.piel as Vector3) * 0.88
 	for s in cuerpo.mesh.get_surface_count():
 		cuerpo.set_surface_override_material(s, _material(cuerpo.mesh.surface_get_name(s), datos))
 
@@ -538,7 +538,7 @@ static func _material_prenda(n: String, color: String) -> Material:
 func _material(n: String, d: Dictionary) -> Material:
 	match n:
 		"piel":
-			return _mat("piel%s%s%s" % [d.piel, d.get("tinte_piel", Vector3.ONE), genero], func():
+			return _mat("piel%s%s%s%s" % [d.piel, d.get("tinte_piel", Vector3.ONE), genero, d.get("tono_nuca", Vector3.ZERO)], func():
 				var m := ShaderMaterial.new()
 				m.shader = load("res://demo/codigo/piel.gdshader")
 				m.set_shader_parameter("textura", _t("piel_%s.jpg" % d.piel))
@@ -548,7 +548,8 @@ func _material(n: String, d: Dictionary) -> Material:
 				m.set_shader_parameter("arrugas", 1.0 if "mayor" in d.piel else 0.16 if genero == "m" else 0.10)
 				m.set_shader_parameter("poros", 0.4 if "mayor" in d.piel else 0.22)
 				m.set_shader_parameter("tinte_piel", d.get("tinte_piel", Vector3.ONE))
-				m.set_shader_parameter("en_cuello", d.get("en_cuello", Vector3.ONE))
+				m.set_shader_parameter("tono_cuello", d.get("tono_cuello", Vector3.ZERO))
+				m.set_shader_parameter("tono_nuca", d.get("tono_nuca", Vector3.ZERO))
 				return m)
 	return _mat(n, func():
 		var m := StandardMaterial3D.new()

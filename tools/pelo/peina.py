@@ -31,9 +31,14 @@ def radio(g, d):
 def normal(g, d):
     az, el = polar(d); e = 3.0; f = lambda a, b: dirs(a, np.clip(b, -89, 89)) * radio(g, dirs(a, np.clip(b, -89, 89)))[..., None]
     n = np.cross(f(az, el + e) - f(az, el - e), f(az + e, el) - f(az - e, el)); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-12); n *= np.sign((n * d).sum(-1, keepdims=True)); w = SS(70, 86, np.abs(el))[..., None]; n = n * (1 - w) + d * w; return n / np.linalg.norm(n, axis=-1, keepdims=True)
-LX = [0, 15, 30, 38, 45, 52, 60, 68, 76, 90, 97, 104, 112, 125, 140, 160, 180]
-LY = {'m': [25, 24.5, 23.5, 20, 12, 2, -10, -13, 0, 4, -6, -26, -38, -46, -51, -54, -55], 'f': [26, 25.5, 24, 20, 13, 5, -3, -5, 2, 5, -4, -23, -35, -43, -49, -52, -53]}
+# linea del pelo por acimut (0 = frente). La oreja del hombre va de 67 a 90 grados con la punta en -14; la de la mujer, de 73 a 93:
+# el pelo baja en patilla por delante, pasa pegado arriba de la oreja y por atras cae derecho hasta la nuca
+LX = [0, 15, 30, 38, 44, 49, 54, 59, 64, 68, 73, 82, 88, 92, 95, 99, 105, 113, 125, 140, 160, 180]
+LY = {'m': [25, 24.5, 23.5, 20, 13, 4, -12, -25, -25, -15, -11.5, -11, -12.5, -19, -28, -37, -43, -46.5, -49.5, -52.5, -55, -55], 'f': [26, 25.5, 24, 20, 14, 9, 4, -2, -7, -12, -12.5, -10.5, -11.5, -15, -22, -31, -38, -42.5, -46.5, -49.5, -52, -53]}
 def linea(g, az): a = np.abs((np.asarray(az) + 180) % 360 - 180); return np.interp(a, LX, LY[g])
+def pinta(g, az, el, ru=0.0):
+    """cuanto pelo pintado hay en el cuero cabelludo: al frente empieza de golpe; a los lados y en la nuca se desvanece como un corte de verdad"""
+    a = np.abs((np.asarray(az) + 180) % 360 - 180); s = SS(47, 60, a); return SS(1.2 * (1 - s) - .5 * s, 5.0 * (1 - s) + (12.5 if g == 'm' else 6.5) * s, el - linea(g, az) + ru * (1 + .5 * s))
 HOM = {'m': (1.468, -.030, .083), 'f': (1.292, -.028, .076)}   # altura, fondo y radio del rollo de los hombros
 CUE = {'m': (.066, 1.60, .000, 1.47, -.030), 'f': (.054, 1.41, -.006, 1.30, -.028)}
 CARA_X = ([-60, -42, -30, -15, 0, 12, 20, 25], [70, 66, 60, 57, 53, 47, 38, 24])   # hasta donde se abre el pelo para dejar ver la cara
@@ -60,7 +65,7 @@ def ruido(rng, az, el, k=3, esc=1.0):
     for _ in range(5): s += np.sin(np.radians(az) * rng.integers(1, k + 1) + np.radians(el) * rng.uniform(1, 4) * esc + rng.uniform(0, 6.28))
     return s / 2.2
 def raices(rng, g, n, cond, jitter=1.0):
-    N = 9000; i = np.arange(N) + .5; el = np.degrees(np.arcsin(1 - 2 * i / N)); az = (i * 137.50776) % 360; t = (el - linea(g, az)) / (90 - linea(g, az)); m = (t >= -.001) & cond(az, el, t); k = np.where(m)[0]
+    N = 9000 if n < 1000 else 30000; i = np.arange(N) + .5; el = np.degrees(np.arcsin(1 - 2 * i / N)); az = (i * 137.50776) % 360; t = (el - linea(g, az)) / (90 - linea(g, az)); m = (t >= -.001) & cond(az, el, t); k = np.where(m)[0]
     if len(k) > n: k = k[np.linspace(0, len(k) - 1, n).astype(int)]
     az = az[k] + rng.normal(0, 1.2 * jitter, len(k)); el = np.maximum(el[k] + rng.normal(0, 1.0 * jitter, len(k)), linea(g, az)); return az % 360, el
 def capa(g, rng, c):
@@ -69,10 +74,10 @@ def capa(g, rng, c):
     if c.get('raiz', 0) >= 1: c = dict(c, n=int(c['n'] * 1.8)); fino = .70
     else:
         fino = 1.0
-        if 'nace' not in c and c.get('cara', True): d_0 = donde; donde = lambda a, e, t: d_0(a, e, t) & ((t > .040) | (np.abs((a + 180) % 360 - 180) > 84))
+        if 'nace' not in c and c.get('cara', True): d_0 = donde; o_ = c.get('orilla', (.040, .045)); donde = lambda a, e, t: d_0(a, e, t) & (t > o_[0] + (o_[1] if g == 'm' else -.022) * SS(52, 74, np.abs((a + 180) % 360 - 180)))
     az, el = raices(rng, g, c['n'], donde, c.get('jitter', 1.0)); N = len(az); t = (el - linea(g, az)) / (90 - linea(g, az)); d0 = dirs(az, el); n0 = normal(g, d0); ctx = dict(az=az, el=el, t=t, a=np.abs((az + 180) % 360 - 180), lado=np.sign(d0[:, 0]), rng=rng, g=g, N=N, x=d0[:, 0], ru=ruido(rng, az, el), ru2=ruido(rng, az, el, 6, 2.0), z=rng.random(N), z2=rng.random(N))
     val = lambda k, de: (lambda v: np.broadcast_to(np.asarray(v(ctx) if callable(v) else v, float), (N,)).copy())(c.get(k, de))
-    L = val('largo', .2) * (1 + c.get('disparejo', .12) * rng.normal(0, 1, N)); off = val('capa', .003); levanta = np.radians(val('levanta', 12)); ctx['L'] = L; seg = c.get('seg', 12); gr = val('peso', .5); sigue = val('sigue', .5); W = val('ancho', .016) * rng.uniform(.8, 1.2, N) * fino
+    L = val('largo', .2) * (1 + c.get('disparejo', .12) * rng.normal(0, 1, N)); off = val('capa', .003); levanta = np.radians(val('levanta', 12)); L = L * np.where((g == 'm') & (L < .07) & (ctx['a'] > 56), .45 + .55 * SS(.07, .26, t), 1.0); ctx['L'] = L; seg = c.get('seg', 12); gr = val('peso', .5); sigue = val('sigue', .5); W = val('ancho', .016) * rng.uniform(.8, 1.2, N) * fino
     amp = val('onda', 0); lam = c.get('paso', .08); vol = val('vol', 0.0); fl = c['flujo']; p = C[g] + d0 * (radio(g, d0) + .0005)[:, None]; p, n0 = c['nace'](ctx) if 'nace' in c else (p, n0); F = lambda q: (lambda f: f / np.maximum(np.linalg.norm(f, axis=-1, keepdims=True), 1e-9))(np.broadcast_to(fl(q, ctx), q.shape).astype(float))
     f = F(p); tg = f - n0 * (f * n0).sum(1, keepdims=True); tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9); ru_d = np.cross(n0, tg); gi = np.radians(val('desorden', 6)) * rng.normal(0, 1, N); tg = tg * np.cos(gi)[:, None] + ru_d * np.sin(gi)[:, None]; d = tg * np.cos(levanta)[:, None] + n0 * np.sin(levanta)[:, None]; P = [p]; ab = np.array([0, -1.0, 0]); fas = ctx['ru'] * 2.2 + rng.normal(0, c.get('fase', .5), N); meta = c.get('meta')
     for i in range(seg):
@@ -98,7 +103,7 @@ def pesos(g, X, HU):
     y0 = CUE[g][1]; h = SS(y0 - .075, y0 + .015, X[:, 1]); pe = 1 - SS(HOM[g][0] - .01, HOM[g][0] + .055, X[:, 1]); cu = np.clip(1 - h - pe, 0, 1); W = np.stack([h, cu, pe * (1 - h)], 1); W /= W.sum(1, keepdims=True); j = np.array([HU.index('head'), HU.index('neck_01'), HU.index('spine_03'), 0]); return np.tile(j, (len(X), 1)), np.concatenate([W, np.zeros((len(X), 1))], 1)
 if __name__ == '__main__':
     META = json.load(open(TMP + '/meta_caras.json')); HU = META['huesos']; M = {'huesos': HU, 'mallas': {}}; quiere = sys.argv[1:]
-    lejos = lambda c: dict(c, n=max(8, int(c['n'] * .24)), ancho=c['ancho'] * 2.0, seg=max(3, c.get('seg', 12) // 2)) if not callable(c.get('ancho')) else c
+    lejos = lambda c: dict(c, n=max(8, int(c['n'] * .24)), ancho=c['ancho'] * 2.0, seg=max(3, c.get('seg', 12) // 2) if c.get('seg', 12) > 2 else 1) if not callable(c.get('ancho')) else c
     for nom, e in ESTILOS.items():
         for g in e['g']:
             if quiere and nom not in quiere: continue

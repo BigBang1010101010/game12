@@ -7,7 +7,9 @@ uniform sampler2D textura : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D detalle : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float brillo = 1.0;
 uniform vec3 tinte_piel = vec3(1.0);
-uniform vec3 en_cuello = vec3(1.0);   // junto a la cara, el tono exacto de esa cara (zonas.b dice donde)
+uniform vec3 tono_nuca = vec3(0.0);
+varying float frente;
+uniform vec3 tono_cuello = vec3(0.0);   // junto a la cara, el tono exacto de esa cara (zonas.b dice donde)
 uniform float poros = 0.55;
 uniform float manchas = 1.0;
 uniform sampler2D relieve : hint_normal, filter_linear_mipmap_anisotropic;
@@ -29,6 +31,7 @@ varying vec2 uni;
 varying float oculto;
 
 void vertex() {
+	frente = smoothstep(-0.55, 0.45, NORMAL.z);
 	// lo que queda debajo de la ropa no se dibuja (UV2 dice que vertice del cuerpo es)
 	oculto = con_tapa ? step(0.5, textureLod(tapa, UV2, 0.0).r) : 0.0;
 	VERTEX -= NORMAL * 0.010 * oculto;
@@ -43,7 +46,7 @@ void vertex() {
 void fragment() {
 	if (oculto > 0.995) { discard; }
 	vec3 zo = texture(zonas, UV).rgb;
-	vec3 c = texture(textura, UV).rgb * brillo * tinte_piel * mix(vec3(1.0), en_cuello, zo.b);
+	vec3 c = texture(textura, UV).rgb * brillo * tinte_piel;
 	vec4 d1 = texture(detalle, UV * 7.0);
 	vec4 d2 = texture(detalle, UV * 2.3 + vec2(0.37, 0.61));
 	// un poco mas de color en zonas claras para que no se vea gris
@@ -53,6 +56,11 @@ void fragment() {
 	float m = (d2.a - 0.5) * manchas;
 	c *= 1.0 + m * 0.12 + (d1.a - 0.5) * 0.10;
 	c = mix(c, c * vec3(1.08, 0.9, 0.88), clamp(m * 1.2, 0.0, 0.15));
+	// en el cuello, del cuerpo solo queda el dibujo fino: el tono es el de la cara
+	float zc = tono_cuello.r > 0.0 ? zo.b : 0.0;
+	const vec3 PESO = vec3(0.3, 0.59, 0.11);
+	float fino = clamp(dot(texture(textura, UV).rgb, PESO) / max(dot(textureLod(textura, UV, 3.5).rgb, PESO), 0.012), 0.86, 1.12);
+	c = mix(c, fino * mix(tono_nuca, tono_cuello, frente), zc);
 	// cuero cabelludo y barba al ras: el color del pelo se transparenta en la piel
 	vec2 z = zo.rg;
 	c = mix(c, cuero.rgb * 0.75 + c * 0.08, clamp(z.r * sombra_pelo, 0.0, 0.95));
@@ -61,9 +69,9 @@ void fragment() {
 	vec3 nr = texture(relieve, UV).rgb;
 	NORMAL_MAP = vec3((nr.xy - 0.5) * arrugas + (d1.xy - 0.5) * poros + 0.5, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
-	ROUGHNESS = clamp(0.5 - m * 0.25 + (0.5 - d1.a) * 0.2, 0.32, 0.75);
+	ROUGHNESS = mix(clamp(0.5 - m * 0.25 + (0.5 - d1.a) * 0.2, 0.32, 0.75), 0.62, zc);
 	SPECULAR = 0.28;
-	RIM = 0.22;
+	RIM = 0.22 * (1.0 - zc);
 	RIM_TINT = 0.65;
 	float ga = 0.0;
 	if (gorra.a > 0.5) { float fg = texture(foto_gorra, UV).r; float gn = max(fwidth(fg), 0.001); ga = smoothstep(0.5 - gn, 0.5 + gn, fg); }

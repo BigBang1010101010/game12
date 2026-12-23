@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_burley, specular_schlick_ggx;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;   // por una rendija de la quijada se ve piel, no el fondo
 // Rostro de fotografia. Con "mezcla" toma cada zona de la cara del padre o de la madre sobre el peinado elegido.
 // Colores en lineal: cada foto se divide entre su propia piel y se multiplica por la piel de esta persona.
 uniform sampler2D foto : source_color, filter_linear_mipmap_anisotropic;
@@ -7,6 +7,9 @@ uniform sampler2D relieve : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D datos : filter_linear_mipmap_anisotropic; // r brillo, g pelo, b poros
 uniform vec3 piel_d = vec3(0.6, 0.33, 0.22);
 uniform vec3 cuello_d = vec3(0.5, 0.28, 0.18);
+uniform vec3 nuca_d = vec3(0.5, 0.28, 0.18);
+varying float frente;
+varying float reves;   // cara de adentro: se asoma por las rendijas de la quijada y se ilumina como piel, no como cueva
 uniform vec3 piel = vec3(0.6, 0.33, 0.22);
 uniform vec3 pelo_d = vec3(0.02);
 uniform vec3 pelo = vec3(0.02);
@@ -50,6 +53,7 @@ void vertex() {
 	alto = VERTEX.y;
 	giro = atan(VERTEX.x - centro.x, VERTEX.z - centro.z);
 	VERTEX += normalize((VERTEX - centro) * vec3(1.0, 0.45, 1.0)) * volumen * COLOR.b;
+	frente = smoothstep(-0.55, 0.45, NORMAL.z);
 	// la orilla del cuello queda por encima del cuerpo, no revuelta con el
 	VERTEX += NORMAL * 0.0026 * smoothstep(0.25, 1.0, COLOR.g);
 	// bajo una gorra el pelo se aplasta
@@ -100,7 +104,7 @@ vec2 raicitas(vec2 u) {
 
 void fragment() {
 	// el cuello termina sobre el del cuerpo, que ya es del mismo tono: basta un corte limpio
-	if (!es_boca && vpelo < 0.5 && COLOR.g > 0.35 + 0.04 * azar(floor(FRAGCOORD.xy))) { discard; }
+	if (!es_boca && vpelo < 0.5 && COLOR.g > 0.16 + 0.03 * azar(floor(FRAGCOORD.xy))) { discard; }
 	vec3 f = texture(foto, UV).rgb;
 	vec4 d = texture(datos, UV);
 	float h = es_boca ? 0.0 : max(d.g, smoothstep(0.60, 0.95, vpelo) * tenido);   // los rayitos rubios de la foto tambien son pelo
@@ -139,7 +143,7 @@ void fragment() {
 	c = pow(max(c, vec3(0.0)), vec3(1.0 - 0.08 * min(cambio, 2.0)));
 	vec3 cp = c * piel;
 	// la orilla del cuello se funde con la piel del cuerpo
-	cp = mix(cp, cuello_d / piel_d * piel, es_boca ? 0.0 : smoothstep(0.0, 0.20, COLOR.g));
+	cp = mix(cp, mix(nuca_d, cuello_d, frente) / piel_d * piel, es_boca ? 0.0 : smoothstep(0.0, 0.20, COLOR.g));
 	float pb = 0.0;
 	if (!es_boca && pecas > 0.0) {
 		float zona = smoothstep(0.285, 0.33, UV.y) * (1.0 - smoothstep(0.375, 0.42, UV.y)) * exp(-pow(abs(UV.x - 0.5) / 0.15, 4.0));
@@ -183,7 +187,7 @@ void fragment() {
 	ch = mix(ch, color_puntas * rel, smoothstep(0.70, 0.86, suave(giro * 52.0)) * smoothstep(alturas.y, mix(alturas.y, alturas.x, 0.35), alto) * mechas);
 	if (calva > 0.5) {
 		// cuero cabelludo: la piel se asoma apenas entre raices del color del pelo
-		ch = mix(cp * vec3(0.80, 0.74, 0.70), pelo * (0.35 + 0.9 * dot(f, vec3(0.33)) / 0.095 * 0.35), 0.86);
+		ch = mix(cp * vec3(0.80, 0.74, 0.70), pelo * (0.35 + 0.9 * min(dot(f, vec3(0.33)), 0.125) / 0.095 * 0.35), 0.86);
 	}
 	float cav = mix(1.0, smoothstep(0.30, 0.52, d.b), 0.45);
 	vec3 col = mix(cp * 0.88, ch * 0.85, h);
@@ -200,6 +204,7 @@ void fragment() {
 		esp = mix(esp, 0.4, g);
 		nm = mix(nm, vec3(0.5, 0.5, 1.0), g);
 	}
+	reves = FRONT_FACING ? 0.0 : 1.0;
 	ALBEDO = col;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = 1.0;
@@ -215,13 +220,14 @@ void fragment() {
 // mas lejos que el azul en la orilla de la sombra, y el brillo tiene dos capas (poro y grasa).
 float ggx(float nh, float a) { float a2 = a * a; float f = (nh * a2 - nh) * nh + 1.0; return a2 / (PI * f * f); }
 void light() {
+	DIFFUSE_LIGHT += reves * LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? 0.15 : ATTENUATION * 0.24);
 	float nl = dot(NORMAL, LIGHT);
 	vec3 envuelve = mix(vec3(0.27, 0.15, 0.10), vec3(0.10), clamp(vpelo, 0.0, 1.0));
 	vec3 d = clamp((vec3(nl) + envuelve) / (vec3(1.0) + envuelve), 0.0, 1.0);
 	d = d * d * (3.0 - 2.0 * d) * 0.35 + d * 0.65;
 	vec3 at = pow(vec3(clamp(ATTENUATION, 0.0001, 1.0)), vec3(0.80, 0.97, 1.03)) * step(0.0005, ATTENUATION);
 	at = LIGHT_IS_DIRECTIONAL ? at : vec3(ATTENUATION);
-	DIFFUSE_LIGHT += d * at * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += (1.0 - reves) * d * at * LIGHT_COLOR / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
 	float vh = clamp(dot(VIEW, h), 0.0, 1.0);
@@ -229,6 +235,6 @@ void light() {
 	float r = ROUGHNESS;
 	float lob = mix(ggx(nh, r * r), ggx(nh, r * r * 0.42), 0.22);
 	float gv = 0.25 / max(0.18, mix(clamp(nl, 0.0, 1.0), 1.0, 0.3) * mix(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.0, 0.3));
-	SPECULAR_LIGHT += vec3(lob * f * gv * clamp(nl, 0.0, 1.0)) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT * mix(vec3(1.0), ALBEDO * 3.0, clamp(vpelo, 0.0, 1.0));
+	SPECULAR_LIGHT += vec3(lob * f * gv * clamp(nl, 0.0, 1.0)) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT * (1.0 - reves) * mix(vec3(1.0), ALBEDO * 3.0, clamp(vpelo, 0.0, 1.0));
 }
 #endif

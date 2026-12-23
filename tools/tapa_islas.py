@@ -22,5 +22,5 @@ for f in sorted(glob.glob('demo/gente/tex/*_tapa.png')):
         M2 = M.copy().ravel(); M2[np.flatnonzero(cierra)] = 255; cv2.imwrite(f, M2.reshape(M.shape)); print(n, tipo, 'tapaba', int(t.sum()), 'cierra', r[:8])
 # la sudadera se media con la capucha y el cierre abiertos y casi no tapaba: toma lo del sueter menos el escote
 def lee(n): return cv2.imread(f'demo/gente/tex/{n}_tapa.png', 0).ravel()[:N] > 127
-s, u = lee('sudadera'), lee('sueter'); esc = (np.abs(T[:, 0]) < .105) & (T[:, 1] < -.015) & (T[:, 2] > 1.17); cuello = T[:, 2] > 1.455; s2 = s | (u & ~esc & ~cuello)
+s, u = lee('sudadera'), lee('sueter'); esc = (np.abs(T[:, 0]) < .105) & (T[:, 1] < -.015) & (T[:, 2] > 1.17); cuello = T[:, 2] > 1.455; junto = (T[:, 2] > 1.446) & (np.abs(T[:, 0]) < .137); s2 = (s | (u & ~esc & ~cuello)) & ~junto   # junto al cuello la piel si se ve: ahi no se hunde
 M = np.zeros(128 * 128, np.uint8); M[:N][s2] = 255; cv2.imwrite('demo/gente/tex/sudadera_tapa.png', M.reshape(128, 128)); print('sudadera', int(s.sum()), '->', int(s2.sum()))

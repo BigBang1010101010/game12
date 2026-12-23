@@ -10,21 +10,29 @@ func _initialize() -> void:
 		var im: Image = (load(Rostro.DIR + "tex/%s_c.jpg" % n) as Texture2D).get_image()
 		var t := Vector3.ZERO
 		var k := 0.0
+		var at := Vector3.ZERO
+		var ka := 0.0
 		for s in am.get_surface_count():
 			if am.surface_get_name(s) != "rostro":
 				continue
 			var a := am.surface_get_arrays(s)
 			for i in a[Mesh.ARRAY_VERTEX].size():
 				var g: float = a[Mesh.ARRAY_COLOR][i].g
-				if g > 0.02 and g < 0.36 and a[Mesh.ARRAY_NORMAL][i].z > 0.35:
+				if g <= 0.02 or g >= 0.36:
+					continue
+				if a[Mesh.ARRAY_NORMAL][i].z > 0.35:
 					t += _px(im, a[Mesh.ARRAY_TEX_UV][i])
 					k += 1.0
+				elif a[Mesh.ARRAY_NORMAL][i].z < -0.35:
+					at += _px(im, a[Mesh.ARRAY_TEX_UV][i])
+					ka += 1.0
 		if k < 4.0:
 			print(n, " sin orilla")
 			continue
 		t /= k
 		var c := Rostro.v3(d.avatares[n].cuello)
-		print("%s  n=%d  real %s  apuntado %s  razon %s" % [n, k, t.snappedf(0.001), c.snappedf(0.001), (t / c).snappedf(0.01)])
+		at = at / ka if ka >= 3.0 else t
+		print("%s  n=%d  real %s  apuntado %s  razon %s  nuca %s  n=%d  nuca/frente %s" % [n, k, t.snappedf(0.001), c.snappedf(0.001), (t / c).snappedf(0.01), at.snappedf(0.001), ka, (at / t).snappedf(0.01)])
 	quit()
 
 func _px(im: Image, uv: Vector2) -> Vector3:

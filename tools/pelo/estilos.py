@@ -78,12 +78,18 @@ def corto(arriba, lados, flujo, vol=.012, levanta=20, desorden=14, onda=0.0, pas
     def capas(g):
         cor = lambda c: np.clip((c['el'] - corta[0]) / (corta[1] - corta[0]), 0, 1) * np.clip(1.25 - c['a'] / 150, .35, 1); fr = lambda c: 1 + copete * np.clip(1 - c['a'] / 60, 0, 1) * np.clip(1 - c['t'] / .45, 0, 1); la = lambda c: lados + (arriba * (1 + (adelante - 1) * np.clip(1 - c['a'] / 70, 0, 1)) - lados) * cor(c); cs = cartas or [12, 13, 11]
         lv = lambda e: (lambda c: levanta * e * (.35 + .65 * cor(c)) * fr(c)); vo = lambda e: (lambda c: vol * e * cor(c) * fr(c)); b = dict(flujo=flujo, paso=paso, seg=5, peso=peso, corto=True)
-        return [dict(b, n=int(420 * n), largo=la, capa=.0010, vol=vo(.2), levanta=lv(.35), sombra=.45, ancho=.012 * ancho, cartas=dentro or [11, 15, 12], desorden=desorden * .7, onda=onda * .5, sigue=.35),
-                dict(b, n=int(460 * n), largo=la, capa=.0022, vol=vo(.65), levanta=lv(.75), sombra=.75, ancho=.0095 * ancho, cartas=cs, desorden=desorden, onda=onda, sigue=.35),
+        ras = g == 'm' and lados < .03; de = (lambda a, e, t: (e > corta[0] - 4) | (AB(a) < 46)) if ras else (lambda a, e, t: t > -1)
+        return (al_ras(lados * 1.15, corta[0]) if ras else []) + [dict(b, n=int(420 * n), donde=de, largo=la, capa=.0010, vol=vo(.2), levanta=lv(.35), sombra=.45, ancho=.012 * ancho, cartas=dentro or [11, 15, 12], desorden=desorden * .7, onda=onda * .5, sigue=.35),
+                dict(b, n=int(460 * n), donde=de, largo=la, capa=.0022, vol=vo(.65), levanta=lv(.75), sombra=.75, ancho=.0095 * ancho, cartas=cs, desorden=desorden, onda=onda, sigue=.35),
                 dict(b, n=int(330 * n), donde=lambda a, e, t: e > corta[0] - 3, largo=la, capa=.0036, vol=vo(1.0), levanta=lv(1.1), sombra=1.0, ancho=.0085 * ancho, cartas=cs, desorden=desorden * 1.2, onda=onda * 1.2, sigue=.3),
                 dict(b, n=150, donde=lambda a, e, t: (t < .06) & (AB(a) < 72), largo=lambda c: la(c) * .85, capa=.001, vol=vo(.5), levanta=lv(.8), sombra=.85, ancho=.0075, cartas=[13, 14, 6], desorden=desorden, raiz=1.0, sigue=.35),
                 dict(b, n=60, donde=lambda a, e, t: e > corta[0] + 4, largo=lambda c: la(c) * 1.08, capa=.004, vol=vo(1.25), levanta=lv(1.45), sombra=1.0, ancho=.009, cartas=[14, 13], desorden=desorden * 1.8, onda=onda, sigue=.2)]
     return capas
+def al_ras(L, hasta, n=2600):
+    """lados y nuca de un corte de hombre: pelito corto, delgado y acostado hacia abajo y atras, mas corto cerca de la oreja"""
+    fl = lambda p, c: np.stack([p[:, 0] * .3, np.full(len(p), -1.0), np.where(np.abs(p[:, 0]) > .045, -.75, -.1)], -1); la = lambda c: L * (.42 + .58 * np.clip((c['t'] - .06) / .20, 0, 1)); d = lambda a, e, t: (e < hasta + 9) & (AB(a) > 40)
+    b = dict(flujo=fl, donde=d, corto=True, seg=1, peso=.06, sigue=.5, giro=6, jitter=1.4, disparejo=.22, orilla=(.055, .0))
+    return [dict(b, n=int(n * .5), largo=la, capa=.0006, levanta=5, sombra=.62, ancho=.0062, cartas=[11, 12, 15], desorden=8), dict(b, n=n, largo=la, capa=.0012, levanta=9, sombra=.92, ancho=.0044, cartas=[12, 13, 14], desorden=12)]
 def de_lado(x0):
     def f(p, c):
         l = np.where(p[:, 0] > x0, 1.0, -1.0); lado = np.abs(p[:, 0]) > .058; z = p[:, 2] - _C(c['g'])[2]; ad = np.clip((z - .01) / .07, 0, 1); return np.stack([np.where(lado, l * .1, np.where(l < 0, -1.0, .7)), np.where(lado, -1.0, -.05), np.where(lado, -.6, np.where(l < 0, -.55 + .75 * ad, -.55))], -1)
@@ -100,9 +106,10 @@ def chino(L, vol, ancho, n=1.0, cae=.0, lados=1.0, cartas=(8, 9, 10)):
 def peinado(meta, arriba, lados, alza_, corta=(20, 44), ab=.05, caida=.0, n=1.0, ancho=1.0):
     """corte combinado y peinado hacia una direccion: cada mechon se acuesta sobre el de atras"""
     def capas(g):
-        cor = lambda c: np.clip((c['el'] - corta[0]) / (corta[1] - corta[0]), 0, 1); L = lambda c: lados + (arriba(c) if callable(arriba) else arriba) * cor(c) - lados * cor(c)
+        cor = lambda c: np.clip((c['el'] - corta[0]) / (corta[1] - corta[0]), 0, 1); cae_ = lambda c: np.where(c['a'] > 56, .45 + .55 * np.clip((c['t'] - .07) / .19, 0, 1), 1.0) if c['g'] == 'm' else 1.0; L = lambda c: (lados + (arriba(c) if callable(arriba) else arriba) * cor(c) - lados * cor(c)) * cae_(c)
         al = lambda b, k: (lambda c, u: b + (alza_(c) * cor(c) * k)[:, None] * np.sin(np.pi * np.clip(u * .62 + .10, 0, 1)) + .0035 * k * u * cor(c)[:, None]); m = lambda bb, k, a: arco(meta, L, al(bb, k), caida=caida, abre=a); b = dict(centro=lambda g_: _C(g_), flujo=lambda p, c: np.array([0, 0, -1.]), largo=.1, seg=6, perfil=(.9, 1.0, .55), giro=8, nace_suave=1.0, jitter=1.8)
-        return [dict(b, n=int(330 * n), camino=m(.0010, .25, ab * .6), sombra=.45, ancho=.014 * ancho, cartas=[11, 15, 12]), dict(b, n=int(360 * n), camino=m(.0022, .7, ab), sombra=.75, ancho=.011 * ancho, cartas=[11, 12, 13]), dict(b, n=int(300 * n), donde=lambda a, e, t: e > corta[0] - 6, camino=m(.0036, 1.0, ab * 1.3), sombra=1.0, ancho=.010 * ancho, cartas=[12, 13, 2, 3]),
+        ras = g == 'm' and lados < .03; de = (lambda a, e, t: (e > corta[0] - 3) | (AB(a) < 46)) if ras else (lambda a, e, t: t > -1)
+        return (al_ras(lados, corta[0]) if ras else []) + [dict(b, n=int(330 * n), donde=de, camino=m(.0010, .25, ab * .6), sombra=.45, ancho=.014 * ancho, cartas=[11, 15, 12]), dict(b, n=int(360 * n), donde=de, camino=m(.0022, .7, ab), sombra=.75, ancho=.011 * ancho, cartas=[11, 12, 13]), dict(b, n=int(300 * n), donde=lambda a, e, t: e > corta[0] - 6, camino=m(.0036, 1.0, ab * 1.3), sombra=1.0, ancho=.010 * ancho, cartas=[12, 13, 2, 3]),
                 dict(b, n=280, donde=lambda a, e, t: (t < .08) & (AB(a) < 80), camino=m(.0010, .55, ab), sombra=.85, ancho=.0064, cartas=[13, 14, 6, 7], raiz=1.0), dict(b, n=46, donde=lambda a, e, t: e > corta[0], camino=m(.0050, 1.3, ab * 2.6), sombra=1.0, ancho=.009, cartas=[14, 6])]
     return capas
 def _atras(c): import peina as pe; s = np.sign(c['x'] + 1e-6); return pe.dirs(180 - s * np.clip(c['a'] * -.55 + 60, 0, 45), np.full(c['N'], -22.))

@@ -256,6 +256,7 @@ static func material(sup: String, r: Dictionary) -> Material:
 			m.set_shader_parameter("datos", tex(a + "_s.png"))
 			m.set_shader_parameter("piel_d", v3(av.piel))
 			m.set_shader_parameter("cuello_d", v3(av.cuello))
+			m.set_shader_parameter("nuca_d", v3(av.get("nuca", av.cuello)))
 			m.set_shader_parameter("piel", r.piel)
 			m.set_shader_parameter("pelo_d", v3(av.pelo))
 			m.set_shader_parameter("pelo", r.pelo if r.pelo != null else v3(av.pelo))

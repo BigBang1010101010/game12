@@ -1,7 +1,9 @@
 extends SceneTree
 ## Alarga el cuello del cuerpo unos centimetros por dentro de la cabeza: la nuca de la cara empieza mas arriba
 ## que el corte del cuerpo y de espalda se veia un hueco. Se corre UNA vez sobre cuerpo_m.res y cuerpo_f.res:
+## git show 67ccc1a:demo/gente/mallas/cuerpo_f.res y 7a0d518:.../cuerpo_m.res dan los cuerpos originales; luego
 ## godot --headless --script tools/cuello.gd
+## El tope contra las caras se empareja alrededor del cuello: sin eso quedaba un pliegue gris de cada lado.
 const SUBE := [0.014, 0.03, 0.05, 0.075]
 func _initialize() -> void:
 	var aj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://demo/gente/ajustes.json"))
@@ -62,6 +64,46 @@ func _alarga(a: Array, bs: Array, cabeza: Array, cab: int, caras: Array) -> void
 	var nuevo := {}
 	var choque := {}
 	var partes := [a] + bs
+	# la orilla del cuerpo sube y baja (del cuello se va por el hombro): los anillos nuevos van a la misma altura,
+	# para que no salga una aleta parada donde la orilla cambia de rumbo
+	var alo_m := -9.0
+	for e in orilla:
+		alo_m = maxf(alo_m, (v[e[0]] - c).dot(eje))
+	var altura := func(alo: float, k: int) -> float: return lerpf(alo, alo_m, 0.82 if k == 0 else 1.0) + float(SUBE[k]) * (0.55 if k == 0 else 1.0)
+	# hasta donde puede llegar cada columna sin salirse de ninguna cara, parejo con sus vecinas
+	var sueltos := {}
+	for e in orilla:
+		sueltos[e[0]] = true
+		sueltos[e[1]] = true
+	for k in SUBE.size():
+		var l := []
+		for i in sueltos:
+			var d: Vector3 = v[i] - c
+			var alo: float = d.dot(eje)
+			var dir: Vector3 = (d - eje * alo).normalized()
+			var ori: Vector3 = c + eje * float(altura.call(alo, k))
+			var lim := 0.12
+			for t in caras:
+				var h = Geometry3D.ray_intersects_triangle(ori, dir, t[0], t[1], t[2])
+				if h != null:
+					lim = minf(lim, ori.distance_to(h))
+			# tambien se empareja su propio radio: donde el cuello se vuelve hombro la orilla brinca un centimetro
+			l.append([atan2(dir.x, dir.z), i, minf(lim - 0.0025, (d - eje * alo).length() * (1.0 - 0.012 * (k + 1)))])
+		var bajo := []
+		for x in l:
+			var mn := 9.0
+			for y in l:
+				if absf(angle_difference(float(x[0]), float(y[0]))) < 0.16:
+					mn = minf(mn, float(y[2]))
+			bajo.append(mn)
+		for x in l:
+			var su := 0.0
+			var pe := 0.0
+			for q in l.size():
+				var cer: float = maxf(0.0, 1.0 - absf(angle_difference(float(x[0]), float(l[q][0]))) / 0.42)
+				su += float(bajo[q]) * cer
+				pe += cer
+			choque[[x[1], k]] = su / pe
 	var pone := func(i: int, dentro: int, k: int) -> int:
 		if nuevo.has([i, k]):
 			return nuevo[[i, k]]
@@ -71,26 +113,27 @@ func _alarga(a: Array, bs: Array, cabeza: Array, cab: int, caras: Array) -> void
 			var alo: float = d.dot(eje)
 			var la := d - eje * alo
 			# por dentro de TODAS las caras: ninguna deja asomar el cuello junto a la oreja
-			var ori: Vector3 = c + eje * (alo * (1.0 - k * 0.2) + SUBE[k])
 			var dir := (d - eje * alo).normalized()
+			var ori: Vector3 = c + eje * float(altura.call(alo, k))
 			var r: float = (d - eje * alo).length() * (1.0 - 0.012 * (k + 1))
-			if not choque.has([i, k]):
-				var lim := 9.0
-				for t in caras:
-					var h = Geometry3D.ray_intersects_triangle(ori, dir, t[0], t[1], t[2])
-					if h != null:
-						lim = minf(lim, ori.distance_to(h))
-				choque[[i, k]] = lim
-			pv.append(ori + dir * minf(r, choque[[i, k]] - 0.0025))
+			pv.append(ori + dir * minf(r, choque[[i, k]]))
 			p[Mesh.ARRAY_VERTEX] = pv
 			for q in [Mesh.ARRAY_NORMAL]:
 				var x: PackedVector3Array = p[q]
 				var ra := v[i] - c
-				x.append((x[i] * 0.3 + (ra - eje * ra.dot(eje)).normalized()).normalized())
+				var wr: float = [0.12, 0.45, 0.8, 1.0][k]   # cerca de la orilla, la misma luz que la piel de junto
+				var nn := (x[i] * (1.0 - wr) + (ra - eje * ra.dot(eje)).normalized() * wr).normalized()
+				x.append(nn)
 				p[q] = x
+			# la tangente tiene que quedar a escuadra con la normal nueva; si no, ese pedazo de piel se ve gris
 			var tg: PackedFloat32Array = p[Mesh.ARRAY_TANGENT]
-			for m in 4:
-				tg.append(tg[i * 4 + m])
+			var tv := Vector3(tg[i * 4], tg[i * 4 + 1], tg[i * 4 + 2])
+			var nv: Vector3 = (p[Mesh.ARRAY_NORMAL] as PackedVector3Array)[-1]
+			tv = tv - nv * nv.dot(tv)
+			if tv.length() < 0.2:
+				tv = Vector3.UP.cross(nv)
+			tv = tv.normalized()
+			tg.append_array(PackedFloat32Array([tv.x, tv.y, tv.z, tg[i * 4 + 3]]))
 			p[Mesh.ARRAY_TANGENT] = tg
 		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
 		var largo := maxf(v[i].distance_to(v[dentro]), 0.004)
