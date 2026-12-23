@@ -9,5 +9,5 @@ HISTORIA=$CLUB HCLUB=$CLUB HDIA=$DIA HOBJ=$OBJ CADA=$CADA EMPIEZA=semestre FOTOS
 ls "$D" | grep -q jpg && break; done
 grep -A4 "SCRIPT ERROR\|no hay uso" "$D/log.txt" | head -20; grep "^FOTO\|^CLIP" "$D/log.txt"
 mkdir -p salida; cd "$D"
-for p in $(ls c*_000.jpg 2>/dev/null | sed 's/_000.jpg//'); do ffmpeg -loglevel error -y -framerate 24 -i "${p}_%03d.jpg" -c:v libx264 -crf 14 -pix_fmt yuv420p "../../salida/${N}_${p}.mp4"; done
+ls c_*.jpg > /dev/null 2>&1 && tar cf "../../salida/${N}.tar" c_*.jpg
 for f in a*.jpg; do [ -f "$f" ] && cp "$f" "../../salida/${N}_$f"; done; cp log.txt "../../salida/${N}_log.txt"; ls -la ../../salida | awk '{print $5,$9}'

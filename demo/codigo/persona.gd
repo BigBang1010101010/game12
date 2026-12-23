@@ -116,6 +116,10 @@ static func nueva(i: String, cambios := {}) -> Persona:
 	p._armar(cambios)
 	return p
 
+## Reloj de la voz y la boca. Al grabar un clip cada cuadro tarda minutos: ahi manda el numero de cuadro
+static func ahora() -> float:
+	return Engine.get_process_frames() / 24.0 if OS.has_environment("CLIP") else Time.get_ticks_msec() * 0.001
+
 static var _looks := {}
 ## Que trae puesto hoy un personaje de la historia: cada quien tiene su estilo y no repite la misma ropa todos los dias
 static func look(i: String, dia: int, ocasion := "") -> Dictionary:
@@ -608,7 +612,7 @@ func _process(delta: float) -> void:
 	if _parpadeo < 0.0:
 		var u := -_parpadeo / 0.17
 		cierra = smoothstep(0.0, 0.32, u) * (1.0 - smoothstep(0.45, 1.0, u))
-	var t := Time.get_ticks_msec() * 0.001
+	var t := ahora()
 	var q := [0.0, 0.0, 0.0, 0.0]
 	if hablando:
 		var k := int((t - habla_inicio) * 15.0)

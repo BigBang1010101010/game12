@@ -10,8 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: fotos
-  cancel-in-progress: false
+  group: fotos-${{ github.run_id }}
 
 env:
   VER: "4.8"
@@ -25,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: l
-        run: echo "lista=$(python3 -c "import json;print(json.dumps([l.strip() for l in open('.github/fotos.txt') if l.strip() and l[0]!='#']))")" >> "$GITHUB_OUTPUT"
+        run: echo "lista=$(python3 .github/lista.py)" >> "$GITHUB_OUTPUT"
       - name: Texturas ya convertidas
         uses: actions/cache/restore@v4
         with:

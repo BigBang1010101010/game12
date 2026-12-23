@@ -10,20 +10,21 @@ def raya(x0, abre=1.0, atras=.35, baja=.55):
         q = p - _C(c['g']); xr = x0 * np.clip(1.15 - np.maximum(-q[:, 2], 0) / .10, 0, 1); l = np.tanh((q[:, 0] - xr) / .006); alto = np.clip((q[:, 1] - .02) / .07, 0, 1); at = np.clip(-q[:, 2] / .06, 0, 1); return np.stack([l * abre * (alto * (1 - .75 * at) + .12), -(baja + (1 - alto) * 1.6 + at * .9), -atras * (1 - at)], -1)
     return f
 def linea_suave(fl, L, onda=0, paso=.1, n=80, **k):
-    return dict(dict(n=n, donde=lambda a, e, t: (t < .05) & (AB(a) < 78), flujo=fl, largo=L, capa=.001, vol=.004, levanta=16, sombra=.9, ancho=.011, cartas=[3, 4, 5], onda=onda, paso=paso, desorden=8, seg=11, peso=.45, raiz=1.0), **k)
+    return dict(dict(n=n, donde=lambda a, e, t: (t < .05) & (AB(a) < 78), flujo=fl, largo=L, capa=.001, vol=.004, levanta=16, sombra=.9, ancho=.011, cartas=[3, 4, 5], onda=onda, paso=paso, desorden=8, seg=11 if onda < .008 else 22, peso=.45, raiz=1.0), **k)
 def fleco_():
     de = lambda a, e, t: (t < .42) & (AB(a) < 40); ff = lambda p, c: np.stack([p[:, 0] * 2.4, np.full(len(p), -.75), np.full(len(p), .75)], -1); lf = lambda c: .060 + .075 * c['t'] + .014 * (c['a'] / 40) ** 2
     b = dict(donde=de, flujo=ff, cara=False, largo=lf, seg=8, peso=.25, disparejo=.06)
     return [dict(b, n=90, capa=.005, vol=.003, levanta=9, sombra=.7, ancho=.013, cartas=[11, 12], desorden=4), dict(b, n=90, capa=.008, vol=.005, levanta=13, sombra=1.0, ancho=.010, cartas=[12, 13, 3], desorden=7), dict(b, n=24, capa=.010, vol=.006, levanta=16, sombra=1.0, ancho=.010, cartas=[6, 14], desorden=12)]
 def largo(L, x0=.012, onda=0.0, paso=.085, vol=.010, n=1.0, desorden=5, fleco=False, cartas=None, adentro=0.0):
     def capas(g):
+        fin = 2.3 if onda > .012 and paso < .07 else (1.5 if onda > .008 else 1.0); sg = lambda k: int(k * fin)   # los rizos piden mas tramos: si no, se ven quebrados
         fl = raya(x0); cae = lambda c: L * (1.0 - .10 * c['t']) + .010 * c['ru2']; tapa = lambda c: vol * (.35 + .9 * np.clip(c['t'], 0, 1)); de = (lambda a, e, t: ~((t < .30) & (AB(a) < 34))) if fleco else (lambda a, e, t: t > -1); b = dict(flujo=fl, donde=de, paso=paso, fase=.35)
         R = [dict(b, n=int(150 * n), largo=cae, capa=.0015, vol=lambda c: tapa(c) * .25, levanta=4, sombra=.42, ancho=.026, cartas=[0, 1, 2], onda=onda * .6, desorden=desorden * .6, seg=11, peso=.45),
-             dict(b, n=int(150 * n), largo=lambda c: cae(c) * .98, capa=.0035, vol=lambda c: tapa(c) * .65, levanta=9, sombra=.70, ancho=.021, cartas=cartas or [0, 1, 2, 3], onda=onda * .9, desorden=desorden, seg=12, peso=.45),
-             dict(b, n=int(140 * n), largo=lambda c: cae(c) * .96, capa=.0055, vol=tapa, levanta=14, sombra=1.0, ancho=.018, cartas=cartas or [1, 2, 3, 4], onda=onda, desorden=desorden, seg=13, peso=.42),
-             dict(b, n=int(60 * n), largo=lambda c: cae(c) * .97, capa=.0075, vol=lambda c: tapa(c) * 1.15, levanta=18, sombra=1.0, ancho=.014, cartas=[4, 5, 6], onda=onda * 1.2, desorden=desorden * 2, seg=13, peso=.40),
+             dict(b, n=int(150 * n), largo=lambda c: cae(c) * .98, capa=.0035, vol=lambda c: tapa(c) * .65, levanta=9, sombra=.70, ancho=.021, cartas=cartas or [0, 1, 2, 3], onda=onda * .9, desorden=desorden, seg=sg(12), peso=.45),
+             dict(b, n=int(140 * n), largo=lambda c: cae(c) * .96, capa=.0055, vol=tapa, levanta=14, sombra=1.0, ancho=.018, cartas=cartas or [1, 2, 3, 4], onda=onda, desorden=desorden, seg=sg(13), peso=.42),
+             dict(b, n=int(60 * n), largo=lambda c: cae(c) * .97, capa=.0075, vol=lambda c: tapa(c) * 1.15, levanta=18, sombra=1.0, ancho=.014, cartas=[4, 5, 6], onda=onda * 1.2, desorden=desorden * 2, seg=sg(13), peso=.40),
              linea_suave(fl, lambda c: L * .8, onda * .8, paso, donde=lambda a, e, t: (t < .05) & (AB(a) < 78) & ((AB(a) > 36) if fleco else True)),
-             dict(b, n=20, largo=lambda c: L * .8, capa=.008, vol=lambda c: tapa(c) * 1.1, levanta=15, sombra=1.0, ancho=.012, cartas=[7, 6], onda=onda * 1.1 + .002, desorden=11, seg=12, peso=.45)]
+             dict(b, n=20, largo=lambda c: L * .8, capa=.008, vol=lambda c: tapa(c) * 1.1, levanta=15, sombra=1.0, ancho=.012, cartas=[7, 6], onda=onda * 1.1 + .002, desorden=11, seg=sg(12), peso=.45)]
         return R + (fleco_() if fleco else [])
     return capas
 # ---------------------------------------------------------------- recogidos

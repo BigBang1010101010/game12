@@ -367,7 +367,7 @@ func decir(q: String, t: String, g := "") -> void:
 	_texto.add_theme_color_override("default_color", Color("d9c9b0") if q in ["nota", "voz"] else CREMA)
 	_texto.visible_characters = 0
 	Persona.habla_texto = _texto.get_parsed_text() if q not in ["nota", "voz", "telefono"] else ""
-	Persona.habla_inicio = Time.get_ticks_msec() * 0.001
+	Persona.habla_inicio = Persona.ahora()
 	_sigue_lbl.visible = false
 	_escribiendo = true
 	var n := _texto.get_total_character_count()

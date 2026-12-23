@@ -24,7 +24,9 @@ void fragment() {
 	float v = COLOR.b;
 	float a = t.a * mix(1.0, smoothstep(-0.02, 0.22, v), COLOR.a);
 	// las puntas y las orillas de lejos no se deben volver transparentes
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
 	a *= 1.0 + max(0.0, textureQueryLod(mechones, UV).x) * 0.28;
+#endif
 	float suerte = fract(UV2.y);
 	if (UV2.x < corte + (suerte - 0.5) * 0.018 + (t.b - 0.5) * 0.006) { a = 0.0; }
 	if (UV2.y >= 1.0 && UV2.x < capucha + (suerte - 0.5) * 0.02) { a = 0.0; }

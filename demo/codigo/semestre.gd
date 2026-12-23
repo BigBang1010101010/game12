@@ -453,6 +453,9 @@ func _foto(n: String) -> void:
 
 var _tomando := false
 func _toma_foto(n: String) -> void:
+	# CLIPDE=nombre: solo interesa ese momento; lo demas ni se dibuja
+	if OS.has_environment("CLIPDE") and not OS.get_environment("CLIPDE") in n:
+		return
 	# ALTA=2: el 3D solo se enciende (con todo) para la foto; lo demas corre rapido y sin dibujar
 	var alta := OS.has_environment("ALTA")
 	var vp := get_viewport()
@@ -471,17 +474,38 @@ func _toma_foto(n: String) -> void:
 	_n_foto += 1
 	get_viewport().get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/a%02d_%s.jpg" % [_n_foto, n], 0.93 if alta else 0.85)
 	if alta:
-		print("FOTO ", n, " ", Time.get_ticks_msec() / 1000)
+		print("FOTO ", n, " ", Time.get_ticks_msec() / 1000, " triangulos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, "k dibujos ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		# CLIP=60: ademas de la foto graba ese numero de cuadros seguidos (con --fixed-fps 24 salen a tiempo real)
+		# PARTE=2/8: varias maquinas simulan lo mismo y cada una solo dibuja su tramo
 		if OS.has_environment("CLIP"):
 			var vel := Engine.time_scale
 			Engine.time_scale = 1.0
-			for q in int(OS.get_environment("CLIP")):
+			var total := int(OS.get_environment("CLIP"))
+			var de := 0
+			var a := total
+			if OS.has_environment("PARTE"):
+				var pa := OS.get_environment("PARTE").split("/")
+				de = total * int(pa[0]) / int(pa[1])
+				a = total * (int(pa[0]) + 1) / int(pa[1])
+			# si alguien esta hablando, el clip empieza con la frase
+			var habla: bool = ui._panel.visible and ui.opciones_visibles.is_empty()
+			if habla:
+				Persona.habla_inicio = Persona.ahora()
+				d._toma_t = 0.0
+			for q in a:
+				vp.disable_3d = q < de - 1
+				if habla:
+					ui._texto.visible_characters = int(q / 24.0 * 46.0)
+					ui._sigue_lbl.visible = false
 				await get_tree().process_frame
+				if q < de:
+					continue
 				await RenderingServer.frame_post_draw
-				vp.get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/c%02d_%s_%03d.jpg" % [_n_foto, n, q], 0.93)
+				vp.get_texture().get_image().save_jpg(OS.get_environment("FOTOS") + "/c_%s_%03d.jpg" % [n, q], 0.95)
 			Engine.time_scale = vel
 			print("CLIP ", n, " ", Time.get_ticks_msec() / 1000)
+			if OS.has_environment("CLIPDE"):
+				get_tree().quit()
 		vp.disable_3d = true
 
 # ================================================================ vivir

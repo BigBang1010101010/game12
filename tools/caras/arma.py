@@ -60,9 +60,9 @@ media = {g: np.median([campos[a] for a in LISTA if gen(a) == g], 0) for g in 'mf
 # ---------------------------------------------------------------- cabezas limpias
 # Varias mujeres traen el pelo viejo modelado como un casco que tapa orejas, sienes y cuello. A esas se les deja su cara
 # (parpados, nariz, labios, gestos) y el resto sale de una cabeza limpia que se amolda a la suya, con piel del mismo tono.
-PLANTILLA = 'F_Adult_04'; SIN_FRENTE = {'Business_F_03', 'F_Adult_12', 'F_Adult_03'}
-LIMPIAR = [x for x in ('Business_F_01', 'Business_F_02', 'Business_F_03', 'F_Adult_02', 'F_Adult_03', 'F_Adult_05', 'F_Adult_08', 'F_Adult_11', 'F_Adult_12', 'F_Adult_14', 'F_Adult_15', 'F_Party_01', 'F_Party_02') if x in LISTA] if CALVA else []
-if LIMPIAR and PLANTILLA not in geo: raise SystemExit('falta la plantilla ' + PLANTILLA)
+PLANTILLA = {'f': 'F_Adult_04', 'm': 'M_Adult_11'}; SIN_FRENTE = {'Business_F_03', 'F_Adult_12', 'F_Adult_03'}   # estas traian el fleco pintado hasta las cejas
+LIMPIAR = [x for x in ('Business_F_01', 'Business_F_02', 'Business_F_03', 'F_Adult_02', 'F_Adult_03', 'F_Adult_05', 'F_Adult_08', 'F_Adult_11', 'F_Adult_12', 'F_Adult_14', 'F_Adult_15', 'F_Party_01', 'F_Party_02', 'Business_M_01', 'Business_M_02', 'M_Adult_01', 'M_Adult_02', 'M_Adult_10', 'Sports_M_03') if x in LISTA] if CALVA else []
+if LIMPIAR and not all(x in geo for x in PLANTILLA.values()): raise SystemExit('falta una plantilla')
 def zona_cara(x, y, arriba, m=0.0):
     """1 adentro de la cara (coordenadas de la foto, y hacia abajo); m la encoge"""
     ancho = np.interp(y, [.165, .215, .25, .34, .42, .48, .52], [.085, .125, .150, .152, .140, .105, .060]) - m; return (np.abs(x - .5) < ancho) & (y > arriba + m) & (y < .515 - m)
@@ -72,13 +72,14 @@ def en_uv(U, X, q, k=24):
     de = v0[..., 0] * v1[..., 1] - v1[..., 0] * v0[..., 1]; de = np.where(np.abs(de) < 1e-12, 1e-12, de); w1 = (v2[..., 0] * v1[..., 1] - v1[..., 0] * v2[..., 1]) / de; w2 = (v0[..., 0] * v2[..., 1] - v2[..., 0] * v0[..., 1]) / de; w0 = 1 - w1 - w2; w = np.stack([w0, w1, w2], -1); malo = np.maximum(-w.min(-1), 0); j = malo.argmin(1); f = np.arange(len(q)); wj = np.clip(w[f, j], 0, 1); wj /= wj.sum(1, keepdims=True)
     return (X[ii[f, j]] * wj[..., None]).sum(1), malo[f, j] < .02
 def limpia(a):
-    e, t = geo[a], geo[PLANTILLA]; arr = .285 if a in SIN_FRENTE else .165; Va, Fa, Ma, Ua = e['V'], e['F'], e['M'], e['UV']; Vt, Ft, Mt, Ut = t['V'], t['F'], t['M'], t['UV']; ks = list(e['form'])
-    ca = Ua.mean(1); keep = (Ma != e['hd']) | zona_cara(ca[:, 0], 1 - ca[:, 1], arr); qt = Mt == t['hd']; Ft, Ut = Ft[qt], Ut[qt]; ct = Ut.mean(1); qf = ~zona_cara(Ut[..., 0], 1 - Ut[..., 1], arr, .016).all(1); Ft, Ut = Ft[qf], Ut[qf]
+    e = geo[a]; g = e['g']; t = geo[PLANTILLA[g]]; arr = .285 if a in SIN_FRENTE else .165; Va, Fa, Ma, Ua = e['V'], e['F'], e['M'], e['UV']; Vt, Ft, Mt, Ut = t['V'], t['F'], t['M'], t['UV']; ks = list(e['form'])
+    ca = Ua.mean(1); ox, oy, oz = B[g]['ojo']; nucleo = lambda P: (np.abs(P[:, 0]) < .042) & (P[:, 2] > oz - .105) & (P[:, 2] < oz + .012) & (P[:, 1] < oy + .050)   # boca y nariz por dentro
+    keep = (Ma != e['hd']) | zona_cara(ca[:, 0], 1 - ca[:, 1], arr) | nucleo(Va[Fa].mean(1)); qt = Mt == t['hd']; Ft, Ut = Ft[qt], Ut[qt]; ct = Ut.mean(1); qf = ~(zona_cara(Ut[..., 0], 1 - Ut[..., 1], arr, .016).all(1) | nucleo(Vt[Ft].mean(1))); Ft, Ut = Ft[qf], Ut[qf]
     uv = np.zeros((len(Vt), 2)); uv[Ft.reshape(-1)] = Ut.reshape(-1, 2); usado = np.zeros(len(Vt), bool); usado[Ft.reshape(-1)] = True
     # cuanto se mueve la plantilla para quedar exactamente sobre la cara de esta persona
     fh = Ma == e['hd']; todo = np.concatenate([Va] + [e['form'][k] - Va for k in ks], 1); val, ok = en_uv(Ua[fh], todo[Fa[fh]], uv); fijo = usado & ok & zona_cara(uv[:, 0], 1 - uv[:, 1], arr, -.004)
     zf = t['form']; D_ = np.zeros((len(Vt), 3 * (len(ks) + 1))); D_[fijo, :3] = (val[:, :3] - Vt)[fijo]; D_[fijo, 3:] = val[fijo, 3:]
-    cen = np.array([0, B['f']['ojo'][1] + .09, B['f']['ojo'][2] + .02]); quieto = usado & ~fijo & ((Vt[:, 1] > cen[1] + .035) | (Vt[:, 2] < B['f']['H']['neck_01'][2] + .035))
+    cen = np.array([0, oy + .09, oz + .02]); quieto = usado & ~fijo & ((Vt[:, 1] > cen[1] + .035) | (Vt[:, 2] < B[g]['H']['neck_01'][2] + .035))
     E = np.unique(np.sort(np.concatenate([Ft[:, [0, 1]], Ft[:, [1, 2]], Ft[:, [2, 0]]]), 1), axis=0); gr = np.zeros(len(Vt)); np.add.at(gr, E[:, 0], 1); np.add.at(gr, E[:, 1], 1); libre = usado & ~fijo & ~quieto
     from scipy.sparse import coo_matrix
     A_ = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(len(Vt),) * 2).tocsr(); iv = 1 / np.maximum(gr, 1)[:, None]
@@ -87,11 +88,11 @@ def limpia(a):
     # suelda la franja comun con los vertices de su cara
     ua = np.full((len(Va), 2), 9.0); ka_ = Fa[fh & keep]; ua[ka_.reshape(-1)] = Ua[fh & keep].reshape(-1, 2); d, i = cKDTree(np.concatenate([ua * .5, Va * 1.0], 1)).query(np.concatenate([uv * .5, Vn * 1.0], 1)); idx = np.where(usado & (d < .0016), i, np.arange(len(Vt)) + len(Va)); print('limpia', a, 'fijos', fijo.sum(), 'soldados', int((usado & (d < .0016)).sum()), 'mayor corrimiento mm', round(1000 * np.linalg.norm(D_[usado, :3], axis=1).max(), 1), flush=True)
     F_ = idx[Ft]; bien = (F_[:, 0] != F_[:, 1]) & (F_[:, 1] != F_[:, 2]) & (F_[:, 0] != F_[:, 2]); F_, Ut = F_[bien], Ut[bien]
-    e.update(V=np.concatenate([Va, Vn]), form={k: np.concatenate([e['form'][k], fn[k]]) for k in ks}, F=np.concatenate([Fa[keep], F_]), UV=np.concatenate([Ua[keep], Ut]), M=np.concatenate([Ma[keep], np.full(len(F_), e['hd'])]), limpia=arr, V0=np.concatenate([e['V0'], Vn]))
+    e.update(V=np.concatenate([Va, Vn]), form={k: np.concatenate([e['form'][k], fn[k]]) for k in ks}, F=np.concatenate([Fa[keep], F_]), UV=np.concatenate([Ua[keep], Ut]), M=np.concatenate([Ma[keep], np.full(len(F_), e['hd'])]), limpia=arr if g == 'f' else .224, V0=np.concatenate([e['V0'], Vn]))
 YY, XX = np.mgrid[0:2048, 0:2048].astype('f') / 2048
 def viste(a, c, n, sp, arr):
     """foto nueva: su cara y, alrededor, la piel de la plantilla llevada al tono de esta persona"""
-    ct, nt, st, _ = tex(PLANTILLA); m = zona_cara(XX, YY, arr, .008).astype('f'); hs = cv2.resize(mascara_pelo(c), (2048, 2048)); m *= 1 - np.clip(G((hs > .15).astype('f'), 6) * 3, 0, 1) * (YY < .30); m = np.clip((G(m, 14) - .5) * 2.0, 0, 1) if False else SS(.18, .82, G(m, 13)).astype('f')
+    ct, nt, st, _ = tex(PLANTILLA[gen(a)]); m = zona_cara(XX, YY, arr, .008).astype('f'); hs = cv2.resize(mascara_pelo(c), (2048, 2048)); m *= 1 - np.clip(G((hs > .15).astype('f'), 6) * 3, 0, 1) * (YY < .30); m = np.clip((G(m, 14) - .5) * 2.0, 0, 1) if False else SS(.18, .82, G(m, 13)).astype('f')
     la, lt = LIN(c).astype('f') + .004, LIN(ct).astype('f') + .004; peq = lambda x: cv2.resize(x, (256, 256), interpolation=cv2.INTER_AREA); hp_ = cv2.resize(mascara_pelo(ct), (256, 256), interpolation=cv2.INTER_AREA)
     m2 = peq(zona_cara(XX, YY, arr, .02).astype('f')); yq, xq = np.mgrid[0:256, 0:256] / 256.; m2 = m2 * (1 - hp_) * (cv2.resize(hs, (256, 256)) < .1) * ~((np.abs(xq - .5) < .115) & (yq > .225) & (yq < .355)) * ~((np.abs(xq - .5) < .075) & (yq > .39) & (yq < .475)); Q_ = None
     for sg in (6, 14, 34, 80): w = G(m2.astype('f'), sg); x = np.dstack([G(np.log(peq(la)[..., i] / peq(lt)[..., i]) * m2.astype('f'), sg) for i in range(3)]) / (w[..., None] + 1e-5); Q_ = x if Q_ is None else Q_ * z[..., None] + x * (1 - z[..., None]); z = np.clip(w * 4, 0, 1)
