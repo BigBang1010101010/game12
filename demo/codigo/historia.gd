@@ -1664,6 +1664,36 @@ func _solo_dia() -> void:
 			if id == "scooter":
 				d.j.bajar_patin()
 			continue
+		if id == "postal":
+			# un paseo de camara por el campus: RUTA=[de x,y,z, a x,y,z, mira de x,y,z, mira a x,y,z, fov]; las alturas van sobre el piso
+			d.libre(false)
+			ui.ocupado = true
+			ui.hud(false)
+			ui.objetivo("")
+			d.j.visible = false
+			var r: Array = str_to_var(OS.get_environment("RUTA"))
+			var v3 := func(k: int) -> Vector3:
+				return Vector3(r[k], d.m.altura(r[k], r[k + 2]) + r[k + 1], r[k + 2])
+			var pa: Array[Vector3] = [v3.call(0), v3.call(3), v3.call(6), v3.call(9)]
+			# la gente camina de verdad por ahi: el jugador invisible se queda cerca para que el campus este vivo
+			d.j.llevar(pa[0].lerp(pa[2], 0.35) * Vector3(1, 0, 1) + Vector3(0, d.m.altura(lerpf(pa[0].x, pa[2].x, 0.35), lerpf(pa[0].z, pa[2].z, 0.35)) + 0.05, 0), 0.0)
+			d.j.fijo = true
+			var va := func(u: float) -> void:
+				u = u * u * (3.0 - 2.0 * u) * 0.35 + u * 0.65
+				d.cine.look_at_from_position(pa[0].lerp(pa[1], u), pa[2].lerp(pa[3], u))
+			d.cine.fov = r[12]
+			va.call(0.0)
+			d.cine.current = true
+			await get_tree().create_timer(1.2).timeout
+			d.cine.current = true
+			if OS.has_environment("CLIP"):
+				_al_clip = func(): create_tween().tween_method(va, 0.0, 1.0, int(OS.get_environment("CLIP")) / 24.0)
+				await s._foto("postal")
+			else:
+				for u in [0.0, 1.0]:
+					va.call(u)
+					await s._foto("postal%d" % int(u * 10))
+			continue
 		if id == "looks":
 			# el mismo protagonista cambiandose de pelo, ropa y postura en el Yard, sin cortes
 			d.libre(false)

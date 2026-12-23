@@ -1,14 +1,3 @@
-7* paseo 14 paseo con 9 CLIP=84 CLIPDE=paseo
-6* scooter 14 scooter con 9 CLIP=72 CLIPDE=scooter
-9* looks 21 looks con 30 CLIP=108 CLIPDE=looks
-5* mateo 44 c3_falta,c3_f3 ser 6 CLIP=60 CLIPDE=l7_mateo
-2* casa 21 c3_casa ser 4 CLIP=60 CLIPDE=l5_mateo
-3* baile 4 c1_fiesta con 4 CLIP=72 CLIPDE=baile
-2* zaraf 4 c1_fiesta con 4 CLIP=48 CLIPDE=l5_zara
-2* prueba 18 c2_prueba con 4 CLIP=60 CLIPDE=l5_eleanor
-3* comedor 14 comedor con 3 HHORA=18 CLIP=72 CLIPDE=comedor
-2* finalc 52 c3_final con 4 CLIP=60 CLIPDE=presentar
-2* biblio 4 c1_walter,c1_pset con 5 CLIP=60 CLIPDE=l11_ravi
-2* remo 14 c2_mesas con 30 CLIP=48 CLIPDE=ritmo
-patin 0 c1_patin con 30
-cafe 16 c2_cafe con 6
+8* postal 21 postal con 30 CLIP=96 CLIPDE=postal RUTA=[50.0,1.5,55.0,48.6,4.4,47.0,54.2,7.2,20.0,55.6,8.6,20.0,54]
+5* mateo2 44 c3_falta,c3_f3 ser 6 CLIP=60 CLIPDE=l7_mateo
+5* scooter2 14 scooter con 9 CLIP=60 CLIPDE=scooter DONDE=[-40.0,8.2,90.0]
