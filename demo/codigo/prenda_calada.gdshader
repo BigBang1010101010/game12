@@ -27,7 +27,7 @@ void fragment() {
 	if (arrugas > 0.0) {
 		vec3 q = texture(pliegues, UV * 2.6).rgb;
 		n.xy += (q.xy - 0.5) * arrugas;
-		a *= mix(1.0, 0.74 + q.z * 0.5, min(arrugas * 1.6, 1.0));
+		a *= mix(1.0, 0.74 + q.z * 0.5, min(arrugas * 0.8, 0.40));
 	}
 	if (hilos > 0.0) {
 		vec4 t = texture(tejido, UV * hilos);
