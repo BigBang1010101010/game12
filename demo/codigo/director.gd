@@ -227,6 +227,8 @@ func libre(si: bool) -> void:
 func platica(n: String, con := "") -> void:
 	if j.bici_puesta:
 		j.bajar_bici()
+	if j.en_patin:
+		j.bajar_patin()
 	libre(false)
 	ui.ocupado = true
 	if con == "":

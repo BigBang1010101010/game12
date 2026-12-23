@@ -329,6 +329,7 @@ func poner() -> void:
 		elif p[1] == "practica":
 			gs = [["zara" if h.club == "con" else "lucia", Vector3.ZERO]]
 		for g in gs:
+			_suelta_amigo(g[0])
 			var x := d.poner(g[0], s.campus._libre(q + g[1]), d.mirar_hacia(q, d.m.punto("patio")), "Quieto", _cuerpo(g[0]))
 			x.mirar_a = null
 			if not g[0] in ocupa:
@@ -338,6 +339,14 @@ func poner() -> void:
 		_adorno(p[1], q)
 	if not _feria.is_empty():
 		_pon_feria()
+
+## Si el campus ya tenia a esa persona por ahi, ahora es de la historia
+func _suelta_amigo(id: String) -> void:
+	if s.campus._amigos.has(id):
+		d.usos.erase(s.campus._amigos[id])
+		s.campus._amigos.erase(id)
+	if s.campus.acompana == id:
+		s.campus.acompana = ""
 
 func limpiar() -> void:
 	for k in _usos:
@@ -460,6 +469,7 @@ func _fin_platica() -> void:
 
 func _dentro(sala: String, amb: Array, gente: Array, musica := "") -> void:
 	limpiar()
+	_asiento = -1
 	s.campus.entrar()
 	await d.entrar(sala, clampf(s.campus.hora(), 7.0, 23.5) if sala != "fiesta" else 22.0, "entra", amb)
 	for g in gente:
@@ -474,7 +484,9 @@ func _dentro(sala: String, amb: Array, gente: Array, musica := "") -> void:
 	if musica != "":
 		d.son.musica(musica, -20.0)
 
+var _asiento := -1
 func _sienta(i: int) -> void:
+	_asiento = i
 	var t: Array = d.sala.asientos[i]
 	var q := d.al_asiento(d.sala.nodo.position + t[0], t[1])
 	d.j.fijo = true
@@ -483,6 +495,7 @@ func _sienta(i: int) -> void:
 	d.j.persona.tocar("Sentado", 0.0)
 
 func _fuera(en: String, horas := 1) -> void:
+	_asiento = -1
 	d.usos.clear()
 	if d.son.has_method("musica"):
 		d.son.musica("")
@@ -501,6 +514,14 @@ func _guion(e: String) -> void:
 		x.mirar_a = d.j
 		if not x.actual.begins_with("Sentado"):
 			x.rotation.y = d.mirar_hacia(x.global_position, d.j.global_position)
+	d.libre(false)
+	ui.ocupado = true
+	# un reto pudo haberte levantado de la silla
+	if _asiento >= 0 and d.j.dentro:
+		var leia: bool = d.j.persona.actual == "Leer"
+		_sienta(_asiento)
+		if leia:
+			d.j.persona.tocar("Leer", 0.0)
 	d.lado_k = 0.45
 	await Guion.correr(e, ui, d)
 	d.lado_k = 0.7
@@ -746,7 +767,10 @@ func _e_fiesta() -> bool:
 			d._usado.emit.call_deferred(u[sig])
 		var x = await d._usado
 		if x == u.sale:
-			break
+			if s.auto or await s.pregunta("¿Ya te vas?", "La fiesta apenas empieza." if hablo.size() < 2 else "Ya hablaste con casi todos.", ["Quedarme otro rato", "Irme a dormir"]) == 1:
+				break
+			d.libre(true)
+			continue
 		if x == u.mesa:
 			d.j.persona.tocar("Tomar", 0.2)
 			ui.nota(["Es ponche. Sabe a rojo.", "Papas. Alguien contó las papas.", "Agua mineral. Theo decía la verdad."][s.rng.randi() % 3])
@@ -789,17 +813,18 @@ func _brinca(gs: Array, b: Dictionary) -> void:
 	var t := 0.0
 	var paso := TAU / (60.0 / 112.0) * 0.5
 	var base := gs.map(func(p): return [p.position, p.rotation.y])
+	var casa := gs.map(func(p): return p.get_parent())
 	while b.si:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 		for i in gs.size():
-			if not is_instance_valid(gs[i]):
+			if not is_instance_valid(gs[i]) or gs[i].get_parent() != casa[i]:
 				continue
 			var f := t * paso + i * 0.7
 			gs[i].position = base[i][0] + Vector3(sin(f) * 0.07, absf(sin(f)) * 0.035, cos(f * 0.5) * 0.05)
 			gs[i].rotation.y = base[i][1] + sin(f * 0.5) * 0.35
 	for i in gs.size():
-		if is_instance_valid(gs[i]):
+		if is_instance_valid(gs[i]) and gs[i].get_parent() == casa[i]:
 			gs[i].position = base[i][0]
 			gs[i].rotation.y = base[i][1]
 
@@ -874,6 +899,7 @@ func _pon_feria() -> void:
 		q.y = maxf(d.m.altura(q.x, q.z), 0.06)
 		F._puesto(d, n, i % 5, q, g, MESAS[i][2])
 		var fr := Vector3(sin(g), 0, cos(g))
+		_suelta_amigo(MESAS[i][0])
 		var x := d.poner(MESAS[i][0], q + fr * 0.9, g, "Quieto", _cuerpo(MESAS[i][0]))
 		x.mirar_a = null
 		if not MESAS[i][0] in ocupa:
@@ -1507,6 +1533,7 @@ func amanece() -> void:
 		if not s.auto:
 			await ui.titular("Capítulo %d" % int(c.n), "%s.  %s" % [c.titulo, c.lema], 2.6)
 		if int(c.n) == 2:
+			_suelta_amigo("theo")
 			d.poner("theo", d.j.global_position + d.j.cuerpo.global_basis * Vector3(0.4, 0, -1.6), 0.0, "Quieto")
 			_corriendo = true
 			await d.platica("c2_abre", "theo")
@@ -1556,7 +1583,7 @@ func _avanza_solo() -> void:
 			var n: int = ui.opciones_visibles.size()
 			var i := s.rng.randi() % n if OS.get_environment("POL") == "azar" else (n - 1 if OS.get_environment("POL") == "ultima" else 0)
 			for z in n:
-				if OS.get_environment("POL") == "dilo" and "lámina se queda" in str(ui.opciones_visibles[z]):
+				if OS.has_environment("DILO") and OS.get_environment("DILO") in str(ui.opciones_visibles[z]):
 					i = z
 			ui._elegido.emit(i)
 	else:
@@ -1599,6 +1626,13 @@ func _solo_dia() -> void:
 			for i in 8:
 				await get_tree().process_frame
 			await s._foto("campus")
+			continue
+		if id == "cuarto":
+			s._ir_a_cuarto()
+			while not d.usos.any(func(z): return z.t == "Salir al campus"):
+				await get_tree().process_frame
+			await get_tree().create_timer(1.5).timeout
+			await s._foto("cuarto")
 			continue
 		if id == "fin":
 			for c in ["eleanor", "zara", "kai", "whitcomb"]:

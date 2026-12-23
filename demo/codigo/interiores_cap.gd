@@ -93,7 +93,7 @@ static func salon(m: Mundo, fiesta := false) -> Dictionary:
 		pant.rotation.y = -PI / 2
 		pant.position = Vector3(5.262, 1.95, 1.0)
 		nodo.add_child(pant)
-	return {"nodo": nodo, "asientos": asientos, "pantalla": pant, "marcas": {"entra": [Vector3(3.6, 0.05, 2.9), 0.7], "sale": [Vector3(3.6, 0.05, 3.5), PI], "frente": [Vector3(4.4, 0.05, 1.6), PI / 2], "chimenea": [Vector3(0.9, 0.05, -2.7), PI], "centro": [Vector3(0.3, 0.05, 0.3), 0.0], "ventana": [Vector3(-4.7, 0.05, -1.6), -PI / 2 + PI], "sofa": [Vector3(-3.0, 0.05, 2.6), 0.6], "mesa": [Vector3(3.0, 0.05, 2.0), -PI / 2 + PI]}}
+	return {"nodo": nodo, "asientos": asientos, "pantalla": pant, "marcas": {"entra": [Vector3(3.5, 0.05, 1.9), 0.7], "sale": [Vector3(3.6, 0.05, 3.5), PI], "frente": [Vector3(4.4, 0.05, 1.6), PI / 2], "chimenea": [Vector3(0.9, 0.05, -2.7), PI], "centro": [Vector3(0.3, 0.05, 0.3), 0.0], "ventana": [Vector3(-4.7, 0.05, -1.6), -PI / 2 + PI], "sofa": [Vector3(-3.0, 0.05, 2.6), 0.6], "mesa": [Vector3(3.0, 0.05, 2.0), -PI / 2 + PI]}}
 
 static func fiesta(m: Mundo) -> Dictionary:
 	return salon(m, true)
@@ -177,4 +177,4 @@ static func centro(m: Mundo) -> Dictionary:
 	pe.material_override = mt
 	pe.position = Vector3(2.95, 0.14, 3.7)
 	nodo.add_child(pe)
-	return {"nodo": nodo, "asientos": asientos, "pizarra": pz, "pelota": pe, "marcas": {"entra": [Vector3(3.8, 0.05, 3.1), 0.6], "sale": [Vector3(3.8, 0.05, 3.7), PI], "mesa": [Vector3(0.7, 0.05, 1.9), 0.0], "cocina": [Vector3(4.1, 0.05, -1.0), -PI / 2], "pizarron": [Vector3(-1.0, 0.05, -3.4), PI], "frente": [Vector3(0.6, 0.05, -3.1), PI], "centro": [Vector3(-0.9, 0.05, 0.3), 0.0]}}
+	return {"nodo": nodo, "asientos": asientos, "pizarra": pz, "pelota": pe, "marcas": {"entra": [Vector3(3.6, 0.05, 2.2), 0.6], "sale": [Vector3(3.8, 0.05, 3.7), PI], "mesa": [Vector3(0.7, 0.05, 1.9), 0.0], "cocina": [Vector3(4.1, 0.05, -1.0), -PI / 2], "pizarron": [Vector3(-1.0, 0.05, -3.4), PI], "frente": [Vector3(0.6, 0.05, -3.1), PI], "centro": [Vector3(-0.9, 0.05, 0.3), 0.0]}}
