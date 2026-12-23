@@ -70,7 +70,7 @@ class Baile extends Control:
 		var w := size
 		var base := w.y * 0.80
 		var cs := [Color("ff6f8a"), Color("ffd36b"), Color("6fb8ff")]
-		draw_rect(Rect2(w.x * 0.29, 0, w.x * 0.42, w.y), Color(0.05, 0.03, 0.08, 0.55))
+		draw_rect(Rect2(w.x * 0.29, 0, w.x * 0.42, w.y), Color(0.05, 0.03, 0.08, 0.38))
 		for i in 3:
 			var x := w.x * (0.36 + 0.14 * i)
 			draw_line(Vector2(x, 0), Vector2(x, base), Color(cs[i], 0.18), 3)
@@ -401,10 +401,13 @@ static func presentar(s: Semestre, publico: Array, rondas: Array, ventaja: float
 	var arrep := false
 	for p in publico:
 		nivel[p[0]] = 0.35 + ventaja * 0.12
+	var fondo := PanelContainer.new()
+	fondo.add_theme_stylebox_override("panel", Interfaz.caja(Color("16100ee0"), 12, Color("6b5138"), 1, 14))
+	ui.raiz.add_child(fondo)
+	fondo.position = Vector2(40 + Graficos.orillas(s.get_viewport()).x, 20)
 	var caja := HBoxContainer.new()
 	caja.add_theme_constant_override("separation", 26)
-	ui.raiz.add_child(caja)
-	caja.position = Vector2(60 + Graficos.orillas(s.get_viewport()).x, 26)
+	fondo.add_child(caja)
 	var bs := {}
 	for p in publico:
 		var v := VBoxContainer.new()
@@ -440,7 +443,7 @@ static func presentar(s: Semestre, publico: Array, rondas: Array, ventaja: float
 	for k in nivel:
 		t += nivel[k] / nivel.size()
 	await s.get_tree().create_timer(0.4).timeout
-	caja.queue_free()
+	fondo.queue_free()
 	return {"r": t, "nivel": nivel, "arrepiente": arrep}
 
 # ------------------------------------------------------------------ el problema cuatro: escalones

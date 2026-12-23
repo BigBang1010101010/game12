@@ -280,13 +280,28 @@ func _hud() -> void:
 		h.add_child(b)
 		_barras[k[0]] = b
 		vb.add_child(h)
+	# lo de siempre a la vista; lo demas, detras de "Más"
 	var g := GridContainer.new()
 	g.columns = 2
-	for x in [["Ahora", func(): ahora()], ["Misiones", func(): misiones.panel()], ["Terminar el día", func(): vivir(1)], ["Saltar días", func(): saltar()], ["Tu cuarto", func(): if not d.j.dentro: _ir_a_cuarto()], ["Agenda (P)", func(): agenda()], ["Teléfono (T)", func(): telefono()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]]:
-		var b := ui.boton(x[0], func(): if _libre(): x[1].call(), 14)
-		b.name = "hud_" + str(x[0]).split(" ")[0]
-		g.add_child(b)
+	var mas := GridContainer.new()
+	mas.columns = 2
+	mas.visible = false
+	var pon := func(donde: GridContainer, l: Array) -> void:
+		for x in l:
+			var b := ui.boton(x[0], func(): if _libre(): x[1].call(), 14)
+			b.name = "hud_" + str(x[0]).split(" ")[0]
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			donde.add_child(b)
+	pon.call(g, [["Teléfono (T)", func(): telefono()], ["Ahora", func(): ahora()], ["Terminar el día", func(): vivir(1)]])
+	var bm := ui.boton("Más", func():
+		mas.visible = not mas.visible
+		(g.get_node("hud_mas") as Button).text = "Menos" if mas.visible else "Más"
+		hud.reset_size(), 14)
+	bm.name = "hud_mas"
+	g.add_child(bm)
+	pon.call(mas, [["Saltar días", func(): saltar()], ["Tu cuarto", func(): if not d.j.dentro: _ir_a_cuarto()], ["Agenda (P)", func(): agenda()], ["Misiones", func(): misiones.panel()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]])
 	vb.add_child(g)
+	vb.add_child(mas)
 	ui.raiz.add_child(hud)
 	hud.position = Vector2(d.ui.raiz.size.x - 300 - Graficos.orillas(get_viewport()).y, 80)
 

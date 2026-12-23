@@ -235,7 +235,7 @@ func _boton(t: String, f: Callable, tam: int, c: Color) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_override("font", ui.serif)
-	b.add_theme_font_size_override("font_size", tam)
+	b.add_theme_font_size_override("font_size", Interfaz._tam(tam))
 	for q in ["font_color", "font_hover_color", "font_pressed_color"]:
 		b.add_theme_color_override(q, c)
 	var vac := StyleBoxEmpty.new()
@@ -448,13 +448,13 @@ func _fin_platica() -> void:
 func _dentro(sala: String, amb: Array, gente: Array, musica := "") -> void:
 	limpiar()
 	s.campus.entrar()
-	await d.entrar(sala, clampf(s.campus.hora(), 7.0, 23.5), "entra", amb)
+	await d.entrar(sala, clampf(s.campus.hora(), 7.0, 23.5) if sala != "fiesta" else 22.0, "entra", amb)
 	for g in gente:
 		var an: String = g[2] if g.size() > 2 else "Quieto"
 		if g[1] is int:
 			var t: Array = d.sala.asientos[g[1]]
 			var q := d.al_asiento(d.sala.nodo.position + t[0], t[1])
-			d.poner(g[0], q[0], q[1], an if an != "Quieto" else "Sentado", _cuerpo(g[0]))
+			d.poner(g[0], q[0], q[1], an if an != "Quieto" else "Sentado", _cuerpo(g[0])).mirar_a = d.j
 		else:
 			d.poner(g[0], d.marca(g[1]), d.sala.marcas[g[1]][1], an, _cuerpo(g[0]))
 	d.son.ambientes({"sala": -22.0})
@@ -482,7 +482,15 @@ func _fuera(en: String, horas := 1) -> void:
 	await s.campus.salir(p, d.m.punto("patio"))
 
 func _guion(e: String) -> void:
+	# quien esta de pie se vuelve hacia ti; quien esta sentado solo voltea
+	for k in d.actores:
+		var x: Persona = d.actores[k]
+		x.mirar_a = d.j
+		if not x.actual.begins_with("Sentado"):
+			x.rotation.y = d.mirar_hacia(x.global_position, d.j.global_position)
+	d.lado_k = 0.45
 	await Guion.correr(e, ui, d)
+	d.lado_k = 0.7
 
 ## Que tan bien vas vestido para algo formal (1) o para algo de manga remangada (0)
 func traje() -> float:
@@ -542,8 +550,11 @@ func _color_patin(precio: int) -> Dictionary:
 		if is_instance_valid(n):
 			n.visible = false
 	arma.call()
-	d.cine.look_at_from_position(p + Vector3(-1.5, 1.05, -1.75), p + Vector3(-0.35, 0.5, 0))
-	d.cine.fov = 42
+	# de lado, con Kai atras; el jugador no estorba
+	var lado := Basis(Vector3.UP, 0.7) * Vector3.RIGHT
+	d.cine.look_at_from_position(p + lado * 2.7 + Vector3(0, 1.15, 0), p + Vector3(0, 0.62, 0) + Basis(Vector3.UP, 0.7) * Vector3(0, 0, -0.55))
+	d.cine.fov = 40
+	d.j.visible = false
 	d.cine.current = true
 	var caja := PanelContainer.new()
 	caja.add_theme_stylebox_override("panel", Interfaz.caja(Color("1b1311ea"), 14, Color("7d6040"), 1, 20))
@@ -588,6 +599,7 @@ func _color_patin(precio: int) -> Dictionary:
 	while r[0] < 0:
 		await get_tree().process_frame
 	caja.queue_free()
+	d.j.visible = true
 	nodo[0].queue_free()
 	return c if r[0] == 1 else {}
 
@@ -643,6 +655,7 @@ func modo_foto(nombre: String, titulo: String, guion := "") -> bool:
 		await get_tree().process_frame
 		n += 1
 		if s.auto and n > 8:
+			await s._foto("modo_foto")
 			r[0] = 1
 	capa.visible = false
 	if r[0] == 1:
@@ -668,7 +681,7 @@ func modo_foto(nombre: String, titulo: String, guion := "") -> bool:
 	return r[0] == 1
 
 func _e_pset() -> bool:
-	await _dentro("biblioteca", ["cbb99a", 0.75], [["ravi", 4], ["lucia", 6], ["jiwoo", 1]])
+	await _dentro("biblioteca", ["b9b0a0", 0.5], [["ravi", 1], ["lucia", 0], ["jiwoo", 2]])
 	_sienta(5)
 	await ui.fundido(0.0, 0.7)
 	await _guion("c1_pset")
@@ -998,7 +1011,7 @@ func _e_entrevista() -> bool:
 	return await _entrevista_ser()
 
 func _entrevista_con() -> bool:
-	await _dentro("salon", ["b8a488", 0.7], [["eleanor", 1], ["daniel", 3]])
+	await _dentro("salon", ["b8a488", 0.5], [["eleanor", 5], ["daniel", 3]])
 	d.sala.pantalla.text = "Está lleno\ny pierde dinero."
 	_sienta(4)
 	await ui.fundido(0.0, 0.7)
@@ -1027,7 +1040,7 @@ func _entrevista_ser() -> bool:
 	await _dentro("centro", ["d9c39a", 0.8], [["rosario", "cocina"], ["mateo", 4]])
 	d.sala.pelota.visible = false
 	_multitud_sentada([0, 2, 9, 11, 13], 0.4)
-	_sienta(5)
+	_sienta(6)
 	await ui.fundido(0.0, 0.7)
 	await _guion("c2_ent_ser")
 	if traje() > 0.8:
@@ -1130,7 +1143,7 @@ func _e_con_reporte() -> bool:
 const EVIDENCIA := [["Lunes, miércoles y viernes llegan 17. Martes y jueves, 4.", 1, ""], ["Solo hay camioneta lunes, miércoles y viernes.", 1, ""], ["Dos días más de camioneta cuestan $600 al mes.", 1, ""], ["La asistencia promedio es 43%.", 0, "es cierto y esconde justo lo que pasa"], ["El edificio es de 1961.", 0, "nadie decide nada con eso"], ["La Casa tiene 64 inscritos.", 0, "da contexto, no explica"], ["A los voluntarios les gusta ir.", 0, "se agradece, pero no se firma con eso"], ["Otra casa del barrio cerró en 2019.", 0, "asusta más de lo que explica"], ["Rosario trabaja sesenta horas a la semana.", 0, "conmueve, pero no dice qué hacer"]]
 
 func _e_con_tablero() -> bool:
-	await _dentro("salon", ["b8a488", 0.7], [["zara", 1], ["daniel", 3]])
+	await _dentro("salon", ["b8a488", 0.5], [["zara", 5], ["daniel", 3]])
 	d.sala.pantalla.text = "¿Por qué no vienen?"
 	_sienta(4)
 	await ui.fundido(0.0, 0.7)
@@ -1155,7 +1168,7 @@ func _e_con_zara() -> bool:
 	return true
 
 func _e_con_eleanor() -> bool:
-	await _dentro("salon", ["b8a488", 0.7], [["eleanor", "mesa"]])
+	await _dentro("salon", ["b8a488", 0.5], [["eleanor", "mesa"]])
 	d.sala.pantalla.text = "L 17   M 4   M 17   J 4   V 17"
 	d.j.llevar(d.marca("centro") + Vector3(1.4, 0, 1.6), -PI / 2)
 	await ui.fundido(0.0, 0.7)
@@ -1175,7 +1188,7 @@ func _e_theo_abuelo() -> bool:
 
 func _e_ser_1() -> bool:
 	await _dentro("centro", ["d9c39a", 0.8], [["rosario", "pizarron"], ["mateo", 12]])
-	_multitud_sentada([1, 3, 6, 8, 10], 0.6)
+	_multitud_sentada([1, 3, 7, 8, 10], 0.6)
 	await ui.fundido(0.0, 0.7)
 	await _guion("c3_abre_ser")
 	ui.cerrar_dialogo()
@@ -1188,7 +1201,7 @@ func _e_ser_1() -> bool:
 		pass
 	d.usos.erase(u)
 	ui.objetivo("")
-	_sienta(13)
+	_sienta(14)
 	await _guion("c3s_1")
 	ui.cerrar_dialogo()
 	var r := await JuegosCap.explicar(s, 1)
@@ -1214,7 +1227,7 @@ func _e_ser_hoja() -> bool:
 
 func _e_ser_horario() -> bool:
 	await _dentro("centro", ["d9c39a", 0.8], [["rosario", 4]])
-	_sienta(5)
+	_sienta(6)
 	await ui.fundido(0.0, 0.7)
 	await _guion("c3s_horario")
 	ui.cerrar_dialogo()
@@ -1267,7 +1280,7 @@ func _e_final() -> bool:
 	return true
 
 func _final_con() -> void:
-	await _dentro("salon", ["b8a488", 0.75], [["whitcomb", 1], ["rosario", 3], ["eleanor", 0], ["zara", 5], ["daniel", 6]])
+	await _dentro("salon", ["b8a488", 0.55], [["whitcomb", 5], ["rosario", 3], ["eleanor", 4], ["zara", 2], ["daniel", 1]])
 	d.sala.pantalla.text = "La Casa de la Tarde"
 	d.j.llevar(d.marca("frente"), d.sala.marcas.frente[1])
 	await ui.fundido(0.0, 0.8)
@@ -1473,7 +1486,7 @@ func amanece() -> void:
 			_corriendo = false
 		elif int(c.n) == 3 and h.club == "con":
 			_corriendo = true
-			await _dentro("salon", ["b8a488", 0.7], [["eleanor", 1], ["zara", 5], ["daniel", 6]])
+			await _dentro("salon", ["b8a488", 0.5], [["eleanor", 5], ["zara", 3], ["daniel", 7]])
 			d.sala.pantalla.text = "Cliente:\nFundación Whitcomb"
 			_sienta(4)
 			await ui.fundido(0.0, 0.7)
@@ -1516,9 +1529,73 @@ func _avanza_solo() -> void:
 					i = z
 			ui._elegido.emit(i)
 	else:
+		if OS.has_environment("HDIA") and not ui._escribiendo:
+			_lineas += 1
+			if _lineas % int(OS.get_environment("CADA") if OS.has_environment("CADA") else "4") == 1:
+				_t_auto = -99999.0
+				await s._foto("l%d_%s" % [_lineas, ui.hablante])
+				_t_auto = 0.0
 		ui._avanza()
 
+var _lineas := 0
+## HDIA=14 HOBJ=c2_mesas,c2_grace HCLUB=con: solo esas escenas, con una foto cada tantas lineas
+func _solo_dia() -> void:
+	v.dia = int(OS.get_environment("HDIA"))
+	h.club = OS.get_environment("HCLUB")
+	Partida.v.club = h.club
+	for i in dias().size():
+		if int(dias()[i][1].d) == int(v.dia):
+			h.k = i
+	h.abierto = 3
+	v.erase("hoy")
+	campus_listo()
+	for k in OS.get_environment("HVAR").split(",", false):
+		Partida.v[k.get_slice("=", 0)] = k.get_slice("=", 1) if not k.get_slice("=", 1).is_valid_float() else float(k.get_slice("=", 1))
+	if OS.has_environment("HHORA"):
+		v.hoy.h = int(OS.get_environment("HHORA"))
+		d.m.poner_hora(float(v.hoy.h))
+	poner()
+	await get_tree().create_timer(1.0).timeout
+	for id in OS.get_environment("HOBJ").split(",", false):
+		for o in hoy().obj:
+			if o.id == id:
+				for q in o.get("pide", []):
+					h.hechos[q] = 9
+		poner()
+		if id == "campus":
+			_guia_sola()
+			d.libre(true)
+			for i in 8:
+				await get_tree().process_frame
+			await s._foto("campus")
+			continue
+		if id == "fin":
+			for c in ["eleanor", "zara", "kai", "whitcomb"]:
+				contacto(c)
+			h.q = [0.8]
+			await _pantalla_fin(cap(), [1, 3, 6, 0.8], ["Banderín", "Póster: Lunación"])
+			continue
+		if id in ["contactos", "casa", "mensajes", "patio", "inicio"]:
+			PantallaTelefono.abrir(s, id if id != "inicio" else "")
+			await get_tree().create_timer(0.4).timeout
+			await s._foto(id)
+			s._cerrar()
+			continue
+		if _usos.has(id):
+			var o: Dictionary = hoy().obj.filter(func(z): return z.id == id)[0]
+			d.j.llevar(lugar(o.en) + Vector3(1.3, 0.1, 0.9), 0.0)
+			await _escena(id)
+		else:
+			print("no hay uso ", id, " ", _usos.keys())
+	get_tree().quit()
+
+func campus_listo() -> void:
+	s.campus.amanecer()
+
 func piloto() -> void:
+	if OS.has_environment("HDIA"):
+		await _solo_dia()
+		return
 	var vueltas := 0
 	while not h.fin and vueltas < 90:
 		vueltas += 1

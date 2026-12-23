@@ -22,7 +22,7 @@ static func salon(m: Mundo, fiesta := false) -> Dictionary:
 	for k in 3:
 		o.cil("roble", Vector3(-0.38, 0.12 + 0.05 * (k % 2), 0.28 + k * 0.05), 0.05, 0.05, 0.76, Color("4a2f1f"), 10, Basis(Vector3.FORWARD, PI / 2) * Basis(Vector3.UP, 0.0) * Basis.IDENTITY if false else Basis(Vector3.FORWARD, -PI / 2))
 	o.caja("nogal", Vector3(0, 1.22, 0.14), Vector3(2.7, 0.09, 0.62), Color("5e3d27"))
-	o.foco(Vector3(0, 0.5, 0.75), Color("ff9d52"), 1.5, 4.5)
+	o.foco(Vector3(0, 0.5, 0.75), Color("ff9d52"), 0.8, 3.6)
 	o.en(Vector3.ZERO)
 	o.cuadro(Vector3(0, 1.75, -d / 2 + 0.5), 0, 1.1, 0.8, 0)
 	o.pieza("mantel_clock_01", Vector3(0.75, 1.31, -d / 2 + 0.42), PI, 0.3)
