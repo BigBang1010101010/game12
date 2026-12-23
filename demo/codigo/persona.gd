@@ -444,7 +444,7 @@ static func _material_prenda(n: String, color: String) -> Material:
 		m.set_shader_parameter("tejido", load("res://demo/personajes/tex/tela_detalle.png"))
 		m.set_shader_parameter("pliegues", load("res://demo/personajes/tex/pliegues.png"))
 		# lo tejido grueso ya trae su relieve; lo liso necesita pliegues o parece plastico
-		m.set_shader_parameter("arrugas", 0.0 if p.tipo in ["zapatos", "gorro"] or n in ["sueter", "sueter_ochos", "nordico"] else 0.32 if n in ["camisa", "camisa_corbata", "playera", "playera_f", "polo", "sudadera", "rayas", "sin_mangas", "cuello_alto"] else 0.1)
+		m.set_shader_parameter("arrugas", 0.0 if p.tipo in ["zapatos", "gorro"] or n in ["sueter", "sueter_ochos", "nordico"] else 0.26 if n in ["camisa", "camisa_corbata", "playera", "playera_f", "polo", "sudadera", "rayas", "sin_mangas", "cuello_alto", "blusa_cordon", "cuello_v"] else 0.1)
 		m.set_shader_parameter("tinte", Color(color) if color != "" else Color.WHITE)
 		m.set_shader_parameter("tenir", 1.0 if p.get("color", "") == "tinte" else 0.0)
 		m.set_shader_parameter("lavado", {"chinos": 0.88, "camisa": 0.5, "sudadera": 0.35, "pantalon": 0.5}.get(n, 0.0))

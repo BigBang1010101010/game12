@@ -24,6 +24,12 @@ static func alto() -> bool:
 static func perfil() -> String:
 	return "pc" if es_pc() else "app" if es_app() else "web"
 
+## Con que calidad arranca: un telefono con 12 GB (iPhone 17 Pro) empieza en alto; si no aguanta, el juego baja solo
+static func calidad_inicial() -> int:
+	if OS.has_feature("ios") or OS.has_feature("android"):
+		return 2 if int(OS.get_memory_info().get("physical", 0)) > 9_000_000_000 else 1
+	return 1
+
 static var _lut: ImageTexture3D
 
 ## Tabla de color 3D: curva en S suave, sombras hacia azul verdoso, luces hacia ambar,

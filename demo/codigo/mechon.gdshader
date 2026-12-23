@@ -50,7 +50,7 @@ void fragment() {
 	ALBEDO = base * 0.88;
 	ALPHA = a;
 	ROUGHNESS = 0.55;
-	SPECULAR = 0.10;
+	SPECULAR = 0.0;   // el reflejo del cuarto en laminas planas sale como manchas grises: el brillo lo pone light()
 	// por donde corre la hebra: a lo largo de la v de la textura
 	vec3 dpx = dFdx(VERTEX);
 	vec3 dpy = dFdy(VERTEX);

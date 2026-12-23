@@ -7,7 +7,7 @@ const UNIVERSIDAD := "Harvard University"
 const CORTO := "Harvard"
 const ARCHIVO := "user://wexcombe.json"
 static var v := {}
-static var cfg := {"sens": 1.0, "volumen": 0.8, "tunel": 1.0, "calidad": 1, "invertir": false}
+static var cfg := {"sens": 1.0, "volumen": 0.8, "tunel": 1.0, "calidad": Graficos.calidad_inicial(), "invertir": false}
 static var paises: Dictionary
 static var historias: Dictionary
 

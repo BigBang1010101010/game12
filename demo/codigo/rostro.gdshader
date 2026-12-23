@@ -83,7 +83,7 @@ void fragment() {
 	if (!es_boca && vpelo < 0.5 && COLOR.g > 0.32 + 0.3 * azar(floor(FRAGCOORD.xy))) { discard; }
 	vec3 f = texture(foto, UV).rgb;
 	vec4 d = texture(datos, UV);
-	float h = es_boca ? 0.0 : d.g;
+	float h = es_boca ? 0.0 : max(d.g, smoothstep(0.60, 0.95, vpelo) * tenido);   // los rayitos rubios de la foto tambien son pelo
 	vec3 c = f / piel_d;
 	if (mezcla) {
 		vec4 r = textureLod(regiones, UV, 0.0);
@@ -154,7 +154,7 @@ void fragment() {
 	float cav = mix(1.0, smoothstep(0.30, 0.52, d.b), 0.45);
 	vec3 col = mix(cp * 0.88, ch * 0.85, h);
 	float rug = mix(mix(0.66, 0.42, clamp(d.r * 2.2, 0.0, 1.0)) + (0.5 - d.b) * 0.30, 0.60, h);
-	float esp = mix(0.30 * cav, 0.14, h);
+	float esp = mix(0.30 * cav, 0.03, h);
 	rug = mix(rug, 0.72, pb);
 	esp = mix(esp, 0.12, pb);
 	vec3 nm = texture(relieve, UV).rgb;

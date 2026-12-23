@@ -1,15 +1,10 @@
-# relieve de pliegues suaves de tela, sin costura: crestas alargadas y torcidas (propio, sin fotos)
-import numpy as np, cv2
-n=512; rg=np.random.default_rng(7); f=np.fft.fftfreq(n)*n; fy,fx=np.meshgrid(f,f,indexing='ij')
-def ruido(c,an,ang):
-    a=np.deg2rad(ang); u=fx*np.cos(a)+fy*np.sin(a); v=-fx*np.sin(a)+fy*np.cos(a); r=np.sqrt((u*an)**2+v**2)
-    x=np.fft.ifft2(np.fft.fft2(rg.normal(size=(n,n)))*np.exp(-((r-c)/(c*.35))**2)).real; return x/x.std()
-def tuerce(h,dx,dy):
-    y,x=np.mgrid[0:n,0:n].astype(np.float32); return cv2.remap(np.tile(h,(3,3)).astype(np.float32),x+n+dx.astype(np.float32),y+n+dy.astype(np.float32),cv2.INTER_LINEAR)
-w1,w2=ruido(2,1,0)*22,ruido(2,1,0)*22; H=np.zeros((n,n))
-for c,an,ang,p in ((3,2.6,25,1.),(4,2.4,-35,.8),(7,2.2,10,.35)):
-    r=tuerce(ruido(c,an,ang),w1,w2); H+=p*np.exp(-np.abs(r)*1.5)
-H=np.fft.ifft2(np.fft.fft2(H)*np.exp(-(fx**2+fy**2)/(2*30**2))).real; H=(H-H.min())/(H.max()-H.min())
-gx=(np.roll(H,-1,1)-np.roll(H,1,1))*14; gy=(np.roll(H,-1,0)-np.roll(H,1,0))*14; z=1/np.sqrt(gx**2+gy**2+1)
-o=np.dstack([H,H*0+1,-gy*z*-1*.5+.5,-gx*z*.5+.5]); im=np.dstack([H, -(-gy)*z*.5+.5, -gx*z*.5+.5])  # BGR = alto, y, x
-cv2.imwrite('/home/claude/game12/demo/personajes/tex/pliegues.png',(np.clip(im,0,1)*255).astype(np.uint8)); cv2.imwrite('/tmp/pl.jpg',np.hstack([(np.clip(im,0,1)*255).astype(np.uint8),np.dstack([H]*3)*255]))
+"""Pliegues de la tela lisa: caidas largas y diagonales cortas, sin costura al repetirse. uso: python tools/pliegues.py"""
+import numpy as np, cv2, sys
+N=512; rg=np.random.default_rng(9); fy=np.fft.fftfreq(N)*N; fx=np.fft.fftfreq(N)*N; FX,FY=np.meshgrid(fx,fy)
+def campo(cx,cy,sx,sy,s):
+    w=np.fft.fft2(rg.standard_normal((N,N))); g=np.exp(-((FX-cx)**2/(2*sx**2)+(FY-cy)**2/(2*sy**2)))+np.exp(-((FX+cx)**2/(2*sx**2)+(FY+cy)**2/(2*sy**2))); r=np.fft.ifft2(w*g).real; r/=r.std(); return r*s
+# caidas largas, casi verticales, y unas diagonales mas cortas; nada de remolinos
+a=campo(3.2,.6,1.3,.8,1.0); b=campo(5.5,2.6,1.6,1.4,.55); c=campo(1.5,3.0,1.0,1.3,.35); f=campo(11,3,4,3,.16)
+h=np.tanh(a*.9)+np.tanh(b)*.55+c*.5+f; h=(h-h.min())/(h.max()-h.min())
+gx=(np.roll(h,-1,1)-np.roll(h,1,1))*N/9; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*N/9; n=np.dstack([-gx,-gy,np.ones_like(h)]); n/=np.linalg.norm(n,axis=2,keepdims=True)
+o=np.dstack([h,n[...,1]*.5+.5,n[...,0]*.5+.5]); cv2.imwrite("demo/personajes/tex/pliegues.png",(np.clip(o,0,1)*255).round().astype(np.uint8)); print(h.mean(),h.std())
