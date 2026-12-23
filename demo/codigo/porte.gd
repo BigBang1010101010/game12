@@ -12,6 +12,7 @@ const LEJOS := 15.0
 ## Donde va la mano (x en anchos de hombro hacia afuera, y entre cadera 0 y hombro 1, z en metros hacia el frente),
 ## hacia donde sale el codo, hacia donde apuntan los dedos y hacia donde mira la palma. x siempre es "hacia afuera"
 const POSES := {
+	"": [Vector3(1.12, -0.17, 0.015), Vector3(0.55, -0.1, -1.0), Vector3(-0.05, -1.0, 0.14), Vector3(-1.0, 0.0, -0.08)],
 	"bolsillos": [Vector3(0.80, -0.03, 0.035), Vector3(0.7, -0.1, -1.0), Vector3(-0.10, -1.0, 0.22), Vector3(-1.0, 0.0, -0.1)],
 	"cruzados": [Vector3(-0.20, 0.50, 0.165), Vector3(0.85, -1.0, 0.1), Vector3(-1.0, 0.30, -0.25), Vector3(-0.2, -0.25, -1.0)],
 	"cadera": [Vector3(0.98, 0.12, -0.015), Vector3(1.0, 0.15, -0.45), Vector3(-0.35, -0.55, 0.8), Vector3(-1.0, -0.25, -0.25)],
@@ -136,7 +137,7 @@ func acento() -> void:
 
 func _brazos(e: Skeleton3D, dt: float) -> void:
 	var de_pie: bool = p.actual in ["Quieto", "Hablar"]
-	_w = move_toward(_w, 1.0 if pose != "" and p.actual == "Quieto" and libre[0] and libre[1] else 0.0, dt * 1.5)
+	_w = move_toward(_w, 1.0 if p.actual == "Quieto" and libre[0] and libre[1] else 0.0, dt * 1.5)
 	# al hablar, una mano o las dos suben, marcan el ritmo y descansan
 	if p.hablando and de_pie:
 		_g_t -= dt
