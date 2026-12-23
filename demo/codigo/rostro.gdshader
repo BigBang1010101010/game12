@@ -79,12 +79,40 @@ vec2 pelitos(vec2 u) {
 	return vec2(r, ve);
 }
 
+// La orilla del pelo: hebras finas que nacen en la frente y se peinan hacia arriba y hacia atras. x = hebra, y = si se ve
+vec2 raicitas(vec2 u) {
+	float l = u.x - 0.5;
+	vec2 q = vec2(l * 1250.0 + sign(l) * (u.y - 0.12) * 240.0 * smoothstep(0.05, 0.25, abs(l)), u.y * 78.0);
+	float ve = clamp(1.7 - fwidth(q.x) * 1.4, 0.0, 1.0);
+	float r = 0.0;
+	for (int k = 0; k < 3; k++) {
+		vec2 w = q * (k == 0 ? 1.0 : (k == 1 ? 0.71 : 1.37)) + float(k) * 17.3;
+		float g = azar(vec2(floor(w.x / 9.0), 5.0 + float(k)));
+		w.x += (g - 0.5) * w.y * 2.2 + sin(w.y * 0.9 + g * 6.28) * 0.5;
+		float col = floor(w.x);
+		float y = w.y + azar(vec2(col, 2.0 + float(k))) * 7.0;
+		float z = azar(vec2(col, floor(y) + 3.0));
+		float f = fract(y);
+		r = max(r, (1.0 - abs(fract(w.x) * 2.0 - 1.0)) * smoothstep(0.0, 0.35, f) * (1.0 - smoothstep(0.55, 1.0, f)) * (0.35 + 0.65 * z));
+	}
+	return vec2(r, ve);
+}
+
 void fragment() {
 	// el cuello se deshace punto por punto sobre el cuerpo: sin orilla dentada
 	if (!es_boca && vpelo < 0.5 && COLOR.g > 0.32 + 0.3 * azar(floor(FRAGCOORD.xy))) { discard; }
 	vec3 f = texture(foto, UV).rgb;
 	vec4 d = texture(datos, UV);
 	float h = es_boca ? 0.0 : max(d.g, smoothstep(0.60, 0.95, vpelo) * tenido);   // los rayitos rubios de la foto tambien son pelo
+	if (calva > 0.5 && !es_boca) {
+		// linea del pelo: de la piel a la raiz se pasa pelito por pelito, no con una mancha
+		float ancha = textureLod(datos, UV, 3.6).g;
+		float cerca = textureLod(datos, UV, 1.6).g;
+		vec2 pr = raicitas(UV);
+		float o = clamp(ancha * 1.25 - 0.06, 0.0, 1.0);
+		float con = smoothstep(0.0, 0.34, o * 1.42 - (1.0 - pr.x));
+		h = mix(smoothstep(0.22, 0.85, mix(ancha, cerca, 0.5)), max(con, smoothstep(0.72, 0.98, cerca) * 0.92), pr.y);
+	}
 	vec3 c = f / piel_d;
 	if (mezcla) {
 		vec4 r = textureLod(regiones, UV, 0.0);
