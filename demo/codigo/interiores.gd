@@ -293,7 +293,7 @@ static func comedor(m: Mundo) -> Dictionary:
 		l.omni_range = 13.0
 		l.shadow_enabled = false
 		nodo.add_child(l)
-	return {"nodo": nodo, "asientos": asientos, "marcas": {"entra": [Vector3(0, 0.05, 20.4), 0.0], "sale": [Vector3(0, 0.05, 21.4), PI], "barra": [Vector3(0, 0.05, -19.8), 0.0], "camara": [Vector3(6.0, 1.7, 20.0), 0.0]}}
+	return {"nodo": nodo, "asientos": asientos, "marcas": {"entra": [Vector3(2.5, 0.05, 19.6), 0.0], "sale": [Vector3(0, 0.05, 21.4), PI], "barra": [Vector3(0, 0.05, -19.8), 0.0], "camara": [Vector3(6.0, 1.7, 20.0), 0.0]}}
 
 static func taller(m: Mundo) -> Dictionary:
 	var o := Obra.new("Taller", 12)
