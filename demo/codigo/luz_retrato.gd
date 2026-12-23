@@ -57,5 +57,5 @@ func _process(dt: float) -> void:
 		var s: Vector3 = sujeto if hay else c.global_position - b.z * 6.0
 		pri.global_position = s + b.x * -0.95 + b.y * 0.75 + b.z * 1.25
 		con.global_position = s + b.x * 0.75 + b.y * 0.65 - b.z * 1.15
-		pri.light_energy = 1.05 * amb
+		pri.light_energy = 0.86 * amb
 		con.light_energy = 1.1 * amb

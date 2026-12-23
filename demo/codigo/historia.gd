@@ -591,8 +591,10 @@ func _color_patin(precio: int) -> Dictionary:
 	arma.call()
 	# de lado, con Kai atras; el jugador no estorba
 	var lado := Basis(Vector3.UP, 0.7) * Vector3.RIGHT
-	d.cine.look_at_from_position(p + lado * 2.7 + Vector3(0, 1.15, 0), p + Vector3(0, 0.62, 0) + Basis(Vector3.UP, 0.7) * Vector3(0, 0, -0.55))
-	d.cine.fov = 40
+	d.cine.look_at_from_position(p + lado * 3.7 + Vector3(0, 1.28, 0), p + Vector3(0, 0.90, 0) + Basis(Vector3.UP, 0.7) * Vector3(0, 0, -0.62))
+	d.cine.fov = 38
+	if d.actores.has("kai"):
+		d.retrato.sujeto = d._cabeza("kai")
 	d.j.visible = false
 	d.cine.current = true
 	var caja := PanelContainer.new()

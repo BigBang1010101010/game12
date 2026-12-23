@@ -74,6 +74,7 @@ def chongo(el=-6, R0=.036, vol=.006, sueltos=True):
 # ---------------------------------------------------------------- cortos
 def corto(arriba, lados, flujo, vol=.012, levanta=20, desorden=14, onda=0.0, paso=.05, cartas=None, copete=0.0, peso=.12, n=1.0, ancho=1.0, corta=(28, 50), dentro=None, adelante=1.0):
     """cortes cortos: arriba largo, a los lados casi al ras"""
+    n, ancho = n * 1.45, ancho * .66   # mechones mas finos: anchos se ven como hojas en pelo claro
     def capas(g):
         cor = lambda c: np.clip((c['el'] - corta[0]) / (corta[1] - corta[0]), 0, 1) * np.clip(1.25 - c['a'] / 150, .35, 1); fr = lambda c: 1 + copete * np.clip(1 - c['a'] / 60, 0, 1) * np.clip(1 - c['t'] / .45, 0, 1); la = lambda c: lados + (arriba * (1 + (adelante - 1) * np.clip(1 - c['a'] / 70, 0, 1)) - lados) * cor(c); cs = cartas or [12, 13, 11]
         lv = lambda e: (lambda c: levanta * e * (.35 + .65 * cor(c)) * fr(c)); vo = lambda e: (lambda c: vol * e * cor(c) * fr(c)); b = dict(flujo=flujo, paso=paso, seg=5, peso=peso, corto=True)
