@@ -500,6 +500,16 @@ func _toma_foto(n: String) -> void:
 					gente.append(e.get_parent().get_parent())
 			for i in gente.size():
 				gente[i].siembra(101 + i * 17)
+			# la camara se acomoda otra vez, ya con esa pose: asi todas las maquinas la ponen en el mismo punto
+			if ui._panel.visible and ui.opciones_visibles.is_empty() and ui.hablante != "" and d.actores.has(ui.hablante):
+				vp.disable_3d = true
+				for k in 40:
+					seed(900 + k)
+					await get_tree().process_frame
+				d._plano = maxi(d._plano, 1)
+				d._camara_dialogo(ui.hablante, "")
+				for i in gente.size():
+					gente[i].siembra(101 + i * 17)
 			if historia._al_clip.is_valid():
 				historia._al_clip.call()
 			# TESTIGO=1: no dibuja; escribe donde quedo cada quien, para saber si dos corridas salen iguales
@@ -519,7 +529,7 @@ func _toma_foto(n: String) -> void:
 				print("QUIENES ", su)
 			for q in a:
 				seed(5000 + q)
-				vp.disable_3d = q < de - 1
+				vp.disable_3d = q < de - 4   # unos cuadros antes, para que la luz de rebote ya este lista
 				if habla:
 					ui._texto.visible_characters = int(q / 24.0 * 46.0)
 					ui._sigue_lbl.visible = false

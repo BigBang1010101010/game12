@@ -1,1 +1,10 @@
-9* looks2 14 looks con 30 CLIP=108 CLIPDE=looks
+5* mateo3 44 c3_falta,c3_f3 ser 6 CLIP=60 CLIPDE=l7_mateo
+patin2 0 c1_patin con 30
+foto 0 c1_foto con 9
+elige 16 c2_elige con 3
+practica 16 c2_practica con 9
+conteo 21 c3_conteo con 9
+kai 21 c3_kai ser 5
+hoja 21 c3_hoja ser 5
+horario 29 c3_horario ser 5
+jiwoo 44 c3_f1 ser 9
