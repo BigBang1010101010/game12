@@ -292,8 +292,8 @@
   "estatura": 0.98,
   "atuendo": {
    "arriba": [
-    "blusa_volantes",
-    ""
+    "sueter_ochos",
+    "2f5d62"
    ],
    "abajo": [
     "jeans_f",
@@ -457,8 +457,8 @@
   "tono": 1.0,
   "atuendo": {
    "arriba": [
-    "blusa_volantes",
-    ""
+    "cuello_alto",
+    "b98a2f"
    ],
    "abajo": [
     "jeans_f",
@@ -562,7 +562,7 @@
   "tono": 0.88,
   "atuendo": {
    "arriba": [
-    "blusa_volantes",
+    "rayas",
     ""
    ],
    "abajo": [
@@ -845,7 +845,7 @@
   "tono": 1.0,
   "atuendo": {
    "arriba": [
-    "playera",
+    "cuello_alto",
     "b5583a"
    ],
    "abajo": [

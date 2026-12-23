@@ -528,6 +528,52 @@ const CLAVES := [
 	[20.5, 38.0, 150.0, "9db6ff", 0.18, "4258a6", 0.15, "0a1432", "24386e", "182448", 1.0],
 	[24.0, 45.0, 170.0, "9db6ff", 0.15, "3a4e98", 0.13, "070e22", "1e2c58", "141d3c", 1.0]]
 
+var _cae: GPUParticles3D
+
+## Nieve, hojas y verdor de la fecha. Con {} regresa al otoño de la llegada.
+func estacion(e: Dictionary, nevando := false) -> void:
+	for k in ["nieve", "follaje", "verde", "hojarasca"]:
+		RenderingServer.global_shader_parameter_set(k, float(e.get(k, 0.0 if k in ["nieve", "verde"] else 1.0)))
+	if nevando and _cae == null:
+		_cae = GPUParticles3D.new()
+		_cae.amount = 2600
+		_cae.lifetime = 7.0
+		_cae.preprocess = 7.0
+		_cae.visibility_aabb = AABB(Vector3(-20, -14, -20), Vector3(40, 24, 40))
+		var p := ParticleProcessMaterial.new()
+		p.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		p.emission_box_extents = Vector3(16, 0.5, 16)
+		p.direction = Vector3(0.3, -1, 0.1)
+		p.spread = 12.0
+		p.initial_velocity_min = 1.0
+		p.initial_velocity_max = 1.7
+		p.gravity = Vector3.ZERO
+		p.turbulence_enabled = true
+		p.turbulence_noise_strength = 0.6
+		p.scale_min = 0.6
+		p.scale_max = 1.5
+		_cae.process_material = p
+		var q := QuadMesh.new()
+		q.size = Vector2(0.022, 0.022)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.albedo_color = Color(0.95, 0.97, 1.0, 0.85)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		q.material = m
+		_cae.draw_pass_1 = q
+		_cae.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_cae)
+	if _cae:
+		_cae.emitting = nevando
+		_cae.visible = nevando
+
+func _process(_dt: float) -> void:
+	if _cae and _cae.visible:
+		var c := get_viewport().get_camera_3d()
+		if c:
+			_cae.global_position = c.global_position + Vector3(0, 6, 0)
+
 func poner_hora(h: float) -> void:
 	hora = h
 	var i := 0

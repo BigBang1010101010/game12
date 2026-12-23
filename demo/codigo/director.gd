@@ -390,9 +390,9 @@ func _camara_dialogo(q: String, g: String) -> void:
 			if a.distance_to(p) < 0.7 and s > 0:
 				continue
 		# quien habla en un tercio del cuadro y con la cara arriba del texto
-		cine.look_at_from_position(p, a + Vector3(0, -0.2, 0) - lado * s * 0.16)
+		cine.look_at_from_position(p, a + Vector3(0, -0.17, 0) - lado * s * 0.13)
 		break
-	cine.fov = 36
+	cine.fov = 28
 	cine.current = true
 	retrato.sujeto = a
 
@@ -509,10 +509,13 @@ func _guiar(dt: float) -> void:
 		if dg > 3.0 and _se_ve(desde, Vector3(gv.x, alto, gv.z)):
 			return
 	var g: Vector3 = r[1]
+	# cada comprobacion barre el cuerpo entero: afuera se prueban a lo mas unos diez puntos, cada 4 m
+	var previo := 999.0
 	for k in range(r.size() - 1, 0, -1):
 		var dk := Vector2(r[k].x - desde.x, r[k].z - desde.z).length()
-		if not j.dentro and (dk > 45.0 or dk < 4.0):
+		if not j.dentro and (dk > 45.0 or dk < 4.0 or absf(dk - previo) < 4.0):
 			continue
+		previo = dk
 		if _se_ve(desde, Vector3(r[k].x, alto, r[k].z)):
 			g = r[k]
 			break
@@ -536,6 +539,14 @@ func _se_ve(a: Vector3, b: Vector3) -> bool:
 	var largo := dir.length()
 	if largo < 0.9:
 		return true
+	# de lejos no se ve nada derecho, y barrer medio campus de un golpe congela el juego
+	if not j.dentro and largo > 60.0:
+		return false
+	# primero un rayo, que casi no cuesta: si ya estorba algo, no hace falta barrer el cuerpo
+	var fin_r := ini + dir * ((largo - 0.7) / largo)
+	var q := PhysicsRayQueryParameters3D.create(ini, fin_r, 1, [j.get_rid()])
+	if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		return false
 	# se deja libre el final: la meta misma (banca, escritorio) no estorba
 	var tramo := dir * ((largo - 0.7) / largo)
 	_barrido.transform = Transform3D(Basis(), ini)

@@ -6,6 +6,8 @@ uniform sampler2D relieve : hint_normal, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D tejido : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tinte : source_color = vec3(1.0);
 uniform float tenir = 1.0;
+uniform sampler2D pliegues : filter_linear_mipmap, repeat_enable;   // xy = relieve, z = alto
+uniform float arrugas = 0.0;
 uniform float hilos = 24.0;
 uniform float rugosidad = 0.88;
 uniform float pelusa = 0.3;
@@ -21,6 +23,11 @@ void fragment() {
 	vec4 c = texture(tela, UV);
 	vec3 a = mix(c.rgb, c.rgb * mix(vec3(dot(tinte, vec3(0.3, 0.59, 0.11))), tinte, 0.86) * 1.75, tenir);
 	vec3 n = texture(relieve, UV).rgb;
+	if (arrugas > 0.0) {
+		vec3 q = texture(pliegues, UV * 2.6).rgb;
+		n.xy += (q.xy - 0.5) * arrugas;
+		a *= mix(1.0, 0.74 + q.z * 0.5, min(arrugas * 1.6, 1.0));
+	}
 	if (hilos > 0.0) {
 		vec4 t = texture(tejido, UV * hilos);
 		a *= 0.90 + t.a * 0.2;

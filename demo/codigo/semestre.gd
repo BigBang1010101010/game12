@@ -378,6 +378,9 @@ func _texto(vb: Control, t: String, tam := 20, c := Interfaz.CREMA) -> Label:
 	vb.add_child(l)
 	return l
 
+static func _mayus(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
 func _fila(vb: Control, textos: Array, botones: Array) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
@@ -629,7 +632,7 @@ func charla(id: String) -> void:
 	elif x.estado == "" and Social.compatible(v, id) and float(x.rel) >= 22 and pareja == "":
 		ops.append(["Coquetear un poco", "coqueteo"])
 	ops.append(["Seguir con lo tuyo", ""])
-	var txt := "%s. %s%s" % [Romance.etapa(v, id).capitalize(), "Hoy " + an + ". " if an != "" else "", ("Sale con %s." % Social.p(pareja).nombre) if pareja != "" else ""]
+	var txt := "%s. %s%s" % [_mayus(Romance.etapa(v, id)), "Hoy " + an + ". " if an != "" else "", ("Sale con %s." % Social.p(pareja).nombre) if pareja != "" else ""]
 	var i := await pregunta(p.nombre, txt, ops.map(func(o): return o[0]))
 	match ops[i][1]:
 		"como":
@@ -983,7 +986,7 @@ func gente() -> void:
 			bts.append(ui.boton("Terminar", func():
 				Social.terminar(v, di, id, "tu")
 				gente(), 15))
-		_fila(vb, ["%s%s" % [p.nombre, ("   ·   " + estado) if estado != "" else ""], "%s\nAmistad %d   ·   %s   ·   le gusta: %s" % [(Vida.ahora(v, id, campus.dia(), int(campus.hora())).capitalize() + ".") if campus.activo else "", x.rel, ("romance %d" % x.rom) if x.estado in ["interes", "saliendo", "pareja"] else Social.cfg().grupos.get(p.grupo, ""), ", ".join(p.intereses)]], bts)
+		_fila(vb, ["%s%s" % [p.nombre, ("   ·   " + estado) if estado != "" else ""], "%s\nAmistad %d   ·   %s   ·   le gusta: %s" % [(_mayus(Vida.ahora(v, id, campus.dia(), int(campus.hora()))) + ".") if campus.activo else "", x.rel, ("romance %d" % x.rom) if x.estado in ["interes", "saliendo", "pareja"] else Social.cfg().grupos.get(p.grupo, ""), ", ".join(p.intereses)]], bts)
 	_texto(vb, "Para pasar tiempo con alguien, agéndalo en tu semana (Agenda).", 15, Interfaz.GRIS)
 	_volver(vb)
 
@@ -1528,6 +1531,73 @@ func _ver_vida() -> void:
 	var que := OS.get_environment("VER_VIDA").split(",")
 	hud.visible = false
 	for q in que:
+		if q in ["invierno", "primavera", "frisbee", "nieve"]:
+			v.dia = {"invierno": 135, "nieve": 135, "primavera": 235, "frisbee": 24}[q]
+			v.erase("hoy")
+			campus.amanecer()
+			d.m.estacion(Calendario.estacion(v.dia), q in ["invierno", "nieve"])
+			if v.has("hoy"): v.hoy.h = 12
+			d.m.poner_hora(12.5)
+			campus.repartir()
+			await ui.fundido(0.0, 0.1)
+			if q == "frisbee":
+				var c := Minijuegos.Disco.new()
+				Minijuegos._lienzo(self, c, "Frisbee en el pasto", "Toca cuando el aro grande llegue al chico.")
+				c.montar(self)
+				c.lanza(60.0, 0.5)
+				c.t = 43.0
+				for i in 4: await get_tree().process_frame
+				await _foto(q)
+				Minijuegos.desmontar(self, c.esc)
+				_cerrar()
+			elif q == "nieve":
+				var n := Minijuegos.Nieve.new()
+				Minijuegos._lienzo(self, n, "Guerra de nieve", "Toca a quien se asome.")
+				n.montar(self)
+				n.t = 9.0
+				for i in 3: await get_tree().process_frame
+				await _foto(q)
+				Minijuegos.desmontar(self, n.esc)
+				_cerrar()
+			else:
+				d.j.llevar(campus._libre(Vector3(-62, 0, 14)), -0.6)
+				d.libre(true)
+				ui.ocupado = false
+				for i in 6: await get_tree().process_frame
+				await _foto(q)
+			continue
+		if q == "platica":
+			v.dia = 8
+			v.erase("hoy")
+			campus.amanecer()
+			v.hoy.h = 12
+			campus.repartir()
+			var c := campus._libre(CampusVivo.LUGAR.patio + Vector3(6, 0, 6))
+			d.j.llevar(c, 0.0)
+			d.poner("camila", c + Vector3(0.1, 0, -1.35), PI, "Quieto", "camila")
+			d.actores.camila.rotation.y = d.mirar_hacia(d.actores.camila.position, c)
+			await ui.fundido(0.0, 0.1)
+			ui.decir("camila", "¿Sabes qué extraño? El ruido. Aquí a las diez ya nadie grita en la calle.")
+			for i in 30: await get_tree().process_frame
+			await _foto(q)
+			ui.decir("yo", "Yo tampoco puedo dormir con tanto silencio. Pongo un ventilador.")
+			for i in 30: await get_tree().process_frame
+			await _foto("platica_tu")
+			ui.cerrar_dialogo()
+			d.quitar("camila")
+			continue
+		if q == "cuarto":
+			campus.entrar()
+			await d.entrar("cuarto", 9.0, "entra", ["c9c4b8", 0.75])
+			d.poner_en("theo", "theo_silla", "Sentado")
+			await ui.fundido(0.0, 0.1)
+			var oo: Vector3 = d.sala.nodo.position
+			d.cine.look_at_from_position(oo + Vector3(-0.7, 1.75, -2.1), oo + Vector3(0.7, 0.8, 1.0))
+			d.cine.fov = 72
+			d.cine.current = true
+			for i in 12: await get_tree().process_frame
+			await _foto(q)
+			continue
 		var h := 13
 		var di := 21
 		match q:
@@ -1543,6 +1613,9 @@ func _ver_vida() -> void:
 		if q == "campus":
 			d.m.poner_hora(12.3)
 			campus.repartir()
+			hud.visible = true
+			d.j.llevar(campus._libre(Vector3(-62, 0, 14)), -0.6)
+			await ui.fundido(0.0, 0.1)
 			d.libre(true)
 			ui.ocupado = false
 			for i in 40: await get_tree().process_frame
@@ -1616,10 +1689,12 @@ func _ver_ui() -> void:
 	await get_tree().create_timer(0.1).timeout
 	var c := Minijuegos.Disco.new()
 	Minijuegos._lienzo(self, c, "Frisbee en el pasto", "Toca cuando el aro grande llegue al chico.")
+	c.montar(self)
 	c.lanza(60.0, 0.6)
 	c.t = 40.0
-	await get_tree().process_frame
+	for i in 4: await get_tree().process_frame
 	await _foto("ui_frisbee")
+	Minijuegos.desmontar(self, c.esc)
 	_cerrar()
 	var t := Minijuegos.Tablero.new()
 	Minijuegos._lienzo(self, t, "Mate en una", "Juegas blancas.")
@@ -1629,9 +1704,11 @@ func _ver_ui() -> void:
 	_cerrar()
 	var n := Minijuegos.Nieve.new()
 	Minijuegos._lienzo(self, n, "Guerra de nieve", "Toca a quien se asome.")
+	n.montar(self)
 	n.t = 9.0
 	for i in 3: await get_tree().process_frame
 	await _foto("ui_nieve")
+	Minijuegos.desmontar(self, n.esc)
 	_cerrar()
 	ui.ocupado = false
 	d.libre(true)

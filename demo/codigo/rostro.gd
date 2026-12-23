@@ -289,14 +289,15 @@ static func material(sup: String, r: Dictionary) -> Material:
 				return m)
 	return _m("pestana", func():
 		var m := StandardMaterial3D.new()
-		m.albedo_color = Color("120c09")
+		m.albedo_color = Color(0.07, 0.047, 0.035, 0.8)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.roughness = 0.6
 		m.metallic_specular = 0.2
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		# de lejos cada pestana mide menos de un pixel y solo ensucia el ojo
-		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-		m.distance_fade_min_distance = 2.6
-		m.distance_fade_max_distance = 1.5
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		m.distance_fade_min_distance = 2.8
+		m.distance_fade_max_distance = 0.8
 		return m)
 
 static func _m(clave: String, f: Callable) -> Material:
