@@ -1,0 +1,731 @@
+{
+ "_nota": "Lo que trae puesto cada quien. diario: se turna por dia. fiesta y formal: segun la ocasion.",
+ "diario": {
+  "theo": [
+   {
+    "arriba": [
+     "camisa",
+     "2f6b4f"
+    ],
+    "abajo": [
+     "chinos",
+     "b09a78"
+    ],
+    "zapatos": [
+     "botines",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "sueter",
+     "5c4634"
+    ],
+    "abajo": [
+     "jeans",
+     "48566b"
+    ],
+    "zapatos": [
+     "botines",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "nordico",
+     ""
+    ],
+    "abajo": [
+     "chinos",
+     "5c4a3a"
+    ],
+    "zapatos": [
+     "cancha",
+     ""
+    ]
+   }
+  ],
+  "kai": [
+   {
+    "arriba": [
+     "sudadera",
+     "d08a24"
+    ],
+    "abajo": [
+     "cargo",
+     "4a4a40"
+    ],
+    "zapatos": [
+     "altos",
+     "e8e2d2"
+    ]
+   },
+   {
+    "arriba": [
+     "playera",
+     "2f7a76"
+    ],
+    "abajo": [
+     "jeans",
+     "2a2f3a"
+    ],
+    "zapatos": [
+     "altos",
+     "b3202e"
+    ]
+   },
+   {
+    "arriba": [
+     "sudadera",
+     "3a3a40"
+    ],
+    "abajo": [
+     "cargo",
+     "8a7a58"
+    ],
+    "zapatos": [
+     "altos",
+     "e8e2d2"
+    ]
+   }
+  ],
+  "daniel": [
+   {
+    "arriba": [
+     "cuello_alto",
+     "23262e"
+    ],
+    "abajo": [
+     "chinos",
+     "8a7a60"
+    ],
+    "zapatos": [
+     "oxford",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "camisa",
+     "8f6f9f"
+    ],
+    "abajo": [
+     "jeans",
+     "2a2f3a"
+    ],
+    "zapatos": [
+     "cancha",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "sueter",
+     "3a7a80"
+    ],
+    "abajo": [
+     "chinos",
+     "3a3a42"
+    ],
+    "zapatos": [
+     "oxford",
+     ""
+    ]
+   }
+  ],
+  "zara": [
+   {
+    "arriba": [
+     "cuello_alto",
+     "c08a2e"
+    ],
+    "abajo": [
+     "jeans_f",
+     "363f4e"
+    ],
+    "zapatos": [
+     "botines_f",
+     "4a3024"
+    ]
+   },
+   {
+    "arriba": [
+     "sudadera",
+     "6a2436"
+    ],
+    "abajo": [
+     "rectos",
+     "7f90a6"
+    ],
+    "zapatos": [
+     "cancha",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "blusa_cordon",
+     "e8e2d2"
+    ],
+    "abajo": [
+     "chinos_f",
+     "2f3a4a"
+    ],
+    "zapatos": [
+     "flats",
+     "2a2024"
+    ]
+   }
+  ],
+  "ravi": [
+   {
+    "arriba": [
+     "sueter",
+     "2f4a6e"
+    ],
+    "abajo": [
+     "chinos",
+     "a8946f"
+    ],
+    "zapatos": [
+     "oxford",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "camisa",
+     "9fb4c6"
+    ],
+    "abajo": [
+     "chinos",
+     "2f3a4a"
+    ],
+    "zapatos": [
+     "oxford",
+     ""
+    ],
+    "lentes": [
+     "lentes_pasta",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "polo",
+     "2f5a45"
+    ],
+    "abajo": [
+     "jeans",
+     "48566b"
+    ],
+    "zapatos": [
+     "cancha",
+     ""
+    ]
+   }
+  ],
+  "lucia": [
+   {
+    "arriba": [
+     "nordico",
+     ""
+    ],
+    "abajo": [
+     "jeans_f",
+     "55647a"
+    ],
+    "zapatos": [
+     "lona",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "sudadera",
+     "7a9a8a"
+    ],
+    "abajo": [
+     "jeans_f",
+     "2a2f3a"
+    ],
+    "zapatos": [
+     "lona",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "rayas",
+     ""
+    ],
+    "abajo": [
+     "chinos_f",
+     "5c4a3a"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ]
+   }
+  ],
+  "jiwoo": [
+   {
+    "arriba": [
+     "cuello_alto",
+     "e8e2d2"
+    ],
+    "abajo": [
+     "cargo",
+     "6b6a50"
+    ],
+    "zapatos": [
+     "altos",
+     "d8d4cc"
+    ]
+   },
+   {
+    "arriba": [
+     "sudadera",
+     "4a5f8a"
+    ],
+    "abajo": [
+     "jeans_f",
+     "23262e"
+    ],
+    "zapatos": [
+     "altos",
+     "c0283c"
+    ]
+   },
+   {
+    "arriba": [
+     "playera_f",
+     "23262e"
+    ],
+    "abajo": [
+     "cargo",
+     "3a3a40"
+    ],
+    "zapatos": [
+     "altos",
+     "d8d4cc"
+    ]
+   }
+  ],
+  "camila": [
+   {
+    "arriba": [
+     "sueter_ochos",
+     "2f5d62"
+    ],
+    "abajo": [
+     "jeans_f",
+     "7f90a6"
+    ],
+    "zapatos": [
+     "botines_f",
+     "8a5a3a"
+    ]
+   },
+   {
+    "arriba": [
+     "blusa_cordon",
+     "e8e2d2"
+    ],
+    "abajo": [
+     "acampanados",
+     "48566b"
+    ],
+    "zapatos": [
+     "botines_f",
+     "8a5a3a"
+    ]
+   },
+   {
+    "arriba": [
+     "cuello_alto",
+     "b5583a"
+    ],
+    "abajo": [
+     "falda_larga",
+     ""
+    ],
+    "zapatos": [
+     "botines_f",
+     "4a3024"
+    ]
+   }
+  ],
+  "amina": [
+   {
+    "arriba": [
+     "cuello_alto",
+     "2f8f8a"
+    ],
+    "abajo": [
+     "chinos_f",
+     "4a5568"
+    ],
+    "zapatos": [
+     "botines_f",
+     "6b4a34"
+    ]
+   },
+   {
+    "arriba": [
+     "sueter_ochos",
+     "c98a94"
+    ],
+    "abajo": [
+     "jeans_f",
+     "363f4e"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ]
+   }
+  ],
+  "nour": [
+   {
+    "arriba": [
+     "cuello_alto",
+     "6a3d8f"
+    ],
+    "abajo": [
+     "lana",
+     "3a3a42"
+    ],
+    "zapatos": [
+     "botines_f",
+     "2a2024"
+    ]
+   },
+   {
+    "arriba": [
+     "cuello_v",
+     "2f5a45"
+    ],
+    "abajo": [
+     "rectos",
+     "3a4252"
+    ],
+    "zapatos": [
+     "flats",
+     "2a2024"
+    ]
+   }
+  ],
+  "eleanor": [
+   {
+    "arriba": [
+     "cuello_alto",
+     "20242c"
+    ],
+    "abajo": [
+     "lana",
+     "5b5048"
+    ],
+    "zapatos": [
+     "oxford_f",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "blusa_cordon",
+     "7d2230"
+    ],
+    "abajo": [
+     "lana",
+     "23262e"
+    ],
+    "zapatos": [
+     "oxford_f",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "sueter_ochos",
+     "e8e2d2"
+    ],
+    "abajo": [
+     "chinos_f",
+     "5c4a3a"
+    ],
+    "zapatos": [
+     "botines_f",
+     "4a3024"
+    ]
+   }
+  ],
+  "mateo": [
+   {
+    "arriba": [
+     "sudadera",
+     "4b5a6b"
+    ],
+    "abajo": [
+     "jeans",
+     "3a4252"
+    ],
+    "zapatos": [
+     "altos",
+     "d8d4cc"
+    ]
+   },
+   {
+    "arriba": [
+     "playera",
+     "c86a2e"
+    ],
+    "abajo": [
+     "jeans",
+     "48566b"
+    ],
+    "zapatos": [
+     "altos",
+     "d8d4cc"
+    ]
+   },
+   {
+    "arriba": [
+     "camisa",
+     "66753f"
+    ],
+    "abajo": [
+     "jeans",
+     "3a4252"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ]
+   }
+  ],
+  "rosario": [
+   {
+    "arriba": [
+     "sueter_ochos",
+     "c8673a"
+    ],
+    "abajo": [
+     "jeans_f",
+     "48566b"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ],
+    "lentes": [
+     "lentes_pasta",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "cuello_alto",
+     "5a4470"
+    ],
+    "abajo": [
+     "chinos_f",
+     "5c4a3a"
+    ],
+    "zapatos": [
+     "botines_f",
+     "4a3024"
+    ],
+    "lentes": [
+     "lentes_pasta",
+     ""
+    ]
+   },
+   {
+    "arriba": [
+     "nordico",
+     ""
+    ],
+    "abajo": [
+     "jeans_f",
+     "48566b"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ],
+    "lentes": [
+     "lentes_pasta",
+     ""
+    ]
+   }
+  ],
+  "ines": [
+   {
+    "arriba": [
+     "sueter_ochos",
+     "e07a5f"
+    ],
+    "abajo": [
+     "falda",
+     ""
+    ],
+    "zapatos": [
+     "botines_f",
+     "4a3024"
+    ]
+   },
+   {
+    "arriba": [
+     "blusa_cordon",
+     "9fb4c6"
+    ],
+    "abajo": [
+     "lana",
+     "3a3a42"
+    ],
+    "zapatos": [
+     "flats",
+     "2a2024"
+    ]
+   }
+  ]
+ },
+ "fiesta": {
+  "theo": {
+   "arriba": [
+    "camisa",
+    "2f4a6e"
+   ],
+   "abajo": [
+    "jeans",
+    "2a2f3a"
+   ],
+   "zapatos": [
+    "botines",
+    ""
+   ]
+  },
+  "zara": {
+   "arriba": [
+    "cuello_v",
+    "c9992f"
+   ],
+   "abajo": [
+    "falda_encaje",
+    "23262e"
+   ],
+   "zapatos": [
+    "tacon",
+    "23262e"
+   ]
+  },
+  "eleanor": {
+   "arriba": [
+    "blusa_cordon",
+    "23262e"
+   ],
+   "abajo": [
+    "falda_encaje",
+    "7d2230"
+   ],
+   "zapatos": [
+    "tacon",
+    "23262e"
+   ]
+  },
+  "daniel": {
+   "arriba": [
+    "camisa",
+    "7d2230"
+   ],
+   "abajo": [
+    "pinzas",
+    "23262e"
+   ],
+   "zapatos": [
+    "oxford",
+    ""
+   ]
+  }
+ },
+ "formal": {
+  "ravi": {
+   "completo": [
+    "traje",
+    ""
+   ],
+   "zapatos": [
+    "oxford",
+    ""
+   ]
+  },
+  "daniel": {
+   "arriba": [
+    "camisa_corbata",
+    "2f3a5a"
+   ],
+   "abajo": [
+    "pinzas",
+    "3a3a40"
+   ],
+   "zapatos": [
+    "oxford",
+    ""
+   ]
+  },
+  "eleanor": {
+   "completo": [
+    "sastre",
+    ""
+   ],
+   "zapatos": [
+    "tacon",
+    "23262e"
+   ]
+  },
+  "zara": {
+   "completo": [
+    "traje_falda",
+    ""
+   ],
+   "zapatos": [
+    "flats",
+    "2a2024"
+   ]
+  },
+  "rosario": {
+   "arriba": [
+    "blusa_cordon",
+    "e8e2d2"
+   ],
+   "abajo": [
+    "lana",
+    "3a3a42"
+   ],
+   "zapatos": [
+    "flats",
+    "2a2024"
+   ],
+   "lentes": [
+    "lentes_pasta",
+    ""
+   ]
+  },
+  "mateo": {
+   "arriba": [
+    "camisa",
+    "e8e2d2"
+   ],
+   "abajo": [
+    "jeans",
+    "2a2f3a"
+   ],
+   "zapatos": [
+    "tenis",
+    ""
+   ]
+  }
+ }
+}

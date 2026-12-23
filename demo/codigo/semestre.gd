@@ -444,6 +444,15 @@ var _n_foto := 0
 func _foto(n: String) -> void:
 	if not OS.has_environment("FOTOS"):
 		return
+	# de una por una: si dos se enciman, la primera apaga el 3D y la otra sale gris
+	while _tomando:
+		await get_tree().process_frame
+	_tomando = true
+	await _toma_foto(n)
+	_tomando = false
+
+var _tomando := false
+func _toma_foto(n: String) -> void:
 	# ALTA=2: el 3D solo se enciende (con todo) para la foto; lo demas corre rapido y sin dibujar
 	var alta := OS.has_environment("ALTA")
 	var vp := get_viewport()

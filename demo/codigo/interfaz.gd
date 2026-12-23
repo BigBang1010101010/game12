@@ -275,8 +275,11 @@ func fundido(a: float, t := 0.8) -> void:
 			m.set_shader_parameter("fundido", x), de, a, t)
 	await w.finished
 
+var _titulo_vivo: Control
+
 func titular(a: String, b := "", t := 2.6) -> void:
 	var v := VBoxContainer.new()
+	_titulo_vivo = v
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -312,11 +315,44 @@ func flota(t: String, x := 0.5, y := 0.35, color := CREMA, dura := 2.8, tam := 3
 	w.tween_property(l, "modulate:a", 0.0, 0.7)
 	w.tween_callback(l.queue_free)
 
+var _notas: Array[Control] = []
+
+## Avisos cortos en tarjetas arriba, al centro: nunca encima de la cara de quien habla
 func nota(t: String) -> void:
-	flota(t, 0.5, 0.16, Color("e7d3a8"), 3.4, 24)
+	_notas = _notas.filter(func(n): return is_instance_valid(n))
+	var c := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.075, 0.055, 0.05, 0.86)
+	st.border_color = Color("8a6a34")
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(9)
+	st.content_margin_left = 16
+	st.content_margin_right = 16
+	st.content_margin_top = 5
+	st.content_margin_bottom = 6
+	c.add_theme_stylebox_override("panel", st)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := etiqueta(t, 19, Color("e7d3a8"), true)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(l)
+	raiz.add_child(c)
+	c.reset_size()
+	var y := 12.0 + _notas.size() * (c.size.y + 6.0)
+	c.position = Vector2((raiz.size.x - c.size.x) * 0.5, y - 14.0)
+	c.modulate.a = 0.0
+	_notas.append(c)
+	var w := create_tween()
+	w.tween_property(c, "modulate:a", 1.0, 0.28)
+	w.parallel().tween_property(c, "position:y", y, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	w.tween_interval(clampf(1.6 + t.length() * 0.045, 2.4, 5.0))
+	w.tween_property(c, "modulate:a", 0.0, 0.45)
+	w.tween_callback(c.queue_free)
 
 func decir(q: String, t: String, g := "") -> void:
 	ocupado = true
+	# si hay un titulo en pantalla se deja leer sobre el lugar; la platica empieza cuando se va
+	while is_instance_valid(_titulo_vivo) and _titulo_vivo.is_inside_tree():
+		await get_tree().process_frame
 	_prompt.visible = false
 	hablante = q
 	if camara.is_valid():

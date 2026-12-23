@@ -136,7 +136,7 @@ func _marca(id: String) -> void:
 
 func _cumplido(o: Dictionary) -> void:
 	d.son.toca("destello", -12)
-	ui.flota(o.t, 0.5, 0.27, Color("bcd3a8") if o.get("obl", false) else Interfaz.LATON, 2.2, 28)
+	ui.nota("Hecho:  %s" % o.t)
 	Registro.nota(v, int(v.dia), "historia", o.t)
 	Datos.suma(v, "social.rep", 0.4 if o.get("obl", false) else 0.7)
 	if _activo == o.id:
@@ -161,7 +161,7 @@ func contacto(id: String) -> void:
 	Datos.suma(v, "social.red", 2.0)
 	var c: Dictionary = datos().contactos[id]
 	d.son.toca("papel", -8)
-	ui.flota("%s, en tus contactos" % c.nombre, 0.5, 0.2, Interfaz.LATON, 3.0, 26)
+	ui.nota("%s, en tus contactos" % c.nombre)
 
 # ------------------------------------------------------------------ el panel de objetivos
 
@@ -472,6 +472,7 @@ func _dentro(sala: String, amb: Array, gente: Array, musica := "") -> void:
 	_asiento = -1
 	s.campus.entrar()
 	await d.entrar(sala, clampf(s.campus.hora(), 7.0, 23.5) if sala != "fiesta" else 22.0, "entra", amb)
+	d.ocasion = "fiesta" if sala == "fiesta" else ("formal" if gente.any(func(g): return g[0] == "whitcomb") else "")
 	for g in gente:
 		var an: String = g[2] if g.size() > 2 else "Quieto"
 		if g[1] is int:
@@ -480,6 +481,7 @@ func _dentro(sala: String, amb: Array, gente: Array, musica := "") -> void:
 			d.poner(g[0], q[0], q[1], an if an != "Quieto" else "Sentado", _cuerpo(g[0])).mirar_a = d.j
 		else:
 			d.poner(g[0], d.marca(g[1]), d.sala.marcas[g[1]][1], an, _cuerpo(g[0]))
+	d.ocasion = ""
 	d.son.ambientes({"sala": -22.0})
 	if musica != "":
 		d.son.musica(musica, -20.0)

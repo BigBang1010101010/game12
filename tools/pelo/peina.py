@@ -64,9 +64,15 @@ def raices(rng, g, n, cond, jitter=1.0):
     if len(k) > n: k = k[np.linspace(0, len(k) - 1, n).astype(int)]
     az = az[k] + rng.normal(0, 1.2 * jitter, len(k)); el = np.maximum(el[k] + rng.normal(0, 1.0 * jitter, len(k)), linea(g, az)); return az % 360, el
 def capa(g, rng, c):
-    az, el = raices(rng, g, c['n'], c.get('donde', lambda a, e, t: t > -1), c.get('jitter', 1.0)); N = len(az); t = (el - linea(g, az)) / (90 - linea(g, az)); d0 = dirs(az, el); n0 = normal(g, d0); ctx = dict(az=az, el=el, t=t, a=np.abs((az + 180) % 360 - 180), lado=np.sign(d0[:, 0]), rng=rng, g=g, N=N, x=d0[:, 0], ru=ruido(rng, az, el), ru2=ruido(rng, az, el, 6, 2.0), z=rng.random(N), z2=rng.random(N))
+    # linea del pelo: al frente solo nacen mechones finos y sueltos; los tupidos empiezan medio centimetro atras
+    donde = c.get('donde', lambda a, e, t: t > -1)
+    if c.get('raiz', 0) >= 1: c = dict(c, n=int(c['n'] * 1.8)); fino = .70
+    else:
+        fino = 1.0
+        if 'nace' not in c and c.get('cara', True): d_0 = donde; donde = lambda a, e, t: d_0(a, e, t) & ((t > .040) | (np.abs((a + 180) % 360 - 180) > 84))
+    az, el = raices(rng, g, c['n'], donde, c.get('jitter', 1.0)); N = len(az); t = (el - linea(g, az)) / (90 - linea(g, az)); d0 = dirs(az, el); n0 = normal(g, d0); ctx = dict(az=az, el=el, t=t, a=np.abs((az + 180) % 360 - 180), lado=np.sign(d0[:, 0]), rng=rng, g=g, N=N, x=d0[:, 0], ru=ruido(rng, az, el), ru2=ruido(rng, az, el, 6, 2.0), z=rng.random(N), z2=rng.random(N))
     val = lambda k, de: (lambda v: np.broadcast_to(np.asarray(v(ctx) if callable(v) else v, float), (N,)).copy())(c.get(k, de))
-    L = val('largo', .2) * (1 + c.get('disparejo', .12) * rng.normal(0, 1, N)); off = val('capa', .003); levanta = np.radians(val('levanta', 12)); ctx['L'] = L; seg = c.get('seg', 12); gr = val('peso', .5); sigue = val('sigue', .5); W = val('ancho', .016) * rng.uniform(.8, 1.2, N)
+    L = val('largo', .2) * (1 + c.get('disparejo', .12) * rng.normal(0, 1, N)); off = val('capa', .003); levanta = np.radians(val('levanta', 12)); ctx['L'] = L; seg = c.get('seg', 12); gr = val('peso', .5); sigue = val('sigue', .5); W = val('ancho', .016) * rng.uniform(.8, 1.2, N) * fino
     amp = val('onda', 0); lam = c.get('paso', .08); vol = val('vol', 0.0); fl = c['flujo']; p = C[g] + d0 * (radio(g, d0) + .0005)[:, None]; p, n0 = c['nace'](ctx) if 'nace' in c else (p, n0); F = lambda q: (lambda f: f / np.maximum(np.linalg.norm(f, axis=-1, keepdims=True), 1e-9))(np.broadcast_to(fl(q, ctx), q.shape).astype(float))
     f = F(p); tg = f - n0 * (f * n0).sum(1, keepdims=True); tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-9); ru_d = np.cross(n0, tg); gi = np.radians(val('desorden', 6)) * rng.normal(0, 1, N); tg = tg * np.cos(gi)[:, None] + ru_d * np.sin(gi)[:, None]; d = tg * np.cos(levanta)[:, None] + n0 * np.sin(levanta)[:, None]; P = [p]; ab = np.array([0, -1.0, 0]); fas = ctx['ru'] * 2.2 + rng.normal(0, c.get('fase', .5), N); meta = c.get('meta')
     for i in range(seg):
@@ -98,6 +104,8 @@ if __name__ == '__main__':
             if quiere and nom not in quiere: continue
             for suf in ('', '_l'):   # _l: la version ligera que se ve de lejos
                 P = f'pelo_{g}_{nom}{suf}'; f = open(f'{TMP}/{P}.bin', 'wb'); rng = np.random.default_rng(sum(map(ord, nom))); cs = e['capas'](g); R = [capa(g, rng, lejos(c) if suf else c) for c in cs]; k = np.cumsum([0] + [len(r[0]) for r in R]); X, N_, T_, UV, CC = [np.concatenate([r[i] for r in R]) for i in range(5)]; I = np.concatenate([r[5] + k[i] for i, r in enumerate(R)]); bj, bw = pesos(g, X, HU)
+                # mechones que caen por la espalda: con capucha se quedan adentro
+                atras_ = np.concatenate([np.repeat((r[0].reshape(-1, (c.get('seg', 12) + 1) * 3, 3)[:, -3:, 2].mean(1) < C[g][2] - .012).astype(float), (c.get('seg', 12) + 1) * 3) for r, c in zip(R, [lejos(c) if suf else c for c in cs])])
                 def pon(x, t): x = np.ascontiguousarray(x, t); o = f.tell(); f.write(x.tobytes()); return [o, x.size]
-                s = dict(mat='cabello', v=pon(X, 'f'), n=pon(N_, 'f'), t=pon(np.concatenate([T_, np.ones((len(T_), 1))], 1), 'f'), uv=pon(UV, 'f'), c=pon(CC, 'f'), i=pon(I, 'i4'), b=pon(bj, 'i4'), w=pon(bw, 'f'), uv2=pon(np.stack([X[:, 1], CC[:, 0]], 1), 'f')); FX = [C[g] + (X - C[g]) * 1.06, X + N_ * (CC[:, 2:3] ** .5) * .012]; s['formas'] = [[pon(x_, 'f'), pon(N_, 'f')] for x_ in FX]; f.close(); M['mallas'][P] = dict(sups=[s], formas=['talla', 'vol'], nota={}); print(P, 'triangulos', len(I), 'y', X[:, 1].min().round(2), X[:, 1].max().round(2))
+                s = dict(mat='cabello', v=pon(X, 'f'), n=pon(N_, 'f'), t=pon(np.concatenate([T_, np.ones((len(T_), 1))], 1), 'f'), uv=pon(UV, 'f'), c=pon(CC, 'f'), i=pon(I, 'i4'), b=pon(bj, 'i4'), w=pon(bw, 'f'), uv2=pon(np.stack([X[:, 1], np.clip(CC[:, 0], 0, .999) + atras_], 1), 'f')); FX = [C[g] + (X - C[g]) * 1.06, X + N_ * (CC[:, 2:3] ** .5) * .012]; s['formas'] = [[pon(x_, 'f'), pon(N_, 'f')] for x_ in FX]; f.close(); M['mallas'][P] = dict(sups=[s], formas=['talla', 'vol'], nota={}); print(P, 'triangulos', len(I), 'y', X[:, 1].min().round(2), X[:, 1].max().round(2))
     json.dump(M, open(TMP + '/meta_pelo.json', 'w')); np.save('/tmp/craneo.npy', CR, allow_pickle=True)

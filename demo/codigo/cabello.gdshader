@@ -10,6 +10,7 @@ uniform float mechas = 0.0;
 uniform float corte = -9.0;
 uniform float coronilla = 1.6;
 instance uniform float gorro : instance_index(0) = 0.0;
+instance uniform float capucha : instance_index(1) = -9.0;   // con sudadera, el pelo de atras queda dentro de la capucha
 varying vec3 tang;
 varying float br;
 varying vec3 base;
@@ -24,7 +25,9 @@ void fragment() {
 	float a = t.a * mix(1.0, smoothstep(-0.02, 0.22, v), COLOR.a);
 	// las puntas y las orillas de lejos no se deben volver transparentes
 	a *= 1.0 + max(0.0, textureQueryLod(mechones, UV).x) * 0.28;
-	if (UV2.x < corte + (UV2.y - 0.5) * 0.018 + (t.b - 0.5) * 0.006) { a = 0.0; }
+	float suerte = fract(UV2.y);
+	if (UV2.x < corte + (suerte - 0.5) * 0.018 + (t.b - 0.5) * 0.006) { a = 0.0; }
+	if (UV2.y >= 1.0 && UV2.x < capucha + (suerte - 0.5) * 0.02) { a = 0.0; }
 	if (gorro > 0.5 && UV2.x > coronilla - 0.012) { a = 0.0; }
 	ALPHA = clamp(a, 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = 0.38;
@@ -33,7 +36,7 @@ void fragment() {
 	br = t.r;
 	vec3 c = color;
 	c = mix(c, color_puntas, puntas * smoothstep(0.35, 0.95, v + (t.b - 0.5) * 0.35));
-	c = mix(c, color_puntas, step(1.0 - mechas, fract(UV2.y * 7.31)) * smoothstep(0.02, 0.25, v) * 0.9);
+	c = mix(c, color_puntas, step(1.0 - mechas, fract(suerte * 7.31)) * smoothstep(0.02, 0.25, v) * 0.9);
 	// cada mechon y cada hebra varian un poco; la raiz y lo de adentro son mas oscuros
 	c *= (0.80 + 0.40 * COLOR.r) * mix(0.50, 1.40, t.r) * mix(0.55, 1.0, smoothstep(0.0, 0.35, v)) * mix(0.55, 1.0, t.g * 1.5);
 	c = mix(c, c * vec3(1.10, 0.99, 0.90), (t.b - 0.4) * 0.6);

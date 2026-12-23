@@ -109,7 +109,8 @@ void fragment() {
 		float ancha = textureLod(datos, UV, 3.6).g;
 		float cerca = textureLod(datos, UV, 1.6).g;
 		vec2 pr = raicitas(UV);
-		float o = clamp(ancha * 1.25 - 0.06, 0.0, 1.0);
+		// los primeros pelitos salen un poco antes de donde empiezan los mechones
+		float o = smoothstep(0.02, 0.62, ancha);
 		float con = smoothstep(0.0, 0.34, o * 1.42 - (1.0 - pr.x));
 		h = mix(smoothstep(0.22, 0.85, mix(ancha, cerca, 0.5)), max(con, smoothstep(0.72, 0.98, cerca) * 0.92), pr.y);
 	}

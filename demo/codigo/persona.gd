@@ -116,6 +116,16 @@ static func nueva(i: String, cambios := {}) -> Persona:
 	p._armar(cambios)
 	return p
 
+static var _looks := {}
+## Que trae puesto hoy un personaje de la historia: cada quien tiene su estilo y no repite la misma ropa todos los dias
+static func look(i: String, dia: int, ocasion := "") -> Dictionary:
+	if _looks.is_empty():
+		_looks = Mundo.leer_json("res://demo/datos/vestuario.json")
+	if ocasion != "" and _looks[ocasion].has(i):
+		return {"atuendo": _looks[ocasion][i]}
+	var l: Array = _looks.diario.get(i, [])
+	return {"atuendo": l[(dia / 2 + hash(i) % 3) % l.size()]} if not l.is_empty() else {}
+
 const G := "res://demo/gente/"
 static var _ajustes := {}
 static var _prendas := {}
@@ -206,6 +216,7 @@ func _parte(n: String) -> MeshInstance3D:
 	var x := MeshInstance3D.new()
 	x.name = n
 	x.mesh = _malla_de(n)
+	x.extra_cull_margin = 0.8
 	esqueleto.add_child(x)
 	x.skin = _skin
 	x.skeleton = NodePath("..")
@@ -283,6 +294,7 @@ func _rostro() -> void:
 		malla.queue_free()
 	malla = MeshInstance3D.new()
 	malla.name = "rostro"
+	malla.extra_cull_margin = 0.8
 	malla.mesh = Rostro.mezcla(rostro.avatar, rostro.herencia) if rostro.herencia != null else Rostro.malla(rostro.avatar)
 	esqueleto.add_child(malla)
 	malla.skin = _skin
@@ -327,6 +339,8 @@ func _cabello() -> void:
 	for suf in ["", "_l"]:
 		var c := MeshInstance3D.new()
 		c.name = "cabello" + suf
+		# al sentarse la cabeza baja medio metro: sin este margen el pelo se recortaba con el cuadro y salia pelon
+		c.extra_cull_margin = 0.9
 		c.mesh = load("res://demo/pelo/pelo_%s_%s%s.res" % [genero, n, suf])
 		if suf == "":
 			c.visibility_range_end = 9.0
@@ -438,6 +452,7 @@ func _gorro_y_pelo() -> void:
 	malla.set_instance_shader_parameter("gorro", 0.022 if con else 0.0)
 	for x in cabello:
 		x.set_instance_shader_parameter("gorro", 1.0 if con else 0.0)
+		x.set_instance_shader_parameter("capucha", (1.345 if genero == "f" else 1.535) if str(atuendo.get("arriba", [""])[0]) == "sudadera" else -9.0)
 
 static var _tapas := {}
 static func _tapa_de(n: String) -> Image:

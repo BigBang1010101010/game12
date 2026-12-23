@@ -137,10 +137,13 @@ func ficha_jugador() -> Array:
 	c.erase("tinte")
 	return [id, c]
 
+## "", "fiesta" o "formal": cambia como se viste la gente que llega a la escena
+var ocasion := ""
+
 func poner(id: String, p: Vector3, giro: float, an := "Quieto", cuerpo := "") -> Persona:
 	var x: Persona = actores.get(id)
 	if x == null:
-		x = Persona.nueva(id if cuerpo == "" else cuerpo)
+		x = Persona.nueva(id if cuerpo == "" else cuerpo, Persona.look(id, int(Partida.v.get("dia", 0)), ocasion))
 		if x.porte and Porte.DE.has(id):
 			x.porte.pose = Porte.DE[id]
 		var b := StaticBody3D.new()
@@ -428,6 +431,8 @@ func _encuadra(p: Vector3, mira: Vector3, fov: float, foco: float) -> void:
 	cine.look_at_from_position(p, mira)
 	cine.fov = fov
 	cine.current = true
+	_toma_t = 0.0
+	_toma_fov = fov
 	# el fondo se desenfoca un poco, como con un lente de retrato
 	if int(Partida.cfg.get("calidad", 1)) >= 2 and Graficos.alto():
 		if cine.attributes == null:
@@ -438,12 +443,35 @@ func _encuadra(p: Vector3, mira: Vector3, fov: float, foco: float) -> void:
 		at.dof_blur_far_transition = 3.2
 		at.dof_blur_amount = 0.055
 
+## La camara de las platicas nunca esta congelada: se acerca despacito y respira apenas, como en la mano
+var _toma_t := -1.0
+var _toma_fov := 30.0
+func _mueve_toma(dt: float) -> void:
+	if _toma_t < 0.0:
+		return
+	if cine.current and ui.ocupado:
+		_toma_t += dt
+		cine.fov = _toma_fov - 1.9 * (1.0 - exp(-_toma_t * 0.24))
+		cine.h_offset = sin(_toma_t * 0.71) * 0.0045
+		cine.v_offset = sin(_toma_t * 0.53 + 0.6) * 0.0030
+	else:
+		_toma_t = -1.0
+		cine.h_offset = 0.0
+		cine.v_offset = 0.0
+		if cine.attributes is CameraAttributesPractical:
+			cine.attributes.dof_blur_far_enabled = false
+
 ## Se puede poner la camara en p para ver a? Nada en medio, nadie en el cuadro que no toque y la camara no se mete en nadie
 func _toma_libre(a: Vector3, p: Vector3, salen: Array) -> bool:
 	var es := get_world_3d().direct_space_state
 	if not es.intersect_ray(PhysicsRayQueryParameters3D.create(a, p + (p - a).normalized() * 0.18, 1)).is_empty():
 		return false
 	var va := (a - p).normalized()
+	# que tampoco tapen los hombros ni el pecho: una lampara, un respaldo, el borde de una mesa
+	var der := va.cross(Vector3.UP).normalized()
+	for o in [der * 0.19 + Vector3(0, -0.10, 0), der * -0.19 + Vector3(0, -0.10, 0), Vector3(0, -0.26, 0)]:
+		if not es.intersect_ray(PhysicsRayQueryParameters3D.create(p, a + o - va * 0.24, 1)).is_empty():
+			return false
 	var largo := a.distance_to(p)
 	for k in actores.keys() + ["yo"]:
 		if k in salen:
@@ -500,6 +528,7 @@ func _process(_dt: float) -> void:
 	if not listo or j == null or j.persona == null:
 		return
 	_guiar(_dt)
+	_mueve_toma(_dt)
 	_cerca = null
 	if j.libre and not ui.ocupado:
 		var mejor := INF

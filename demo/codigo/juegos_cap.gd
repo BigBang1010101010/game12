@@ -407,16 +407,17 @@ static func presentar(s: Semestre, publico: Array, rondas: Array, ventaja: float
 	var fondo := PanelContainer.new()
 	fondo.add_theme_stylebox_override("panel", Interfaz.caja(Color("16100ee0"), 12, Color("6b5138"), 1, 14))
 	ui.raiz.add_child(fondo)
-	fondo.position = Vector2(40 + Graficos.orillas(s.get_viewport()).x, 20)
-	var caja := HBoxContainer.new()
-	caja.add_theme_constant_override("separation", 26)
+	fondo.position = Vector2(26 + Graficos.orillas(s.get_viewport()).x, 20)
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 9)
 	fondo.add_child(caja)
 	var bs := {}
 	for p in publico:
 		var v := VBoxContainer.new()
-		v.add_child(ui.etiqueta(p[1], 18))
+		v.add_theme_constant_override("separation", 2)
+		v.add_child(ui.etiqueta(p[1], 17))
 		var b := ProgressBar.new()
-		b.custom_minimum_size = Vector2(170, 12)
+		b.custom_minimum_size = Vector2(150, 10)
 		b.show_percentage = false
 		b.max_value = 1.0
 		b.value = nivel[p[0]]
@@ -596,7 +597,6 @@ class Pala extends Control:
 		agua.show_behind_parent = true
 		agua.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		agua.set_anchors_preset(Control.PRESET_FULL_RECT)
-		agua.anchor_top = 0.62
 		add_child(agua)
 	func _process(dt: float) -> void:
 		t += dt
@@ -630,7 +630,8 @@ class Pala extends Control:
 		var eje := (punta - c).normalized()
 		var lat := eje.orthogonal()
 		agua.material.set_shader_parameter("t", t)
-		agua.material.set_shader_parameter("pala", Vector2(punta.x / w.x, (punta.y - w.y * 0.62) / (w.y * 0.38)))
+		agua.material.set_shader_parameter("pala", punta / w)
+		agua.material.set_shader_parameter("aspecto", w.x / maxf(w.y, 1.0))
 		agua.material.set_shader_parameter("estela", smoothstep(-0.1, 0.6, o))
 		# el remo: mango de fibra que se adelgaza y pala con los colores del club
 		draw_colored_polygon(PackedVector2Array([c - lat * 9, c + lat * 9, punta + lat * 5, punta - lat * 5]), Color("2a2622"))

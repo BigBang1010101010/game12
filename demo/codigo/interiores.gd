@@ -980,7 +980,7 @@ static func biblioteca(m: Mundo) -> Dictionary:
 				o.cil("laton", Vector3.ZERO, 0.1, 0.08, 0.02, Color("b88a3f"), 14)
 				o.cil("laton", Vector3(0, 0.02, 0), 0.012, 0.012, 0.3, Color("b88a3f"), 8)
 				o.caja("luz", Vector3(0, 0.305, 0), Vector3(0.34, 0.02, 0.1), Color("ffe6b4"))
-				o.caja("liso", Vector3(0, 0.32, 0), Vector3(0.42, 0.075, 0.17), Color("1f5a3c"))
+				o.caja("liso", Vector3(0, 0.32, 0), Vector3(0.42, 0.075, 0.17), Color("1f5a3c"), true)
 	for z in [-12.0, -4.0, 4.0, 12.0]:
 		o.en(Vector3(0, 0, z))
 		o.foco(Vector3(0, 6.0, 0), Color("ffd8a4"), 2.4, 13.0)
