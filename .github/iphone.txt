@@ -1,4 +1,4 @@
-instalable 5
+instalable 6
 
 La primera palabra decide que hace la compilacion para iPhone al cambiar este archivo en la rama iphone:
   prueba         compila la app sin firmar (no necesita cuenta de Apple)
