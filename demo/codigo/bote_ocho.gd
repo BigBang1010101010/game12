@@ -225,11 +225,13 @@ static func z_de(k: int) -> float:
 static func lado_de(k: int) -> float:
 	return 1.0 if k % 2 == 0 else -1.0
 
-static func _mat(c: String, rug := 0.45, metal := 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(c)
-	m.roughness = rug
-	m.metallic = metal
+static func _mat(c: String, rug := 0.45, metal := 0.0, laca := 0.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://demo/codigo/bote.gdshader")
+	m.set_shader_parameter("tono", Color(c))
+	m.set_shader_parameter("rugoso", rug)
+	m.set_shader_parameter("metal", metal)
+	m.set_shader_parameter("laca", laca)
 	return m
 
 static func _ancho(z: float) -> float:
@@ -261,7 +263,7 @@ func _casco() -> void:
 		for j in N:
 			var a := i * (N + 1) + j
 			var b := a + N + 1
-			for q in [a, b, a + 1, a + 1, b, b + 1]:
+			for q in [a, a + 1, b, a + 1, b + 1, b]:
 				st.add_index(q)
 	st.generate_normals()
 	var im := Image.create(4, 256, false, Image.FORMAT_RGB8)
@@ -277,12 +279,8 @@ func _casco() -> void:
 		for x in 4:
 			im.set_pixel(x, y, c)
 	im.generate_mipmaps()
-	var m := _mat("ffffff", 0.22)
-	m.albedo_texture = ImageTexture.create_from_image(im)
-	m.clearcoat_enabled = true
-	m.clearcoat = 0.7
-	m.clearcoat_roughness = 0.08
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := _mat("ffffff", 0.22, 0.0, 0.7)
+	m.set_shader_parameter("foto", ImageTexture.create_from_image(im))
 	_pon(st.commit(), m)
 
 	# cubiertas de proa y popa, un poco abombadas
@@ -304,7 +302,6 @@ func _casco() -> void:
 	st.index()
 	st.generate_normals()
 	var mc := _mat("e9e1d0", 0.35)
-	mc.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_pon(st.commit(), mc)
 
 	# por dentro: paredes que bajan al piso, y el filo de la borda
@@ -329,15 +326,13 @@ func _casco() -> void:
 			var a1 := Vector3(s * (_ancho(z0) - 0.036), _borda(z0) + 0.012, z0)
 			var b0 := Vector3(s * (_ancho(z1) + 0.008), _borda(z1) + 0.012, z1)
 			var b1 := Vector3(s * (_ancho(z1) - 0.036), _borda(z1) + 0.012, z1)
-			for v in [a0, a1, b0, a1, b1, b0]:
+			for v in ([a0, b0, a1, a1, b0, b1] if s > 0.0 else [a0, a1, b0, a1, b1, b0]):
 				sf.add_vertex(v)
 	st.generate_normals()
 	sf.generate_normals()
 	var mi := _mat("3a332c", 0.7)
-	mi.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_pon(st.commit(), mi)
 	var mf := _mat("b98a55", 0.35)
-	mf.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_pon(sf.commit(), mf)
 
 func _pon(malla: Mesh, m: Material) -> MeshInstance3D:
@@ -425,7 +420,6 @@ static func _remo() -> ArrayMesh:
 	punta.generate_normals()
 	var am := ArrayMesh.new()
 	for x in [[cana, _mat("17171a", 0.30)], [mango, _mat("c79a63", 0.6)], [pala, _mat("9c1c30", 0.28)], [punta, _mat("f3ecdf", 0.28)]]:
-		x[1].cull_mode = BaseMaterial3D.CULL_DISABLED
 		x[0].set_material(x[1])
 		x[0].commit(am)
 	_malla_remo = am
