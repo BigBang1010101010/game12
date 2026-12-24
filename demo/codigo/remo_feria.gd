@@ -124,10 +124,10 @@ func monta(padre: Node, m: Mundo, cam: Camera3D, gente: Array) -> void:
 	bote = BoteOcho.crear(rio, gente, timonel())
 	bote.position = Vector3(0, Rio.AGUA - BoteOcho.AGUA, 0)
 	_z0 = 0.0
-	_chispas = _gotas(130, 1.6, 0.95)
+	_chispas = _gotas(220, 1.7, 0.95)
 	rio.add_child(_chispas)
 	for k in 8:
-		var g := _gotas(26, 0.62, 0.46)
+		var g := _gotas(56, 0.66, 0.44)
 		bote.add_child(g)
 		g.position = bote.to_local(bote.entrada(k)) + Vector3(0, 0, 0.10)
 		_brisa.append(g)
@@ -162,12 +162,13 @@ func _gotas(cuantas: int, vel: float, vida: float) -> GPUParticles3D:
 	pm.scale_min = 0.3
 	pm.scale_max = 1.15
 	g.process_material = pm
+	g.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	var q := QuadMesh.new()
-	q.size = Vector2(0.035, 0.035)
+	q.size = Vector2(0.011, 0.046)
 	var mt := StandardMaterial3D.new()
-	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mt.albedo_color = Color(0.96, 0.98, 1.0, 0.85)
+	mt.albedo_color = Color(0.90, 0.95, 1.0, 0.55)
 	mt.roughness = 0.2
 	if _punto == null:
 		var im := Image.create(32, 32, false, Image.FORMAT_RGBA8)

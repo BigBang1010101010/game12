@@ -139,7 +139,7 @@ func _orillas(m: Mundo) -> void:
 			for j in w - 1:
 				var a := i * w + j
 				var b := a + w
-				for v in ([a, a + 1, b, a + 1, b + 1, b] if lado > 0.0 else [a, b, a + 1, a + 1, b, b + 1]):
+				for v in ([a, b, a + 1, a + 1, b, b + 1] if lado > 0.0 else [a, a + 1, b, a + 1, b + 1, b]):
 					st.add_index(v)
 		st.generate_normals()
 		var n := MeshInstance3D.new()
@@ -153,7 +153,7 @@ func _orillas(m: Mundo) -> void:
 			var z0 := 120.0 - i * 4.5
 			var z1 := z0 - 4.5
 			var p := [Vector3(orilla(z0, lado) + lado * 9.6, 1.62, z0), Vector3(orilla(z0, lado) + lado * 12.6, 1.66, z0), Vector3(orilla(z1, lado) + lado * 12.6, 1.66, z1), Vector3(orilla(z1, lado) + lado * 9.6, 1.62, z1)]
-			for v in ([0, 1, 2, 0, 2, 3] if lado > 0.0 else [0, 2, 1, 0, 3, 2]):
+			for v in ([0, 2, 1, 0, 3, 2] if lado > 0.0 else [0, 1, 2, 0, 2, 3]):
 				st.set_color(Color("b7a48a"))
 				st.set_normal(Vector3.UP)
 				st.set_uv(Vector2(p[v].x, p[v].z) * 0.6)
@@ -508,7 +508,7 @@ func _neblina(m: Mundo) -> void:
 	sh.shader = load("res://demo/codigo/neblina_rio.gdshader")
 	sh.set_shader_parameter("ruido", m.mats.pasto.get_shader_parameter("ruido"))
 	sh.set_shader_parameter("color", m.amb.environment.fog_light_color)
-	for q in [[16.0, -20.0, 90.0, 1.5], [22.0, -60.0, 120.0, 2.0], [28.0, -30.0, 140.0, 2.4], [33.0, -90.0, 160.0, 3.0], [9.0, -105.0, 90.0, 2.4]]:
+	for q in [[16.0, -20.0, 90.0, 1.2], [22.0, -60.0, 120.0, 1.6], [28.0, -30.0, 140.0, 1.8], [33.0, -90.0, 160.0, 2.2], [9.0, -105.0, 90.0, 2.0]]:
 		var qm := QuadMesh.new()
 		qm.size = Vector2(q[2], q[3])
 		var n := MeshInstance3D.new()

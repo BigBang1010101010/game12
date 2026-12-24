@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform vec3 color : source_color = vec3(0.9, 0.85, 0.8);
-uniform float fuerza = 0.42;
+uniform float fuerza = 0.34;
 varying vec3 mundo;
 void vertex() {
 	mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
