@@ -936,6 +936,15 @@ func _pon_feria() -> void:
 		x.mirar_a = null
 		if not MESAS[i][0] in ocupa:
 			ocupa.append(MESAS[i][0])
+		if MESAS[i][1] == "remo":
+			# dos remos de verdad, parados a los lados de la mesa
+			for lado in [-1.0, 1.0]:
+				var re := MeshInstance3D.new()
+				re.mesh = BoteOcho._remo()
+				n.add_child(re)
+				re.rotation = Vector3(PI / 2, g, PI / 2)
+				re.rotate(fr, -lado * 0.03)
+				re.position = q + Vector3(cos(g), 0, -sin(g)) * lado * 1.70 - fr * 0.80 + Vector3(0, 1.18, 0)
 		if not _feria.vistas.has(MESAS[i][1]):
 			_feria.usos[MESAS[i][1]] = d.uso(q - fr * 1.35, 2.1, "Mesa: " + MESAS[i][2])
 	var rg := RandomNumberGenerator.new()
@@ -978,7 +987,7 @@ func _mesa(k: String) -> void:
 	mesa_vista.emit()
 
 func _reto_remo() -> void:
-	var r := await JuegosCap.ritmo(s, "Que no estornudes", "Toca cuando la pala entre al agua.", 8, 34.0)
+	var r := await JuegosCap.ritmo(s, "Prueba de remo", "Rema con los otros siete: toca cuando las palas entren al agua.", 8, 34.0)
 	await s._aviso("Ji-woo", ["\"Hiciste que ocho personas imaginarias se cayeran al agua. Vuelve.\"", "\"Bien. Mañana a las cinco.\" Lo dice en serio.", "\"...¿Ya habías remado?\" Le dices que no. Te da una calcomanía igual."][0 if r < 0.4 else (1 if r < 0.8 else 2)])
 
 func _reto_tornillo() -> void:

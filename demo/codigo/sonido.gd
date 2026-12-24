@@ -55,7 +55,9 @@ func paso(piso: int) -> void:
 	toca("paso_%s%d" % [t, randi() % 4], -15.0 if t != "hojas" else -17.0, randf_range(0.93, 1.07), true)
 
 ## Deja sonando solo estos ambientes: {"aves_viento": -14, "murmullo": -26}
+var pidio := {}        # los que suenan ahora, para poder volver a ellos despues de un paréntesis
 func ambientes(d: Dictionary, t := 1.5) -> void:
+	pidio = d.duplicate()
 	for n in d:
 		if not _amb.has(n):
 			var p := AudioStreamPlayer.new()

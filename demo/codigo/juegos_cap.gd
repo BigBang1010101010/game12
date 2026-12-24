@@ -577,104 +577,47 @@ static func escalones(s: Semestre) -> float:
 	await s._aviso("El problema cuatro", "3 + 5 = 8. Para llegar arriba, vienes del escalón de antes o del de antes de ese. Nada más. Ravi se queda mirando la hoja como si le hubiera hablado." if j == 0 else "Era más simple: para llegar arriba, vienes del escalón de antes o del de antes de ese. Por eso 3 + 5 son 8.")
 	return pts
 
-# ------------------------------------------------------------------ ritmo: la pala entra al agua
+# ------------------------------------------------------------------ ritmo: un ocho en el Charles
 
-class Pala extends Control:
-	var t := -1.6
-	var ciclo := 1.7
-	var n := 8
-	var hechos := []
-	var ult := ""
-	var ult_t := 0.0
-	var puntos := 0.0
-	var usados := {}
-	var ui
-	signal fin
-	var agua: ColorRect
-	func _ready() -> void:
-		agua = ColorRect.new()
-		agua.material = ShaderMaterial.new()
-		agua.material.shader = load("res://demo/codigo/agua_remo.gdshader")
-		agua.show_behind_parent = true
-		agua.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		agua.set_anchors_preset(Control.PRESET_FULL_RECT)
-		add_child(agua)
-	func _process(dt: float) -> void:
-		t += dt
-		ult_t -= dt
-		if t > n * ciclo + 0.5:
-			set_process(false)
-			fin.emit()
-		queue_redraw()
-	func toca() -> void:
-		var k := roundi(t / ciclo)
-		if k < 0 or k >= n or usados.has(k):
-			return
-		usados[k] = 1
-		var e := absf(t - k * ciclo)
-		puntos += 1.0 if e < 0.11 else (0.6 if e < 0.24 else 0.0)
-		ult = "Limpio" if e < 0.11 else ("Bien" if e < 0.24 else "Salpicaste")
-		ult_t = 0.7
-	func _gui_input(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed:
-			toca()
-	func _unhandled_key_input(ev: InputEvent) -> void:
-		if ev.pressed and not ev.echo and ev.physical_keycode in [KEY_SPACE, KEY_E]:
-			toca()
-	func _draw() -> void:
-		var w := size
-		var y := w.y * 0.70
-		var f := fposmod(t / ciclo, 1.0)
-		var o := sin(f * TAU + PI * 0.5)
-		var c := Vector2(w.x * 0.18, w.y * 0.60)
-		var punta := Vector2(w.x * (0.60 + 0.05 * sin(f * TAU)), y + 6 + o * 46)
-		var eje := (punta - c).normalized()
-		var lat := eje.orthogonal()
-		agua.material.set_shader_parameter("t", t)
-		agua.material.set_shader_parameter("pala", punta / w)
-		agua.material.set_shader_parameter("aspecto", w.x / maxf(w.y, 1.0))
-		agua.material.set_shader_parameter("estela", smoothstep(-0.1, 0.6, o))
-		# el remo: mango de fibra que se adelgaza y pala con los colores del club
-		draw_colored_polygon(PackedVector2Array([c - lat * 9, c + lat * 9, punta + lat * 5, punta - lat * 5]), Color("2a2622"))
-		draw_line(c - lat * 4, punta - lat * 2, Color(1, 1, 1, 0.28), 2.5, true)
-		var b := PackedVector2Array([punta - lat * 7, punta + eje * 26 - lat * 25, punta + eje * 128 - lat * 30, punta + eje * 136 - lat * 6, punta + eje * 130 + lat * 27, punta + eje * 34 + lat * 20, punta + lat * 7])
-		draw_colored_polygon(b, Color("8f1b2c"))
-		draw_colored_polygon(PackedVector2Array([punta + eje * 92 - lat * 29, punta + eje * 128 - lat * 30, punta + eje * 136 - lat * 6, punta + eje * 130 + lat * 27, punta + eje * 96 + lat * 25]), Color("f1ebdf"))
-		draw_polyline(b, Color(1, 1, 1, 0.35), 2.0, true)
-		var cerca := absf(fposmod(t + ciclo * 0.5, ciclo) - ciclo * 0.5)
-		draw_arc(Vector2(w.x * 0.68, y), 30 + cerca * 110, 0, TAU, 48, Color(1, 0.9, 0.6, 0.9 - cerca * 0.6), 5, true)
-		draw_arc(Vector2(w.x * 0.68, y), 30, 0, TAU, 48, Color("ffd36b"), 4, true)
-		if ult_t > 0.0:
-			draw_string(ui.serif, Vector2(w.x * 0.68 - 70, y - 70), ult, HORIZONTAL_ALIGNMENT_CENTER, 140, 34, Color("ffe9c0"))
-		draw_string(ui.serif, Vector2(w.x - 170, 60), "%d de %d" % [clampi(int(t / ciclo) + 1, 1, n), n], HORIZONTAL_ALIGNMENT_RIGHT, 130, 24, Color("ffe3a8"))
-
+## Te imaginas en el bote con otros siete: se ve el rio, la tripulacion y tu lugar (remo_feria.gd)
 static func ritmo(s: Semestre, titulo: String, ayuda: String, n: int, por_min: float) -> float:
 	s.d.libre(false)
 	s.ui.ocupado = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var c := Pala.new()
-	c.ui = s.ui
+	await s.ui.fundido(1.0, 0.45)
+	var c := RemoFeria.new()
+	c.titulo = titulo
+	c.ayuda = ayuda
 	c.n = n
 	c.ciclo = 60.0 / por_min
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	s.ui.raiz.add_child(c)
-	_pinta_txt(s, c, titulo, 28, Interfaz.CREMA, Vector2(50, 30))
-	_pinta_txt(s, c, ayuda, 17, Color("ffe3a8"), Vector2(50, 70))
-	# el rio tapa toda la pantalla: mientras tanto el campus no se dibuja y el telefono descansa
-	var vp := s.get_viewport()
-	var habia := vp.disable_3d
+	c.solo = s.auto
+	c.quieto = true
+	c.armar(s)
+	for i in 4:
+		await s.get_tree().process_frame
+	c.visible = true
 	if s.auto:
-		c.t = 3.2
-		await s.get_tree().create_timer(0.2).timeout
-		await s._foto("ritmo")
+		s.ui.fundido(0.0, 0.0)
+		if OS.has_environment("FOTOS") and (not OS.has_environment("CLIPDE") or OS.get_environment("CLIPDE") in "ritmo"):
+			# REMO_T: en que segundo se toma la foto o arranca el video
+			c.t = float(OS.get_environment("REMO_T")) if OS.has_environment("REMO_T") else c.ciclo * 2.0 + 0.30
+			await c.calienta()
+			s.historia._al_clip = func(): c.quieto = false
+			await s._foto("ritmo")
+			s.historia._al_clip = Callable()
 		c.puntos = n * 0.8
-		c.t = 999.0
+		c.t = n * c.ciclo + 1.0
+		c.quieto = false
 	else:
-		vp.disable_3d = true
-	await c.fin
-	vp.disable_3d = habia
+		c.quieto = false
+		await s.ui.fundido(0.0, 0.8)
+	if not c._acabo:
+		await c.fin
 	var r := clampf(c.puntos / n, 0.0, 1.0)
-	c.queue_free()
+	await s.ui.fundido(1.0, 0.1 if s.auto else 0.5)
+	c.quitar()
+	await s.get_tree().process_frame
+	await s.ui.fundido(0.0, 0.1 if s.auto else 0.6)
 	return r
 
 # ------------------------------------------------------------------ apretar sin barrer
