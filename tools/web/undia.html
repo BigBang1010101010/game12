@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid #fdf8ec;outline-offset:3px}
    <p id="estado" role="status">Bajando el campus… 0%</p>
    <div id="barra"><i></i></div>
    <button id="va" hidden>Despertar</button>
-   <p id="nota">Menos de una hora, con un dedo. Mejor con el teléfono acostado y con sonido. Guarda en esta página un reporte de cómo jugaste. Ficción, sin relación con Harvard.</p>
+   <p id="nota">Menos de una hora, con un dedo. Se juega parado o acostado; mejor acostado y con sonido. Guarda en esta página un reporte de cómo jugaste. Ficción, sin relación con Harvard.</p>
   </div>
  </div>
 </div>
@@ -111,6 +111,7 @@ async function abre(b) {
   return new Uint8Array(await new Response(b.slice(de, de + h.getUint32(18, true)).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
 }
 async function carga() {
+  if (!PARTES.motor.length) { estado.textContent = 'Todavía se está subiendo. Vuelve en unos minutos.'; return; }
   const faltan = Engine.getMissingFeatures({ threads: false });
   if (faltan.length) throw new Error('este navegador no tiene ' + faltan.join(', '));
   if (!window.DecompressionStream) throw new Error('este navegador es muy viejo para abrir el juego');

@@ -239,7 +239,7 @@ var g_seg := 0.0
 
 # ================================================================ la vuelta de 360 grados
 
-const LUGARES := {"theo": [Vector3(-38.0, 0, 3.0), "Quieto"], "nour": [Vector3(-39.2, 0, 6.6), "Quieto"], "kai": [Vector3(-36.6, 0, 10.2), "Quieto"], "eleanor": [Vector3(-32.8, 0, 10.8), "Quieto"], "zara": [Vector3(-34.0, 0, 1.7), "Quieto"]}
+const LUGARES := {"theo": [Vector3(-38.0, 0, 3.0), "Quieto"], "nour": [Vector3(-39.0, 0, 5.5), "Quieto"], "kai": [Vector3(-36.6, 0, 10.2), "Quieto"], "eleanor": [Vector3(-32.8, 0, 10.8), "Quieto"], "zara": [Vector3(-34.0, 0, 1.7), "Quieto"]}
 
 func plaza(x: UnDia) -> void:
 	u = x
@@ -336,11 +336,13 @@ func _utileria(id: String, p: Persona) -> void:
 		"nour", "eleanor":
 			o.caja("liso", Vector3.ZERO, Vector3(0.15, 0.21, 0.018), Color("4a3a6a") if id == "nour" else Color("e9e4d6"))
 			lado = "r" if id == "nour" else "l"
-		"kai": o.caja("liso", Vector3.ZERO, Vector3(0.15, 0.21, 0.02), Color("f3d95c"))
+		"kai": o.caja("liso", Vector3.ZERO, Vector3(0.15, 0.21, 0.02), Color("e9cd74"))
 		"zara": o.caja("liso", Vector3.ZERO, Vector3(0.10, 0.065, 0.016), Color("c2334a"))
 	p.mano(JuegoHora.pieza(o), pos, Vector3(0.3, 0, 0), lado)
+	p.porte.cosa[0 if lado == "l" else 1] = "trae"
 	if id in ["nour", "zara", "eleanor"]:
 		var l := Obra.new("L", 2)
 		l.en(Vector3.ZERO)
 		l.cil("liso", Vector3.ZERO, 0.005, 0.005, 0.14, {"nour": Color("7a3fb0"), "zara": Color("23242a"), "eleanor": Color("e0b23a")}[id], 8)
 		p.mano(JuegoHora.pieza(l), Vector3(0.02, 0.06, 0.03), Vector3(1.2, 0, 0.3), "l" if lado == "r" else "r")
+		p.porte.cosa[1 if lado == "l" else 0] = "apunta"

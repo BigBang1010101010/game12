@@ -17,13 +17,17 @@ const POSES := {
 	"cruzados": [Vector3(-0.20, 0.50, 0.165), Vector3(0.85, -1.0, 0.1), Vector3(-1.0, 0.30, -0.25), Vector3(-0.2, -0.25, -1.0)],
 	"cadera": [Vector3(0.98, 0.12, -0.015), Vector3(1.0, 0.15, -0.45), Vector3(-0.35, -0.55, 0.8), Vector3(-1.0, -0.25, -0.25)],
 	"juntas": [Vector3(0.20, 0.04, 0.150), Vector3(0.9, -0.5, -0.4), Vector3(-0.75, -0.75, 0.05), Vector3(-0.1, 0.0, -1.0)],
-	"atras": [Vector3(0.15, 0.04, -0.150), Vector3(0.7, 0.0, -0.8), Vector3(-0.8, -0.7, 0.0), Vector3(0.0, 0.1, -1.0)]}
+	"atras": [Vector3(0.15, 0.04, -0.150), Vector3(0.7, 0.0, -0.8), Vector3(-0.8, -0.7, 0.0), Vector3(0.0, 0.1, -1.0)],
+	# con algo en la mano: la libreta o el teléfono enfrente, y el lápiz listo a un lado
+	"trae": [Vector3(0.34, 0.44, 0.255), Vector3(0.75, -1.0, -0.35), Vector3(-0.55, 0.30, 0.70), Vector3(-0.15, 0.62, -0.75)],
+	"apunta": [Vector3(0.52, 0.52, 0.250), Vector3(0.85, -1.0, -0.25), Vector3(-0.72, -0.10, 0.60), Vector3(-0.35, -0.80, -0.35)]}
 
 var p: Persona
 var pose := ""
 var cerca := true
 var gira := Vector2.ZERO            # hacia donde voltea la cabeza (lo pone Persona)
 var libre := [true, true]           # una mano con algo agarrado no se mueve
+var cosa := ["", ""]                # "trae" o "apunta": lo que hace con lo que agarró (sin esto, se queda la animación)
 var _h := {}
 var _t := 0.0
 var _rev := 0.0
@@ -80,6 +84,9 @@ func elegir() -> void:
 		var k := absi(hash(str(p.id) + str(p.rostro.get("avatar", "")) + str(p.atuendo))) % 9
 		pose = ["", "", "", "cruzados", "atras", "juntas", "bolsillos", "bolsillos", "cadera"][k] if p.genero == "m" else ["", "", "", "cruzados", "cruzados", "juntas", "juntas", "cadera", "bolsillos"][k]
 	# sin bolsas no hay donde meter las manos
+	# con las manos atrás, de frente se asomaban los dedos entre las piernas
+	if pose == "atras" and UnDia.pedido():
+		pose = "bolsillos"
 	if pose == "bolsillos" and (p.atuendo.has("completo") and p.genero == "f" or "falda" in str(p.atuendo.get("abajo", ""))):
 		pose = "juntas"
 
@@ -177,7 +184,8 @@ func acento() -> void:
 
 func _brazos(e: Skeleton3D, dt: float) -> void:
 	var de_pie: bool = p.actual in ["Quieto", "Hablar"]
-	_w = move_toward(_w, 1.0 if p.actual == "Quieto" and libre[0] and libre[1] else 0.0, dt * 1.5)
+	var carga: bool = cosa[0] != "" or cosa[1] != ""
+	_w = move_toward(_w, 1.0 if p.actual == "Quieto" and (carga or (libre[0] and libre[1])) else 0.0, dt * 1.5)
 	# al hablar, una mano o las dos suben, marcan el ritmo y descansan
 	if _r > 0.05 and de_pie:
 		var f := golpe_de()
@@ -220,12 +228,13 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 		var polo := co
 		var dedos := Vector3.ZERO
 		var palma := Vector3.ZERO
-		if wk > 0.01 and not (pose == "cadera" and i == 0 and p.genero == "f"):
-			var q: Array = POSES[pose]
+		var suya: String = pose if not carga else str(cosa[i])
+		if wk > 0.01 and not (suya == "cadera" and i == 0 and p.genero == "f"):
+			var q: Array = POSES[suya]
 			var v: Vector3 = q[0]
-			if pose == "cruzados" and i == 1:
+			if suya == "cruzados" and i == 1:
 				v += Vector3(0.0, -0.075, 0.045)
-			elif pose == "juntas" and i == 1:
+			elif suya == "juntas" and i == 1:
 				v += Vector3(-0.05, 0.03, 0.030)
 			var a := Vector3(S.x + v.x * an * s, lerpf(P.y, S.y, v.y), P.z * 0.4 + S.z * 0.6 + v.z + signf(v.z) * gordo)
 			dedos = q[2]
@@ -241,7 +250,7 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 			dedos = dedos.lerp(Vector3(-0.30, 0.22 + 0.25 * sin(_t * 2.3 + i), 0.9), gk)
 			palma = palma.lerp(_g_m[i], gk)
 		_dos(e, _h["upperarm_" + l], _h["lowerarm_" + l], _h["hand_" + l], meta, polo)
-		if pose == "bolsillos" and wk > 0.35 and gk < 0.3:
+		if suya == "bolsillos" and wk > 0.35 and gk < 0.3:
 			# adentro de la bolsa los dedos no se ven: se recogen para que no salgan por la tela
 			for n in ["index", "middle", "ring", "pinky", "thumb"]:
 				var d1 := e.find_bone(n + "_01_" + l)
