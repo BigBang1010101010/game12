@@ -155,7 +155,7 @@ class Mapa extends Control:
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 	func pos(i: int) -> Vector2:
-		return Vector2(size.x * (0.08 + 0.84 * pts[i][0].x), size.y * (0.24 + 0.60 * pts[i][0].y))
+		return Vector2(size.x * (0.08 + 0.84 * pts[i][0].x), size.y * (0.27 + 0.58 * pts[i][0].y))
 	func viaje(a: int, b: int) -> float:
 		return snappedf(pts[a][0].distance_to(pts[b][0]) * 34.0, 1.0)
 	func _gui_input(ev: InputEvent) -> void:
@@ -192,9 +192,9 @@ class Mapa extends Control:
 			draw_circle(pos(i), 25, Color("2a1d16") if i == 0 else (Color("8d8370") if k < 0 else (Color("3f7d4e") if c[k][1] else Color("b8412f"))))
 			draw_string(fuente, pos(i) + Vector2(-30, 8), "Casa" if i == 0 else (str(k + 1) if k >= 0 else "?"), HORIZONTAL_ALIGNMENT_CENTER, 60, 20, Color.WHITE)
 			if i > 0:
-				draw_string_outline(fuente, pos(i) + Vector2(-90, 48), "%s, antes de %d min" % [pts[i][1], pts[i][2]], HORIZONTAL_ALIGNMENT_CENTER, 180, 17, 5, Color("cfd3bd"))
-				draw_string(fuente, pos(i) + Vector2(-90, 48), "%s, antes de %d min" % [pts[i][1], pts[i][2]], HORIZONTAL_ALIGNMENT_CENTER, 180, 17, Color("2a1d16"))
-				if k >= 0: draw_string(fuente, pos(i) + Vector2(-90, -34), "llegas en %d" % c[k][0], HORIZONTAL_ALIGNMENT_CENTER, 180, 17, Color("2a1d16"))
+				draw_string_outline(fuente, pos(i) + Vector2(-120, 52), "%s, antes de %d min" % [pts[i][1], pts[i][2]], HORIZONTAL_ALIGNMENT_CENTER, 240, 21, 5, Color("cfd3bd"))
+				draw_string(fuente, pos(i) + Vector2(-120, 52), "%s, antes de %d min" % [pts[i][1], pts[i][2]], HORIZONTAL_ALIGNMENT_CENTER, 240, 21, Color("2a1d16"))
+				if k >= 0: draw_string(fuente, pos(i) + Vector2(-120, -34), "llegas en %d" % c[k][0], HORIZONTAL_ALIGNMENT_CENTER, 240, 21, Color("2a1d16"))
 
 static func ruta(s: Semestre, n: int, ay := false) -> float:
 	var r := _rng(s, n)
@@ -225,7 +225,7 @@ static func ruta(s: Semestre, n: int, ay := false) -> float:
 	var b := s.ui.boton("Arrancar", func(): ok[0] = true, 22)
 	c.add_child(b)
 	b.custom_minimum_size = Vector2(190, 62)
-	b.position = Vector2(s.ui.raiz.size.x - 230 - Graficos.orillas(s.get_viewport()).y, s.ui.raiz.size.y - 90)
+	b.position = Vector2(s.ui.raiz.size.x - 230 - Graficos.orillas(s.get_viewport()).y, 14)
 	if s.auto:
 		if _p() == "bien": c.orden = sol.duplicate()
 		elif _p() == "mal":
@@ -538,8 +538,12 @@ class Ergo extends Control:
 			var bx: float = size.x * (0.06 + 0.76 * clampf(q[1] / 2000.0, 0.0, 1.0))
 			draw_rect(Rect2(bx - 44, y - 11, 88, 14), q[2])
 			var m := sin(t * (3.0 + ritmo * 5.0)) * 16.0
-			for i in 4: draw_line(Vector2(bx - 30 + i * 20, y - 4), Vector2(bx - 30 + i * 20 + m, y + 22), Color("e8dcc0"), 3, true)
-			draw_string(fuente, Vector2(bx - 60, y - 20), q[3], HORIZONTAL_ALIGNMENT_CENTER, 120, 19, Color("e9dcc4"))
+			for i in 4:
+				var a := Vector2(bx - 33 + i * 22, y - 12)
+				draw_line(a, a + Vector2(-m * 0.4, -20), q[2].lightened(0.25), 8, true)
+				draw_circle(a + Vector2(-m * 0.4, -29), 6.5, [Color("8a5a3c"), Color("d8ab86"), Color("5a3a28"), Color("c99a78")][i])
+				draw_line(a + Vector2(-m * 0.3, -14), a + Vector2(m, 24), Color("e8dcc0"), 3, true)
+			draw_string(fuente, Vector2(bx - 60, y - 58), q[3], HORIZONTAL_ALIGNMENT_CENTER, 120, 19, Color("e9dcc4"))
 		draw_string(fuente, Vector2(size.x * 0.06, size.y * 0.76), "Aire", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("e9dcc4"))
 		draw_rect(Rect2(size.x * 0.06, size.y * 0.79, size.x * 0.76, 18), Color(1, 1, 1, 0.12))
 		draw_rect(Rect2(size.x * 0.06, size.y * 0.79, size.x * 0.76 * aire / 100.0, 18), Color("7fb069") if aire > 30 else Color("d8412f"))

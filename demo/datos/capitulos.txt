@@ -876,6 +876,8 @@ telefono: <comiste>
 [cuenta=boleto] telefono: ¡Ya vi lo del boleto! Limpié tu cuarto. No estaba sucio. Lo limpié igual.
 [cuenta=cargo] telefono: Si no alcanzas a venir en diciembre no pasa nada. Nada más dime con tiempo, para no servir tu plato.
 [cuenta=turnos] telefono: Se te oye el cansancio. ¿Duermes o me dices que duermes?
+[ofrenda] yo: Puse una foto en el altar de la escuela.
+[ofrenda] telefono: ¿Cuál? ...Esa. Esa le gustaba.
 * Un amigo contó algo mío. {casa_theo=1, verdad+1}
     telefono: ¿Por malo o por bruto?
     yo: Por bruto.
@@ -891,7 +893,8 @@ telefono: <comiste>
 nota: The Game: Harvard contra Yale. Lo juegan desde 1875.
 daniel: No entiendo el futbol americano. Pero entiendo gritar.
 [llave=rumor] voz: En toda la semana nadie ha dicho nada de un error. Nadie. Como si hubieran lavado el aire.
-[!llave=rumor] voz: Dos filas atrás alguien dice "el del catorce". Daniel grita más fuerte para taparlo.
+[!llave=rumor & !cl_crimson] voz: Dos filas atrás alguien dice "el del catorce". Daniel grita más fuerte para taparlo.
+[!llave=rumor & cl_crimson] voz: Dos filas atrás empiezan con "el del catorce". Otro dice: "Yo también recibí ese correo". Y ya.
 [theo_viene] voz: Theo sube con dos chocolates. Abajo, un señor de bastón lo mira subir y no le hace señas.
 [!theo_viene] voz: Theo está abajo, junto a su abuelo. Entre él y el pasillo hay un asiento con su chamarra encima.
 * [theo_viene] ¿Qué te dijo tu abuelo? {}
@@ -920,6 +923,7 @@ zara: Te la presto porque la tuya da pena. Me la regresas el miércoles a las si
     zara: No prometas. Pon alarma.
 * ¿Y si sacamos copias? {zara_prom=1}
     zara: La copiadora está descompuesta desde octubre. Es más fácil confiar en ti. Qué horror.
+[cl_lampoon] zara: Leí lo tuyo en la revista. "Perdonen el error. Atentamente, el error." Me reí sola en el camión.
 zara(sonrisa): Si la pierdes, me debes una carrera.
 
 == c5_estudio
@@ -947,6 +951,7 @@ telefono: <comiste>
 * No. Voy a comer ahorita. {verdad+1}
 [casa_miente] telefono: Todos preguntan por los clubes que te querían. Tu tío ya se sabe los nombres. No sé de dónde los sacó.
 [casa_sabe] telefono: ¿Ya te sentaste en la mesa aquella? Nada más para que les cueste.
+[estrella=casa] telefono: Tu foto del planeta está en el refri. Tu tío dice que es una mancha. No lo dejo tocarla.
 telefono: ¿Y esos papeles que pediste? ¿Ya te los enseñaron?
 yo: El jueves.
 telefono: Ah. ...Lo que digan, acuérdate de que no te conocen.
@@ -1008,7 +1013,8 @@ mateo: No entré. Me quedé en la puerta. Pensé que si entraba, ibas a llegar y
     mateo: También nevaba donde yo estaba.
 * (No decir nada.) {repara=nada}
     mateo: Igual era para mi primo.
-voz: Trae los tenis mojados hasta el tobillo. Se le secaron así.
+[!cl_pbha] voz: Trae los tenis mojados hasta el tobillo. Se le secaron así.
+[cl_pbha] voz: Trae los tenis secos. Lo recogió una camioneta a medio camino. La que manejaba traía un pez en las llaves.
 
 == c5_cierre
 voz: Theo se fue a Vermont. Dejó su cama tendida. Es la primera vez en el año.
@@ -1144,6 +1150,9 @@ voz: Bota la pelota dos veces. A la tercera se va detrás de ella.
 == c6_mesa
 lucia: Se llama "la mesa del viernes" y llevamos dos meses siendo tres.
 ravi: Consta en actas que regresó. Consta que trae jugo.
+[nota_c=nombre] ravi: Consta que su nombre salió en el periódico. Bien escrito, además.
+[cl_remo=si] jiwoo: Pris ya abre botellas. Lo presume. Abre las de todos.
+[cl_remo=no] jiwoo: Operan a Pris en junio. Tú sabías. Yo también.
 * No entiendo nada desde enero. {verdad+1, pidio=1}
     jiwoo: Por fin. Yo tampoco. Desde octubre.
 * ¿Me ayudan? {verdad+1, pidio=1}
@@ -1192,6 +1201,8 @@ rosario: El viernes viene la revisión. Calefacción, humo, salida, cocina y pap
 [casa_est=cierra] rosario: Desde octubre no hay fundación. He pagado la luz vendiendo tamales.
 [casa_est=medio] rosario: Y los seis meses se acaban el mismo viernes. Qué puntual es la desgracia.
 [casa_est=sigue] rosario: La camioneta sí. El edificio es otra cosa. Tiene ochenta años y se le notan.
+[informe=honesto] rosario: Eso sí, hay pan. El de la cafetería del reloj manda dos charolas. Ahora cierra a las ocho.
+[informe=vendido] rosario: Llegaron cinco señoras a ayudar. Trabajaban en una cafetería. Trabajaban.
 * ¿Qué falta? {}
     rosario: Cuatro mil dólares. O catorce manos. De las que saben.
 * Yo lo arreglo. {}
@@ -1253,6 +1264,7 @@ rosario: Once de la noche. Que pase el que venga.
 voz: Ocho de la mañana. Una mujer con una tabla revisa en silencio. Palomea. Palomea. Se detiene. Palomea.
 rosario: ¿Cuánto nos dieron?
 voz: "Noventa días. Luego regreso."
+[cl_pudding=si] voz: Desde la escalera Odette grita "¡NOVENTA!". Se oye hasta la calle. Antes no se oía ni en la cabina.
 rosario(sonrisa): Noventa. Yo he hecho milagros con tres.
 mateo: ¿Alguien va a comerse esa sopa o qué?
 
@@ -1282,6 +1294,7 @@ telefono: <comiste>
     telefono: Ay, ya. Yo también tengo teléfono y tampoco marqué.
 * Sí. {}
     telefono: Bueno. Yo también.
+[serenata=casa] telefono: Grabé lo del violín. Lo pongo cuando cocino. Se me quema el arroz.
 telefono: Ya me dejaron decirte. Bueno, decirte no. Mandarte. Esta vez sí le puse remitente.
 
 == c7_cierre
@@ -1320,6 +1333,7 @@ grace: "El riesgo no es que no pueda con las clases. El riesgo es que no va a pe
 grace: Le pusieron "riesgo" porque la hoja no tiene un cuadrito para eso.
 
 == c8_mateo
+[cl_robotica=si] mateo: Fui a ver el robot ese. Chocó. Fue lo mejor del mes.
 mateo: No tengo primo.
 * Ya sé. {}
     mateo: ¿Desde cuándo?
@@ -1365,6 +1379,7 @@ theo: Oye. La de J. A. ¿Qué hacemos con ella?
     theo: Ya vino por ella. Está abajo. Lleva veinte minutos sin tocar el timbre.
 
 == c8_v_theo
+[serenata=theo] theo: Si me vuelven a tocar el violín a media noche, avisen. Tengo una pijama mejor.
 [theo_fuera] theo: No vamos a vivir juntos y te voy a visitar tanto que vas a preferir que sí.
 [!theo_fuera] theo: Nos vemos en agosto. Si la regadera de allá funciona, la descompongo.
 theo: Y ya no cuento chistes de correos. Cuento de vacas. Nadie se ofende. Bueno, una vaca.
@@ -1376,6 +1391,7 @@ theo: Y ya no cuento chistes de correos. Cuento de vacas. Nadie se ofende. Bueno
 == c8_v_walter
 [walter_el] walter: Este verano no trabajo doble. Voy a ver a mi sobrina. Me preguntó cómo estaba. Se está haciendo costumbre.
 [!walter_el] walter: Que le vaya bien. La bici se queda aquí. Siempre se queda aquí.
+[serenata=walter] walter: Nadie me había tocado nada. Se me enfrió el té. Lo volvería a dejar enfriar.
 walter: En agosto llega otro. O otra. Yo le digo lo de la regadera.
 
 == c8_v_eleanor

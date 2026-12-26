@@ -2569,6 +2569,12 @@ func campus_listo() -> void:
 	s.campus.amanecer()
 
 func piloto() -> void:
+	if OS.has_environment("MAT"):
+		for id in Materias.NOMBRE.keys():
+			if OS.get_environment("MAT") in ["todas", id]:
+				await Materias.jugar(s, id)
+		print("MATERIAS FIN")
+		return
 	if OS.has_environment("CLUB"):
 		v.dia = 20
 		s.campus.amanecer()

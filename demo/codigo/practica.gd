@@ -103,6 +103,18 @@ static func sesion(s: Semestre, curso: String) -> void:
 	if int(c.get("practica_dia", -1)) == di:
 		await s._aviso("Ya practicaste esto hoy", "Mañana se te va a haber olvidado un poco. Ese es el mejor momento para volver.")
 		return
+	# la actividad propia de la materia; las preguntas siguen ahi para quien quiera repasar
+	if Materias.hay(curso) and (s.auto or await s.pregunta(str(c.nombre).split(":")[0], "¿Cómo quieres practicar?", [Materias.NOMBRE[curso], "Preguntas contra el reloj"]) == 0):
+		var x: float = await JuegosAno.intenta(s, func(ay): return await Materias.jugar(s, curso, ay))
+		var te := {}
+		for t in c.temas.keys().slice(0, 2):
+			te[t] = x
+		Brujula.gusto(s.v, "practica_" + curso)
+		s.historia.hecho("practica")
+		var gana := Academico.practica(s.v, di, curso, x, te)
+		Cuerpo.hora(s.v, 9.0, 0.3, str(c.area))
+		await s._aviso(["Mañana sale mejor", "Va agarrando forma", "Te quedó"][int(x >= 0.4) + int(x >= 0.8)], "Tu dominio del curso subió %.1f puntos, a %d%%." % [gana, c.dominio])
+		return
 	var r := await jugar(s, "Práctica: " + str(c.nombre).split(":")[0], elegir(c, curso, 5, s.rng))
 	Brujula.gusto(s.v, "practica_" + curso)
 	s.historia.hecho("practica")

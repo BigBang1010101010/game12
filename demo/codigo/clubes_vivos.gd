@@ -117,6 +117,7 @@ static func vive(s: Semestre, id: String) -> void:
 	var en: Array = l[mini(n, l.size() - 1)]
 	var antes: Vector3 = s.d.j.global_position
 	await h._dentro(en[0], en[1], [])
+	s.ui.objetivo("")
 	_planta(s, q)
 	await s.ui.fundido(0.0, 0.7)
 	if not s.auto:
@@ -190,6 +191,8 @@ static func piloto(s: Semestre) -> void:
 			s.v.erase("hoy")      # cada visita, a las nueve de la manana de un dia limpio
 			s.campus.amanecer()
 			await vive(s, id)
+			if OS.has_environment("PASOS"):
+				break
 		print("CLUB ", id, " listo ", est(s.v, id).n, " cl ", Partida.v.get("cl_" + id, ""), " miembro ", Clubes.es_miembro(s.v, id))
 	if OS.get_environment("CLUB") == "todos" or OS.has_environment("CALLE"):
 		await CalleClubes.vive(s)
