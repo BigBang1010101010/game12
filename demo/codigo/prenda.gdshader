@@ -15,6 +15,10 @@ uniform float rugosidad = 0.88;
 uniform float pelusa = 0.3;
 instance uniform float corte = 9.0;
 varying float alto;
+// La version web calcula en sRGB: el tinte se mezcla en lineal y al final se regresa. Sin esto el rojo salia rosa
+// y el azul, celeste.
+vec3 lin(vec3 c, bool s) { return s ? c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878) : c; }
+vec3 fuera(vec3 c, bool s) { return s ? pow(max(c, vec3(0.0)), vec3(0.4545)) : c; }
 void vertex() {
 	alto = UV2.y;
 	// la parte del pantalon que queda bajo un sueter se mete para que no asome
@@ -22,13 +26,16 @@ void vertex() {
 }
 void fragment() {
 	if (alto > corte + 0.045) { discard; }   // ya tapado por la prenda de arriba
+	bool s = OUTPUT_IS_SRGB;
 	vec4 c = texture(tela, UV);
+	c.rgb = lin(c.rgb, s);
+	vec3 ti = lin(tinte, s);
 	if (lavado > 0.0) {
-		vec3 local = textureLod(tela, UV, 4.5).rgb;
-		vec3 medio = textureLod(tela, vec2(0.5), 12.0).rgb;
+		vec3 local = lin(textureLod(tela, UV, 4.5).rgb, s);
+		vec3 medio = lin(textureLod(tela, vec2(0.5), 12.0).rgb, s);
 		c.rgb = mix(c.rgb, c.rgb / max(local, vec3(0.03)) * medio, lavado);
 	}
-	vec3 a = mix(c.rgb, c.rgb * mix(vec3(dot(tinte, vec3(0.3, 0.59, 0.11))), tinte, 0.86) * 1.75, tenir);
+	vec3 a = mix(c.rgb, c.rgb * mix(vec3(dot(ti, vec3(0.3, 0.59, 0.11))), ti, 0.86) * 1.75, tenir);
 	vec3 n = texture(relieve, UV).rgb;
 	if (arrugas > 0.0) {
 		vec3 q = texture(pliegues, UV * 2.6).rgb;
@@ -42,7 +49,7 @@ void fragment() {
 	}
 	// ni la tela mas blanca refleja todo: con sol de frente se quemaba y se perdian los pliegues
 	a /= 1.0 + max(max(a.r, max(a.g, a.b)) - 0.62, 0.0) * 0.75;
-	ALBEDO = a;
+	ALBEDO = fuera(a, s);
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = 1.1 * (1.0 - 0.62 * lavado);
 	ROUGHNESS = rugosidad;

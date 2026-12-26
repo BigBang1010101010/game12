@@ -324,7 +324,7 @@ func _tumba() -> void:
 		cosas.append([_peso, Vector3(0, 0.0, 0.15), 0.6])
 	var tb := _raiz.get_node_or_null("Tablas")
 	if tb:
-		cosas.append([tb, Vector3(0, 0.1, 0.1), 0.3])
+		cosas.append([tb, Vector3(0, -0.4, 0.25), 0.10, 0.07 - Y0])   # su origen está en el piso: cae hasta donde caen las tablas
 	Jugo.estalla(d.sala.nodo, d.sala.nodo.position + Vector3(nudos[2].x, Y0, Z), "polvo", 40, 2.2)
 	var t := 0.0
 	while t < 0.75:
@@ -335,8 +335,9 @@ func _tumba() -> void:
 			c[0].position += c[1] * dt
 			c[0].rotation.z += c[2] * dt
 			c[0].rotation.x += c[2] * 0.6 * dt
-			if c[0].position.y < 0.05:
-				c[0].position.y = 0.05
+			var fondo: float = c[3] if c.size() > 3 else 0.05
+			if c[0].position.y < fondo:
+				c[0].position.y = fondo
 				c[1] = Vector3(c[1].x * 0.5, absf(c[1].y) * 0.25, c[1].z * 0.5)
 				c[2] *= 0.5
 

@@ -149,7 +149,7 @@ func juega() -> Dictionary:
 	m.fov = 50.0 if not par else 58.0
 	m.gira_solo = false
 	m.rango = [-0.75, 0.75]
-	m._pitch = -0.17
+	m._pitch = -0.10              # el reloj de la pared queda abajo del letrero
 	var seg: float = [17.0, 13.0, 9.0][nivel]
 	await m.abre(o + Vector3(0, 1.62, 1.75 if not par else 2.0), 0.0, {}, "Mira bien. Tienes %d segundos." % int(seg), false)
 	ui.espera = {}

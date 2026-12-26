@@ -34,16 +34,19 @@ func correr(x: UnDia) -> void:
 	g.opinion = a
 	var t := texto(u, R, a)
 	print(t)
+	u._apunta("fin", {"opinion": a, "texto": t})
 	Partida.v.escena = "undia"
 	g.paso = "fin"
 	Partida.guardar()
 	while true:
 		var i := await _ultima(t)
 		if i == 0:
-			DisplayServer.clipboard_set(t)
 			if OS.has_feature("web"):
-				JavaScriptBridge.eval("navigator.clipboard&&navigator.clipboard.writeText(%s).catch(()=>{})" % JSON.stringify(t))
-			ui.aviso("Copiado. Pégalo en el chat.")
+				# la página lo copia; si el navegador no deja, enseña el texto con su propio botón
+				JavaScriptBridge.eval("window.undiaReporte&&window.undiaReporte(%s)" % JSON.stringify(t))
+			else:
+				DisplayServer.clipboard_set(t)
+				ui.aviso("Copiado. Pégalo en el chat.")
 			await u.espera(0.6)
 			if u.robot:
 				return
@@ -102,7 +105,7 @@ func _ultima(t: String) -> int:
 	v.add_theme_constant_override("separation", 16)
 	f.add_child(v)
 	v.add_child(ui.sombra(ui.letra("Un día", 92, HoraUI.BLANCO, true, ui.negra), 12))
-	var s := ui.letra("Si quieres que mejore, cópialo y pégaselo a Claude:", 27, HoraUI.BLANCO, true)
+	var s := ui.letra("Si quieres que mejore, cópialo y pégaselo a Claude:" if not OS.has_feature("web") else "Tu reporte se guardó en esta página. También lo puedes copiar:", 27, HoraUI.BLANCO, true)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s.custom_minimum_size.x = ui.ancho(900)
 	s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

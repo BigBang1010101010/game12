@@ -8,7 +8,7 @@ Uso: tools/web_undia.py GODOT carpeta_de_trabajo carpeta_salida
 3. Importa con compresión de teléfono (ETC2 y ASTC), exporta y parte todo en pedazos comprimidos.
 No toca el proyecto original.
 """
-import os, re, shutil, subprocess, sys, glob, json, zipfile
+import hashlib, os, re, shutil, subprocess, sys, glob, json, zipfile
 
 S = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G, W, OUT = sys.argv[1:4]
@@ -43,6 +43,22 @@ def tope(p):
         return 512 if n.endswith('_nr.jpg') else 1024
     return 0
 
+def copia_codigo():
+    # todo el código (es chico y unos archivos piden a otros), sin pruebas
+    for r, _, fs in os.walk(os.path.join(S, 'demo')):
+        for f in fs:
+            q = os.path.relpath(os.path.join(r, f), S)
+            if f.endswith(('.gd', '.gdshader', '.gdshaderinc')) and not re.search(r'/(prueba_|zz_)', q) and '/pruebas/' not in q:
+                copia(q)
+    # datos que se leen directo, sin pasar por el importador
+    for g in ('arte/*.json', 'demo/datos/*.json', 'demo/datos/*.bin', 'demo/datos/*.txt', 'demo/rostros/*.json', 'demo/gente/*.json', 'demo/texturas/hd/*.json'):
+        for a in glob.glob(os.path.join(S, g)):
+            copia(os.path.relpath(a, S))
+
+# SOLO=codigo,importa,exporta,empaca: cuando solo cambió el código o los datos (2 minutos en vez de 7)
+if 'codigo' in SOLO:
+    copia_codigo()
+
 if 'copia' in SOLO:
     # lo ya importado se conserva: solo se vuelve a importar lo que cambió
     guarda = W.rstrip('/') + '_godot'
@@ -57,16 +73,7 @@ if 'copia' in SOLO:
     lista = [p for p in lista if p.startswith(('demo/', 'arte/', 'assets/')) and 'ropa_lona' not in p]
     for p in lista:
         copia(p)
-    # todo el código (es chico y unos archivos piden a otros), sin pruebas
-    for r, _, fs in os.walk(os.path.join(S, 'demo')):
-        for f in fs:
-            q = os.path.relpath(os.path.join(r, f), S)
-            if f.endswith(('.gd', '.gdshader', '.gdshaderinc')) and not re.search(r'/(prueba_|zz_)', q) and '/pruebas/' not in q:
-                copia(q)
-    # datos que se leen directo, sin pasar por el importador
-    for g in ('arte/*.json', 'demo/datos/*.json', 'demo/datos/*.bin', 'demo/datos/*.txt', 'demo/rostros/*.json', 'demo/gente/*.json', 'demo/texturas/hd/*.json'):
-        for a in glob.glob(os.path.join(S, g)):
-            copia(os.path.relpath(a, S))
+    copia_codigo()
     # los modelos gltf traen sus partes aparte
     for p in lista:
         if p.endswith('.gltf'):
@@ -172,5 +179,6 @@ if 'empaca' in SOLO:
     t = open(os.path.join(S, 'tools/web/undia.html')).read()
     a, b = t.index('/*PARTES*/'), t.index('/*FIN*/') + 7
     total = sum(os.path.getsize(f'{OUT}/{x}') for x in m + j)
-    open(OUT + '/index.html', 'w').write(t[:a] + json.dumps({'motor': m, 'juego': j, 'bytes': total, 'pck': len(pck), 'wasm': len(wasm), 'tam': TAM}) + t[b:])
+    open(OUT + '/index.html', 'w').write(t[:a] + json.dumps({'motor': m, 'juego': j, 'bytes': total, 'pck': len(pck), 'wasm': len(wasm), 'tam': TAM,
+        'sellos': {x: hashlib.sha1(open(f'{OUT}/{x}', 'rb').read()).hexdigest()[:10] for x in m + j}}) + t[b:])
     print('paquete:', round(total / 1e6, 1), 'MB en', len(m + j), 'partes')

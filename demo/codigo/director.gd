@@ -615,7 +615,7 @@ func _process(_dt: float) -> void:
 	if not j.dentro and Engine.get_process_frames() % 20 == 0:
 		m.seguir(j.global_position)
 	# si el juego va lento al caminar afuera, se aligera solo
-	if j.libre and not j.dentro and not ui.en_pausa and not OS.has_environment("AUTO"):
+	if j.libre and not j.dentro and not ui.en_pausa and not OS.has_environment("AUTO") and not UnDia.pedido():
 		_reloj_fps += _dt
 		if _reloj_fps > 4.0:
 			_reloj_fps = 0.0

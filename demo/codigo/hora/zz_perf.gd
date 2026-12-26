@@ -33,6 +33,9 @@ func mide(n):
 	for k in 3: await get_tree().process_frame
 	RenderingServer.render_loop_enabled = true
 	await RenderingServer.frame_post_draw
+	var t0 := Time.get_ticks_msec()
+	for k in 2: await RenderingServer.frame_post_draw
+	var ms := (Time.get_ticks_msec() - t0) / 2
 	RenderingServer.render_loop_enabled = false
 	var r := func(q): return RenderingServer.get_rendering_info(q)
-	print("  PERF %-34s dibujos=%d triangulos=%dk" % [n, r.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), r.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+	print("  PERF %-34s dibujos=%-5d triangulos=%-6dk  %d ms" % [n, r.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), r.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, ms])

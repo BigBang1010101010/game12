@@ -2,6 +2,7 @@ extends JuegoHora
 ## El micrófono: se dice la preparación, se aprieta un remate y se AGUANTA el silencio. Al soltar, se dice.
 ## El público avisa con el cuerpo: se va inclinando hacia ti, y cuando ya no puede más, alguien tose.
 
+var _num := 0
 var _sillas: Node3D
 var _pub := []                   # [Persona, posición, giro, inclinación propia]
 var _mic: Node3D
@@ -97,6 +98,7 @@ func juega() -> Dictionary:
 	for i in 5:
 		var ch: Array = chs[i]
 		cabeza({"t": "", "de": 5, "lista": lista})
+		_num = i
 		# la preparación
 		_texto_g = ch[0]
 		_t = 0.0
@@ -269,7 +271,7 @@ func _pinta() -> void:
 		var r := 58.0
 		_capa3.draw_arc(c, r, 0, TAU, 48, Color(0, 0, 0, 0.45), 18, true)
 		var tot := _b * 1.45
-		if nivel < 2 and (nivel == 0 or _t < 0.55):
+		if nivel < 2 and (nivel == 0 or _num == 0 or _t < 0.55):   # el primer chiste siempre enseña dónde soltar
 			_capa3.draw_arc(c, r, -PI / 2 + TAU * _a / tot, -PI / 2 + TAU * _b / tot, 30, HoraUI.BIEN, 12, true)
 		if nivel < 2:
 			_capa3.draw_arc(c, r, -PI / 2, -PI / 2 + TAU * clampf(_t / tot, 0, 1), 40, HoraUI.BLANCO if not _tos else HoraUI.MAL, 7, true)

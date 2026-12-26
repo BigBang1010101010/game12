@@ -178,7 +178,8 @@ func boton(t: String, f: Callable, color := BLANCO, tam := 27) -> Button:
 		b.add_theme_color_override(e, tinta)
 	b.add_theme_color_override("font_disabled_color", Color(tinta, 0.45))
 	b.add_theme_stylebox_override("normal", caja(color))
-	b.add_theme_stylebox_override("hover", caja(color.lightened(0.12) if not claro else Color("ffffff"), 18, Vector2(26, 14), SOL, 3))
+	# con el dedo no hay "encima": si no, el último botón tocado se quedaba prendido
+	b.add_theme_stylebox_override("hover", caja(color) if tactil else caja(color.lightened(0.12) if not claro else Color("ffffff"), 18, Vector2(26, 14), SOL, 3))
 	b.add_theme_stylebox_override("pressed", caja(color.darkened(0.12)))
 	b.add_theme_stylebox_override("disabled", caja(Color(color, 0.35)))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -593,7 +594,9 @@ func grande(t: String, sub := "", seg := 1.5, color := BLANCO, y := 0.36) -> voi
 	if sub != "":
 		var b := sombra(letra(Partida.texto(sub), 30, BLANCO, true), 9)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size.x = ancho(1100)
+		b.custom_minimum_size.x = minf(ancho(1100), fuente.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 44)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.add_theme_stylebox_override("normal", caja(Color(NOCHE, 0.72), 14, Vector2(18, 7)))
 		v.add_child(b)
 	v.reset_size()
 	v.position = Vector2((raiz.size.x - v.size.x) * 0.5, raiz.size.y * y - v.size.y * 0.5)
@@ -650,6 +653,8 @@ func _dibuja_marcas() -> void:
 			s.y = tam.y
 		var mar := Vector2(64, 120)
 		var q := s.clamp(mar, tam - Vector2(64, 190))
+		if q.x < 200.0:
+			q.y = maxf(q.y, 172.0)       # arriba a la izquierda vive el reloj
 		var fuera := q.distance_to(s) > 4.0 or detras
 		var r := 34.0 if lejos > 10.0 else 28.0
 		if fuera:

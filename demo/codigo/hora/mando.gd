@@ -15,6 +15,9 @@ var _bola: Control
 var _desde_mirada := 9.0
 var _raton := false
 var b_patin: Button
+var _dedos := {}                 # dedo -> [dónde empezó, dónde va], aunque todavía no mandes
+var _guia := 0.0                 # segundos con el mando y sin moverse
+var _supo := false               # ya movió la palanca una vez
 const R := 92.0
 
 static func crear(x: UnDia) -> Mando:
@@ -82,8 +85,20 @@ func _process(dt: float) -> void:
 	if not si:
 		if _pal >= 0:
 			_suelta()
+		_base.visible = false
+		_guia = 0.0
 		return
 	_desde_mirada += dt
+	# el pulgar que ya estaba puesto desde antes también cuenta: no hay que levantarlo
+	if _pal < 0:
+		for i in _dedos:
+			var q: Array = _dedos[i]
+			if i != _mir and q[0].x < v.x * 0.46 and q[0].distance_to(q[1]) > 14.0:
+				_pal = i
+				_centro = q[0]
+				_mueve(q[1])
+				break
+	_ensena(dt, v)
 	# la cámara se acomoda atrás de ti
 	var j := u.j
 	if _desde_mirada > 0.9 and u.sigue_camara:
@@ -98,6 +113,24 @@ func _process(dt: float) -> void:
 		if Input.is_physical_key_pressed(k):
 			_desde_mirada = 0.0
 
+## Si no se ha movido, la palanca aparece donde va el pulgar y se empuja sola: se entiende sin leer
+func _ensena(dt: float, v: Vector2) -> void:
+	if not u.ui.tactil or _pal >= 0 or u.robot:
+		return
+	var quieto := Vector2(u.j.velocity.x, u.j.velocity.z).length() < 0.3
+	_guia = _guia + dt if quieto else 0.0
+	var falta := 1.1 if not _supo else 14.0
+	if _guia < falta:
+		if _base.visible:
+			_base.visible = false
+		return
+	var t := fmod(_guia - falta, 1.7)
+	_vec = Vector2(0, -smoothstep(0.15, 0.75, t) * (1.0 - smoothstep(1.35, 1.6, t)))
+	_base.modulate.a = clampf((_guia - falta) * 3.0, 0.0, 0.85)
+	_base.position = Vector2(v.x * (0.16 if v.x > v.y else 0.25) + u.ui.orilla().x, v.y - (175.0 if v.x > v.y else 330.0))
+	_base.visible = true
+	_base.queue_redraw()
+
 func _mira(rel: Vector2, k: float) -> void:
 	_desde_mirada = 0.0
 	u.j.yaw -= rel.x * 0.0052 * k * Partida.cfg.sens
@@ -108,6 +141,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		patin()
 		return
 	if u.ui.tactil:
+		if ev is InputEventScreenTouch and ev.pressed:
+			_dedos[ev.index] = [ev.position, ev.position]
 		if ev is InputEventScreenTouch:
 			if ev.pressed:
 				if not manda():
@@ -135,8 +170,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_mira(ev.relative, 0.8)
 
 func _input(ev: InputEvent) -> void:
+	if ev is InputEventScreenDrag and _dedos.has(ev.index):
+		_dedos[ev.index][1] = ev.position
 	# si el dedo se levanta encima de un botón, la palanca también se suelta
 	if ev is InputEventScreenTouch and not ev.pressed:
+		_dedos.erase(ev.index)
 		if ev.index == _pal:
 			_suelta()
 		elif ev.index == _mir:
@@ -149,6 +187,10 @@ func _mueve(p: Vector2) -> void:
 		_centro = p - r.normalized() * R * 1.25
 		r = p - _centro
 	_vec = (r / R).limit_length(1.0)
+	if _vec.length() > 0.5:
+		_supo = true
+	_guia = 0.0
+	_base.modulate.a = 1.0
 	_base.visible = true
 	_base.position = _centro
 	_base.queue_redraw()

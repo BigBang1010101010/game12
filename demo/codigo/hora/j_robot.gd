@@ -15,6 +15,10 @@ const MAPAS := [
 var _nodo: Node3D
 var robot: Node3D
 var _ojos := []
+var _flecha: MeshInstance3D
+var _rects := []                 # dónde está cada orden en la pantalla: tocarla la quita
+var _fuera := []                 # gente que pasaba por encima del tablero
+var _t_gente := 0.0
 var _taza: Node3D
 var _cosas := []
 var _prog := []                  # [[orden, veces], ...]
@@ -122,6 +126,23 @@ func _arma_robot() -> void:
 	_taza = pieza(o2)
 	robot.add_child(_taza)
 	_taza.position = Vector3(-0.06, 0.76, -0.02)
+	# una flecha en el piso: para dónde camina si le dices "Avanza"
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v in [Vector3(0, 0, -0.98), Vector3(0.21, 0, -0.66), Vector3(-0.21, 0, -0.66), Vector3(0.075, 0, -0.66), Vector3(0.075, 0, -0.44), Vector3(-0.075, 0, -0.44), Vector3(0.075, 0, -0.66), Vector3(-0.075, 0, -0.44), Vector3(-0.075, 0, -0.66)]:
+		st.set_normal(Vector3.UP)
+		st.add_vertex(v)
+	_flecha = MeshInstance3D.new()
+	_flecha.mesh = st.commit()
+	var mf := StandardMaterial3D.new()
+	mf.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mf.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mf.albedo_color = HoraUI.SOL
+	_flecha.material_override = mf
+	_flecha.position.y = 0.05
+	_flecha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_flecha.visible = false
+	robot.add_child(_flecha)
 
 func _obstaculo(i: int) -> Node3D:
 	var o := Obra.new("Cosa", 3 + i)
@@ -145,6 +166,9 @@ func _obstaculo(i: int) -> Node3D:
 	return n
 
 func termina() -> void:
+	for e in _fuera:
+		e.erase("prestado")
+	_fuera.clear()
 	if is_instance_valid(_nodo):
 		_nodo.queue_free()
 	limpia()
@@ -175,6 +199,8 @@ func juega() -> Dictionary:
 		u.bita.modo("juega")
 		_prog = []
 		_falla = -1
+		_va = -1
+		_fila.queue_redraw()
 		var ok := false
 		var plan := _plan() if auto else []
 		var err: bool = auto != null and u.rng.randf() < {"bien": 0.35, "mal": 0.8, "nada": 1.0}[auto.habil]
@@ -216,6 +242,7 @@ func juega() -> Dictionary:
 			Jugo.toca("h_robot_mal", -6)
 			await u.espera(0.5)
 	_quita_botones()
+	_flecha.visible = false
 	d.son.musica("", -20, true, 0.6)
 	j.fijo = false
 	limpia()
@@ -248,7 +275,21 @@ func _pon_inicio() -> void:
 	robot.rotation = Vector3(0, -_dir * PI / 2, 0)
 	_taza.visible = true
 
-func _ojea(_dt: float) -> void:
+## Nadie camina encima del tablero mientras juegas
+func _despeja() -> void:
+	for e in d.gente.lista:
+		if not e.has("prestado") and Vector2(e.p.global_position.x - C.x, e.p.global_position.z - C.z).length() < 7.5:
+			e["prestado"] = true
+			e.p.visible = false
+			_fuera.append(e)
+
+func _ojea(dt: float) -> void:
+	_t_gente -= dt
+	if _t_gente <= 0.0:
+		_t_gente = 0.4
+		_despeja()
+	_flecha.visible = not _corre
+	_flecha.position.z = -0.05 * (0.5 + 0.5 * sin(u.bita.t * 5.0))
 	var b := fposmod(u.bita.t, 3.1) < 0.12
 	for o in _ojos:
 		o.scale.y = 0.15 if b else 1.0
@@ -383,11 +424,13 @@ func _pinta() -> void:
 	var n := maxi(_prog.size(), 1)
 	var w := minf(118.0, (W - 60.0) / maxf(n, 6.0) - 8.0)
 	var x0 := (W - (w + 8.0) * n) * 0.5
+	_rects.clear()
 	if _prog.is_empty():
 		_texto("Aquí van sus órdenes", Vector2(W * 0.5, y + 38), 27, Color(1, 1, 1, 0.85), ui.fuente, _fila)
 		return
 	for i in _prog.size():
 		var r := Rect2(x0 + i * (w + 8.0), y - (6.0 if i == _va else 0.0), w, 54)
+		_rects.append(r)
 		var c := HoraUI.SOL if i == _va else (HoraUI.MAL if i == _falla else Color(1, 1, 1, 0.94))
 		_fila.draw_style_box(HoraUI.caja(Color(0, 0, 0, 0.35), 14), Rect2(r.position + Vector2(0, 4), r.size))
 		_fila.draw_style_box(HoraUI.caja(c, 14), r)
@@ -398,7 +441,28 @@ func _pinta() -> void:
 		var L := ui.negra.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 		_fila.draw_string(ui.negra, r.position + Vector2((w - L) * 0.5, 36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color("1b1d24"))
 
+func _quita_orden(i: int) -> void:
+	if _corre or i >= _prog.size():
+		return
+	_falla = -1
+	_prog[i][1] -= 1
+	if _prog[i][1] < 1:
+		_prog.remove_at(i)
+		# si quedan dos "Avanza" juntos, se vuelven uno
+		if i > 0 and i < _prog.size() and _prog[i][0] == "a" and _prog[i - 1][0] == "a":
+			_prog[i - 1][1] += _prog[i][1]
+			_prog.remove_at(i)
+	u.bita.ev("toca", {"que": "quita"})
+	Jugo.toca("h_paso_robot", -12, 0.6)
+	_fila.queue_redraw()
+
 func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT and not _b.is_empty() and not ui.ocupado:
+		for i in _rects.size():
+			if (_rects[i] as Rect2).grow_individual(4, 16, 4, 2).has_point(ev.position):
+				_quita_orden(i)
+				get_viewport().set_input_as_handled()
+				return
 	if ev is InputEventKey and ev.pressed and not ev.echo and not _b.is_empty() and not ui.ocupado:
 		var q: String = {KEY_UP: "a", KEY_W: "a", KEY_LEFT: "i", KEY_A: "i", KEY_RIGHT: "d", KEY_D: "d", KEY_S: "s", KEY_SPACE: "corre", KEY_ENTER: "corre", KEY_E: "corre", KEY_BACKSPACE: "borra"}.get(ev.physical_keycode, "")
 		if q != "":

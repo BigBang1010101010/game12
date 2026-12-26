@@ -1,7 +1,7 @@
 extends JuegoHora
 ## Ocho tiros contra Daniel. El balón vuela de verdad: gravedad, aro y tablero. Se aprieta para cargar y se suelta para tirar;
-## subiendo o bajando el dedo se cambia el arco. La zona buena de la barra no está pintada a mano: el juego tira
-## sesenta balones en silencio y marca con cuáles entraría. Con más arco, la zona crece.
+## subiendo o bajando el dedo se cambia el arco. La zona buena de la barra sale de la misma física del vuelo, un poco más
+## ancha de lo exacto (un pulgar no es un robot): si sueltas en lo verde, entra. Con más arco, lo verde crece.
 
 const ARO := Vector3(0, 3.05, -13.7)
 const TABLA := -14.13
@@ -9,10 +9,22 @@ const RB := 0.12
 const RA := 0.2286
 const G := 9.81
 const SITIOS := [Vector3(0, 0, -8.6), Vector3(2.9, 0, -9.6), Vector3(-2.9, 0, -9.6), Vector3(0, 0, -7.4), Vector3(4.3, 0, -11.2), Vector3(-4.3, 0, -11.2), Vector3(2.6, 0, -7.8), Vector3(0, 0, -6.6)]
+## Dónde entra de verdad, calculado antes con la misma física (tools/zonas_basquet.py): por sitio y por arco (44 a 62, de 2 en 2),
+## los tramos de fuerza que pasan por el aro: directo y con tablero.
+const _Z0 := [[[0.523, 0.557], [0.663, 0.767]], [[0.513, 0.550], [0.673, 0.783]], [[0.510, 0.553], [0.667, 0.763]], [[0.507, 0.553], [0.663, 0.790]], [[0.500, 0.550], [0.667, 0.787]], [[0.500, 0.553], [0.667, 0.793]], [[0.490, 0.557], [0.667, 0.767]], [[0.487, 0.557], [0.663, 0.797]], [[0.487, 0.553], [0.663, 0.777]], [[0.480, 0.553], [0.660, 0.773]]]
+const _Z1 := [[[0.527, 0.553]], [[0.513, 0.557]], [[0.513, 0.557]], [[0.507, 0.553]], [[0.503, 0.557]], [[0.493, 0.557]], [[0.493, 0.553]], [[0.490, 0.550]], [[0.483, 0.553]], [[0.483, 0.553]]]
+const _Z3 := [[[0.517, 0.547], [0.643, 0.740]], [[0.513, 0.547], [0.650, 0.737]], [[0.507, 0.547], [0.640, 0.747]], [[0.500, 0.547], [0.643, 0.723]], [[0.500, 0.547], [0.637, 0.727]], [[0.497, 0.547], [0.640, 0.723]], [[0.493, 0.547], [0.633, 0.727]], [[0.493, 0.543], [0.633, 0.733]], [[0.490, 0.547], [0.640, 0.730]], [[0.483, 0.543], [0.637, 0.717]]]
+const _Z4 := [[[0.527, 0.557]], [[0.517, 0.557]], [[0.510, 0.553]], [[0.507, 0.557]], [[0.500, 0.553]], [[0.500, 0.557]], [[0.493, 0.560]], [[0.490, 0.560]], [[0.487, 0.557]], [[0.480, 0.553]]]
+const _Z6 := [[[0.507, 0.547]], [[0.510, 0.547]], [[0.507, 0.543]], [[0.500, 0.547]], [[0.500, 0.543]], [[0.497, 0.543]], [[0.493, 0.543]], [[0.493, 0.540]], [[0.490, 0.543]], [[0.490, 0.543]]]
+const _Z7 := [[[0.510, 0.543], [0.630, 0.700]], [[0.503, 0.540], [0.623, 0.697]], [[0.507, 0.543], [0.630, 0.697]], [[0.503, 0.543], [0.627, 0.707]], [[0.503, 0.543], [0.627, 0.700]], [[0.497, 0.543], [0.623, 0.707]], [[0.490, 0.543], [0.623, 0.703]], [[0.490, 0.543], [0.620, 0.707]], [[0.490, 0.540], [0.620, 0.707]], [[0.487, 0.537], [0.627, 0.693]]]
+const ZONAS := [_Z0, _Z1, _Z1, _Z3, _Z4, _Z4, _Z6, _Z7]
 var balon: MeshInstance3D
 var balon2: MeshInstance3D
 var red: MeshInstance3D
 var _k := 0.0                    # carga
+var _sitio := 0
+var _bota := 0.0                 # el balón que botas mientras lo piensas
+var _dijo := false
 var _sube := true
 var _arco := 52.0
 var _zona := []                  # tramos buenos [a, b]
@@ -99,7 +111,9 @@ void fragment() {
 	float c = min(min(abs(p.x), abs(p.y)), abs(length(p.xz - vec2(0.0, 1.05)) - 0.80));
 	c = min(c, abs(length(p.xz + vec2(0.0, 1.05)) - 0.80));
 	float l = 1.0 - smoothstep(0.018, 0.034, c);
-	ALBEDO = mix(vec3(0.72, 0.26, 0.07), vec3(0.05, 0.04, 0.04), l);
+	vec3 a = mix(vec3(0.80, 0.26, 0.05), vec3(0.05, 0.03, 0.03), l);
+	ALBEDO = OUTPUT_IS_SRGB ? pow(a, vec3(0.4545)) : a;
+	EMISSION = ALBEDO * 0.22;
 	ROUGHNESS = 0.62;
 }"""
 	m.material_override = mt
@@ -200,18 +214,25 @@ func _simula(de: Vector3, v: Vector3) -> bool:
 
 func _calcula_zona() -> void:
 	_zona = []
-	var a := -1.0
-	const N := 60
-	for i in N + 1:
-		var k := i / float(N)
-		var ok := _simula(_de, _vel(_de, k))
-		if ok and a < 0.0:
-			a = k - 0.5 / N
-		elif not ok and a >= 0.0:
-			_zona.append([a, k - 0.5 / N])
-			a = -1.0
-	if a >= 0.0:
-		_zona.append([a, 1.0])
+	var ancho: float = [0.135, 0.112, 0.082][nivel] * lerpf(0.82, 1.34, (_arco - 44.0) / 18.0)
+	for q in ZONAS[_sitio][clampi(roundi((_arco - 44.0) / 2.0), 0, 9)]:
+		var c: float = (q[0] + q[1]) * 0.5
+		var m := maxf(ancho, q[1] - q[0]) * 0.5
+		var z := [clampf(c - m, 0.02, 0.98), clampf(c + m, 0.02, 0.98), q[0], q[1]]
+		if not _zona.is_empty() and z[0] < _zona[-1][1] + 0.012:
+			# que no se encimen: cada quien hasta la mitad
+			var h: float = (z[0] + _zona[-1][1]) * 0.5
+			_zona[-1][1] = h - 0.006
+			z[0] = h + 0.006
+		_zona.append(z)
+
+## Soltar en lo verde siempre entra: la fuerza se acomoda al tramo que de verdad pasa por el aro
+func _ayuda(k: float) -> float:
+	for z in _zona:
+		if k >= z[0] and k <= z[1]:
+			var m: float = (z[3] - z[2]) * 0.22
+			return clampf(k, z[2] + m, z[3] - m)
+	return k
 
 func juega() -> Dictionary:
 	_mi = []
@@ -248,6 +269,9 @@ func juega() -> Dictionary:
 		_mi.append(ok)
 		if ok:
 			yo += vale
+		elif not _dijo and _mi.count(false) >= 2 and _arco < 55.0:
+			_dijo = true
+			ui.aviso("Sube el dedo mientras cargas. Más arco, más verde." if ui.tactil else "Mueve el ratón hacia arriba mientras cargas. Más arco, más verde.")
 		_marcador(yo, el, i)
 		# Daniel: juega parejo, nunca aplasta ni regala
 		var p: float = [0.28, 0.38, 0.52][nivel]
@@ -280,6 +304,7 @@ func _acomoda(i: int, seg: float) -> void:
 	var p := o + s + Vector3(0, 0.05, 0)
 	var h := Vector3(ARO.x - s.x, 0, ARO.z - s.z).normalized()
 	_dir = h
+	_sitio = i
 	j.global_position = p
 	j.cuerpo.rotation.y = atan2(-h.x, -h.z)
 	j.persona.tocar("Quieto", 0.15)
@@ -317,6 +342,14 @@ func _tira(i: int) -> bool:
 		esp += dt
 		if auto and not _carga and esp > plan and auto.habil != "nada":
 			_pulsa(true)
+		if not _carga:
+			var antes := fmod(_bota, 0.62)
+			_bota += dt
+			var f := fmod(_bota, 0.62) / 0.62
+			if fmod(_bota, 0.62) < antes:
+				Jugo.toca("balon", -19, randf_range(0.95, 1.05))
+			balon.position = SITIOS[i] + _dir.cross(Vector3.UP) * 0.44 + _dir * 0.12 + Vector3(0, RB + 0.05 + 3.4 * f * (1.0 - f), 0)
+			balon.rotate_x(-dt * 5.0)
 		if apretado and not _carga:
 			_carga = true
 			_k = 0.0
@@ -355,7 +388,7 @@ func _tira(i: int) -> bool:
 	oye = false
 	_carga = false
 	_bar.queue_redraw()
-	return await _vuela(balon, _de, _vel(_de, _k), true, i)
+	return await _vuela(balon, _de, _vel(_de, _ayuda(_k)), true, i)
 
 func _vuela(b: MeshInstance3D, de: Vector3, v: Vector3, mio: bool, i: int) -> bool:
 	var e := {"p": de, "v": v, "entro": false}
@@ -444,7 +477,7 @@ func _pinta() -> void:
 	if oye:
 		var k := _k if _carga else 0.5
 		var p := _de
-		var v := _vel(_de, k)
+		var v := _vel(_de, _ayuda(k))
 		var n: int = [15, 9, 5][nivel]
 		for i in n:
 			for q in 4:
@@ -460,14 +493,18 @@ func _pinta() -> void:
 	var r := Rect2(x, y, 44, alto)
 	_bar.draw_style_box(HoraUI.caja(Color(0, 0, 0, 0.5), 24), r.grow(7))
 	_bar.draw_style_box(HoraUI.caja(Color(1, 1, 1, 0.22), 20), r)
-	for z in _zona.filter(func(q): return q[1] - q[0] > 0.034):
+	var ya := false
+	for z in _zona:
 		var a: float = z[0]
 		var b: float = z[1]
-		_bar.draw_rect(Rect2(x, y + alto * (1.0 - b), 44, maxf(alto * (b - a), 3.0)), HoraUI.BIEN)
+		var en: bool = _carga and _k >= a and _k <= b
+		ya = ya or en
+		_bar.draw_rect(Rect2(x - (6 if en else 0), y + alto * (1.0 - b), 56 if en else 44, maxf(alto * (b - a), 3.0)), Color("d9ffd0") if en else HoraUI.BIEN)
 	if _carga:
 		var yy := y + alto * (1.0 - _k)
-		_bar.draw_rect(Rect2(x - 12, yy - 4, 68, 8), HoraUI.BLANCO)
-		_bar.draw_colored_polygon([Vector2(x - 14, yy), Vector2(x - 34, yy - 12), Vector2(x - 34, yy + 12)], HoraUI.BLANCO)
+		var c1 := HoraUI.SOL if ya else HoraUI.BLANCO
+		_bar.draw_rect(Rect2(x - 12, yy - 4, 68, 8), c1 if not ya else Color("1d5c2a"))
+		_bar.draw_colored_polygon([Vector2(x - 14, yy), Vector2(x - 36, yy - 14), Vector2(x - 36, yy + 14)], c1)
 	# el arco
 	var c := Vector2(x - 78, y + alto - 8)
 	var pts := PackedVector2Array()

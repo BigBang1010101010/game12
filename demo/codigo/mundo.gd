@@ -460,6 +460,7 @@ func _arboles() -> void:
 	var cil := CylinderShape3D.new()
 	cil.radius = 0.35
 	cil.height = 4.0
+	var lado := 104.0 if UnDia.pedido() else 62.0   # grupos más grandes: menos dibujos por cuadro en el teléfono
 	for a in datos.arboles:
 		var d: float = a[2]
 		var alto: float = clampf(4.5 + d * 0.5, 5.0, 21.0)
@@ -467,7 +468,7 @@ func _arboles() -> void:
 		var b := Basis(Vector3.UP, a[4] * TAU).scaled(Vector3(anc, alto / 10.0, anc))
 		var t := Transform3D(b, Vector3(a[0], altura(a[0], a[1]) - 0.05, a[1]))
 		var v: int = int(a[4] * 97) % 3
-		var k := [floori(a[0] / 62.0), floori(a[1] / 62.0), v]
+		var k := [floori(a[0] / lado), floori(a[1] / lado), v]
 		if not g.has(k):
 			g[k] = [[], []]
 		g[k][0].append(t)
@@ -748,7 +749,8 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 		e.ambient_light_color = Color(color)
 		e.ambient_light_energy = energia
 		claridad = clampf(energia / 0.6, 0.25, 1.1)
-		sol.light_energy *= sol_k
+		# sin sombras (dibujo ligero) el sol atraviesa paredes y techo: adentro se queda casi apagado
+		sol.light_energy *= sol_k * (1.0 if sol.shadow_enabled else 0.08)
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if si else Environment.REFLECTION_SOURCE_SKY
 	# adentro la luz es la del cuarto, no la del cielo
 	e.ambient_light_sky_contribution = 0.0 if si else 1.0
@@ -758,7 +760,7 @@ func adentro(si: bool, color := "c9b9a4", energia := 0.55, sol_k := 1.0) -> void
 	if Graficos.es_pc():
 		e.sdfgi_enabled = not si
 		e.volumetric_fog_enabled = not si
-	sol.directional_shadow_max_distance = 45.0 if si else 95.0
+	sol.directional_shadow_max_distance = 45.0 if si else sombra_hasta
 	if not si:
 		poner_hora(hora)
 
@@ -769,7 +771,7 @@ func al_aire() -> void:
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.ambient_light_sky_contribution = 1.0
 	e.tonemap_exposure = _expo
-	sol.directional_shadow_max_distance = 95.0
+	sol.directional_shadow_max_distance = sombra_hasta
 	poner_hora(hora)
 
 ## Un arbol aislado para lo que se ve por las ventanas
@@ -793,6 +795,7 @@ func arbol_de(padre: Node3D, p: Vector3, color: float, s := 1.0) -> void:
 
 ## Baja un escalon si la computadora no alcanza. Devuelve verdadero si cambio algo.
 var escala_extra := 1.0
+var sombra_hasta := 95.0
 func aligerar() -> bool:
 	if int(Partida.cfg.calidad) > 0:
 		Partida.cfg.calidad = int(Partida.cfg.calidad) - 1

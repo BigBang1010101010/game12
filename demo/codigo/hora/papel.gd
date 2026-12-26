@@ -144,16 +144,9 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 	var r := {"intentos": 0, "acerto": false}
 	var rara := int(op.get("rara", -1))
 	if rara >= 0:
-		preg.text = Partida.texto(str(op.get("pide", "Una línea no la escribe cualquiera. Enciérrala.")))
+		preg.text = Partida.texto(str(op.get("pide", "Una línea no la escribe cualquiera. Enciérrala" + (" con el dedo." if ui.tactil else "."))))
 		var sel := [-1]
-		for i in filas.size():
-			var b: Control = filas[i][0]
-			b.mouse_filter = Control.MOUSE_FILTER_STOP
-			b.mouse_entered.connect(func(): filas[i][1].modulate = Color(0.55, 0.55, 0.75))
-			b.mouse_exited.connect(func(): filas[i][1].modulate = Color.WHITE)
-			b.gui_input.connect(func(ev):
-				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-					sel[0] = i)
+		_lapiz_en_mano(ui, f, filas, sel)
 		var dichas := {}
 		ui.bita.modo("decide")
 		while true:
@@ -168,7 +161,16 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 			dichas[i] = 1
 			r.intentos += 1
 			ui.bita.ev("encierra", {"bien": i == rara})
-			_circula(ui, filas[i][0], i == rara)
+			# si la encerraste tú, queda tu propio trazo; si solo la tocaste, el lápiz la encierra por ti
+			if f.has_meta("trazo") and (f.get_meta("trazo").get_meta("p") as Array).size() > 8:
+				var tz: Control = f.get_meta("trazo")
+				tz.set_meta("c", CRUZ if i == rara else Color(0.3, 0.3, 0.36))
+				tz.queue_redraw()
+				if i != rara:
+					tz.create_tween().tween_property(tz, "modulate:a", 0.25, 0.5)
+				_nuevo_trazo(f)
+			else:
+				_circula(ui, filas[i][0], i == rara)
 			Jugo.toca("h_lapiz", -4, 1.2)
 			await ui.get_tree().create_timer(0.32).timeout
 			if Jugo.yo and Jugo.yo.son:
@@ -184,8 +186,7 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 			Jugo.toca("toque", -6, 0.7)
 			preg.text = ["Eso lo vio cualquiera.", "Eso te lo pudo contar alguien.", "Queda una que no."][mini(r.intentos - 1, 2)]
 		ui.bita.modo("mira")
-		for x in filas:
-			x[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.set_meta("listo", true)
 	elif op.has("pide"):
 		preg.text = Partida.texto(str(op.pide))
 		ui.bita.leyo(preg.text)
@@ -201,6 +202,73 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 	Jugo.toca("papel", -8)
 	await quita(ui, f)
 	return r
+
+## El dedo es el lápiz: raya sobre la hoja y encierra el renglón. Un toque también vale
+static func _lapiz_en_mano(ui: HoraUI, f: Control, filas: Array, sel: Array) -> void:
+	_nuevo_trazo(f)
+	var q := {"on": false}
+	f.gui_input.connect(func(ev):
+		if f.has_meta("listo"):
+			return
+		var tz: Control = f.get_meta("trazo")
+		var pts: Array = tz.get_meta("p")
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+			if ev.pressed:
+				q.on = true
+				pts.clear()
+				pts.append(ev.position)
+			elif q.on:
+				q.on = false
+				if Jugo.yo and Jugo.yo.son:
+					Jugo.yo.son.corta("h_lapiz")
+				var i := _cual(filas, pts)
+				if i >= 0:
+					sel[0] = i
+				else:
+					pts.clear()
+				tz.queue_redraw()
+		elif ev is InputEventMouseMotion and q.on and ev.position.distance_to(pts[-1]) > 5.0:
+			pts.append(ev.position)
+			if pts.size() == 5:
+				Jugo.toca("h_lapiz", -6, 1.15)
+			tz.queue_redraw())
+
+static func _nuevo_trazo(f: Control) -> void:
+	var tz := Control.new()
+	tz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tz.set_meta("p", [])
+	tz.set_meta("c", Color("4a4f8c"))
+	tz.draw.connect(func():
+		var pts: Array = tz.get_meta("p")
+		if pts.size() > 3:
+			tz.draw_polyline(PackedVector2Array(pts), tz.get_meta("c"), 5.0, true))
+	f.add_child(tz)
+	f.set_meta("trazo", tz)
+
+## Qué renglón quisiste encerrar (o tocar)
+static func _cual(filas: Array, pts: Array) -> int:
+	if pts.is_empty():
+		return -1
+	var r := Rect2(pts[0], Vector2.ZERO)
+	for x in pts:
+		r = r.expand(x)
+	var toque := r.size.length() < 34.0
+	var mejor := -1
+	var m := 0.16
+	for i in filas.size():
+		var g: Rect2 = (filas[i][0] as Control).get_global_rect()
+		if toque:
+			if g.grow_individual(70, 6, 70, 6).has_point(pts[-1]):
+				return i
+		else:
+			var c := g.intersection(r.grow(5))
+			var s := c.get_area() / maxf(g.get_area(), 1.0)
+			s *= 1.0 - 0.55 * clampf(absf(r.get_center().y - g.get_center().y) / maxf(g.size.y, 40.0), 0.0, 1.0)
+			if s > m:
+				m = s
+				mejor = i
+	return mejor
 
 ## Una foto del día, prendida junto a la hoja (o abajo, si el teléfono está parado)
 static func _polaroid(ui: HoraUI, f: Control, p: Control, lado: Control, x: Dictionary, par: bool) -> void:

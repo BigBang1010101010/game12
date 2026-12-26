@@ -53,6 +53,8 @@ var _tomando := false
 func _enter_tree() -> void:
 	if OS.has_environment("PERFT"):
 		add_child(load("res://demo/codigo/hora/zz_perf.gd").new())
+	if OS.has_environment("DIBUJOS"):
+		add_child(load("res://demo/codigo/hora/zz_dibujos.gd").new())
 	if OS.has_environment("MALLAS"):
 		add_child(load("res://demo/codigo/hora/zz_mallas.gd").new())
 

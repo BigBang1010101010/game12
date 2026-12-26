@@ -4,6 +4,7 @@ extends JuegoHora
 
 const C := Vector3(-45, 0, -3)
 const R := 8.6
+const FONDO := 4.9               # lo más cerca de la cámara que se ven los pies
 var disco: Node3D
 var aro: MeshInstance3D
 var sombra: MeshInstance3D
@@ -113,6 +114,9 @@ void fragment() {
 	m.visible = false
 	return m
 
+func _lado() -> float:
+	return 5.3 if ui.parado() else R
+
 func termina() -> void:
 	for x in [disco, aro, sombra, estela]:
 		if is_instance_valid(x):
@@ -209,7 +213,8 @@ func _lanza(i: int, n: int, kai: Persona) -> bool:
 			break
 		a += 0.52
 		meta = pj + Vector3(cos(a), 0, sin(a)) * lejos
-	meta = Vector3(clampf(meta.x, C.x - R + 0.8, C.x + R - 0.8), 0, clampf(meta.z, C.z - R * 0.6, C.z + R - 1.4))
+	# siempre cae donde se alcanza a ver
+	meta = Vector3(clampf(meta.x, C.x - _lado() + 0.9, C.x + _lado() - 0.9), 0, clampf(meta.z, C.z - R * 0.6, C.z + FONDO - 0.6))
 	meta = u.suelo(meta)
 	var T_ := (lerpf(2.55, 1.95, et) + (0.55 if i == n - 1 else 0.0)) * [1.2, 1.0, 0.9][nivel] as float
 	var curva := lerpf(0.6, 4.2, et) * (1.0 if u.rng.randf() < 0.5 else -1.0) * [0.6, 1.0, 1.25][nivel] as float
@@ -320,8 +325,11 @@ func _corre(dt: float, rob: Array, t: float, T_: float, meta: Vector3) -> void:
 	# no se sale del pasto
 	var q := j.global_position - C
 	q.y = 0.0
-	if q.length() > R + 0.8:
-		q = q.normalized() * (R + 0.8)
+	var q0 := q
+	q = q.limit_length(R + 0.8)
+	# ni de la pantalla
+	q = Vector3(clampf(q.x, -_lado(), _lado()), 0, minf(q.z, FONDO))
+	if q != q0:
 		j.global_position = Vector3(C.x + q.x, j.global_position.y, C.z + q.z)
 
 ## Lo que haría una persona: tarda en leer la curva y le atina más o menos

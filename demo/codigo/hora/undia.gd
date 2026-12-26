@@ -56,7 +56,7 @@ static func abrir(dir: Director) -> void:
 func _abre() -> void:
 	# pruebas en el navegador: window.UNDIA = {AUTO: "...", ETAPA: "..."} hace lo mismo que las variables de entorno
 	if OS.has_feature("web"):
-		for k in ["AUTO", "VEL", "ETAPA", "SOLO", "PUERTA", "SINVIAJE", "VE3D"]:
+		for k in ["AUTO", "VEL", "ETAPA", "SOLO", "PUERTA", "SINVIAJE", "VE3D", "DIBUJO", "NIVEL"]:
 			var v := str(JavaScriptBridge.eval("(window.UNDIA||{}).%s||''" % k))
 			if v != "" and v != "<null>":
 				OS.set_environment(k, v)
@@ -82,6 +82,7 @@ func _abre() -> void:
 	montones.visible = false
 	perdidas = Perdidas.crear(self)
 	perdidas.visible = false
+	Ligero.crear(self)
 	ui.accion_usada.connect(_usa)
 	ui.b_libreta.pressed.connect(func():
 		if mando.manda(): await abre_libreta(false))
@@ -90,7 +91,8 @@ func _abre() -> void:
 	get_viewport().size_changed.connect(_gira_pantalla)
 	if OS.has_feature("web"):
 		Partida.cfg.calidad = 1
-		_dibujo(0)
+		# lo que este teléfono ya demostró que aguanta (o el escalón pedido para una prueba)
+		_dibujo(int(OS.get_environment("DIBUJO")) if OS.has_environment("DIBUJO") else clampi(int(Partida.cfg.get("dibujo", 0)), 0, 4))
 	if OS.has_environment("AUTO"):
 		robot = load("res://demo/codigo/hora/robot_hora.gd").new()
 		robot.u = self
@@ -104,6 +106,7 @@ func _abre() -> void:
 		desde = PASOS.find(str(g.paso))
 	else:
 		desde = await _portada()
+	_apunta("inicio" if desde == 0 else "retoma")
 	for i in range(desde, PASOS.size()):
 		g.paso = PASOS[i]
 		_guarda()
@@ -114,6 +117,7 @@ func _abre() -> void:
 		else:
 			await call("_" + PASOS[i])
 		bita.ev("paso", {"que": PASOS[i], "dura": snappedf(bita.t - de, 0.1)})
+		_apunta(PASOS[i])
 		if OS.has_environment("SOLO"):
 			break
 	print("UNDIA FIN  t=", snappedf(bita.t, 1.0), "  palabras=", bita.palabras)
@@ -134,7 +138,7 @@ func _gira_pantalla() -> void:
 		c.keep_aspect = Camera3D.KEEP_WIDTH if par else Camera3D.KEEP_HEIGHT
 
 func _nuevo() -> void:
-	g = {"paso": "prologo", "hechas": [], "dicho": {}, "sosp": [], "raras": [], "montones": 0, "choques": 0, "saludos": {}, "res": {}, "veces": {}, "primera": "", "vio": false, "adrian": "", "confronto": false, "sexta": ""}
+	g = {"corrida": "r%d" % int(Time.get_unix_time_from_system()), "sesion": 1, "paso": "prologo", "hechas": [], "dicho": {}, "sosp": [], "raras": [], "montones": 0, "choques": 0, "saludos": {}, "res": {}, "veces": {}, "primera": "", "vio": false, "adrian": "", "confronto": false, "sexta": ""}
 	for id in ["theo", "nour", "kai", "eleanor", "zara"]:
 		g.sosp.append({"id": id, "papel": 1 if id == "kai" else -1, "lapiz": 1 if id == "eleanor" else -1, "zurdo": 1 if id in ["nour", "zara"] else -1, "tachado": false, "por": T.firmas[id].por})
 	Partida.v.undia = g
@@ -156,7 +160,21 @@ func _retoma() -> int:
 		var im := Image.new()
 		if im.load_jpg_from_buffer(Marshalls.base64_to_raw(f.b)) == OK:
 			fotos.append({"img": ImageTexture.create_from_image(im), "b": f.b, "r": Rect2(f.r[0], f.r[1], f.r[2], f.r[3]), "titulo": f.titulo, "id": f.id})
+	g.sesion = int(g.get("sesion", 1)) + 1
 	return maxi(PASOS.find(str(g.paso)), 0)
+
+## En la página, cada etapa deja un renglón de cómo va (nada de la persona, solo del juego). Con eso se sabe en qué parte
+## se quedó, qué tan rápido dibuja su teléfono y qué le tomó más tiempo, aunque no termine.
+func _apunta(paso: String, extra := {}) -> void:
+	if robot or not OS.has_feature("web"):
+		return
+	var s := DisplayServer.window_get_size()
+	var o := {"corrida": "%s_%d" % [g.get("corrida", "x"), int(g.get("sesion", 1))], "paso": paso, "min": snappedf(bita.t / 60.0, 0.1), "palabras": bita.palabras, "control": int(100.0 * bita.control / maxf(bita.t, 1.0)),
+		"hechas": g.hechas, "ganadas": g.hechas.filter(func(id): return g.res.get(id, {}).get("gano", false)), "veces": g.veces, "montones": int(g.montones), "choques": int(g.choques), "saludos": g.saludos.size(),
+		"fps": [int(bita.fps_suma / bita.fps_n), int(bita.fps_peor)] if bita.fps_n > 0 else [], "dibujo": _cu_nivel, "pantalla": "%dx%d" % [s.x, s.y], "tactil": ui.tactil,
+		"evs": JSON.stringify({"t": snappedf(bita.t, 0.1), "control": snappedf(bita.control, 0.1), "decide": snappedf(bita.decide, 0.1), "lee": snappedf(bita.lee, 0.1), "palabras": bita.palabras, "primer_control": snappedf(bita.primer_control, 0.1), "peor": [snappedf(bita._peor, 0.1), snappedf(bita._peor_en, 0.1), bita._peor_que], "evs": bita.evs})}
+	o.merge(extra, true)
+	JavaScriptBridge.eval("window.undiaApunta&&window.undiaApunta(%s)" % JSON.stringify(JSON.stringify(o)))
 
 # ================================================================ utilidades
 
@@ -207,45 +225,61 @@ func _usa() -> void:
 # ---------------------------------------------------------------- que corra parejo
 
 var _cu_t := 0.0
-var _cu_n := 0
+var _cu_s := 0.0
+var _cu_d := []
 var _cu_malos := 0
 var _cu_nivel := 0
+var _cu_antes := 0.0             # cuadros por segundo antes del último cambio
+var _cu_igual := 0
+var _cu_fijo := false
 
-## Si el teléfono no alcanza 40 cuadros por segundo, se dibuja un poco menos. Sube de escalón, nunca baja
+## Si el teléfono no alcanza 40 cuadros por segundo, se dibuja un poco menos, sin avisar.
+## Si bajar no cambia nada y va clavado en 30, es el ahorro de batería del teléfono: se regresa a dibujar bien.
 func _cuida() -> void:
-	if robot or not OS.has_feature("web"):
+	if robot or _cu_fijo or not OS.has_feature("web"):
 		return
-	var a := Time.get_ticks_msec() * 0.001
-	if _cu_t == 0.0 or get_tree().paused:
-		_cu_t = a
-		_cu_n = 0
-		return
-	_cu_n += 1
-	if a - _cu_t < 2.5:
-		return
-	var f := _cu_n / (a - _cu_t)
+	var a := Time.get_ticks_usec() * 0.000001
+	if _cu_t > 0.0 and not get_tree().paused:
+		_cu_d.append(a - _cu_t)
+		_cu_s += a - _cu_t
 	_cu_t = a
-	_cu_n = 0
+	if _cu_s < 1.8 or _cu_d.size() < 14:
+		return
+	# el cuadro típico, no el promedio: un tirón por cargar un lugar no es que el teléfono vaya lento
+	_cu_d.sort()
+	var f: float = 1.0 / maxf(_cu_d[int(_cu_d.size() * 0.6)], 0.001)
+	_cu_d.clear()
+	_cu_s = 0.0
 	bita.cuadros(f)
-	_cu_malos = _cu_malos + 1 if f < 40.0 and f > 2.0 else 0
-	if _cu_malos >= 2 and _cu_nivel < 4:
+	if _cu_antes > 27.0 and _cu_antes < 32.0 and absf(f - _cu_antes) < 1.6:
+		_cu_igual += 1
+		if _cu_igual >= 3:
+			_cu_fijo = true
+			_dibujo(0)
+			return
+	_cu_malos = _cu_malos + 1 if f < 41.0 else 0
+	if _cu_nivel < 4 and (_cu_malos >= 2 or f < 22.0):
 		_cu_malos = 0
-		_cu_nivel += 1
-		_dibujo(_cu_nivel)
+		_cu_antes = f
+		_dibujo(mini(_cu_nivel + (2 if f < 22.0 else 1), 4))
+		Partida.cfg.dibujo = _cu_nivel
 
 func _dibujo(n: int) -> void:
+	_cu_nivel = n
 	var e := d.m.amb.environment
 	d.m.escala_extra = [0.85, 0.72, 0.62, 0.55, 0.50][n]
 	d.m.poner_calidad()
+	d.m.sombra_hasta = 45.0 if n >= 2 else 95.0
+	d.m.sol.directional_shadow_max_distance = d.m.sombra_hasta
+	d.m.sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if n >= 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if n >= 2:
 		e.glow_enabled = false
-		d.m.sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		d.m.sol.directional_shadow_max_distance = 45.0
 		RenderingServer.directional_shadow_atlas_set_size(1024, true)
 	if n >= 3:
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	if n >= 4:
 		d.m.sol.shadow_enabled = false
+		e.glow_enabled = false
 
 func _process(dt: float) -> void:
 	if ui == null:

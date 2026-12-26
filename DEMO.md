@@ -39,8 +39,8 @@ Límite que no se esconde: varios son estudios chicos, de laboratorio, o de otro
 | Min | Qué pasa | Qué se juega |
 |---|---|---|
 | 0 a 3 | "7:58. Sale tarde." La hoja pegada en la puerta habla de ti. El viento se la lleva | Perseguirla a pie y luego en el scooter de Kai |
-| 3 a 6 | Lees la hoja completa. Trae tus choques. Kai te presta el scooter y te hace una pregunta | Cinco sospechosos en la libreta |
-| 6 a 34 | Cinco turnos. En cada uno, tres puertas abiertas (cuerpo, cabeza o gente); alcanzas una | Nueve juegos posibles; foto al final y hoja nueva al salir |
+| 3 a 6 | Lees la hoja completa. Trae tus choques. Kai te presta el scooter y te hace una pregunta | Los sospechosos, en la libreta |
+| 6 a 34 | Siete turnos. En cada uno, tres puertas abiertas (cuerpo, cabeza o gente); alcanzas una | Nueve juegos posibles; foto al final y hoja nueva al salir. En el camino: montones de hojas, cosas perdidas de los sospechosos, lugares con dato y alguien que barre |
 | a la mitad | Adrián Vale dice que las hojas son suyas | Una sola pregunta para saber si miente |
 | 34 a 39 | Atardecer: al bote de Ji-woo le falta alguien | Regata en el río. Al bajar traes una hoja en la chamarra |
 | 39 a 47 | Noche: fiesta. Están los cinco. Ninguno es | Baile. Luego tus propias fotos: alguien sale en todas |
@@ -51,11 +51,11 @@ Límite que no se esconde: varios son estudios chicos, de laboratorio, o de otro
 
 | Puerta | Sabor | Anfitrión | Juego (60 a 120 s) | Qué enseña |
 |---|---|---|---|---|
-| Básquet | cuerpo | Daniel | Cinco tiros contra él: fuerza y punto de salida | El arco alto perdona más |
+| Básquet | cuerpo | Daniel | Ocho tiros contra él: carga, suelta en lo verde y sube el arco | El arco alto perdona más |
 | Disco | cuerpo | Kai | Correr a donde va a caer y atrapar | Se corre a donde va, no a donde está |
 | Robot | cabeza | Tomasz | Programar la lista de pasos y verlo cumplirla | Una máquina hace lo que dijiste, no lo que quisiste |
 | Puente | cabeza (ingeniería) | Prof. Marsh, Theo | Se cae enfrente de ti; arréglalo con cuatro piezas | El triángulo no se dobla |
-| Guardia | cabeza (medicina) | Amina | Seis camas, noventa segundos: a quién primero | Quien más se queja no siempre es quien menos puede esperar |
+| Guardia | cabeza (medicina) | Amina | Ocho pacientes que van llegando: a quién primero | Quien más se queja no siempre es quien menos puede esperar |
 | Juicio | cabeza (derecho) | Ravi, Nour | Viste el cuarto ocho segundos; protesta cuando el testigo mienta | Mirar antes de opinar |
 | Micrófono (Lampoon) | gente | Theo | Aguantar el silencio y soltar el remate | La pausa es parte del chiste |
 | Tramoya (Hasty Pudding) | gente | Odette | Luz, telón y trueno en su palabra | Lo que no se ve sostiene lo que sí |
@@ -72,8 +72,19 @@ Walter está trabajando al fondo de cada una y sale en la foto.
 
 ## 6. Medidor
 
-`bitacora.gd` apunta cada acción con su segundo; `tools/medidor.py` calcula el índice (0 a 100) con la misma regla para el inicio del año completo y para la demo. `tools/calibra` simula jugadores con pulso humano (error de 45 a 70 ms) para que cada juego se gane entre 60 y 85% de las veces en nivel "Reñido".
+`bitacora.gd` apunta cada acción con su segundo; `tools/medidor.py` calcula un índice (0 a 100) con la misma regla para cualquier partida. Un jugador simulado con pulso humano (error de 45 a 70 ms, una versión hábil y una torpe) juega cada puerta para afinar la dificultad.
 
-## 7. Estado
+El índice mide si el diseño cumple condiciones que en estudios se asocian con pasarla bien. No mide diversión. Para eso, al final la demo hace cinco preguntas y arma un reporte que se copia y se pega en el chat.
+
+## 7. Versión para el teléfono
+
+`python3 tools/web_undia.py GODOT carpeta_de_trabajo salida` arma la página: copia solo lo que la demo abre (`tools/web/undia_recursos.txt`), baja las texturas a tamaño de teléfono (ETC2 y ASTC), exporta y parte todo en pedazos de 20 MB. La página (`tools/web/undia.html`) baja unos 190 MB la primera vez, los guarda en el teléfono y enseña hojas escritas mientras espera.
+
+- **Se ajusta sola:** mide el cuadro típico cada 2 segundos; si va por debajo de 41 por segundo baja un escalón de dibujo (de 0 a 4), sin avisar. Si va clavada en 30 y bajar no ayuda, es el ahorro de batería y regresa al dibujo completo.
+- **Menos trabajo por cuadro** (`ligero.gd`, `arboles_cerca.gd`): el suelo va en 2 grupos en vez de 89 placas, los árboles completos solo a menos de 46 m, la gente a más de 17 m no hace sombra.
+- **Dos pulgares:** palanca donde cae el izquierdo, mirar con el derecho; se puede jugar con un solo dedo porque la cámara se acomoda sola. Si no te mueves, la palanca aparece y se empuja sola.
+- **Color:** el dibujo web calcula en sRGB. Piel, pelo, caras y ropa convierten a lineal y regresan (`lin` y `fuera` en sus shaders); sin eso el cuello salía naranja y la ropa, deslavada.
+
+## 8. Estado
 
 Ver el final de `PROGRESO.md`.
