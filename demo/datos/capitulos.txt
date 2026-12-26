@@ -1272,6 +1272,10 @@ rosario: ¿Cuánto nos dieron?
 voz: "Noventa días. Luego regreso."
 [cl_pudding=si] voz: Desde la escalera Odette grita "¡NOVENTA!". Se oye hasta la calle. Antes no se oía ni en la cabina.
 rosario(sonrisa): Noventa. Yo he hecho milagros con tres.
+* Noventa y uno, si hoy no cuenta. {}
+    rosario: Hoy cuenta doble.
+* (Sentarte en el piso.) {}
+    voz: Está frío. No te levantas.
 mateo: ¿Alguien va a comerse esa sopa o qué?
 
 == c7_noche_mal

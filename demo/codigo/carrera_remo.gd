@@ -7,14 +7,16 @@ class_name CarreraRemo
 
 var sala: Dictionary
 var botes := []          # {nodo, remos, gente, fase}
-var escala := 0.35
+const TRAMO := 170.0      # metros de rio que se ven antes del siguiente corte de camara
+var _corte := -1
+var _toma := 0
+var _x := []
 
 func correr(dir: Director, sl: Dictionary, dist: float, tipo: String, lista: Array, jugador: Dictionary, tit: String) -> Dictionary:
 	sala = sl
 	preparar(dir, tit)
 	s = MotorBote.nuevo(dist, tipo, lista, jugador, rng)
 	mi = int(s.yo)
-	escala = 700.0 / dist
 	acelera = 4.0 if tipo == "head" else 2.5
 	botones("Palada", "—")
 	_b2.disabled = true
@@ -24,6 +26,8 @@ func correr(dir: Director, sl: Dictionary, dist: float, tipo: String, lista: Arr
 	for k in n:
 		var b := _bote(k, Color(Uniforme.color(lista[k].nombre)), k == mi, gente)
 		var x := (k - (n - 1) / 2.0) * 14.0 if tipo != "head" else (k % 3 - 1) * 14.0
+		x *= 9.5 / 14.0
+		_x.append(x)
 		b[0].position = Vector3(x, 0, float(sala.inicio))
 		botes.append({"nodo": b[0], "remos": b[1], "gente": b[2], "fase": 0.0})
 	d.cine.current = true
@@ -38,19 +42,11 @@ func correr(dir: Director, sl: Dictionary, dist: float, tipo: String, lista: Arr
 func _bote(i: int, color: Color, propio: bool, rng: RandomNumberGenerator) -> Array:
 	var raiz := Node3D.new()
 	sala.nodo.add_child(raiz)
-	var casco := MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.32
-	cm.height = 17.5
-	casco.mesh = cm
-	casco.rotation.x = PI / 2
-	casco.scale = Vector3(1.0, 1.0, 0.55)
-	casco.position.y = -0.18
-	var mt := StandardMaterial3D.new()
-	mt.albedo_color = color
-	mt.roughness = 0.35
-	casco.material_override = mt
+	# el mismo casco de cedro de la feria; el color de cada equipo va en las palas
+	var casco := BoteOcho.new()
 	raiz.add_child(casco)
+	casco._casco()
+	casco.position.y = -0.14
 	var remos := []
 	var gente := []
 	var mr := StandardMaterial3D.new()
@@ -126,7 +122,7 @@ func _reman(vb: Dictionary) -> void:
 		var z: float = g.get_meta("z")
 		var mango: Vector3
 		if g is Persona:
-			mango = Nado.palada(g, fx, vb.nodo.to_global(Vector3(0, 0.10, z + 0.06)), vb.nodo.to_global(Vector3(0, 0.0, z + 0.50)), Vector3(0, 0, -1), 0.5 * (g as Persona).modelo.scale.x)
+			mango = Nado.palada(g, fx, vb.nodo.to_global(Vector3(0, 0.10, z + 0.06)), vb.nodo.to_global(Vector3(0, 0.0, z + 0.50)), -vb.nodo.global_basis.z, 0.5 * (g as Persona).modelo.scale.x)
 		else:
 			mango = vb.nodo.to_global(Vector3(0, 0.45, z + 0.35 * cos(fx * TAU)))
 		var d := piv.global_position - mango
@@ -134,11 +130,27 @@ func _reman(vb: Dictionary) -> void:
 		piv.look_at(piv.global_position + d, Vector3.UP)
 		(piv.get_meta("pala") as Node3D).rotation.z = 0.0 if jala else PI / 2
 
+## El bote avanza en metros de verdad. Cada tramo, un corte: otra camara y otra vez el principio del rio
+func _pon(k: int) -> void:
+	var yo := minf(float(s.botes[mi].pos), float(s.dist))
+	var z := float(sala.inicio) - fmod(yo, TRAMO) - (minf(float(s.botes[k].pos), float(s.dist) + 30.0) - yo)
+	var n: Node3D = botes[k].nodo
+	# de una por una se ven; las que van muy lejos ya no caben en este tramo
+	n.visible = z < 78.0 and z > -230.0
+	n.position = Vector3(Rio.curva(z) + _x[k], 0.35, z)
+	n.rotation.y = -atan2(Rio.curva(z - 1.0) - Rio.curva(z + 1.0), 2.0)
+
 func _camara(dt: float) -> void:
 	var b: Node3D = botes[mi].nodo
-	var meta := b.global_position + Vector3(7.5, 2.6, -8.5)
-	d.cine.global_position = meta if dt == 0.0 else d.cine.global_position.lerp(meta, clampf(dt * 2.5, 0.0, 1.0))
-	d.cine.look_at(b.global_position + Vector3(0, 0.3, -0.5))
+	var n := int(minf(float(s.botes[mi].pos), float(s.dist)) / TRAMO)
+	if n != _corte:
+		_corte = n
+		_toma = n % 4
+		dt = 0.0
+	var ba := b.global_basis
+	var meta: Vector3 = b.global_position + ba * [Vector3(8.0, 2.4, -9.0), Vector3(-9.5, 1.7, -4.0), Vector3(6.0, 5.2, 13.0), Vector3(-6.5, 3.0, -12.0)][_toma]
+	d.cine.global_position = meta if dt == 0.0 else d.cine.global_position.lerp(meta, clampf(dt * 9.0, 0.0, 1.0))
+	d.cine.look_at(b.global_position + ba * Vector3(0, 0.3, [-0.5, -1.0, -3.0, 0.5][_toma]))
 
 func compas() -> Array:
 	var b: Dictionary = s.botes[mi]
@@ -183,7 +195,7 @@ func _process(dt: float) -> void:
 			vb.fase = float(vb.fase) + dt * float(b.spm) / 60.0
 		if k == mi:
 			vb.fase = fmod(float(s.fase), 1.0) + floor(float(vb.fase))
-		vb.nodo.position.z = float(sala.inicio) - minf(float(b.pos), float(s.dist)) * escala
+		_pon(k)
 		# los rivales se turnan: cada cuadro se mueve la gente de uno
 		if k == mi or Engine.get_process_frames() % maxi(1, s.botes.size() - 1) == (k if k < mi else k - 1):
 			_reman(vb)

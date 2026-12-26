@@ -1168,7 +1168,12 @@ func dinero() -> void:
 	_texto(vb, "Saldo $%d   ·   Deuda $%d" % [Economia.dinero(v), Datos.n(v, "eco.deuda")], 22, Interfaz.LATON)
 	if Economia.cuota(v) > 0 and sem != "":
 		_texto(vb, "Cuota de trabajo del semestre: $%d de $%d (si no la completas, se vuelve préstamo)." % [Economia.aportado(v, sem), Economia.cuota(v)], 17, Color("e7d3a8"))
-	_texto(vb, "Empleos", 22, Interfaz.LATON)
+	_texto(vb, "Turnos sueltos: dos o tres minutos, uno al día", 22, Interfaz.LATON)
+	var pt := Trabajos.puede(self)
+	for id in Trabajos.LISTA:
+		var tr: Array = Trabajos.LISTA[id]
+		_fila(vb, ["%s · %s" % [tr[1], tr[0]], "%s   ·   hasta $%d" % [tr[3], int(tr[2] * 1.2)]], [ui.boton("Trabajar", func(): Trabajos.turno(self, id), 16)] if pt else [])
+	_texto(vb, "Empleos fijos", 22, Interfaz.LATON)
 	for id in Economia.cfg().empleos:
 		var e: Dictionary = Economia.cfg().empleos[id]
 		var st: Dictionary = v.eco.empleos.get(id, {})
@@ -1257,6 +1262,9 @@ func deportes() -> void:
 	var sem := Calendario.semana(int(v.dia))
 	_texto(vb, "Deportes", 34)
 	_texto(vb, "Las escuelas de la Ivy League no dan becas deportivas: entras al equipo por tu marca y lo pagas con tiempo. Hay pruebas en las semanas 1 a 4 y 20 a 22.", 15, Interfaz.GRIS)
+	var bq := Basquet.est(v)
+	_texto(vb, "Básquet: retas del sótano", 24, Interfaz.LATON)
+	_fila(vb, ["Tres contra tres, a once" if not bq.has("copa") else "Ganaste la copa del sótano", ("Sigue: %s." % Basquet.RETAS[mini(int(bq.n), 4)][0]) + "  Llevas %d ganadas." % int(bq.g)], [ui.boton("Jugar", func(): Basquet.reta(self), 17)] if int(v.dia) >= int(bq.dia) + 3 else [])
 	var hay_prueba := Equipos.hay_pruebas(sem)
 	for id in Equipos.ids():
 		var c: Dictionary = Equipos.cfg()[id]

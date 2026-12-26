@@ -44,6 +44,13 @@ static func tema(v: Dictionary, d: int, q: String) -> String:
 		return true
 	if (Cuerpo.get_(v, "estres") > 72 or Cuerpo.get_(v, "energia") < 22) and hace.call("agotado", 21):
 		return "agotado"
+	# lo que has vivido: pregunta una vez por cada cosa, y luego se acuerda
+	for r in cfg().recuerdos:
+		var y = Partida.v.get(cfg().temas[r].si, "")
+		# una pregunta la hace uno solo de los dos, y no en cada llamada
+		var ya: bool = quienes(v).any(func(o): return c[o].vistos.any(func(z): return z[0] == r))
+		if str(y) not in ["", "0", "0.0"] and not ya and (x.vistos.is_empty() or not str(x.vistos.back()[0]).begins_with("r_")):
+			return r
 	if Economia.dinero(v) < 60 and hace.call("sin_dinero", 28):
 		return "sin_dinero"
 	if float(v.academico.gpa) > 0 and hace.call("calificaciones", 70):
@@ -80,6 +87,13 @@ static func llamar(v: Dictionary, d: int, q: String, nombre: String, plato: Stri
 		dep = str(Equipos.cfg()[k].nombre).to_lower()
 	var her: Dictionary = Datos.de("herencias")[q + "s"].get(f.id, {})
 	var txt := str(def.dice[0]).format({"n": nombre, "gpa": "%.2f" % float(v.academico.gpa), "dinero": int(Economia.dinero(v)), "pareja": _pareja(v), "deporte": dep, "oficio_frase": "Es " + str(f.oficio) + "." if not str(f.oficio).begins_with("vende") else "Vende telas.", "texto": str(f.texto), "sabe": str(her.get("sabe", "")), "plato": plato, "de_que": de_que, "otro": "papá" if q == "madre" else "mamá"})
+	# algo que le contaste en otra llamada: una vez, dias despues, y a quien se lo contaste
+	var sabe: Dictionary = c.get("sabe", {})
+	for r in sabe:
+		if str(sabe[r][1]) == q and d - int(sabe[r][0]) >= 7 and not sabe[r][2]:
+			sabe[r][2] = true
+			txt = str(cfg().temas[r].luego) + "\n\n" + txt
+			break
 	return {"tema": t, "quien": q, "dice": Vida._genero(txt, v.genero == "f"), "ops": def.ops.map(func(o): return Vida._genero(str(o[0]), v.genero == "f"))}
 
 ## Lo que contestaste. Devuelve lo que te dicen de regreso.
@@ -96,6 +110,10 @@ static func responder(v: Dictionary, d: int, ll: Dictionary, i: int) -> String:
 		c.mentiras = c.mentiras.filter(func(m): return str(m[2]) != ll.quien)
 	if ef.has("miente"):
 		c.mentiras.append([ef.miente, d, ll.quien])
+	if ef.has("cuenta"):
+		if not c.has("sabe"):
+			c.sabe = {}
+		c.sabe[ll.tema] = [d, ll.quien, false]
 	if ef.has("gusto"):
 		Brujula.gusto(v, ef.gusto)
 	var r := str(o[2])
@@ -111,7 +129,7 @@ static func responder(v: Dictionary, d: int, ll: Dictionary, i: int) -> String:
 			Economia.mover(v, d, float(m[0]), "tu familia")
 			r = str(m[1]).replace("{otro}", "papá" if ll.quien == "madre" else "mamá")
 			Cuerpo.cambia(v, "estres", 2.0 if Economia.clase(v) == "baja" else -3.0)
-	for k in ["conf", "miente", "gusto", "pide"]:
+	for k in ["conf", "cuenta", "miente", "gusto", "pide"]:
 		ef.erase(k)
 	Efectos.aplicar(v, d, ef)
 	Registro.nota(v, d, "casa", "Hablaste con tu %s." % ("mamá" if ll.quien == "madre" else "papá"))

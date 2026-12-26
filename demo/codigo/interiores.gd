@@ -617,64 +617,9 @@ static func alberca(m: Mundo) -> Dictionary:
 ## El río Charles con el embarcadero: agua, orillas con árboles, un puente de arcos
 ## y un cobertizo de ladrillo. Inspirado en el lugar, no lo copia.
 static func rio(m: Mundo) -> Dictionary:
-	var o := Obra.new("Rio", 31)
-	var ancho := 120.0
-	var largo := 900.0
-	# orillas
-	for s in [-1, 1]:
-		o.en(Vector3.ZERO)
-		o.caja("pasto", Vector3(s * (ancho / 2 + 30), -0.6, 0), Vector3(60, 1.2, largo), Color("76853f"), false, 0.45)
-		o.caja("concreto", Vector3(s * (ancho / 2 + 0.8), -1.2, 0), Vector3(1.6, 1.4, largo), Color("8a8174"))
-	# cobertizo de botes en la orilla
-	o.en(Vector3(-ancho / 2 - 14, 0, -20))
-	o.caja("ladrillo", Vector3(0, 0, 0), Vector3(18, 7, 30), Color("8a3a2a"), true, 0.45)
-	for k in 3:
-		o.caja("liso", Vector3(9.05, 0.5, -9 + k * 9), Vector3(0.1, 4.0, 6.0), Color("3a2a22"))
-	for s in [-1, 1]:
-		o.caja("liso", Vector3(s * 4.5, 7.0, 0), Vector3(10.5, 0.3, 31), Color("4d5a5e"), false, 0.8, Basis(Vector3.BACK, s * -0.55))
-	o.caja("liso", Vector3(0, 7.6, 0), Vector3(1.2, 2.5, 1.2), Color("e9e4d8"))
-	o.cil("liso", Vector3(0, 10.1, 0), 0.7, 0.05, 1.6, Color("2f5d4a"), 8)
-	# muelle
-	o.en(Vector3(-ancho / 2 + 2, 0, -20))
-	o.caja("tablones", Vector3(0, -0.35, 0), Vector3(6, 0.3, 26), Color("7a6650"), true)
-	# puente de arcos aguas abajo
-	o.en(Vector3(0, 0, -260))
-	for k in 5:
-		var x := -ancho / 2 + 12 + k * 24.0
-		for q in 9:
-			var a := PI * q / 8.0
-			o.caja("concreto", Vector3(x + cos(a) * 10.0, sin(a) * 6.0 - 0.5, 0), Vector3(2.4, 1.2, 9.0), Color("b6a58e"), false, 0.8, Basis(Vector3.BACK, a - PI / 2))
-		o.caja("concreto", Vector3(x - 12.0, -2.0, 0), Vector3(4.0, 8.4, 9.0), Color("a8977f"))
-	o.caja("concreto", Vector3(0, 6.4, 0), Vector3(ancho + 10, 1.0, 9.6), Color("c3b39b"))
-	o.caja("liso", Vector3(0, 7.4, 4.6), Vector3(ancho + 10, 1.0, 0.4), Color("9a8b75"))
-	o.caja("liso", Vector3(0, 7.4, -4.6), Vector3(ancho + 10, 1.0, 0.4), Color("9a8b75"))
-	# boyas de la pista: 500 m en tres carriles
-	o.en(Vector3.ZERO)
-	for k in 26:
-		for x in [-18.0, -6.0, 6.0, 18.0]:
-			o.cil("liso", Vector3(x, -0.1, 230 - k * 20.0), 0.25, 0.25, 0.3, Color("e85d2a") if k % 5 == 0 else Color("f2f2f2"), 10)
-	var nodo := o.fin()
-	for s in [-1, 1]:
-		for k in 66:
-			m.arbol_de(nodo, Vector3(s * (ancho / 2 + 7 + (k * 7) % 19), -0.05, 420 - k * 12.5), [0.05, 0.3, 0.55, 0.2, 0.8][k % 5], 1.0 + 0.15 * (k % 3))
-	var agua := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(ancho + 2, largo)
-	agua.mesh = pm
-	agua.position.y = -0.35
-	var am := ShaderMaterial.new()
-	am.shader = load("res://demo/codigo/agua.gdshader")
-	am.set_shader_parameter("ruido", m.mats.pasto.get_shader_parameter("ruido"))
-	am.set_shader_parameter("hondo", Color("142630"))
-	am.set_shader_parameter("claro", Color("355058"))
-	am.set_shader_parameter("cielo", Color("9fb2bb"))
-	am.set_shader_parameter("causticas", 0.0)
-	am.set_shader_parameter("escala", 0.05)
-	am.set_shader_parameter("olas", 0.5)
-	am.set_shader_parameter("alfa", 1.0)
-	agua.material_override = am
-	nodo.add_child(agua)
-	return {"nodo": nodo, "carriles": [-12.0, 0.0, 12.0], "largo": 500.0, "inicio": 240.0, "marcas": {"entra": [Vector3(-ancho / 2 + 2, 0.0, -10), PI], "muelle": [Vector3(-ancho / 2 + 2, 0.0, -20), PI / 2]}}
+	# el mismo tramo del Charles de la feria: casas con torre, puente, reflejo y arboles completos
+	var r := Rio.crear(m, Graficos.alto() and int(Partida.cfg.get("calidad", 1)) > 0)
+	return {"nodo": r, "largo": 190.0, "inicio": 40.0, "marcas": {"entra": [Vector3(-40, 1.0, 20), PI], "muelle": [Vector3(-40, 1.0, 10), PI / 2]}}
 
 ## Cancha de básquetbol con gradas a los lados, inspirada en un gimnasio universitario
 static func cancha(m: Mundo) -> Dictionary:

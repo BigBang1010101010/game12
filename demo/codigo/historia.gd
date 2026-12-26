@@ -2573,6 +2573,35 @@ func campus_listo() -> void:
 	s.campus.amanecer()
 
 func piloto() -> void:
+	if OS.has_environment("LLAMADAS"):
+		for k in Familia.cfg().recuerdos:
+			Partida.v[Familia.cfg().temas[k].si] = "si"
+		for i in 34:
+			var q: String = Familia.quienes(v)[i % Familia.quienes(v).size()]
+			v.dia = 8 + i * 4
+			var ll := Familia.llamar(v, int(v.dia), q, "Elias", "discada")
+			print("LLAMA ", v.dia, " ", q, " ", ll.tema, " | ", str(ll.dice).replace("\n", " / ").left(150), " -> ", Familia.responder(v, int(v.dia), ll, 0).replace("\n", " / ").left(90))
+		return
+	if OS.has_environment("TRABAJO"):
+		v.dia = 20
+		s.campus.amanecer()
+		for id in Trabajos.LISTA:
+			await Trabajos.turno(s, id)
+		print("TRABAJO FIN $", Economia.dinero(v))
+		return
+	if OS.has_environment("BASQUET"):
+		for k in 5:
+			Basquet.est(v).n = k
+			await Basquet.reta(s)
+		print("BASQUET FIN")
+		return
+	if OS.has_environment("REGATA"):
+		var l := []
+		for q in ["Harvard", "Yale", "Princeton", "Cornell"]:
+			l.append({"nombre": q, "nivel": 6.0, "genero": "m", "yo": q == "Harvard"})
+		var r = await load("res://demo/codigo/juego_remo.gd").new().jugar(s, {"tipo": OS.get_environment("REGATA"), "dist": 2000.0, "botes": l, "jugador": {"nivel": 6.0, "forma": 1.0, "asiento": 4, "genero": "m"}, "titulo": "Prueba"})
+		print("REGATA FIN ", r.keys())
+		return
 	if OS.has_environment("SEC"):
 		v.dia = 20
 		h.fin = true
