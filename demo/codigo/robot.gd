@@ -365,7 +365,7 @@ func _moverse(dt: float) -> void:
 		_quieto = 0.0
 		_meta = Vector3.INF
 		_atoros += 1
-		if _atoros > 6:
+		if _atoros > (6 if not OS.has_environment("MIDE") else 60):
 			print("SE RINDE")
 			# ¿de verdad no puede salir? prueba las 4 teclas, un segundo cada una
 			for k in [KEY_W, KEY_S, KEY_A, KEY_D]:

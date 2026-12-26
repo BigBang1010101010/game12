@@ -48,6 +48,12 @@ var _desde := 0.0
 var _prox := 0.0
 var _tomando := false
 
+func _enter_tree() -> void:
+	if OS.has_environment("PERFT"):
+		add_child(load("res://demo/codigo/hora/zz_perf.gd").new())
+	if OS.has_environment("MALLAS"):
+		add_child(load("res://demo/codigo/hora/zz_mallas.gd").new())
+
 func foto(n: String) -> void:
 	if not OS.has_environment("FOTOS") or _tomando:
 		return
@@ -61,6 +67,9 @@ func foto(n: String) -> void:
 	RenderingServer.render_loop_enabled = false
 	im.save_jpg(OS.get_environment("FOTOS") + "/%03d_%s.jpg" % [k, n], 0.9)
 	print("  foto %03d %s  t=%.1f  (%.1f s)" % [k, n, u.bita.t, (Time.get_ticks_msec() - t0) / 1000.0])
+	if OS.has_environment("PERF"):
+		var ri := func(q): return RenderingServer.get_rendering_info(q)
+		print("  PERF %s dibujos=%d triangulos=%dk objetos=%d texturas=%dMB mallas=%dMB" % [n, ri.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), ri.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, ri.call(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), ri.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, ri.call(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576])
 	_tomando = false
 	if OS.has_environment("MAXF") and k >= int(OS.get_environment("MAXF")):
 		get_tree().quit()

@@ -430,16 +430,18 @@ func _cabello() -> void:
 	if n == "" or not av.has("calva"):
 		return
 	# de cerca, cada mechon; a mas de 9 metros, una version ligera con menos cartas y mas anchas
-	for suf in ["", "_l"]:
+	# en la demo, quien solo pasa por el campus trae siempre la version ligera: en el telefono cada malla cuenta
+	var solo_lejos: bool = datos.get("fondo", false) and UnDia.pedido()
+	for suf in (["_l"] if solo_lejos else ["", "_l"]):
 		var c := MeshInstance3D.new()
 		c.name = "cabello" + suf
 		# al sentarse la cabeza baja medio metro: sin este margen el pelo se recortaba con el cuadro y salia pelon
 		c.extra_cull_margin = 0.9
 		c.mesh = load(Arte.carpeta_de("pelo") + "pelo_%s_%s%s.res" % [genero, n, suf])
 		if suf == "":
-			c.visibility_range_end = 9.0
+			c.visibility_range_end = 9.0 if not UnDia.pedido() else 5.0
 		else:
-			c.visibility_range_begin = 9.0
+			c.visibility_range_begin = 0.0 if solo_lejos else (5.0 if UnDia.pedido() else 9.0)
 			c.visibility_range_end = 70.0
 		esqueleto.add_child(c)
 		c.skin = _skin
@@ -502,6 +504,9 @@ func _con_ropa(at: Dictionary) -> Dictionary:
 	for q in [["arriba", "playera" + f, "6f7d8c"], ["abajo", "jeans" + f, "33425c"], ["zapatos", "tenis", "e9e5da"]]:
 		if r.get(q[0]) == null or str(r[q[0]][0]) == "":
 			r[q[0]] = [q[1], q[2]]
+	# la malla de los tenis de lona pesa diez veces mas que las demas: en la demo del telefono, otros tenis
+	if str(r.zapatos[0]) == "lona" and UnDia.pedido():
+		r.zapatos[0] = "correr"
 	return r
 
 func ponerse(at: Dictionary) -> void:

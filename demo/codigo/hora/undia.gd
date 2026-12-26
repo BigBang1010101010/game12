@@ -735,6 +735,8 @@ func puerta(id: String, k: int) -> void:
 	await jg.platica()
 	var q: Array = T.puertas[id].nivel
 	var nivel := await ui.elige(q[0], q[1], q[2], "", false)
+	if OS.has_environment("NIVEL"):
+		nivel = int(OS.get_environment("NIVEL"))
 	ui.cierra()
 	var mejor := {}
 	var n := 0

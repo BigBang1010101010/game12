@@ -31,6 +31,9 @@ static func uno(i: String, rng: RandomNumberGenerator) -> Persona:
 	var de := func(l: Array): return l[rng.randi() % l.size()]
 	var gris: String = ["d8d4cc", "9a9690", "3a3a40", "7a2a30"][rng.randi() % 4]
 	var at := {"arriba": [de.call(g.arriba), de.call(ROPA)], "abajo": [de.call(g.abajo), de.call(PANT)], "zapatos": [de.call(g.zapatos), gris]}
+	# los tenis de lona pesan 154 mil triangulos el par: en la demo del telefono se cambian por otros
+	if at.zapatos[0] == "lona" and UnDia.pedido():
+		at.zapatos[0] = "correr"
 	if rng.randf() < 0.22:
 		at["lentes"] = [de.call(["lentes_pasta", "lentes_finos"]), ""]
 	if rng.randf() < 0.12:

@@ -478,6 +478,9 @@ func _arboles() -> void:
 			c.position = Vector3(a[0], 2, a[1])
 			tronco.add_child(c)
 	add_child(tronco)
+	if UnDia.pedido():
+		ArbolesCerca.crear(self, g, [m["arbol0"], m["arbol1"], m["arbol2"]], [m["arbol0_lejos"], m["arbol1_lejos"], m["arbol2_lejos"]])
+		g = {}
 	for k in g:
 		_grupo(m["arbol%d" % k[2]], g[k][0], 0.0, 80.0, true, g[k][1])
 		_grupo(m["arbol%d_lejos" % k[2]], g[k][0], 80.0, 420.0, false, g[k][1])

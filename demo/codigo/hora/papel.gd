@@ -113,7 +113,22 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 			c += ui.get_process_delta_time() * (30.0 if op.has("lento") else 46.0)
 			l.visible_characters = int(c)
 		l.visible_characters = -1
-		if not ui._tocado:
+		if op.has("toca") and x != filas[-1]:
+			# cada renglón sale cuando lo pides: la carta se lee a tu paso
+			ui._tocado = false
+			preg.text = "Toca para seguir." if x == filas[0] else ""
+			ui.bita.modo("decide")
+			ui.espera = {"tipo": "seguir", "n": 1, "largo": n, "cb": func(_i): ui._tocado = true}
+			var esp := 0.0
+			while not ui._tocado and esp < 3.0 + n / 9.0:
+				await ui.get_tree().process_frame
+				esp += ui.get_process_delta_time()
+			ui.espera = {}
+			if ui._tocado:
+				ui.bita.ev("toca", {"que": "carta"})
+			ui._tocado = false
+			ui.bita.modo("mira")
+		elif not ui._tocado:
 			await ui.get_tree().create_timer(0.10).timeout
 	if Jugo.yo and Jugo.yo.son:
 		Jugo.yo.son.corta("h_lapiz")

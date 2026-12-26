@@ -72,8 +72,8 @@ func correr(x: UnDia) -> void:
 	u.bita.ev("carta")
 	# en dos partes: la primera es lo que contaste; la segunda, lo que él vio. Con la foto que te tomó el día
 	var ct := carta(u)
-	await Papel.hoja(ui, ct[0], {"tam": 38, "lento": 1, "boton": "Voltear"})
-	await Papel.hoja(ui, ct[1], {"tam": 38, "lento": 1, "boton": "Guardarla", "foto": _la_foto()})
+	await Papel.hoja(ui, ct[0], {"tam": 38, "lento": 1, "toca": 1, "boton": "Voltear"})
+	await Papel.hoja(ui, ct[1], {"tam": 38, "lento": 1, "toca": 1, "boton": "Guardarla", "foto": _la_foto()})
 	# el principio de la suya
 	var ops := []
 	var cual := []
