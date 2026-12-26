@@ -16,14 +16,16 @@ voz: Debajo de la cama hay una caja que no es tuya. Tiene dos letras con plumón
 theo: Bueno. Saca lo tuyo. Los cuartos vacíos me ponen nervioso.
 
 == c1_sobre
-[sobre] voz: Ya lo leíste. "No es un error que estés aquí. El error fue mío, y no tiene que ver contigo. J."
-[sobre] fin
-voz: El sobre dice "Para quien duerma aquí". Hoy, quien duerme aquí eres tú.
-* Abrirlo. {sobre=1, ja+1}
-    @carta_julian1
-    voz: La libreta tiene nombres de niños. Junto a cada uno, una hora y un número de camión.
-* Dejarlo cerrado un día más. {}
-    voz: Lo pones debajo de la lámpara. Ahí se nota menos. No es cierto, se nota igual.
+voz: La caja de J. A. Un sobre: "Para quien duerma aquí". Hoy, quien duerme aquí eres tú.
+@carta_julian1
+voz: La libreta tiene nombres de niños. Junto a cada uno, una hora y un número de camión.
+voz: Hasta abajo, una hoja oficial. "Solicitud para ver su expediente de admisión." Está en blanco.
+@espera 0.8
+voz: Lo que un lector escribió de ti antes de conocerte.
+* Firmarla. {firma=1, sobre=1, ja+1}
+    voz: La firma te sale chueca. La dejas en el escritorio, a la vista.
+* Esconderla otra vez. {escondio=1, sobre=1, ja+1}
+    voz: La metes hasta abajo, debajo de la libreta. Ahora sabes exactamente dónde está.
 
 == c1_patin
 kai: ¿Lo miras o lo compras? Nadie mira un scooter tanto rato sin querer comprarlo.
@@ -79,6 +81,7 @@ walter: <nombre>. ¿Ya encontró dónde se rompe la regadera?
 [ja] ! ja+1, sabe.walter.julian=1
 [!ja] walter: Nada más le aviso: en ese cuarto siempre se queda algo de quien estuvo antes. Revise debajo de la cama.
 [!ja] ! ja+1
+walter: ¿Usted sabe si el camión de las seis sigue pasando los domingos? No, nada. Preguntaba.
 walter: Aquí la gente se va por dos razones. O porque no pudo, o porque ya no quiso. Él no era de los que no pueden.
 
 == c1_fiesta
@@ -132,9 +135,9 @@ voz: Se ríen todos. Tardas un segundo en darte cuenta de que tú también.
 
 == c1_cierre
 voz: Sábado, dos de la mañana. Theo ronca con las botas puestas.
-[sobre] voz: En la libreta de Julian, el último jueves tiene un nombre subrayado dos veces: Mateo.
-[!sobre] voz: El sobre sigue debajo de la lámpara. Ya no se nota. Mentira, se nota.
-voz: Sobreviviste la primera semana. Nadie te dio un papel que lo diga.
+[firma] voz: La hoja está en tu escritorio. La lámpara la alumbra aunque la muevas.
+[!firma] voz: La hoja está en la caja. La caja, debajo de la cama. Tú, encima.
+voz: Un error. Uno. Con nombre.
 
 == c2_abre
 theo: ¿List<o|a>? Hoy es LA feria. La de la plaza era un ensayo. Aquí hay más de cuatrocientas.
@@ -296,10 +299,10 @@ rosario: Viernes a las tres vente a la Casa. Te voy a presentar a alguien que no
 grace: <nombre>. Pase. ¿Hoy sí está todo bien o es de los días de "todo bien"?
 * Quiero saber por qué se abrió mi lugar. {pregunto_lugar=1}
     grace: Porque alguien renunció al suyo. Por escrito y con fecha. No es común.
-    [ja] grace: Usted ya sabe el nombre. Lo que no sabe es que él pidió que lo ocupara alguien de la lista, no un apellido.
+    [ja] grace: No me mire así. Que duerma usted en su cama no quiere decir que yo pueda decirle su nombre.
     [!ja] grace: El nombre no me toca decírselo. Pero duerme usted en su cama.
     ! ja+2, sabe.grace.lugar=1
-    voz: Alguien te hizo un hueco. No se cayó de la lista. Se bajó.
+    voz: Alguien te hizo un hueco. No sabes si a propósito.
 * Nada más pasaba a saludar. {}
     grace(sonrisa): Eso también es motivo. Llévese una galleta. Son de verdad, no de oficina.
 
@@ -349,7 +352,7 @@ eleanor: Entras a la prueba en el último lugar. No es un favor. Alguien tiene q
 voz: Último lugar de una lista en la que no pensabas estar. Se siente raro. Se siente bien.
 
 == c2_ent_ser
-rosario: Este es Mateo. Mateo, <nombre>. Es nuev<o|a>. No l<o|a> muerdas el primer día.
+rosario: Este es Mateo. Mateo, gente nueva. No muerdas el primer día.
 mateo: Hola.
 voz: Quince años. Trae la capucha puesta adentro y una pelota debajo de la silla.
 mateo: ¿Tú eres el nuevo Julian?
@@ -376,10 +379,11 @@ rosario: Se te fue. A todos se les va el primero. ¿Regresas?
     rosario: Entonces ya pasaste. Lunes a las cuatro.
 
 == c2_cierre
-voz: Viernes en la noche. Tu bolsa de la feria sigue junto a la puerta, llena de cosas a las que dijiste que no.
-[club=con] voz: Te toca el equipo tres. El cliente es una fundación. El expediente dice: la Casa de la Tarde.
-[club=ser] voz: Rosario te da la llave de la Casa. En el llavero hay una cinta con dos letras: J. A.
-voz: Tres semanas.
+voz: Viernes en la noche. La bolsa de la feria sigue junto a la puerta, llena de cosas a las que dijiste que no.
+[club=con] voz: Te toca el equipo tres. El cliente es una fundación. El caso: la Casa de la Tarde.
+[club=ser] voz: Rosario te dio la llave de la Casa. En el llavero hay una cinta con dos letras: J. A.
+voz: "Su solicitud fue recibida. Hasta 45 días."
+voz: Cuarenta y cuatro.
 
 == c3_abre_con
 eleanor: La Fundación Whitcomb paga la mitad de un programa para muchachos. Quiere saber si seguir pagando.
@@ -482,6 +486,7 @@ theo: ¿Whitcomb? Sí. Es mi abuelo. No te dije porque nadie me vuelve a tratar 
     theo: No me lo pidas dos veces, porque voy a decir que sí.
 
 == c3d_pres
+voz: Pone el reloj en la mesa. De la cadena le cuelga una llave chica de bronce, ya sin brillo.
 whitcomb: Tengo veinte minutos y mala cadera. Empiece por el final.
 
 == c3d_fin_dicho
@@ -502,13 +507,6 @@ voz: Rosario junta sus papeles. No se enoja. Eso es lo que no te esperabas.
 rosario: Gracias por la merienda, <mijo|mija>.
 eleanor: Felicidades. Estás dentro.
 voz: Diecinueve lugares. Uno es tuyo. Alguien te da la mano y no sientes cuál.
-
-== c3_carta
-voz: En la noche hay un sobre debajo de tu puerta. La letra ya la conoces.
-[club=ser] @carta_julian_ser
-[club=con & dato=dicho] @carta_julian_dicho
-[club=con & dato=callado] @carta_julian_callado
-voz: Lo lees dos veces. La segunda, en voz baja.
 
 == c3_abre_ser
 rosario: Llave, trapeador, muchachos. En ese orden. La camioneta llega a las cuatro. Bueno, hoy. Mañana no hay.
@@ -550,7 +548,7 @@ rosario: Dos personas diarias, y uno tiene que saber manejar los días de camion
 
 == c3s_horario_bien
 rosario(sorpresa): ¿Ya? ¿Completo? Yo llevo tres domingos llorando con ese papel.
-rosario: Lo voy a pegar en la puerta. Con tu nombre. Para que te reclamen a ti.
+rosario: Lo voy a pegar en la puerta. Y si alguien se queja, le digo que fuiste tú.
 
 == c3s_horario_mal
 rosario: Le falta, pero ya se parece a algo. Yo acabo de cuadrarlo. Gracias, de veras.
@@ -595,6 +593,7 @@ mateo: Pasó de diez a cuatro los que faltaron. ¿Es cuarenta por ciento menos?
     mateo: ¿Por qué? ...Ah, porque bajó seis, no cuatro. Okay. Okay, ya.
 
 == c3s_noche
+voz: Un señor de bastón busca dónde colgar el abrigo. Del reloj le cuelga una llave chica de bronce.
 rosario: Ya llegó el señor. Y los estudiantes que cuentan. Traen láminas. Yo traje sopa.
 [mateo_habla] mateo: Me puse camisa. No digas nada.
 voz: Nadie te pidió hablar. Nadie más va a hacerlo.
@@ -622,9 +621,105 @@ mateo: ¿Vienes el jueves igual?
     voz: Deja la pelota en la entrada. No abajo de la silla. En la entrada.
 
 == c3_cierre
-voz: Octubre se acaba. En ocho semanas nadie te ha dicho que fuiste un error. Tú lo dijiste menos.
-[club=con & dato=dicho] voz: Entraste al club. Casi no dormiste. Eleanor te manda un mensaje: "la caja, el domingo".
+[club=con & dato=dicho] voz: Entraste al club. Eleanor no te felicitó. Te mandó la lista de los otros dieciocho.
 [club=con & dato=callado] voz: Entraste al club. En la lista de diecinueve hay una marca de goma donde iba otro nombre.
-[club=ser] voz: Rosario ya no te presenta. Dice "ya conocen a <nombre>" y sigue sirviendo.
-[theo_sabe] voz: Theo volvió a preguntar por el tornillo. Vas a tener que contarle.
-voz: Falta casi todo el año.
+[club=ser] voz: Rosario ya no te presenta. Te dice "<mijo|mija>" y te avienta el trapeador.
+voz: Las once de la noche. Tocan. Nadie toca en un dormitorio.
+eleanor: Pediste tu expediente.
+* ¿Quién te dijo? {}
+    eleanor: Tu cara. Mi hermano la trajo una semana.
+* ¿Y qué si lo pedí? {verdad+1}
+    eleanor: Nada. Es tu derecho. Así empieza la hoja.
+eleanor: Son seis hojas. Te van a dar cinco. No las leas.
+yo: ¿Cómo sabes cuántas son?
+voz: Ya va a media escalera. No se agarra del barandal.
+
+== c1_rumor
+voz: Junto a la puerta, un chavo de lentes baja la voz justo lo suficiente para que todos oigan.
+voz: "En nuestra generación hubo un error de admisión. Uno. Con nombre."
+zara: ¿Y a quién le consta?
+voz: "A nadie. Por eso está bueno."
+theo(duda): ...Ja. Qué cosas inventa la gente.
+* Reírte también. {rumor=rie}
+    voz: Suena igual que la risa de los demás. No sabes si eso te tranquiliza.
+* ¿Qué nombre? {rumor=pregunta, verdad+1}
+    voz: "Si lo supiera yo, ya lo sabrías tú." Levanta el vaso como si brindara.
+* Ir por más papas. {rumor=evita}
+    voz: Quedan cuatro. Las cuentas dos veces.
+voz: Theo le da un trago larguísimo a su agua mineral.
+
+== c1_llama
+telefono: <comiste>
+* Sí. Hoy hasta repetí. {}
+    telefono: Qué bueno. No me digas de qué. Me va a dar envidia o coraje.
+* Más o menos. {verdad+1}
+    telefono: "Más o menos" es que no. Te conozco el estómago.
+telefono: ¿Y ya te dijeron algo?
+yo: ¿Algo de qué?
+telefono: De las clases. ¿De qué va a ser?
+[historia=cohetes] telefono: El del casco naranja ya hizo otro. Dice que apuntó todo dos veces, como tú decías. Una para quemarse.
+[historia=medicina] telefono: Pasé al piso de tu mamá a dejar pan. Siguen escribiendo todo en dos hojas. A ella le daría risa.
+[historia=derecho] telefono: Vino Dani por su copia del plan. Dice que tú le enseñaste a guardar copia de todo lo que firma.
+* ¿Y ustedes cómo están? {familia+1}
+    telefono: Bien. Con menos ropa que lavar. No me acostumbro.
+* Luego te marco, voy tarde. {}
+    telefono: Ándale. Abrígate. Ya sé que no hace frío. Abrígate.
+
+== c2_rechazo
+voz: La mesa de finanzas trajo alfombra. Nadie más trajo alfombra.
+voz: "¿Nombre? Ah. De los que entraron tarde." No lo dice feo. Lo dice como quien lee un precio.
+voz: "Ya se llenaron los lugares de prueba. Suerte en las otras mesas."
+voz: La hoja de registro está en blanco. La alcanzas a ver.
+* Ahí hay lugar. En la hoja. {rechazo=reclama, verdad+1}
+    voz: "Es para los que ya hablaron con nosotros." Sonríe. Voltea la hoja.
+* Gracias. {rechazo=gracias}
+    voz: Caminas media plaza antes de preguntarte por qué le diste las gracias.
+* (Llevarte un dulce.) {rechazo=dulce}
+    voz: Es de menta. Te lo comes viéndolo a los ojos. No arregla nada. Está bueno.
+
+== c2_registro
+[firma] ines: Solicitud para ver su expediente. ¿Ya leyó la parte de abajo? Casi nadie lee la parte de abajo.
+[!firma] voz: La hoja venía contigo, doblada en cuatro. No te acuerdas de haberla sacado de la caja.
+[!firma] voz: "Ya se llenaron los lugares." La firmas ahí mismo, de pie, con la pluma amarrada al mostrador.
+ines: Usted renunció a ver sus cartas de recomendación. Esas no se las van a enseñar.
+yo: No importa. Son dos y yo las pedí.
+voz: Inés va a decir algo. Mejor busca el sello.
+ines: Tienen hasta cuarenta y cinco días. Hay gente que viene antes a pedir que se la regresemos.
+* ¿Y se la regresan? {registro=duda}
+    ines: Sí. Casi todos la vuelven a traer.
+* Yo no voy a venir. {registro=firme}
+    ines(sonrisa): Eso dicen. Con esa misma cara.
+! entrego=1
+@sonido toque
+voz: Recibido.
+
+== c2_llama
+telefono: ¿Cómo te fue? Y no me digas "bien". "Bien" dices siempre.
+* En una mesa me dijeron que no antes de sentarme. {casa_sabe=1, verdad+1}
+    telefono: ¿Y te sentaste de todos modos?
+    yo: No.
+    telefono: La próxima siéntate. Nada más para que les cueste trabajo.
+* Todos me quieren en su club. {casa_miente=1, mintio=1}
+    telefono: ¡Eso! ¡Espérate, espérate!
+    voz: Tapa el teléfono y se lo cuenta a alguien. Ya no hay cómo recogerlo.
+telefono: <frase>
+
+== c3_llama
+telefono: <comiste>
+* Sopa. Dos platos. {}
+    telefono: Dos platos es que uno estaba bueno.
+* Se me olvidó. {verdad+1}
+    telefono: A uno no se le olvida. Uno se hace.
+telefono: Oye, ¿cuánto cuesta otra vez un sobre grande para allá? De los que aguantan muchas hojas.
+yo: ¿Para qué?
+telefono: Para mandarte calcetines.
+voz: Se oye un cajón. Luego se oye que lo cierra.
+* [club=con] Me pidieron quitar algo que es verdad. {casa_dato=1, verdad+1}
+    telefono: ¿Y a quién le sirve que lo quites?
+    yo: A quien me va a dejar entrar.
+    telefono: Mm. Entonces ya sabes. Nomás no te gusta.
+* [club=ser] Un muchacho dejó de venir. {casa_mateo=1, verdad+1}
+    telefono: ¿Ya lo buscaste o estás esperando que yo te diga?
+* Todo bien. {}
+    telefono: Bueno. Cuando sea otra cosa, también contesto.
+

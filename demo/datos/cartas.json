@@ -1,15 +1,58 @@
 {
- "admision": {"titulo": "<universidad>", "cuerpo": "Estimad<o|a> <nombre>:\n\nNos da gusto informarle que ha sido admitid<o|a> como estudiante de esta universidad.\n\nSu lugar es suyo a partir de la fecha de hoy. No está a prueba. No lo ocupa en nombre de nadie más.\n\nFirme al calce para confirmar que leyó esta carta completa.", "firma": "Oficina de Admisiones"},
- "ninos": {"titulo": "", "escrita": true, "cuerpo": "Ola. <Mi maestro|Mi maestra> de cohetes quiere ir a su unibersidad pero no lo dice. No le digan que les escribí.\n\nSiempre tiene la página avierta en la compu y la cierra cuando entramos.\n\nCuando el primero tronó yo lloré y me dijo que tronar también es un dato.\n\nSi no hay lugar en la unibersidad yo le doy el mío. Todabía me faltan 8 años.", "firma": "once cartas, once firmas"},
- "horas": {"titulo": "", "escrita": true, "cuerpo": "06:10  Pide la llave del almacén.\n06:52  Encuentra quién la tiene.\n07:30  Busca una bomba. Tres pisos.\n09:15  Escribe lo mismo en dos hojas.\n11:40  No come.\n13:05  No come.\n\n[b]2 h 14 min en un turno. No es que falten ganas.[/b]\n\nPropuesta: una llave por piso. Un carro listo a las 6. Alguien que releve para comer.", "firma": "Se probó 30 días en un piso."},
- "ensayo": {"titulo": "Ensayo personal", "cuerpo": "[u]No empecé por buen<o|a>. Empecé porque me quedé callad<o|a>.[/u]\n\nTenía un amigo. Lo encerraron por algo que no hizo y yo sabía quién había sido. Tuve miedo y no dije nada.\n\nCuando volví a verlo no pude sostenerle la mirada. Desde entonces pago abogados para otros. No alcanza. Igual lo sigo haciendo.", "firma": "<nombre>"},
- "final": {"titulo": "", "escrita": true, "cuerpo": "Lanzamos otro.\nEsta vez sin ti.\nFuncionó.\n\nP. D. Bueno, casi sin ti. Usamos tu tabla.\nP. D. 2. Esta vez sí salimos todos en la foto. Te dejamos un hueco.", "firma": "el club"},
- "tarjeta": {"titulo": "", "escrita": true, "cuerpo": "Bien hecho, <muchacho|muchacha>.\nSigue enseñando.", "firma": ""},
- "ultima": {"titulo": "", "escrita": true, "cuerpo": "Hoy vino a verme.\nComimos juntos.\n\nFue mi mejor turno.", "firma": ""},
- "dani": {"titulo": "", "cuerpo": "Ven el domingo.\nTrae pan.\n\nY trae la carta, ya sé que existe.", "firma": "Dani"},
- "correo": {"titulo": "Inconsistencia en su expediente", "cuerpo": "Estimado estudiante:\n\nSe detectó una inconsistencia en su registro de ingreso. Preséntese en la Oficina de Admisiones.\n\nEste es un mensaje automático. No responda a este correo.", "firma": "Sistema de Registro"},
- "julian1": {"titulo": "", "escrita": true, "cuerpo": "Para quien duerma aquí:\n\nNo es un error que estés en esta cama. El error fue mío, y no tiene que ver contigo.\n\nLa regadera se arregla con un golpe a la izquierda. Theo ronca, pero avisa. El lado de la ventana es frío en enero.\n\nCuida la libreta. Es lo único que hice bien.", "firma": "J."},
- "julian_dicho": {"titulo": "", "escrita": true, "cuerpo": "<nombre>:\n\nMe habló mi hermana. No me llamaba desde agosto. Lloró un poco y luego me regañó, así que está bien.\n\nHiciste en veinte minutos lo que yo hice tarde: decirlo antes de que cerraran la puerta y no después.\n\nLa cama era buena. Quédatela.", "firma": "J."},
- "julian_callado": {"titulo": "", "escrita": true, "cuerpo": "<nombre>:\n\nMe contó mi hermana. No te juzgo. Yo escribí la primera hoja, tú nada más quitaste una.\n\nSolo te aviso cómo se siente después: los jueves son lo peor. A las cuatro de la tarde, sobre todo.\n\nSi un día quieres arreglarlo, yo todavía estoy intentando. Somos pocos. Hay café.", "firma": "J."},
- "julian_ser": {"titulo": "", "escrita": true, "cuerpo": "<nombre>:\n\nRosario dice que Mateo volvió a dejar la pelota en la entrada. Conmigo siempre la escondía debajo de la silla.\n\nYo pensé que ayudar era ir los jueves. Tú te diste cuenta de que era quedarse a los martes.\n\nLa llave de la cinta era mía. Ya no la necesito de vuelta.", "firma": "J."}
+ "admision": {
+  "titulo": "<universidad>",
+  "cuerpo": "Estimad<o|a> <nombre>:\n\nNos da gusto informarle que ha sido admitid<o|a> como estudiante de esta universidad.\n\nSu lugar es suyo a partir de la fecha de hoy. No está a prueba. No lo ocupa en nombre de nadie más.\n\nFirme al calce para confirmar que leyó esta carta completa.",
+  "firma": "Oficina de Admisiones"
+ },
+ "ninos": {
+  "titulo": "",
+  "escrita": true,
+  "cuerpo": "Ola. <Mi maestro|Mi maestra> de cohetes quiere ir a su unibersidad pero no lo dice. No le digan que les escribí.\n\nSiempre tiene la página avierta en la compu y la cierra cuando entramos.\n\nCuando el primero tronó yo lloré y me dijo que tronar también es un dato.\n\nSi no hay lugar en la unibersidad yo le doy el mío. Todabía me faltan 8 años.",
+  "firma": "once cartas, once firmas"
+ },
+ "horas": {
+  "titulo": "",
+  "escrita": true,
+  "cuerpo": "06:10  Pide la llave del almacén.\n06:52  Encuentra quién la tiene.\n07:30  Busca una bomba. Tres pisos.\n09:15  Escribe lo mismo en dos hojas.\n11:40  No come.\n13:05  No come.\n\n[b]2 h 14 min en un turno. No es que falten ganas.[/b]\n\nPropuesta: una llave por piso. Un carro listo a las 6. Alguien que releve para comer.",
+  "firma": "Se probó 30 días en un piso."
+ },
+ "ensayo": {
+  "titulo": "Ensayo personal",
+  "cuerpo": "[u]No empecé por buen<o|a>. Empecé porque me quedé callad<o|a>.[/u]\n\nTenía un amigo. Lo encerraron por algo que no hizo y yo sabía quién había sido. Tuve miedo y no dije nada.\n\nCuando volví a verlo no pude sostenerle la mirada. Desde entonces pago abogados para otros. No alcanza. Igual lo sigo haciendo.",
+  "firma": "<nombre>"
+ },
+ "final": {
+  "titulo": "",
+  "escrita": true,
+  "cuerpo": "Lanzamos otro.\nEsta vez sin ti.\nFuncionó.\n\nP. D. Bueno, casi sin ti. Usamos tu tabla.\nP. D. 2. Esta vez sí salimos todos en la foto. Te dejamos un hueco.",
+  "firma": "el club"
+ },
+ "tarjeta": {
+  "titulo": "",
+  "escrita": true,
+  "cuerpo": "Bien hecho, <muchacho|muchacha>.\nSigue enseñando.",
+  "firma": ""
+ },
+ "ultima": {
+  "titulo": "",
+  "escrita": true,
+  "cuerpo": "Hoy vino a verme.\nComimos juntos.\n\nFue mi mejor turno.",
+  "firma": ""
+ },
+ "dani": {
+  "titulo": "",
+  "cuerpo": "Ven el domingo.\nTrae pan.\n\nY trae la carta, ya sé que existe.",
+  "firma": "Dani"
+ },
+ "correo": {
+  "titulo": "Inconsistencia en su expediente",
+  "cuerpo": "Estimado estudiante:\n\nSe detectó una inconsistencia en su registro de ingreso. Preséntese en la Oficina de Admisiones.\n\nEste es un mensaje automático. No responda a este correo.",
+  "firma": "Sistema de Registro"
+ },
+ "julian1": {
+  "titulo": "",
+  "escrita": true,
+  "cuerpo": "Para quien duerma aquí:\n\nLa regadera se arregla con un golpe a la izquierda. Theo ronca, pero avisa. El lado de la ventana es frío en enero.\n\nLa libreta no es mía. Cuídala.\n\nHasta abajo hay una hoja. Me dieron dos. Yo ya usé la mía.",
+  "firma": "J."
+ }
 }

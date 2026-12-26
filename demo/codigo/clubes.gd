@@ -46,7 +46,7 @@ static func comp_activo(v: Dictionary) -> String:
 static func hora_comp(v: Dictionary, d: int, rinde: float) -> void:
 	var c: Dictionary = v.clubes.comp
 	c.horas = float(c.horas) + rinde
-	Datos.suma(v, "hab." + str(club(c.id).habilidad), 0.012 * rinde, 0.0, 10.0)
+	Datos.suma(v, "hab." + str(club(c.id).get("habilidad", "social")), 0.012 * rinde, 0.0, 10.0)
 
 static func hacer_miembro(v: Dictionary, d: int, id: String) -> void:
 	if es_miembro(v, id):
@@ -89,7 +89,7 @@ static func fin_dia(v: Dictionary, d: int, rng: RandomNumberGenerator) -> Array:
 	if cid != "" and sem == 8 and dw == 6:
 		var c: Dictionary = v.clubes.comp
 		var prom := float(c.calidad) / maxf(1.0, int(c.piezas))
-		var ok: bool = float(c.horas) >= float(datos().comp_horas) and prom >= float(club(cid).minimo) / 10.0 - 0.05
+		var ok: bool = float(c.horas) >= float(datos().comp_horas) and prom >= float(club(cid).get("minimo", 3)) / 10.0 - 0.05
 		c.estado = "aceptado" if ok else "rechazado"
 		if ok:
 			hacer_miembro(v, d, cid)

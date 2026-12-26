@@ -61,7 +61,7 @@ static func correr(d: Director) -> void:
 	d.son.musica("musica_final", -14, false)
 	await d.platica("grace_noche", "grace")
 	d.libre(false)
-	await Guion.correr("reconoce_" + Partida.v.historia, d.ui, d)
+	await Guion.correr("noche_duda", d.ui, d)
 	d.ui.cerrar_dialogo()
 	# toma larga: la escalinata completa
 	d.cine.position = abajo - dir_ * 15 + lat * 5 + Vector3(0, 2.2, 0)
@@ -71,7 +71,7 @@ static func correr(d: Director) -> void:
 	var w := d.create_tween()
 	w.tween_property(d.cine, "position", d.cine.position - dir_ * 5 + Vector3(0, 1.6, 0), 6.0)
 	await d.espera(1.2)
-	await d.ui.titular("No saliste en la foto.", "Unas cuantas personas saben tu nombre.", 2.6)
+	await d.ui.titular("Sigues aquí.", "Nadie te ha dicho por qué.", 2.6)
 	await d.ui.fundido(1.0, 1.2)
 	esc.queue_free()
 

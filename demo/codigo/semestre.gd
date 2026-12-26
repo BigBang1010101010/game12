@@ -1849,7 +1849,7 @@ func _ver_ui() -> void:
 	misiones._usos.clear()
 	Datos.get_dict(v, "misiones")["placa"] = {"paso": 2, "hecho": false}
 	Datos.get_dict(v, "misiones")["cartas"] = {"paso": 0, "hecho": false, "gente": misiones._destinatarios(3), "entregadas": []}
-	for p in ["ahora", "cursos", "gente", "agenda"]:
+	for p in ["ahora", "cursos", "gente", "agenda", "clubes"]:
 		call(p)
 		await get_tree().create_timer(0.4).timeout
 		await _foto("ui_" + p)

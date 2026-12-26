@@ -517,8 +517,6 @@ voz: Escribes la fecha. Te sale chueca. Es la de hoy.
 [sabe.grace.honesto] ! recordaron+1
 [sabe.grace.todobien] ! recordaron+1
 [sabe.grace.error] ! recordaron+1
-[sabe.grace.pregunto] grace: Y me preguntó por qué. Le dije que esperara un día. Ya pasó el día.
-[!sabe.grace.pregunto] grace: No me preguntó por qué está aquí. Casi nadie se atreve. Se lo digo igual.
 
 == cuarto_entra
 theo: ¿Y? ¿Sobreviviste?
@@ -526,7 +524,12 @@ theo: ¿Y? ¿Sobreviviste?
     theo(sonrisa): "Creo que sí" es el lema de esta universidad. Está en latín en algún lado.
 * Todavía no sé. {verdad+1}
     theo: Justo. Pregúntame a mí en mayo.
-theo: Oye. Pon tus cosas. Llevo una semana viendo ese escritorio vacío.
+theo(duda): Perdón, se te quedó prendida la pantalla. "Inconsistencia en su expediente". Suena a multa.
+* Ya se arregló. Faltaba una fecha en un cuadrito. {theo_correo=1}
+    theo(sonrisa): ¿Un cuadrito? ¿Te espantaron todo el día por un cuadrito? Es buenísimo.
+* No leas mis cosas. {theo_correo=1, theo_regano=1}
+    theo: Tienes razón. No vi nada. Bueno, vi todo, pero no vi nada.
+theo: Pon tus cosas. Llevo una semana viendo ese escritorio vacío.
 
 == cuarto_theo_muestra
 theo(duda): ¿Qué es eso?
@@ -544,3 +547,21 @@ theo: Buenas noches, <nombre>.
 [sabe.theo.humor] ! recordaron+1
 voz: Mañana hay clase. Te toca volver a entrar.
 voz: Esta vez ya sabes cuánto pesa la reja.
+
+== noche_duda
+[sabe.grace.pregunto] grace: Y me preguntó por qué está aquí. Le dije que esperara un día.
+[!sabe.grace.pregunto] grace: No me preguntó por qué está aquí. Casi nadie se atreve.
+* ¿Por qué me aceptaron? {pregunto_porque=1, verdad+1}
+    grace: Lo que anotó su lector no me toca leérselo. Hay una forma para eso. Casi nadie la pide.
+    yo: ¿Por qué no?
+    grace: Porque hay que querer saberlo.
+* (No preguntas.) {callo_porque=1}
+    grace: Está bien. Lo que anotó su lector no me toca leérselo. Hay una forma para eso. Casi nadie la pide.
+voz: "Lo que anotó su lector." Alguien, en algún cuarto, escribió algo de ti.
+theo(duda): ¿Todo bien? Traes cara de examen sorpresa.
+[comio=camila] camila(sonrisa): Ten. Chocolate. No arregla nada, pero está caliente.
+[comio=theo] theo: Ten el mío. Ya le soplé.
+[comio=ravi] ravi: La defensa propone chocolate.
+voz: No te van a sacar. Hace una hora no sabías ni eso.
+! tunel-0.15
+

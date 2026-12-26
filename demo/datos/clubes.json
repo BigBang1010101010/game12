@@ -338,6 +338,27 @@
      0.2
     ]
    ]
+  },
+  {
+   "club": "signet",
+   "texto": "Te piden presentar un trabajo tuyo: un poema, un ensayo, una idea.",
+   "opciones": [
+    [
+     "Un ensayo sobre tu ciudad",
+     "humanidades",
+     0.2
+    ],
+    [
+     "Algo que escribiste a los quince años",
+     "humanidades",
+     -0.1
+    ],
+    [
+     "Una idea de proyecto que aún no existe",
+     "humanidades",
+     0.1
+    ]
+   ]
   }
  ],
  "misiones": [
@@ -466,7 +487,9 @@
    "como": "Te eligen por tu trabajo creativo.",
    "dato": "Cada nuevo miembro recibe una rosa, la seca y la devuelve cuando publica su primera obra.",
    "fuente": "https://www.thecrimson.com/article/1992/3/18/inside-the-signet-society-pthough-the/",
-   "juego": "rosa"
+   "juego": "rosa",
+   "habilidad": "humanidades",
+   "minimo": 4
   }
  ],
  "punch": {

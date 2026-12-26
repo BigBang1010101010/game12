@@ -1,4 +1,4 @@
-# Las tres historias: por que le aceptaron. Solo se cuenta al final del dia.
+# Las tres historias. Las escenas reconoce_* se guardan para el capitulo 8: el primer dia ya no explica nada.
 
 == reconoce_cohetes
 grace: Nosotros no abrimos primero su solicitud. Abrimos esta.
@@ -94,7 +94,7 @@ nota: Pones la carta de pie contra la lámpara. Es la primera vez que no la guar
 nota: Dentro del sobre hay algo más. Una tarjeta blanca, sin membrete.
 @carta_tarjeta
 voz: No trae nombre. Buscas la dirección. Es de una fábrica de cohetes. De los de verdad.
-nota: Grace te lo confirmó después: la nota solo hizo que miraran dos veces. Lo que vieron ya estaba ahí.
+voz: No sabes cómo dieron con tu dirección. No la tenía casi nadie.
 == oculto_medicina
 nota: Metes la uña con cuidado. La página se despega sin romperse.
 @carta_ultima

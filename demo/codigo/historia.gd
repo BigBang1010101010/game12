@@ -433,6 +433,16 @@ func _escena(id: String) -> void:
 
 func en_cuarto() -> void:
 	_sala_usos.clear()
+	# la solicitud firmada espera en tu escritorio hasta que la entregas
+	if _p("firma") > 0 and _p("entrego") < 1 and d.sala.marcas.has("objeto"):
+		var ho := Obra.new("Solicitud", 4)
+		ho.en(Vector3.ZERO)
+		ho.caja("liso", Vector3.ZERO, Vector3(0.216, 0.003, 0.279), Color("f6f2e6"))
+		ho.caja("liso", Vector3(0.03, 0.003, 0.10), Vector3(0.10, 0.0012, 0.004), Color("22305c"))
+		var hn := ho.fin()
+		d.sala.nodo.add_child(hn)
+		hn.position = d.sala.marcas.objeto[0] + Vector3(-0.08, 0.004, 0.26)
+		hn.rotation.y = 0.25
 	for o in hoy().get("obj", []):
 		if str(o.hace) == "escena:cuarto" and abierto(o):
 			_corriendo = true
@@ -442,7 +452,7 @@ func en_cuarto() -> void:
 			_corriendo = false
 			_marca(o.id)
 		elif str(o.hace) == "escena:sobre" and abierto(o):
-			_sala_usos[o.id] = d.uso(d.marca("cama") + Vector3(0, 0, -0.9), 1.1, "Sacar la caja de J. A.")
+			_sala_usos[o.id] = d.uso(d.marca("cama") + Vector3(0, 0, -0.9), 1.1, "Abrir la caja de J. A.")
 	for o in hoy().get("obj", []):
 		if o.id == "c1_deco" and abierto(o):
 			ui.objetivo("Decora tu lado", d.marca("tuyo") + Vector3(0, 1.4, 0))
@@ -794,6 +804,9 @@ func _e_fiesta() -> bool:
 					var r := await _bailan(gs)
 					nota_de(r)
 					await d.platica("c1_f_baile_bien" if r > 0.5 else "c1_f_baile_mal", "daniel")
+	d.libre(false)
+	await _guion("c1_rumor")
+	_fin_platica()
 	if not hablo.has("eleanor"):
 		d.poner("eleanor", d.marca("sale") + Vector3(-1.0, 0, -0.5), 0.4, "Quieto")
 		await d.platica("c1_f_eleanor", "eleanor")
@@ -912,6 +925,7 @@ func _e_feria() -> bool:
 		await mesa_vista
 		_corriendo = true
 	ui.objetivo("")
+	await d.platica("c2_rechazo")
 	return true
 
 signal mesa_vista
@@ -1015,6 +1029,30 @@ func _e_cajas() -> bool:
 		MiCuarto.dar("planta_g")
 	contacto("camila")
 	Cuerpo.comer(v)
+	return true
+
+## Una llamada a tu casa: te sientas en una banca y contestas
+func _llama(e: String) -> bool:
+	d.son.toca("vibra", -8)
+	await d.platica(e)
+	Cuerpo.cambia(v, "estres", -5.0)
+	Datos.pon(v, "flag.familia", 1)
+	return true
+
+func _e_c1_llama() -> bool: return await _llama("c1_llama")
+func _e_c2_llama() -> bool: return await _llama("c2_llama")
+func _e_c3_llama() -> bool: return await _llama("c3_llama")
+
+func _e_registro() -> bool:
+	limpiar()
+	s.campus.entrar()
+	await d.entrar("admisiones", s.campus.hora())
+	d.son.ambientes({"sala": -20.0})
+	d.poner_en("ines", "recepcion", "Sentado").mirar_a = d.j
+	d.j.llevar(d.marca("ante_recepcion"), d.sala.marcas.ante_recepcion[1])
+	await ui.fundido(0.0, 0.6)
+	await d.platica("c2_registro", "ines")
+	await _fuera("oficina", 1)
 	return true
 
 func _e_grace() -> bool:
@@ -1405,8 +1443,6 @@ func _final_con() -> void:
 	else:
 		h.casa = "medio"
 		await _guion("c3d_fin_tibio")
-	if dicho:
-		contacto("julian")
 	_fin_platica()
 	Datos.suma(v, "social.rep", 4.0)
 	await _fuera("sever", 2)
@@ -1439,7 +1475,6 @@ func _final_ser() -> void:
 	else:
 		h.casa = "cierra"
 		await _guion("c3s_fin_mal")
-	contacto("julian")
 	_fin_platica()
 	Datos.suma(v, "social.rep", 4.0)
 	Datos.suma(v, "social.red", 3.0)
@@ -1501,10 +1536,9 @@ func nivel(c: Dictionary) -> Array:
 func _cierra(c: Dictionary) -> void:
 	s._ocupado = true
 	if int(c.n) == 3:
-		await _dentro("cuarto", "cierra", [])
+		await _dentro("cuarto", "cierra", [["eleanor", "entra"]])
 		d.j.llevar(d.marca("tuyo"), d.sala.marcas.tuyo[1])
 		await ui.fundido(0.0, 0.8)
-		await _guion("c3_carta")
 	await _guion("c%d_cierre" % int(c.n))
 	ui.cerrar_dialogo()
 	var r := nivel(c)
