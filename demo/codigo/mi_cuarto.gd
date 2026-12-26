@@ -25,7 +25,7 @@ static func def(id: String) -> Dictionary:
 	if id.begins_with("p:"):
 		for p in datos().posters:
 			if p[0] == id.substr(2):
-				return {"id": id, "nombre": "Póster: " + p[1], "tipo": "muro", "de": id, "t": [0.44, 0.62], "$": 6}
+				return {"id": id, "nombre": "Póster: " + p[1], "tipo": "muro", "de": id, "t": [0.44, 0.62]}.merged({"$": 6} if p.size() < 3 else {})
 	if id.begins_with("f:"):
 		return {"id": id, "nombre": "Foto: " + id.substr(2), "tipo": "muro", "de": id, "t": [0.46, 0.32]}
 	for o in datos().objetos:
@@ -111,6 +111,11 @@ static func objeto(id: String) -> Node3D:
 			o.pieza(de.substr(2), Vector3(0, base, 0), 0.0, float(d.get("m", 0.0)))
 	else:
 		match de.substr(2):
+			"copa":
+				# un vaso con cinta plateada
+				o.cil("liso", Vector3.ZERO, 0.045, 0.045, 0.012, Color("3a2a20"), 20)
+				o.cil("metal", Vector3(0, 0.012, 0), 0.034, 0.046, 0.12, Color("c9cdd2"), 20)
+				o.cil("liso", Vector3(0, 0.055, 0), 0.0445, 0.0455, 0.018, Color("a51c30"), 20)
 			"cama":
 				o.cama(Vector3.ZERO, 0.0, Color(c.manta))
 			"escritorio":

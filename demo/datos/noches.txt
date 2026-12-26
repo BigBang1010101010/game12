@@ -1,0 +1,86 @@
+# LAS CINCO NOCHES DEL ANO. n_<id>_0 abre, n_<id>_1 cierra. jb = salio bien.
+
+== n_halloween_0
+voz: El dormitorio huele a dulce y a pegamento. Nadie trae cara. Hay una sábana, un pirata, una caja de cartón y dos calabazas.
+voz: Alguien apagó la mitad de las luces. Alguien más está tratando de prenderlas.
+* ¿Quién es quién? {}
+    voz: "¡No se vale preguntar!", dice la sábana. Ya sabes quién es la sábana. Faltan los demás.
+* Yo vengo de alguien que durmió ocho horas. {}
+    voz: Nadie te cree el disfraz.
+
+== n_halloween_1
+[jb] voz: Los adivinas a todos. La caja de cartón se ofende: "Llevo tres días haciendo esta voz".
+[!jb] voz: Le dices Theo a un desconocido. El desconocido se queda toda la noche. Resulta que cae bien.
+voz: A medianoche hay un cubo de dulces y cinco personas en el piso, cambiando los de limón por los demás.
+* Quedarte con los de limón. {ev_halloween=limon}
+    voz: Nadie había hecho eso nunca. Te miran distinto.
+* Llevarle uno a Walter. {ev_halloween=walter, walter_el=1}
+    walter: ¿De limón? Son los buenos. No le diga a nadie.
+
+== n_ajedrez_0
+voz: Torneo de la mesa de piedra. Se inscribe uno con gis, en el piso. Van cuatro nombres y un dibujo de un caballo.
+voz: El señor de la gorra no compite. Mira. Eso es peor.
+* Apuntarte. {}
+    voz: Tu nombre queda entre "Omar" y el caballo.
+* Preguntar qué se gana. {}
+    voz: "Volver a jugar", dice el señor de la gorra.
+
+== n_ajedrez_1
+voz: Al final el señor de la gorra acomoda las piezas él solo, todas mirando al frente. Se tarda más de lo necesario.
+* ¿Quién le enseñó? {ev_ajedrez=pregunta, verdad+1}
+    voz: "Mi hijo", dice. "Tenía seis años. Yo cuarenta. Me ganó como dos meses seguidos".
+* ¿Otra? {ev_ajedrez=otra}
+    voz: Voltea el tablero. Te tocan las blancas. No dice nada, pero te tocan las blancas.
+
+== n_pelicula_0
+voz: Noche de película en el sótano. Hay dieciocho personas, once cojines y una sola bolsa grande de palomitas.
+daniel: ¡Votamos! Ganó la de miedo. Votamos otra vez. Ganó la de miedo. Voy a cerrar los ojos.
+theo: Regla de la casa: el que haga ruido en lo callado lava los tazones.
+* Yo traigo la bolsa. {}
+    voz: Es la bolsa más ruidosa que se ha fabricado.
+
+== n_pelicula_1
+[jb] voz: Nadie te oyó ni una vez. Theo te mira con respeto. Luego estornuda en la escena más callada del cine.
+[!jb] voz: Lavas dieciocho tazones. Daniel los seca y te cuenta la película, que no vio.
+voz: Al prenderse la luz, tres están dormidos encima de alguien que no conocían.
+* No despertarlos. {ev_pelicula=dejar}
+    voz: Alguien les echa encima un abrigo. Luego otro. Parecen un monte.
+* Preguntar cómo acaba. {ev_pelicula=final}
+    voz: Hay cinco versiones. Ninguna es la de la película. Ganan todas.
+
+== n_concierto_0
+voz: Sanders Theatre. Madera por todos lados. Uno siente que está adentro de un violín.
+theo: ¿Cuándo se aplaude? En serio. La vez pasada aplaudí yo solo. Dos veces.
+* Cuando todos. {}
+    theo: ¿Y si todos están esperando a alguien?
+* Mira al director. Cuando baje los brazos y se voltee. {}
+    theo: Los brazos. Y se voltea. Los dos. Okay.
+
+== n_concierto_1
+[jb] voz: Aplaudes justo. Theo aplaude medio segundo después, viéndote. Luego la sala entera, como lluvia.
+[!jb] voz: Aplaudes en el silencio. Una señora de adelante voltea y sonríe. "Yo también creí", susurra.
+[cl_orquesta] voz: En el segundo atril, Hana te busca con los ojos. Levanta el arco un centímetro. Es un saludo.
+[!cl_orquesta] voz: En el segundo atril hay una muchacha que toca pegada a la silla, como si pidiera permiso.
+* Quedarte sentad<o|a> hasta que se vacíe. {ev_concierto=queda}
+    voz: Un señor recoge las partituras. Tararea. Desafina. Es lo más bonito de la noche.
+* Salir tarareando. {ev_concierto=tararea}
+    theo: Esa no es. Pero también está buena.
+
+== n_baile_0
+voz: El baile de primavera. El comedor sin mesas parece más chico, no más grande.
+camila: ¡Llegaste! ¡Y con zapatos! Hay música, hay ponche y hay un ravi que no quiere bailar.
+ravi: Propongo mirar. Mirar también es participar.
+* Sacar a bailar a Ravi. {ev_baile=ravi}
+    ravi: Consta que fui coaccionado.
+* Bailar con todos en bola. {ev_baile=bola}
+    voz: Se arma un círculo. Alguien siempre arma el círculo.
+* [theo_fuera] Buscar a Theo. {ev_baile=theo, reparo+1}
+    theo: ¿Conmigo? ¿Aunque no estoy en tu lista?
+    yo: Por eso.
+
+== n_baile_1
+[jb] voz: Por tres minutos nadie en el campus tiene tareas. Hasta Ravi. Sobre todo Ravi.
+[!jb] voz: Pisas a cuatro personas. Una te devuelve el pisotón. Es la mejor parte.
+[ev_baile=ravi] ravi: Retiro lo dicho. Mirar no es participar.
+[ev_baile=theo] theo: No importa lo de las camas. Digo, sí importa. Pero esto también.
+voz: A la una apagan la música. Siguen bailando como dos minutos, hasta que alguien se da cuenta.

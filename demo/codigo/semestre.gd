@@ -299,7 +299,7 @@ func _hud() -> void:
 		hud.reset_size(), 14)
 	bm.name = "hud_mas"
 	g.add_child(bm)
-	pon.call(mas, [["Saltar días", func(): saltar()], ["Tu cuarto", func(): if not d.j.dentro: _ir_a_cuarto()], ["Agenda (P)", func(): agenda()], ["Misiones", func(): misiones.panel()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()]])
+	pon.call(mas, [["Saltar días", func(): saltar()], ["Tu cuarto", func(): if not d.j.dentro: _ir_a_cuarto()], ["Agenda (P)", func(): agenda()], ["Misiones", func(): misiones.panel()], ["Cursos", func(): cursos()], ["Gente", func(): gente()], ["Dinero", func(): dinero()], ["Clubes", func(): clubes()], ["Deportes", func(): deportes()], ["Pintar scooter", func(): historia.repintar()]])
 	vb.add_child(g)
 	vb.add_child(mas)
 	ui.raiz.add_child(hud)
@@ -345,7 +345,7 @@ func _al_usar(u) -> void:
 		return
 	if d.j.dentro or historia._corriendo:
 		return
-	if historia.al_usar(u) or Secundarias.al_usar(self, u) or campus.al_usar(u) or misiones.al_usar(u):
+	if historia.al_usar(u) or Secundarias.al_usar(self, u) or Noches.al_usar(self, u) or Secretos.al_usar(self, u) or campus.al_usar(u) or misiones.al_usar(u):
 		return
 	if u == _usos.get("estudiar"):
 		if campus.activo:

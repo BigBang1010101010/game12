@@ -232,6 +232,7 @@ func panel() -> void:
 	var ha := Secundarias.hechas(v)
 	for x in Secundarias.pendientes(v):
 		s._fila(vb, x, [])
+	s._texto(vb, "Secretos: %d de 25. Las pistas se oyen en \"Se dice en el campus\"." % Secretos.cuantos(v), 16, Interfaz.LATON)
 	s._texto(vb, "Historias de la gente: %d de 12 completas." % ha, 16, Interfaz.LATON)
 	var hay := false
 	for m in todas():

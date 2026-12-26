@@ -6,6 +6,11 @@ class_name Patin
 const COLORES := [["b3202e", "Carmesí"], ["1f1f22", "Negro mate"], ["e9e5da", "Hueso"], ["2f6d7a", "Petróleo"], ["d9a441", "Mostaza"], ["6a4c93", "Uva"], ["3f7d4e", "Bosque"], ["e07a5f", "Coral"]]
 const TABLAS := ["Lija negra", "Cuadros", "Rayas", "Estrellas"]
 
+## Los de siempre y los que te has ganado
+static func colores() -> Array:
+	const N := {"2f6a5a": "Camioneta", "c0703a": "Cobre", "8fd0e8": "Cielo", "f2efe6": "Nieve"}
+	return COLORES + Partida.v.get("pinturas", []).map(func(c): return [c, N.get(c, "Tuyo")])
+
 static func tengo() -> bool:
 	return Partida.v.has("patin")
 

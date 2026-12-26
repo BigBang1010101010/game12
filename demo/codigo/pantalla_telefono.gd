@@ -74,6 +74,7 @@ static func abrir(s: Semestre, app := "") -> void:
 		"patio": _patio(s, c)
 		"casa": _casa(s, c)
 		"banco": _banco(s, c)
+		"fotos": _fotos(s, c)
 		"brujula": _brujula(s, c)
 		"contactos": _contactos(s, c)
 		_:
@@ -107,7 +108,7 @@ static func _inicio(s: Semestre, c: Control) -> void:
 	g.add_theme_constant_override("v_separation", 12)
 	c.add_child(g)
 	var nuevos: int = v.get("mensajes", []).filter(func(m): return int(m[2]) >= int(v.dia) - 1).size()
-	for x in [["Mensajes", "mensajes", Color("3f8f5a"), nuevos], ["Llamar a casa", "casa", Color("b0533c"), 0], ["Patio", "patio", Color("8a4a8f"), 0], ["Banco", "banco", Color("2f6d7a"), 0], ["Contactos", "contactos", Color("b58a35"), 0], ["Agenda", "*agenda", Color("4b5f94"), 0]]:
+	for x in [["Mensajes", "mensajes", Color("3f8f5a"), nuevos], ["Llamar a casa", "casa", Color("b0533c"), 0], ["Patio", "patio", Color("8a4a8f"), 0], ["Banco", "banco", Color("2f6d7a"), 0], ["Contactos", "contactos", Color("b58a35"), 0], ["Fotos", "fotos", Color("a8553f"), 0], ["Agenda", "*agenda", Color("4b5f94"), 0]]:
 		var b := Button.new()
 		b.text = x[0]
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -160,6 +161,11 @@ static func _icono(b: Button, q: String, n: int) -> void:
 			for i in 4:
 				b.draw_rect(Rect2(c + Vector2(-16 + i * 9.5, -2), Vector2(4, 13)), w)
 			b.draw_rect(Rect2(c + Vector2(-20, 12), Vector2(40, 4)), w)
+		"fotos":
+			b.draw_style_box(Interfaz.caja(w, 7, Color.TRANSPARENT, 0, 0), Rect2(c - Vector2(20, 11), Vector2(40, 27)))
+			b.draw_rect(Rect2(c + Vector2(-7, -16), Vector2(14, 6)), w)
+			b.draw_circle(c + Vector2(0, 3), 9, Color("a8553f"))
+			b.draw_circle(c + Vector2(0, 3), 5, w)
 		"contactos":
 			b.draw_circle(c + Vector2(0, -8), 8, w)
 			b.draw_arc(c + Vector2(0, 17), 11, PI, TAU, 24, w, 9, true)
@@ -230,6 +236,46 @@ static func _patio(s: Semestre, c: Control) -> void:
 		i += 1
 	if i == 0:
 		_t(s, c, "Nada nuevo. Es buen momento para guardar el teléfono.", 16, TENUE)
+
+## Tus fotos: tomar, ver y publicar
+static func _fotos(s: Semestre, c: Control) -> void:
+	var v := s.v
+	_t(s, c, "Fotos", 26)
+	if s.campus.activo and not s.d.j.dentro:
+		c.add_child(s.ui.boton("Tomar una foto aquí", func():
+			s._cerrar()
+			var n := int(Datos.n(v, "flag.fotos_libres")) % 12
+			if await s.historia.modo_foto("libre_%d" % n, "Una foto"):
+				Datos.pon(v, "flag.fotos_libres", int(Datos.n(v, "flag.fotos_libres")) + 1)
+				Partida.guardar()
+			s.d.libre(true), 18))
+	var l: Array = Partida.v.get("album", []).duplicate()
+	l.reverse()
+	if l.is_empty():
+		_t(s, c, "Todavía ninguna. La primera siempre sale movida.", 16, TENUE)
+	var subidas: Array = Datos.get_dict(v, "patio_fotos").get("l", [])
+	for n in l:
+		var tx := MiCuarto.foto(n)
+		if tx == null:
+			continue
+		var t := _tarjeta(c)
+		var r := TextureRect.new()
+		r.texture = tx
+		r.custom_minimum_size = Vector2(340, 226)
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		t.add_child(r)
+		if n in subidas:
+			_t(s, t, "Publicada en Patio", 14, TENUE, 340)
+		else:
+			t.add_child(s.ui.boton("Publicar en Patio", func():
+				var g := 4 + s.rng.randi() % 14 + int(Datos.n(v, "social.seguidores") * 0.04)
+				Datos.suma(v, "social.seguidores", g)
+				Datos.suma(v, "social.pantalla", 0.2)
+				Datos.get_dict(v, "patio_fotos").l = subidas + [n]
+				Registro.mensaje(v, int(v.dia), Social.p(Social.miembros_grupo(v)[s.rng.randi() % 3]).nombre, ["¿Quién te la tomó? Sales bien.", "Esa la guardo.", "¿Por qué no me avisaste? Yo estaba ahí junto.", "Se te ve la cara de lunes. Me encanta."][s.rng.randi() % 4])
+				s.ui.nota("+%d seguidores" % g)
+				abrir(s, "fotos"), 15))
 
 static func _casa(s: Semestre, c: Control) -> void:
 	var v := s.v

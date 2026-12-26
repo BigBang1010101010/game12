@@ -237,5 +237,26 @@
   "energia": 0.7,
   "lado": 0.45,
   "hora": 13.5
+ },
+ "noche_fiesta": {
+  "sala": "varias",
+  "luz": "a06a58",
+  "energia": 0.6,
+  "lado": 0.45,
+  "hora": 21.0
+ },
+ "noche_cine": {
+  "sala": "varias",
+  "luz": "4a5a88",
+  "energia": 0.32,
+  "lado": 0.45,
+  "hora": 21.5
+ },
+ "noche_concierto": {
+  "sala": "varias",
+  "luz": "d8a868",
+  "energia": 0.6,
+  "lado": 0.45,
+  "hora": 20.0
  }
 }

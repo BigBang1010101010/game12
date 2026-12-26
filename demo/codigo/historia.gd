@@ -328,6 +328,9 @@ const CUERPOS := {"adrian": "g3", "julian": "g2"}
 func poner() -> void:
 	_pon()
 	Secundarias.poner(s)
+	Secretos.poner(s)
+	Noches.poner(s)
+	Premios.revisa(s)
 
 func _pon() -> void:
 	limpiar()
@@ -635,6 +638,26 @@ func _e_patin() -> bool:
 		ui.titular("Tu scooter", "Tecla R o el botón Patín para sacarlo y guardarlo.", 2.4)
 	return true
 
+## Volver a pintarlo, con los colores que te has ganado
+func repintar() -> void:
+	if not Patin.tengo() or d.j.dentro or not s.campus.activo:
+		return
+	s._cerrar()
+	s.campus._pausa += 1
+	_corriendo = true
+	var c := await _color_patin(10)
+	if not c.is_empty():
+		if Armario.pagar(10, "pintura del scooter"):
+			Partida.v.patin = c
+			ui.nota("Kai sopla la pintura. \"No lo toques\", dice. Ya lo tocaste.")
+		else:
+			ui.nota("No te alcanza para la pintura.")
+	_corriendo = false
+	s.campus._pausa -= 1
+	poner()
+	d.libre(true)
+	Partida.guardar()
+
 ## Escoge color y tabla viendo el scooter de verdad
 func _color_patin(precio: int) -> Dictionary:
 	d.libre(false)
@@ -673,7 +696,7 @@ func _color_patin(precio: int) -> Dictionary:
 	var g := GridContainer.new()
 	g.columns = 4
 	vb.add_child(g)
-	for x in Patin.COLORES:
+	for x in Patin.colores():
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(62, 46)
 		b.tooltip_text = x[1]
@@ -693,7 +716,7 @@ func _color_patin(precio: int) -> Dictionary:
 			c.tabla = i
 			arma.call(), 16))
 	var r := [-1]
-	vb.add_child(ui.boton("Llevártelo por $%d" % precio, func(): r[0] = 1, 21))
+	vb.add_child(ui.boton("Llevártelo por $%d" % precio if not Partida.v.has("patin") else "Pintarlo por $%d" % precio, func(): r[0] = 1, 21))
 	vb.add_child(ui.boton("Ahora no", func(): r[0] = 0, 17))
 	await get_tree().process_frame
 	caja.reset_size()
@@ -784,8 +807,9 @@ func modo_foto(nombre: String, titulo: String, guion := "") -> bool:
 		var w := create_tween()
 		w.tween_property(f, "color:a", 0.0, 0.5)
 		w.tween_callback(f.queue_free)
-		Registro.mensaje(v, int(v.dia), "Mamá" if str(v.get("historia", "")) != "medicina" else "Papá", "Ya la puse de fondo. Se la enseñé a la señora de la tienda. Ni la conozco.")
-		ui.nota("La mandaste a tu casa. También la puedes colgar en tu cuarto.")
+		if not nombre.begins_with("libre"):
+			Registro.mensaje(v, int(v.dia), "Mamá" if str(v.get("historia", "")) != "medicina" else "Papá", "Ya la puse de fondo. Se la enseñé a la señora de la tienda. Ni la conozco.")
+		ui.nota("La mandaste a tu casa. También la puedes colgar en tu cuarto." if not nombre.begins_with("libre") else "Quedó en tu teléfono. También la puedes colgar en tu cuarto.")
 	capa.queue_free()
 	d.j.persona.tocar("Quieto", 0.2)
 	ui.hud(true)
@@ -2581,6 +2605,14 @@ func piloto() -> void:
 			v.dia = 8 + i * 4
 			var ll := Familia.llamar(v, int(v.dia), q, "Elias", "discada")
 			print("LLAMA ", v.dia, " ", q, " ", ll.tema, " | ", str(ll.dice).replace("\n", " / ").left(150), " -> ", Familia.responder(v, int(v.dia), ll, 0).replace("\n", " / ").left(90))
+		return
+	if OS.has_environment("SECRETOS"):
+		h.fin = true
+		await Secretos.piloto(s)
+		return
+	if OS.has_environment("NOCHES"):
+		h.fin = true
+		await Noches.piloto(s)
 		return
 	if OS.has_environment("TRABAJO"):
 		v.dia = 20

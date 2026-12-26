@@ -132,6 +132,7 @@ static func cerrar(v: Dictionary, e: Dictionary, rng: RandomNumberGenerator) -> 
 	dec.append_array(Social.fin_dia(v, d, rng))
 	dec.append_array(Vida.fin_dia(v, d, rng))
 	dec.append_array(Clubes.fin_dia(v, d, rng))
+	Secretos.rumor(v, d)
 	for c in Equipos.competencia_hoy(v, d):
 		dec.append(Eventos.decision("competencia_%s_%d" % [c[0], d], c[1].nombre, "Hoy hay %s: %s." % [Equipos.cfg()[c[0]].nombre.to_lower(), c[1].nombre], [["Ir", {"flag.compite": c[0], "flag.compite_nombre": c[1].nombre}]], 0))
 	dec.append_array(Eventos.del_dia(v, d, rng))

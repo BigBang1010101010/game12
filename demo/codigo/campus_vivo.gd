@@ -125,6 +125,7 @@ func _process(dt: float) -> void:
 	_t_luz += dt
 	if _t_luz > 1.5 and not d.j.dentro:
 		_t_luz = 0.0
+		Secretos.paso(s)
 		d.m.poner_hora(clampf(hora(), 6.5, 24.0))
 	var f := siguiente()
 	if not f.is_empty():
@@ -289,6 +290,9 @@ func repartir() -> void:
 		i += 1
 	_conocidos()
 	_montar_sucesos()
+	if not d.j.dentro and s.historia:
+		Secretos.poner(s)
+		Noches.poner(s)
 
 ## Tus nueve conocidos: los que a esta hora estan en un lugar abierto, se ven ahi
 func _conocidos() -> void:
