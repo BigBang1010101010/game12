@@ -32,6 +32,7 @@ var _h := {}
 var _t := 0.0
 var _rev := 0.0
 var _w := 0.0                       # cuanto lleva puesta su pose
+var _prisa := 1.5
 var _peso := 0.0
 var _peso_a := 0.0
 var _peso_t := 0.0
@@ -59,6 +60,10 @@ func _ready() -> void:
 	_t = randf() * 60.0
 	_s = randf() * 90.0
 	elegir()
+	# en la demo la pose entra desde el primer cuadro y rápido: la animación base trae las manos atrás
+	if UnDia.pedido():
+		_w = 1.0
+		_prisa = 4.5
 
 ## Mismo punto de partida siempre (para grabar un clip por tramos en varias maquinas)
 func siembra() -> void:
@@ -185,7 +190,7 @@ func acento() -> void:
 func _brazos(e: Skeleton3D, dt: float) -> void:
 	var de_pie: bool = p.actual in ["Quieto", "Hablar"]
 	var carga: bool = cosa[0] != "" or cosa[1] != ""
-	_w = move_toward(_w, 1.0 if p.actual == "Quieto" and (carga or (libre[0] and libre[1])) else 0.0, dt * 1.5)
+	_w = move_toward(_w, 1.0 if p.actual == "Quieto" and (carga or (libre[0] and libre[1])) else 0.0, dt * _prisa)
 	# al hablar, una mano o las dos suben, marcan el ritmo y descansan
 	if _r > 0.05 and de_pie:
 		var f := golpe_de()

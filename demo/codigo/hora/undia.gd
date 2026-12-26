@@ -91,8 +91,8 @@ func _abre() -> void:
 	get_viewport().size_changed.connect(_gira_pantalla)
 	if OS.has_feature("web"):
 		Partida.cfg.calidad = 1
-		# lo que este teléfono ya demostró que aguanta (o el escalón pedido para una prueba)
-		_dibujo(int(OS.get_environment("DIBUJO")) if OS.has_environment("DIBUJO") else clampi(int(Partida.cfg.get("dibujo", 0)), 0, 4))
+		# un escalón arriba de lo que este teléfono aguantó la vez pasada (o el pedido para una prueba)
+		_dibujo(int(OS.get_environment("DIBUJO")) if OS.has_environment("DIBUJO") else clampi(int(Partida.cfg.get("dibujo", 0)) - 1, 0, 4))
 	if OS.has_environment("AUTO"):
 		robot = load("res://demo/codigo/hora/robot_hora.gd").new()
 		robot.u = self
