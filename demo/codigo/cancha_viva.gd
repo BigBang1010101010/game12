@@ -98,6 +98,26 @@ func preparar(sem: Semestre, partido: Dictionary) -> void:
 	s.d.ui.nota("%s. Hay %d de tu generación en las gradas." % [p.titulo, aqui.size()])
 
 ## La grada de enfrente: gente retratada (publico.png), cientos en un solo dibujo
+## Solo la grada llena, para una escena de la historia
+static func grada_llena(sala: Node3D) -> void:
+	var c = load("res://demo/codigo/cancha_viva.gd").new()
+	c.p = {"rival": "Yale", "dia": 75}
+	c.set_process(false)
+	sala.add_child(c)
+	c._publico(false)
+	# la grada donde estas tu tambien se llena, menos el hueco de tu grupo
+	var o: MultiMeshInstance3D = c.get_child(c.get_child_count() - 1)
+	var g := MultiMeshInstance3D.new()
+	g.multimesh = o.multimesh.duplicate()
+	g.rotation.y = PI
+	g.position.z = 20.0
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in g.multimesh.instance_count:
+		var q := g.multimesh.get_instance_transform(i).origin
+		if absf(20.0 - q.z) < 3.4 and absf(-q.x - 38.0) < 2.2:
+			g.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), q))
+	c.add_child(g)
+
 func _publico(duela: bool) -> void:
 	var q := QuadMesh.new()
 	q.size = Vector2(1.125, 1.5)

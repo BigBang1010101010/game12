@@ -807,7 +807,7 @@ voz: Del llavero le cuelga una llave chica de bronce. Ya viste una igual. No te 
 
 == c4_cena
 adrian: Siéntate donde quieras. Menos ahí. Ahí tampoco. Ahí, perfecto.
-voz: Hay tres tenedores. En tu casa también hay tres, pero para tres personas.
+voz: Una biblioteca cerrada al público, con mantel. Hay tres tenedores. En tu casa también hay tres, pero para tres personas.
 nota: Fíjate en la mesa. Haz lo que hace la mayoría.
 
 == c4_cena_2

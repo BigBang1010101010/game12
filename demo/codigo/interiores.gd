@@ -295,7 +295,11 @@ static func comedor(m: Mundo) -> Dictionary:
 		nodo.add_child(l)
 	return {"nodo": nodo, "asientos": asientos, "marcas": {"entra": [Vector3(2.5, 0.05, 19.6), 0.0], "sale": [Vector3(0, 0.05, 21.4), PI], "barra": [Vector3(0, 0.05, -19.8), 0.0], "camara": [Vector3(6.0, 1.7, 20.0), 0.0]}}
 
-static func taller(m: Mundo) -> Dictionary:
+## La bodega donde trabaja Julian: el mismo taller, con muebles a medio lijar en lugar del puente
+static func bodega(m: Mundo) -> Dictionary:
+	return taller(m, false)
+
+static func taller(m: Mundo, clase := true) -> Dictionary:
 	var o := Obra.new("Taller", 12)
 	var w := 13.0
 	var d := 10.0
@@ -306,16 +310,24 @@ static func taller(m: Mundo) -> Dictionary:
 	# banco de pruebas con el claro que hay que cruzar
 	o.mesa(Vector3(-0.2, 0, -0.2), 0, 1.0, 1.2, 0.95, Color("b08a5e"), "roble_claro")
 	o.mesa(Vector3(3.8, 0, -0.2), 0, 1.0, 1.2, 0.95, Color("b08a5e"), "roble_claro")
-	o.en(Vector3(1.8, 0, -0.2))
-	for k in 6:
-		for s in [-1, 1]:
-			var x := -1.5 + k * 0.5
-			o.caja("roble_claro", Vector3(x + 0.25, 0.95, s * 0.28), Vector3(0.5, 0.035, 0.035), Color("d8b98c"))
-			if k < 5:
-				o.caja("roble_claro", Vector3(x + 0.5, 1.4, s * 0.28), Vector3(0.5, 0.035, 0.035), Color("d8b98c"))
-			o.caja("roble_claro", Vector3(x, 0.96, s * 0.28), Vector3(0.03, 0.66, 0.03), Color("caa878"), false, 1, Basis(Vector3.FORWARD, 0.51) if k < 6 else Basis.IDENTITY)
-	for k in 13:
-		o.caja("roble_claro", Vector3(-1.5 + k * 0.25, 0.985, 0), Vector3(0.2, 0.02, 0.6), Color("e2c79c"))
+	if clase:
+		o.en(Vector3(1.8, 0, -0.2))
+		for k in 6:
+			for s in [-1, 1]:
+				var x := -1.5 + k * 0.5
+				o.caja("roble_claro", Vector3(x + 0.25, 0.95, s * 0.28), Vector3(0.5, 0.035, 0.035), Color("d8b98c"))
+				if k < 5:
+					o.caja("roble_claro", Vector3(x + 0.5, 1.4, s * 0.28), Vector3(0.5, 0.035, 0.035), Color("d8b98c"))
+				o.caja("roble_claro", Vector3(x, 0.96, s * 0.28), Vector3(0.03, 0.66, 0.03), Color("caa878"), false, 1, Basis(Vector3.FORWARD, 0.51) if k < 6 else Basis.IDENTITY)
+		for k in 13:
+			o.caja("roble_claro", Vector3(-1.5 + k * 0.25, 0.985, 0), Vector3(0.2, 0.02, 0.6), Color("e2c79c"))
+	else:
+		o.silla(Vector3(-0.2, 0.95, -0.2), 2.4)
+		o.silla(Vector3(5.4, 0, 1.4), -0.7)
+		o.silla(Vector3(-2.6, 0, 1.0), 0.9)
+		o.pieza("vintage_cabinet_01", Vector3(-5.6, 0, 3.6), PI / 2)
+		o.pieza("mid_century_lounge_chair", Vector3(5.2, 0, 3.4), -2.2)
+		o.pieza("side_table_01", Vector3(1.6, 0, 1.9), 0.4)
 	# la mesa del lado oeste deja 80 cm a la pared: antes eran 60, justo el ancho del cuerpo, y ahi uno se atoraba
 	for q in [[-4.4, -3.6, 2.6], [-0.6, -4.2, 3.2], [3.6, -4.2, 3.2]]:
 		o.mesa(Vector3(q[0], 0, q[1]), 0, q[2], 0.8, 0.92, Color("a67d52"), "roble_claro")

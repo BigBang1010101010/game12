@@ -141,6 +141,8 @@ func _process(dt: float) -> void:
 		# una conversacion o escena empezo: la tarjeta no le roba la pantalla
 		_t_tarjeta = 0.0
 		_quita_tarjeta()
+	if not afuera:
+		_corta_ecos()
 	_cerca = null
 	if afuera:
 		var mejor := 1e9
@@ -191,6 +193,7 @@ func _mostrar(l: Dictionary) -> void:
 		_ecos(l.ecos)
 
 ## Ecos: lo que pasó en este lugar aparece como un recuerdo sepia, un año a la vez
+var _eco := []
 func _ecos(lista: Array) -> void:
 	var capa := ColorRect.new()
 	capa.color = Color(0.32, 0.22, 0.12, 0.0)
@@ -227,7 +230,17 @@ func _ecos(lista: Array) -> void:
 		t.tween_property(lb, "modulate:a", 0.0, 0.5)
 		t.parallel().tween_property(tx, "modulate:a", 0.0, 0.5)
 	t.tween_property(capa, "color:a", 0.0, 0.8)
-	t.tween_callback(func(): capa.queue_free(); lb.queue_free(); tx.queue_free())
+	t.tween_callback(func(): _corta_ecos())
+	_eco = [t, capa, lb, tx]
+
+## Una escena o un reto empezo: el recuerdo se quita, no se encima
+func _corta_ecos() -> void:
+	if _eco.is_empty():
+		return
+	_eco[0].kill()
+	for x in _eco.slice(1):
+		if is_instance_valid(x): x.queue_free()
+	_eco = []
 
 ## Mientras se lee una tarjeta, el panel de estado se esconde
 func leyendo() -> bool:

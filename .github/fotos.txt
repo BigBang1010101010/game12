@@ -1,3 +1,4 @@
 # nombre dia objetivos club cada VAR=...   ("18*" reparte el clip entre 18 maquinas)
-8* f2rumor 4 c1_fiesta con 5 CLIP=170 CLIPDE=l21_theo
-8* f2puerta 44 cierre con 2 CLIP=150 CLIPDE=l3_eleanor
+6* f3regata 47 c4_regata con 40 CLIP=140 CLIPDE=regata HVAR=falla=zara,llave=nada,cr1=a,theo_viene=1,mateo=5
+6* f3cena 66 c4_cena con 4 CLIP=110 CLIPDE=l9_adrian HVAR=falla=zara,llave=nada,cr1=a,theo_viene=1,mateo=5
+6* f4julian 124 c6_julian con 4 CLIP=110 CLIPDE=l9_julian HVAR=falla=zara,llave=nada,cr1=a,theo_viene=1,mateo=5

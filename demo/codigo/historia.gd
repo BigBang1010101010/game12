@@ -1619,16 +1619,21 @@ func _e_c4_llama() -> bool: return await _llama("c4_llama")
 func _e_c5_llama() -> bool: return await _llama("c5_llama")
 
 func _e_c4_game() -> bool:
-	var g := [["daniel", Vector3(-1.1, 0.05, 28.2)], ["zara", Vector3(0.9, 0.05, 28.0)]]
+	var g := [["daniel", Vector3(38.2, 5.52, -1.2)], ["zara", Vector3(38.2, 5.52, 1.2)]]
 	if _p("theo_viene") > 0:
-		g.append(["theo", Vector3(0.0, 0.05, 27.7)])
+		g.append(["theo", Vector3(37.4, 4.97, 0.9)])
 	await _dentro("estadio", "c4_game", g)
+	load("res://demo/codigo/cancha_viva.gd").grada_llena(d.sala.nodo)
+	d.j.fijo = true
+	d.j.global_position = d.sala.nodo.position + Vector3(38.2, 5.52, 0.0)
+	d.j.cuerpo.rotation.y = PI / 2
 	d.son.ambientes({"multitud": -10.0})
 	await ui.fundido(0.0, 0.7)
 	await _guion("c4_game")
 	_fin_platica()
 	d.son.toca("aplauso", -6)
 	Cuerpo.cambia(v, "estres", -10.0)
+	d.j.fijo = false
 	await _fuera("plaza", 3)
 	return true
 
@@ -1737,7 +1742,7 @@ func _e_c7_llama() -> bool: return await _llama("c7_llama")
 func _e_c8_llama() -> bool: return await _llama("c8_llama")
 
 func _e_c6_julian() -> bool:
-	await _dentro("taller", "c6_julian", [["julian", "marsh"]])
+	await _dentro("bodega", "c6_julian", [["julian", "marsh"]])
 	d.j.llevar(d.marca("mesa"), d.sala.marcas.mesa[1])
 	d.son.ambientes({"taller": -24.0} if ResourceLoader.exists("res://demo/audio/taller.ogg") else {"sala": -22.0})
 	await ui.fundido(0.0, 1.0)

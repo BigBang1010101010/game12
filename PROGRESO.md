@@ -32,13 +32,17 @@ Encargo recibido el 25 de diciembre de 2026. Rama `personajes`. Si la conversaci
 - [ ] Consecuencias que faltan: la elección del rumor y del rechazo todavía no se notan después
 
 ## Fase 3: capítulos 4 y 5
-- [ ] 4: regata, abrigos, cena · [ ] 5: estudio, examen, expediente
+- [x] 4: regata, abrigos, cena · [x] 5: estudio, examen, expediente
 
 ## Fase 4: capítulos 6 y 7
-- [ ] 6: rastrear cartas, prototipo, disculpa · [ ] 7: bloque, Housing Day, una noche
+- [x] 6: trapear, rastrear cartas, prototipo, disculpa · [x] 7: bloque, Housing Day, una noche
 
 ## Fase 5: capítulo 8 y finales
-- [ ] Recuerdo, carta de Mateo, última vuelta · [ ] 6 finales · [ ] Resumen con carreras
+- [x] Recuerdo, carta de Mateo, última vuelta · [x] 6 finales alcanzados en prueba · [x] Resumen con carreras
+- [x] Año completo de septiembre a mayo por los 2 caminos, sin errores (piloto automático)
+- [ ] Final secreto: probado con los 5 rastros puestos a mano; falta encontrarlos caminando
+- [ ] La gráfica del camión, la nevada y la ropa de invierno en escenas de afuera sin revisar en imagen
+- [ ] Nadie lo ha jugado con las manos. Duración real de cada capítulo sin medir (meta 30 a 45 min)
 
 ## Fase 6: clubes reales
 - [ ] 8 a fondo · [ ] 9 cortos · [ ] Final clubs como mundo
