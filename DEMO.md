@@ -85,6 +85,23 @@ El índice mide si el diseño cumple condiciones que en estudios se asocian con 
 - **Dos pulgares:** palanca donde cae el izquierdo, mirar con el derecho; se puede jugar con un solo dedo porque la cámara se acomoda sola. Si no te mueves, la palanca aparece y se empuja sola.
 - **Color:** el dibujo web calcula en sRGB. Piel, pelo, caras y ropa convierten a lineal y regresan (`lin` y `fuera` en sus shaders); sin eso el cuello salía naranja y la ropa, deslavada.
 
-## 8. Estado
+- **Dónde está:** artefacto privado "Un día" (`783dc82d-8b93-4781-ba52-2acc49cf7599`). Las partes van como archivos subidos (`/_blob/id`); `tools/web/arma_pagina.py` pone sus direcciones en la página.
+- **Reportes de juego:** cada etapa guarda un renglón en la base de la página, colección `reportes`: puertas, tiempos, cuadros por segundo, en qué parte se quedó y las cinco respuestas del final. Se leen con `db_list`. El campo `evs` se guarda como bitácora y pasa directo por `tools/medidor.py`.
+
+## 8. Medido con jugadores simulados (26 de diciembre)
+
+| | Hábil | Torpe | No toca nada |
+|---|---|---|---|
+| Minutos | 24 | 24 | 29 |
+| Mandas tú | 70 % | 68 % | 73 % |
+| Decisiones o toques por minuto | 11 | 10 | 4 |
+| Minutos más largos sin una pista | 3.9 | 2.9 | 5.0 |
+| Ganan a la primera | 100 % | 70 % | 10 % |
+| Partidas que se deciden por poquito | 30 % | 50 % | 10 % |
+| Índice de condiciones (0 a 100) | 89 | 97 | 83 |
+
+Lectura antes de jugar: 18 palabras en promedio y 24 como máximo; el capítulo 1 del año tenía 27 y 50. El simulado hábil gana siempre a la primera: para alguien bueno, el nivel de en medio puede quedarse corto.
+
+## 9. Estado
 
 Ver el final de `PROGRESO.md`.
