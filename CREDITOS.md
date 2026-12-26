@@ -83,3 +83,9 @@ Motor: [Godot Engine](https://godotengine.org/license) (MIT).
 
 ## Organizaciones
 La Llave de Bronce, la Casa de la Tarde, la Fundación Whitcomb, el club de consultoría y el club de finanzas son inventados. Los demás clubes existen; el juego solo cuenta hechos públicos con fuente (`demo/datos/clubes.json`). Los personajes y lo que hacen dentro de cualquier club son ficción.
+
+## Clubes, calle y secretos
+- Los datos de los clubes reales tienen su fuente en `demo/datos/clubes.json`; los de los secretos históricos, en `demo/datos/secretos.json`.
+- Petra, Basil, Dede, Marcus, Odette, Tomasz, Pris, Hana y Bram son personajes inventados. Lo que hacen y lo que les pasa no describe a miembros reales.
+- El club de consultoría y el de finanzas son inventados.
+- Las fachadas de la calle de los final clubs son inventadas y no copian las casas reales. El juego no cuenta lo que pasa adentro.

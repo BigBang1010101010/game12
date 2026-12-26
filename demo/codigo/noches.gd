@@ -16,6 +16,10 @@ static var _cual := ""
 static func gentio(s: Semestre, sala: String, baila: bool, n: int) -> void:
 	if sala == "fiesta":
 		var l := [Vector3(-1.6, 0, -0.6), Vector3(-0.4, 0, 1.9), Vector3(2.6, 0, 0.3), Vector3(-2.2, 0, -2.2), Vector3(4.3, 0, -1.8), Vector3(-1.9, 0, 0.9), Vector3(0.6, 0, -2.9), Vector3(1.2, 0, 2.3), Vector3(-3.4, 0, -0.8), Vector3(3.2, 0, 2.9), Vector3(-0.9, 0, -3.0), Vector3(3.4, 0, -2.6)]
+		# nadie encima de ti ni de quien te habla
+		var o: Vector3 = s.d.sala.nodo.position
+		var ocupado: Array = [s.d.j.global_position - o] + s.d.actores.values().map(func(x): return x.global_position - o)
+		l = l.filter(func(p): return ocupado.all(func(q): return Vector2(p.x - q.x, p.z - q.z).length() > 1.6))
 		s.historia._multitud(l.slice(0, n), baila)
 	elif sala == "aula" and not s.d.sala.get("asientos", []).is_empty():
 		s.campus.llenar(Vida.alumnos(s.v).filter(func(a): return a.id == "").slice(0, n), s.d.sala.asientos, 0.1)

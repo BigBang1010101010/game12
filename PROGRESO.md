@@ -29,7 +29,7 @@ Encargo recibido el 25 de diciembre de 2026. Rama `personajes`. Si la conversaci
 - [x] Días del 3 a 21, 29, 37 y 44 para que la regata caiga en octubre
 - [x] Probado solo: 2 caminos, 3 orígenes, opciones primera, última y al azar
 - [ ] Falta: jugarlo a mano en un teléfono; duración real de cada capítulo (meta 30 a 45 min)
-- [ ] Consecuencias que faltan: la elección del rumor y del rechazo todavía no se notan después
+- [x] Las elecciones del rumor (cap. 4) y del rechazo (cap. 7) se notan después
 
 ## Fase 3: capítulos 4 y 5
 - [x] 4: regata, abrigos, cena · [x] 5: estudio, examen, expediente
@@ -40,18 +40,34 @@ Encargo recibido el 25 de diciembre de 2026. Rama `personajes`. Si la conversaci
 ## Fase 5: capítulo 8 y finales
 - [x] Recuerdo, carta de Mateo, última vuelta · [x] 6 finales alcanzados en prueba · [x] Resumen con carreras
 - [x] Año completo de septiembre a mayo por los 2 caminos, sin errores (piloto automático)
-- [ ] Final secreto: probado con los 5 rastros puestos a mano; falta encontrarlos caminando
+- [~] Final secreto: alcanzado usando los 5 rastros en el campus; falta encontrarlos caminando a mano
 - [ ] La gráfica del camión, la nevada y la ropa de invierno en escenas de afuera sin revisar en imagen
 - [ ] Nadie lo ha jugado con las manos. Duración real de cada capítulo sin medir (meta 30 a 45 min)
 
 ## Fase 6: clubes reales
-- [ ] 8 a fondo · [ ] 9 cortos · [ ] Final clubs como mundo
+- [x] 8 a fondo: prueba, 3 actividades, persona con problema propio, ascenso y efecto en la historia (`clubes_vivos.gd`, `clubes.txt`)
+- [x] 9 cortos con un juego distinto cada uno (`juegos_club.gd`)
+- [x] Calle de los final clubs: 14 fachadas inventadas, dato con fuente, rumor, misión de fotos, las dos posturas (`calle_clubes.gd`)
+- Cada club grande usa una sola mecánica que sube de nivel en sus 4 visitas
 
 ## Fase 7
-- [ ] 12 historias secundarias · [ ] 4 romances · [ ] 4 trabajos · [ ] Básquet y regatas · [ ] 17 materias jugables · [ ] Celular
+- [x] 12 historias secundarias con búsqueda, juego y cierre; todas cambian líneas de la historia (`secundarias.gd`, `juegos_sec.gd`)
+- [x] Romance: ya existía con 9 personas (3 citas, pelea, etapa seria o ruptura)
+- [x] 4 trabajos (`trabajos.gd`) · [x] Básquet 3 contra 3 (`basquet.gd`) · [x] Regatas de temporada en el río nuevo
+- [x] 17 materias con actividad propia (`materias.gd`)
+- [x] Celular: papás que recuerdan lo contado, fotos y publicar
 
 ## Fase 8
-- [ ] 25 easter eggs · [ ] Personalización · [ ] 5 eventos
+- [x] 25 secretos (`secretos.json` + 5 huellas de Julian) · [x] Premios, pósters, muebles, pintura de scooter (`premios.gd`)
+- [x] 5 noches (`noches.gd`) · [x] Música por capítulo y estación
 
-## Fase 9
-- [ ] Año completo por 2 caminos y 3 orígenes · [ ] 6 finales · [ ] Cada minijuego jugado bien, mal y sin tocar · [ ] Imagen de cada escena nueva
+## Fase 9 (todo con piloto automático)
+- [x] Año completo por 2 caminos y 3 orígenes, 0 errores
+- [x] Año completo haciendo además clubes, historias, secretos, noches, trabajos, básquet y llamadas, 0 errores
+- [x] 6 finales alcanzados sin forzarlos (dos de ellos empezando en el capítulo 6)
+- [x] Juegos nuevos probados bien, mal y sin tocar (ajedrez y baile solo con el piloto fijo)
+- [ ] Nadie lo ha jugado con las manos ni en un teléfono: duración, dificultad y toques sin medir
+- [ ] Los secretos se probaron llegando directo al lugar, no buscándolos
+
+## Modos de prueba (variables de entorno, ver `historia.gd: piloto`)
+`CLUB=todos|id` `MAT=todas|id` `SEC=todas|id` `SECRETOS=1` `NOCHES=1` `TRABAJO=1` `BASQUET=1` `REGATA=regata` `LLAMADAS=1` `PANTALLAS=1` `TODO=1`

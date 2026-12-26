@@ -417,14 +417,17 @@ func _fila(vb: Control, textos: Array, botones: Array) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = 520
+	col.custom_minimum_size.x = 620
 	for i in textos.size():
-		var l := ui.etiqueta(textos[i], 19 if i == 0 else 15, Interfaz.CREMA if i == 0 else Interfaz.GRIS)
+		var l := ui.etiqueta(textos[i], 21 if i == 0 else 17, Interfaz.CREMA if i == 0 else Interfaz.GRIS)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 520
+		l.custom_minimum_size.x = 620
 		col.add_child(l)
 	h.add_child(col)
 	for b in botones:
+		# un dedo cabe: ni flacos ni estirados a lo alto de la fila
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.custom_minimum_size = Vector2(maxf(b.custom_minimum_size.x, 92.0 if botones.size() > 1 else 150.0), maxf(b.custom_minimum_size.y, 52.0))
 		h.add_child(b)
 	vb.add_child(h)
 	return h

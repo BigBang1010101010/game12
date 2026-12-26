@@ -2651,6 +2651,17 @@ func piloto() -> void:
 			var ll := Familia.llamar(v, int(v.dia), q, "Elias", "discada")
 			print("LLAMA ", v.dia, " ", q, " ", ll.tema, " | ", str(ll.dice).replace("\n", " / ").left(150), " -> ", Familia.responder(v, int(v.dia), ll, 0).replace("\n", " / ").left(90))
 		return
+	if OS.has_environment("PANTALLAS"):
+		v.dia = 60
+		s.campus.amanecer()
+		for q in ["clubes", "dinero", "deportes", "misiones", "fotos"]:
+			if q == "misiones": s.misiones.panel()
+			elif q == "fotos": PantallaTelefono.abrir(s, "fotos")
+			else: s.call(q)
+			await get_tree().create_timer(0.4).timeout
+			await s._foto("p_" + q)
+			s._cerrar()
+		return
 	if OS.has_environment("SECRETOS"):
 		h.fin = true
 		await Secretos.piloto(s)
