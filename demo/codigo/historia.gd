@@ -25,6 +25,11 @@ var _aviso_noche := -1
 static func datos() -> Dictionary:
 	return Datos.de("capitulos")
 
+static func es_dia(di: int) -> bool:
+	if Partida.v.get("anio", {}).get("hist", {}).get("fin", true):
+		return false
+	return datos().capitulos.any(func(c): return c.dias.any(func(x): return int(x.d) == di))
+
 static func crear(sem: Semestre) -> Historia:
 	var x := Historia.new()
 	x.s = sem
@@ -2048,7 +2053,7 @@ func cual_final() -> String:
 	var forzado := OS.get_environment("FINAL")
 	if forzado != "":
 		return forzado
-	var pausa: bool = _p("reparo") < 1 and amistades() < 2 and _p("pidio") < 1
+	var pausa: bool = _p("reparo") < 1 and amistades() < 3
 	if _p("rastros") >= 5 and _p("sobre_ok") > 0 and not pausa:
 		return "secreto"
 	if pausa:
@@ -2559,6 +2564,18 @@ func piloto() -> void:
 	if OS.has_environment("HDIA"):
 		await _solo_dia()
 		return
+	# DESDE=6: vive los dias de golpe y empieza la historia en ese capitulo. HVAR=a=1,b=x: decisiones anteriores
+	if OS.has_environment("DESDE"):
+		h.club = OS.get_environment("HISTORIA")
+		h.casa = "medio"
+		Partida.v.club = h.club
+		for x in OS.get_environment("HVAR").split(",", false):
+			var val := x.get_slice("=", 1)
+			Partida.v[x.get_slice("=", 0)] = float(val) if val.is_valid_float() else val
+		for i in dias().size():
+			if int(dias()[i][0].n) == int(OS.get_environment("DESDE")):
+				h.k = i
+				break
 	var vueltas := 0
 	while not h.fin and vueltas < 90:
 		vueltas += 1

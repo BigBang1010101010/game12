@@ -42,7 +42,10 @@ func dia() -> int:
 	return int(v.hoy.d) if v.has("hoy") else int(v.dia)
 
 static func se_vive(di: int) -> bool:
-	return Calendario.tipo(di) in ["clases", "lectura", "finales"] and di <= Calendario.ultimo_dia()
+	if di > Calendario.ultimo_dia():
+		return false
+	# en vacaciones el campus duerme, menos los dias en que pasa algo de la historia
+	return Calendario.tipo(di) in ["clases", "lectura", "finales"] or Historia.es_dia(di)
 
 ## Empieza (o retoma) el dia en curso
 func amanecer() -> void:
