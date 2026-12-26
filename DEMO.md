@@ -100,7 +100,7 @@ El índice mide si el diseño cumple condiciones que en estudios se asocian con 
 | Partidas que se deciden por poquito | 30 % | 50 % | 10 % |
 | Índice de condiciones (0 a 100) | 89 | 97 | 83 |
 
-Lectura antes de jugar: 18 palabras en promedio y 24 como máximo; el capítulo 1 del año tenía 27 y 50. El simulado hábil gana siempre a la primera: para alguien bueno, el nivel de en medio puede quedarse corto.
+Palabras que lees antes de tu primera respuesta en una plática: 18 en promedio y 24 como máximo. Con la misma regla, el capítulo 1 del año tenía 31 y 59. El simulado hábil gana siempre a la primera: para alguien bueno, el nivel de en medio puede quedarse corto.
 
 ## 9. Estado
 
