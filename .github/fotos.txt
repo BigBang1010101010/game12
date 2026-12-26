@@ -1,3 +1,3 @@
 # nombre dia objetivos club cada VAR=...   ("18*" reparte el clip entre 18 maquinas)
-remoS_p02 14 c2_mesas con 30 CLIP=290 CLIPDE=ritmo REMO_T=-6.9 PARTE=2/18
-remoS_q02 14 c2_mesas con 30 CLIP=290 CLIPDE=ritmo REMO_T=-6.9 PARTE=2/18
+8* f2rumor 4 c1_fiesta con 5 CLIP=170 CLIPDE=l21_theo
+8* f2puerta 44 cierre con 2 CLIP=150 CLIPDE=l3_eleanor

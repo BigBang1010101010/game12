@@ -80,9 +80,10 @@
  },
  "cierra": {
   "sala": "cuarto",
-  "luz": "8f8a98",
-  "energia": 0.6,
-  "lado": 0.45
+  "luz": "6f6f8c",
+  "energia": 0.42,
+  "lado": 0.45,
+  "hora": 23.0
  },
  "abre_con": {
   "sala": "salon",

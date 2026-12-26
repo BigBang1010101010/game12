@@ -21,12 +21,15 @@ Encargo recibido el 25 de diciembre de 2026. Rama `personajes`. Si la conversaci
 - [~] Luces y cámaras por escena en datos (interiores de la historia: sí; primer día y exteriores: falta)
 - [x] `ARTE.md`
 - [x] Prueba: cambiar personaje, edificio y mueble solo con el catálogo
-- [ ] El juego corre por los dos caminos sin errores
+- [x] El juego corre por los dos caminos sin errores
 
 ## Fase 2: capítulos 1 a 3 reescritos
-- [ ] Primer día sin la revelación de Grace; `reconoce_*` y `oculto_*` guardados para el 8
-- [ ] Capítulo 1 (rumor, solicitud en blanco) · [ ] Capítulo 2 (rechazo, registro) · [ ] Capítulo 3 (cierre de Eleanor)
-- [ ] Días del 3 a 21, 29, 37 y 44 para que la regata caiga en octubre
+- [x] Primer día sin la revelación de Grace; `reconoce_*` y `oculto_*` guardados para el 8
+- [x] Capítulo 1 (rumor, solicitud en blanco) · [x] Capítulo 2 (rechazo, registro) · [x] Capítulo 3 (cierre de Eleanor)
+- [x] Días del 3 a 21, 29, 37 y 44 para que la regata caiga en octubre
+- [x] Probado solo: 2 caminos, 3 orígenes, opciones primera, última y al azar
+- [ ] Falta: jugarlo a mano en un teléfono; duración real de cada capítulo (meta 30 a 45 min)
+- [ ] Consecuencias que faltan: la elección del rumor y del rechazo todavía no se notan después
 
 ## Fase 3: capítulos 4 y 5
 - [ ] 4: regata, abrigos, cena · [ ] 5: estudio, examen, expediente
