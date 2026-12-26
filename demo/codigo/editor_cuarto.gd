@@ -165,7 +165,7 @@ func _ficha(id: String, df: Dictionary, precio: String) -> Control:
 	h.add_theme_constant_override("separation", 8)
 	if id.begins_with("p:") or id.begins_with("f:"):
 		var t := TextureRect.new()
-		t.texture = load("res://demo/texturas/posters/%s.jpg" % id.substr(2)) if id.begins_with("p:") else MiCuarto.foto(id.substr(2))
+		t.texture = load(Arte.textura(id.substr(2) + ".jpg", "posters")) if id.begins_with("p:") else MiCuarto.foto(id.substr(2))
 		t.custom_minimum_size = Vector2(42, 58) if id.begins_with("p:") else Vector2(74, 50)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

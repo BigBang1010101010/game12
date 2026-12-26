@@ -75,8 +75,8 @@ func _estatua() -> void:
 	var granito := StandardMaterial3D.new()
 	granito.albedo_color = Color("6e6a66")
 	granito.roughness = 0.7
-	if ResourceLoader.exists("res://demo/texturas/losa.png"):
-		granito.albedo_texture = load("res://demo/texturas/losa.png")
+	if ResourceLoader.exists(Arte.textura("losa.png")):
+		granito.albedo_texture = load(Arte.textura("losa.png"))
 		granito.uv1_scale = Vector3(1.5, 1.5, 1.5)
 		granito.uv1_triplanar = true
 	for b in [[Vector3(2.7, 0.3, 3.1), 0.15], [Vector3(2.4, 0.18, 2.8), 0.39], [Vector3(2.0, 1.1, 2.3), 1.03], [Vector3(2.3, 0.14, 2.6), 1.62]]:
@@ -87,7 +87,7 @@ func _estatua() -> void:
 		m.material_override = granito
 		m.position.y = b[1]
 		raiz.add_child(m)
-	var est: Node3D = load("res://demo/modelos/estatua.glb").instantiate()
+	var est: Node3D = Arte.escena("objetos", "john_harvard")
 	est.scale = Vector3.ONE * 1.22
 	est.position = Vector3(0, 1.68, 0.15)
 	raiz.add_child(est)
@@ -96,7 +96,7 @@ func _estatua() -> void:
 	var punta: Node3D = est.find_child("punta", true, false)
 	if punta:
 		bronce.set_shader_parameter("punta", punta.position)
-	for mi in est.find_children("*", "MeshInstance3D", true, false):
+	for mi in ([] if Arte.hay("objetos", "john_harvard") else est.find_children("*", "MeshInstance3D", true, false)):
 		mi.material_override = bronce
 	# la inscripcion, del lado que mira a la reja
 	var t := Label3D.new()

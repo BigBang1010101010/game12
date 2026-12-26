@@ -81,7 +81,7 @@ static func _puesto(d: Director, fer: Node3D, i: int, p: Vector3, g: float, nomb
 	n.rotation.y = g
 	fer.add_child(n)
 	if not d.m.mats.has("_m"):
-		d.m.mats["_m"] = d.m._mallas("res://demo/modelos/objetos.glb")
+		d.m.mats["_m"] = d.m._piezas_calle()
 	var mm: Dictionary = d.m.mats["_m"]
 	var t := MeshInstance3D.new()
 	t.mesh = mm["carpa%d" % (i % 2)]

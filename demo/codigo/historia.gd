@@ -467,11 +467,14 @@ func _di(q: String, t: String, g := "") -> void:
 func _fin_platica() -> void:
 	ui.cerrar_dialogo()
 
-func _dentro(sala: String, amb: Array, gente: Array, musica := "") -> void:
+var _luz := {}
+## luz: nombre de la escena en arte/escenas.json (color, energia, hora y camara)
+func _dentro(sala: String, luz: String, gente: Array, musica := "") -> void:
 	limpiar()
+	_luz = Arte.luz(luz)
 	_asiento = -1
 	s.campus.entrar()
-	await d.entrar(sala, clampf(s.campus.hora(), 7.0, 23.5) if sala != "fiesta" else 22.0, "entra", amb)
+	await d.entrar(sala, float(_luz.get("hora", clampf(s.campus.hora(), 7.0, 23.5) if sala != "fiesta" else 22.0)), "entra", [_luz.luz, float(_luz.energia)])
 	d.ocasion = "fiesta" if sala == "fiesta" else ("formal" if gente.any(func(g): return g[0] == "whitcomb") else "")
 	for g in gente:
 		var an: String = g[2] if g.size() > 2 else "Quieto"
@@ -524,7 +527,7 @@ func _guion(e: String) -> void:
 		_sienta(_asiento)
 		if leia:
 			d.j.persona.tocar("Leer", 0.0)
-	d.lado_k = 0.45
+	d.lado_k = float(_luz.get("lado", 0.45)) if d.j.dentro else 0.45
 	d._plano = 0
 	await Guion.correr(e, ui, d)
 	d.lado_k = 0.7
@@ -728,7 +731,7 @@ func modo_foto(nombre: String, titulo: String, guion := "") -> bool:
 	return r[0] == 1
 
 func _e_pset() -> bool:
-	await _dentro("biblioteca", ["b9b0a0", 0.5], [["ravi", 1], ["lucia", 0], ["jiwoo", 2]])
+	await _dentro("biblioteca", "pset", [["ravi", 1], ["lucia", 0], ["jiwoo", 2]])
 	_sienta(5)
 	await ui.fundido(0.0, 0.7)
 	await _guion("c1_pset")
@@ -751,7 +754,7 @@ func _e_walter() -> bool:
 	return true
 
 func _e_fiesta() -> bool:
-	await _dentro("fiesta", ["6a4a78", 0.55], [["theo", "centro"], ["zara", "sofa"], ["eleanor", "ventana"], ["daniel", "frente"]], "musica_fiesta")
+	await _dentro("fiesta", "fiesta", [["theo", "centro"], ["zara", "sofa"], ["eleanor", "ventana"], ["daniel", "frente"]], "musica_fiesta")
 	d.son.ambientes({"murmullo": -14.0})
 	var gs := _multitud([Vector3(-1.6, 0, -0.6), Vector3(1.9, 0, -0.9), Vector3(-0.4, 0, 1.9), Vector3(1.2, 0, 2.3), Vector3(2.6, 0, 0.3), Vector3(-2.2, 0, -2.2), Vector3(4.3, 0, -1.8), Vector3(-1.9, 0, 0.9), Vector3(0.6, 0, -1.9), Vector3(3.2, 0, 2.6)], true)
 	await ui.fundido(0.0, 0.7)
@@ -1101,7 +1104,7 @@ func _e_entrevista() -> bool:
 	return await _entrevista_ser()
 
 func _entrevista_con() -> bool:
-	await _dentro("salon", ["b8a488", 0.5], [["eleanor", 5], ["daniel", 3]])
+	await _dentro("salon", "entrevista_con", [["eleanor", 5], ["daniel", 3]])
 	d.sala.pantalla.text = "Está lleno\ny pierde dinero."
 	_sienta(4)
 	await ui.fundido(0.0, 0.7)
@@ -1127,7 +1130,7 @@ func _entrevista_con() -> bool:
 	return true
 
 func _entrevista_ser() -> bool:
-	await _dentro("centro", ["d9c39a", 0.8], [["rosario", "cocina"], ["mateo", 4]])
+	await _dentro("centro", "entrevista_ser", [["rosario", "cocina"], ["mateo", 4]])
 	d.sala.pelota.visible = false
 	_multitud_sentada([0, 2, 9, 11, 13], 0.4)
 	_sienta(6)
@@ -1221,7 +1224,7 @@ func _e_con_conteo() -> bool:
 	return true
 
 func _e_con_reporte() -> bool:
-	await _dentro("biblioteca", ["b8a88c", 0.6], [])
+	await _dentro("biblioteca", "con_reporte", [])
 	_sienta(5)
 	d.j.persona.tocar("Leer", 0.0)
 	await ui.fundido(0.0, 0.7)
@@ -1233,7 +1236,7 @@ func _e_con_reporte() -> bool:
 const EVIDENCIA := [["Lunes, miércoles y viernes llegan 17. Martes y jueves, 4.", 1, ""], ["Solo hay camioneta lunes, miércoles y viernes.", 1, ""], ["Dos días más de camioneta cuestan $600 al mes.", 1, ""], ["La asistencia promedio es 43%.", 0, "es cierto y esconde justo lo que pasa"], ["El edificio es de 1961.", 0, "nadie decide nada con eso"], ["La Casa tiene 64 inscritos.", 0, "da contexto, no explica"], ["A los voluntarios les gusta ir.", 0, "se agradece, pero no se firma con eso"], ["Otra casa del barrio cerró en 2019.", 0, "asusta más de lo que explica"], ["Rosario trabaja sesenta horas a la semana.", 0, "conmueve, pero no dice qué hacer"]]
 
 func _e_con_tablero() -> bool:
-	await _dentro("salon", ["b8a488", 0.5], [["zara", 5], ["daniel", 3]])
+	await _dentro("salon", "con_tablero", [["zara", 5], ["daniel", 3]])
 	d.sala.pantalla.text = "¿Por qué no vienen?"
 	_sienta(4)
 	await ui.fundido(0.0, 0.7)
@@ -1258,7 +1261,7 @@ func _e_con_zara() -> bool:
 	return true
 
 func _e_con_eleanor() -> bool:
-	await _dentro("salon", ["b8a488", 0.5], [["eleanor", "mesa"]])
+	await _dentro("salon", "con_eleanor", [["eleanor", "mesa"]])
 	d.sala.pantalla.text = "L 17   M 4   M 17   J 4   V 17"
 	d.j.llevar(d.marca("centro") + Vector3(1.4, 0, 1.6), -PI / 2)
 	await ui.fundido(0.0, 0.7)
@@ -1277,7 +1280,7 @@ func _e_theo_abuelo() -> bool:
 # ------------------------------------------------------------------ capitulo 3, la Casa
 
 func _e_ser_1() -> bool:
-	await _dentro("centro", ["d9c39a", 0.8], [["rosario", "pizarron"], ["mateo", 12]])
+	await _dentro("centro", "ser_1", [["rosario", "pizarron"], ["mateo", 12]])
 	_multitud_sentada([1, 3, 7, 8, 10], 0.6)
 	await ui.fundido(0.0, 0.7)
 	await _guion("c3_abre_ser")
@@ -1308,7 +1311,7 @@ func _e_ser_kai() -> bool:
 	return true
 
 func _e_ser_hoja() -> bool:
-	await _dentro("centro", ["d9c39a", 0.8], [["rosario", "pizarron"]])
+	await _dentro("centro", "ser_hoja", [["rosario", "pizarron"]])
 	d.j.llevar(d.marca("pizarron") + Vector3(1.6, 0, 1.0), 0.3)
 	await ui.fundido(0.0, 0.7)
 	await d.platica("c3a_julian_ser", "rosario")
@@ -1316,7 +1319,7 @@ func _e_ser_hoja() -> bool:
 	return true
 
 func _e_ser_horario() -> bool:
-	await _dentro("centro", ["d9c39a", 0.8], [["rosario", 4]])
+	await _dentro("centro", "ser_horario", [["rosario", 4]])
 	_sienta(6)
 	await ui.fundido(0.0, 0.7)
 	await _guion("c3s_horario")
@@ -1331,7 +1334,7 @@ func _e_ser_horario() -> bool:
 	return true
 
 func _e_ser_falta() -> bool:
-	await _dentro("centro", ["c9b896", 0.6], [["rosario", "cocina"]])
+	await _dentro("centro", "ser_falta", [["rosario", "cocina"]])
 	d.sala.pizarra.text = "Hoy no hay camioneta"
 	d.sala.pelota.visible = false
 	d.j.llevar(d.marca("cocina") + Vector3(-1.7, 0, 0.6), -PI / 2 + 0.3)
@@ -1370,7 +1373,7 @@ func _e_final() -> bool:
 	return true
 
 func _final_con() -> void:
-	await _dentro("salon", ["b8a488", 0.55], [["whitcomb", 5], ["rosario", 3], ["eleanor", 4], ["zara", 2], ["daniel", 1]])
+	await _dentro("salon", "final_con", [["whitcomb", 5], ["rosario", 3], ["eleanor", 4], ["zara", 2], ["daniel", 1]])
 	d.sala.pantalla.text = "La Casa de la Tarde"
 	d.j.llevar(d.marca("frente"), d.sala.marcas.frente[1])
 	await ui.fundido(0.0, 0.8)
@@ -1409,7 +1412,7 @@ func _final_con() -> void:
 	await _fuera("sever", 2)
 
 func _final_ser() -> void:
-	await _dentro("centro", ["e0c090", 0.75], [["rosario", "cocina"], ["whitcomb", 4], ["eleanor", 7], ["zara", 3], ["mateo", 15]])
+	await _dentro("centro", "final_ser", [["rosario", "cocina"], ["whitcomb", 4], ["eleanor", 7], ["zara", 3], ["mateo", 15]])
 	_multitud_sentada([0, 8, 11, 12, 1, 14], 0.3)
 	d.sala.pizarra.text = "Bienvenidos. Hay sopa."
 	d.j.llevar(d.marca("frente"), d.sala.marcas.frente[1])
@@ -1498,7 +1501,7 @@ func nivel(c: Dictionary) -> Array:
 func _cierra(c: Dictionary) -> void:
 	s._ocupado = true
 	if int(c.n) == 3:
-		await _dentro("cuarto", ["8f8a98", 0.6], [])
+		await _dentro("cuarto", "cierra", [])
 		d.j.llevar(d.marca("tuyo"), d.sala.marcas.tuyo[1])
 		await ui.fundido(0.0, 0.8)
 		await _guion("c3_carta")
@@ -1582,7 +1585,7 @@ func amanece() -> void:
 			_corriendo = false
 		elif int(c.n) == 3 and h.club == "con":
 			_corriendo = true
-			await _dentro("salon", ["b8a488", 0.5], [["eleanor", 5], ["zara", 3], ["daniel", 7]])
+			await _dentro("salon", "abre_con", [["eleanor", 5], ["zara", 3], ["daniel", 7]])
 			d.sala.pantalla.text = "Cliente:\nFundación Whitcomb"
 			_sienta(4)
 			await ui.fundido(0.0, 0.7)

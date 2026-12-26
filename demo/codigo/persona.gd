@@ -58,7 +58,7 @@ var _hueso_cabeza := -1
 static func ficha(i: String) -> Dictionary:
 	if _ficha.is_empty():
 		_ficha = Mundo.leer_json("res://demo/datos/personajes.json")
-	return _ficha[i]
+	return _ficha.get(i, {})
 
 static func _tex(n: String) -> Texture2D:
 	return load(DIR + "tex/" + n)
@@ -137,9 +137,11 @@ func siembra(n: int) -> void:
 	if porte:
 		porte.siembra()
 
-static func nueva(i: String, cambios := {}) -> Persona:
+## quien: nombre del personaje en el catalogo de arte, si no es el mismo que el del cuerpo que usa hoy
+static func nueva(i: String, cambios := {}, quien := "") -> Persona:
 	var p := Persona.new()
 	p.id = i
+	p.quien = quien if quien != "" else i
 	p._armar(cambios)
 	return p
 
@@ -157,7 +159,13 @@ static func look(i: String, dia: int, ocasion := "") -> Dictionary:
 	var l: Array = _looks.diario.get(i, [])
 	return {"atuendo": l[(dia / 2 + hash(i) % 3) % l.size()]} if not l.is_empty() else {}
 
-const G := "res://demo/gente/"
+## true si este personaje usa un modelo final completo (arte/catalogo.json): trae su cara, pelo y ropa puestos
+var hecho := false
+var quien := ""
+
+static func _g_() -> String:
+	return Arte.carpeta_de("gente")
+
 static var _ajustes := {}
 static var _prendas := {}
 static var _mallas := {}
@@ -165,22 +173,22 @@ static var _mallas := {}
 ## Medidas de cada cabeza (para que pelo, lentes y gorras le queden a todos)
 static func ajustes() -> Dictionary:
 	if _ajustes.is_empty():
-		_ajustes = Mundo.leer_json(G + "ajustes.json")
+		_ajustes = Mundo.leer_json(_g_() + "ajustes.json")
 	return _ajustes
 
 ## Catalogo tecnico de prendas; nombre, tienda y precio estan en demo/datos/armario.json
 static func prendas() -> Dictionary:
 	if _prendas.is_empty():
-		_prendas = Mundo.leer_json(G + "prendas.json")
+		_prendas = Mundo.leer_json(_g_() + "prendas.json")
 	return _prendas
 
 static func _malla_de(n: String) -> Mesh:
 	if not _mallas.has(n):
-		_mallas[n] = load(G + "mallas/" + n + ".res")
+		_mallas[n] = _malla_final(n) if Arte.hay("prendas", n) else load(_g_() + "mallas/" + n + ".res")
 	return _mallas[n]
 
 static func _t(n: String) -> Texture2D:
-	return load(G + "tex/" + n)
+	return load(Arte.textura(n, "gente_tex"))
 
 var genero := "m"
 var datos := {}
@@ -197,7 +205,7 @@ func _armar(cambios: Dictionary) -> void:
 	datos.merge(cambios, true)
 	var aj: Dictionary = ajustes().cabezas[id]
 	genero = aj.g
-	modelo = load(G + "cuerpo_%s.glb" % genero).instantiate()
+	modelo = load(Arte.ruta("esqueletos", "persona_" + genero)).instantiate()
 	# el modelo mira hacia +Z; en el juego el frente es -Z
 	modelo.rotation.y = PI
 	modelo.scale = Vector3.ONE * float(datos.get("estatura", 1.0))
@@ -219,8 +227,11 @@ func _armar(cambios: Dictionary) -> void:
 	for i in ajustes().huesos.size():
 		var h := esqueleto.find_bone(ajustes().huesos[i])
 		_skin.add_named_bind(ajustes().huesos[i], esqueleto.get_bone_global_rest(h).affine_inverse())
-	cuerpo = _parte("cuerpo_" + genero)
-	_rostro()
+	if Arte.hay("personajes", quien):
+		_cuerpo_final()
+	else:
+		cuerpo = _parte("cuerpo_" + genero)
+		_rostro()
 	var b := BoneAttachment3D.new()
 	b.bone_name = "head"
 	esqueleto.add_child(b)
@@ -242,6 +253,53 @@ func _armar(cambios: Dictionary) -> void:
 	porte = Porte.new()
 	porte.p = self
 	esqueleto.add_child(porte)
+
+## Una prenda final: malla ya pesada al mismo esqueleto
+static func _malla_final(n: String) -> Mesh:
+	var x := Arte.escena("prendas", n)
+	var m: Mesh = x.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	x.free()
+	return m
+
+## Viste el esqueleto de siempre con un modelo hecho fuera. Los huesos se buscan por nombre,
+## asi que todas las animaciones del juego le sirven sin tocar nada.
+func _cuerpo_final() -> void:
+	hecho = true
+	var x := Arte.escena("personajes", quien)
+	var suyo: Skeleton3D = null
+	for s in x.find_children("*", "Skeleton3D", true, false):
+		suyo = s
+	for m in x.find_children("*", "MeshInstance3D", true, false):
+		var q := MeshInstance3D.new()
+		q.name = m.name
+		q.mesh = m.mesh
+		q.extra_cull_margin = 0.8
+		for i in m.mesh.get_surface_count():
+			if m.get_surface_override_material(i):
+				q.set_surface_override_material(i, m.get_surface_override_material(i))
+		esqueleto.add_child(q)
+		if m.skin and suyo:
+			var sk := Skin.new()
+			for i in m.skin.get_bind_count():
+				var h: String = m.skin.get_bind_name(i)
+				if h == "":
+					h = suyo.get_bone_name(m.skin.get_bind_bone(i))
+				if esqueleto.find_bone(h) < 0:
+					push_error("%s: el hueso '%s' no existe en el esqueleto del juego" % [quien, h])
+				sk.add_named_bind(h, m.skin.get_bind_pose(i))
+			q.skin = sk
+			q.skeleton = NodePath("..")
+		for f in q.mesh.get_blend_shape_count():
+			var de := String(q.mesh.get_blend_shape_name(f))
+			for n in FORMAS:
+				if de == n or de in FORMAS[n]:
+					if not _g.has(n):
+						_g[n] = [[], 0.0]
+					_g[n][0].append([q, f])
+		if malla == null or q.mesh.get_blend_shape_count() > malla.mesh.get_blend_shape_count():
+			malla = q
+	cuerpo = malla
+	x.free()
 
 func _parte(n: String) -> MeshInstance3D:
 	var x := MeshInstance3D.new()
@@ -320,6 +378,8 @@ static func peinado_inicial(x: Dictionary) -> String:
 	return "afro_f" if r[2] > 0.45 else "lacio" if r[0] > 0.45 else "ondas"
 
 func _rostro() -> void:
+	if hecho:
+		return
 	_elige_rostro()
 	if malla:
 		malla.queue_free()
@@ -375,7 +435,7 @@ func _cabello() -> void:
 		c.name = "cabello" + suf
 		# al sentarse la cabeza baja medio metro: sin este margen el pelo se recortaba con el cuadro y salia pelon
 		c.extra_cull_margin = 0.9
-		c.mesh = load("res://demo/pelo/pelo_%s_%s%s.res" % [genero, n, suf])
+		c.mesh = load(Arte.carpeta_de("pelo") + "pelo_%s_%s%s.res" % [genero, n, suf])
 		if suf == "":
 			c.visibility_range_end = 9.0
 		else:
@@ -392,6 +452,8 @@ func _cabello() -> void:
 ## Cambia peinado y color (la peluqueria). El peinado solo cambia en el protagonista; "color" vacio = el suyo
 ## extra: {corte_pelo: 0..2, volumen_pelo: 0..2, puntas_pelo: "color", mechas_pelo: 0..2}
 func peinar(estilo: String, color: String, barba := "", extra := {}) -> void:
+	if hecho:
+		return
 	var firma := func() -> String: return str([rostro.avatar, rostro.pelo, rostro.get("barba", ""), rostro.get("corte", 0), rostro.get("volumen", 1), rostro.get("puntas", ""), rostro.get("mechas", 0)])
 	var antes: String = firma.call()
 	datos.merge(extra, true)
@@ -413,6 +475,8 @@ func heredar(rasgos: Dictionary) -> void:
 	datos.estatura = float(rasgos.get("estatura", 1.0))
 	datos.robusto = float(rasgos.get("robusto", 0.0))
 	modelo.scale = Vector3.ONE * float(datos.estatura)
+	if hecho:
+		return
 	var u: Dictionary = atuendo
 	for x in [cuerpo]:
 		var r: int = x.find_blend_shape_by_name("robusto")
@@ -427,11 +491,28 @@ func _capas() -> void:
 		x.layers = 1 | LuzRetrato.CAPA
 
 ## Pone un atuendo completo: {"arriba": ["sueter", "8c1f2f"], "abajo": [...], "zapatos": [...], ...}
+var _uniformando := false
+
+## Seguro: nadie aparece sin ropa, aunque se le olvide a quien lo pidio. Solo el uniforme (que va pintado) se lo salta.
+func _con_ropa(at: Dictionary) -> Dictionary:
+	if _uniformando or at.has("completo"):
+		return at
+	var f := "_f" if genero == "f" else ""
+	var r := at.duplicate(true)
+	for q in [["arriba", "playera" + f, "6f7d8c"], ["abajo", "jeans" + f, "33425c"], ["zapatos", "tenis", "e9e5da"]]:
+		if r.get(q[0]) == null or str(r[q[0]][0]) == "":
+			r[q[0]] = [q[1], q[2]]
+	return r
+
 func ponerse(at: Dictionary) -> void:
+	at = _con_ropa(at)
 	for x in _puesto:
 		x.queue_free()
 	_puesto.clear()
 	atuendo = at
+	if hecho:
+		_capas()
+		return
 	var tapa := Image.create(128, 128, false, Image.FORMAT_L8)
 	var suela := 0.0
 	var bajo := 9.0
@@ -468,7 +549,11 @@ func ponerse(at: Dictionary) -> void:
 
 ## Uniforme de competencia: que = "nado", "remo" o "pista"; a = color de arriba, b = color de abajo
 func uniformar(que: String, a: String, b: String, tenis := false) -> void:
+	if hecho:
+		return
+	_uniformando = true
 	ponerse({"zapatos": ["correr", ""]} if que == "pista" or tenis else {})
+	_uniformando = false
 	var mp: ShaderMaterial = cuerpo.get_surface_override_material(0)
 	mp.set_shader_parameter("uniforme", _t("unif_%s_%s.png" % [que, genero]))
 	mp.set_shader_parameter("con_uniforme", true)

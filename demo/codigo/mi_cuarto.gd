@@ -97,9 +97,11 @@ static func objeto(id: String) -> Node3D:
 	var d := def(id)
 	var de := str(d.de)
 	if de.begins_with("p:") and id.begins_with("p:"):
-		return _lamina(load("res://demo/texturas/posters/%s.jpg" % id.substr(2)), Vector2(0.44, 0.62), false)
+		return _lamina(load(Arte.textura(id.substr(2) + ".jpg", "posters")), Vector2(0.44, 0.62), false)
 	if id.begins_with("f:"):
 		return _lamina(foto(id.substr(2)), Vector2(0.42, 0.28), true)
+	if Arte.hay("muebles", "cuarto_" + id):
+		return Arte.escena("muebles", "cuarto_" + id)
 	var o := Obra.new("Mio_" + id, hash(id) % 90 + 1)
 	if de.begins_with("p:"):
 		var base := 0.0

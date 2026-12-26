@@ -1,0 +1,93 @@
+{
+ "_nota": "Luz, color y camara por escena. luz: color; energia: 0 a 1; hora: opcional, fija la hora; lado: que tan de lado se pone la camara al platicar (0 a 1).",
+ "pset": {
+  "sala": "biblioteca",
+  "luz": "b9b0a0",
+  "energia": 0.5,
+  "lado": 0.45
+ },
+ "fiesta": {
+  "sala": "fiesta",
+  "luz": "6a4a78",
+  "energia": 0.55,
+  "lado": 0.45
+ },
+ "entrevista_con": {
+  "sala": "salon",
+  "luz": "b8a488",
+  "energia": 0.5,
+  "lado": 0.45
+ },
+ "entrevista_ser": {
+  "sala": "centro",
+  "luz": "d9c39a",
+  "energia": 0.8,
+  "lado": 0.45
+ },
+ "con_reporte": {
+  "sala": "biblioteca",
+  "luz": "b8a88c",
+  "energia": 0.6,
+  "lado": 0.45
+ },
+ "con_tablero": {
+  "sala": "salon",
+  "luz": "b8a488",
+  "energia": 0.5,
+  "lado": 0.45
+ },
+ "con_eleanor": {
+  "sala": "salon",
+  "luz": "b8a488",
+  "energia": 0.5,
+  "lado": 0.45
+ },
+ "ser_1": {
+  "sala": "centro",
+  "luz": "d9c39a",
+  "energia": 0.8,
+  "lado": 0.45
+ },
+ "ser_hoja": {
+  "sala": "centro",
+  "luz": "d9c39a",
+  "energia": 0.8,
+  "lado": 0.45
+ },
+ "ser_horario": {
+  "sala": "centro",
+  "luz": "d9c39a",
+  "energia": 0.8,
+  "lado": 0.45
+ },
+ "ser_falta": {
+  "sala": "centro",
+  "luz": "c9b896",
+  "energia": 0.6,
+  "lado": 0.45
+ },
+ "final_con": {
+  "sala": "salon",
+  "luz": "b8a488",
+  "energia": 0.55,
+  "lado": 0.45
+ },
+ "final_ser": {
+  "sala": "centro",
+  "luz": "e0c090",
+  "energia": 0.75,
+  "lado": 0.45
+ },
+ "cierra": {
+  "sala": "cuarto",
+  "luz": "8f8a98",
+  "energia": 0.6,
+  "lado": 0.45
+ },
+ "abre_con": {
+  "sala": "salon",
+  "luz": "b8a488",
+  "energia": 0.5,
+  "lado": 0.45
+ }
+}

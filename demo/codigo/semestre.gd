@@ -1209,34 +1209,35 @@ func clubes() -> void:
 	var vb := _velo()
 	var sem := Calendario.semana(int(v.dia))
 	_texto(vb, "Clubes y sociedades", 34)
-	_texto(vb, Clubes.datos().historia, 15, Interfaz.GRIS)
+	_texto(vb, "Los clubes son reales y sus datos tienen fuente, salvo los que dicen que son inventados. Lo que hacen los personajes es del juego.", 15, Interfaz.GRIS)
 	_texto(vb, "Por mérito: el comp (%d horas de trabajo y piezas semanales; se decide en la semana 8)" % Clubes.datos().comp_horas, 20, Interfaz.LATON)
 	var comp: Dictionary = v.clubes.comp
-	for c in Clubes.datos().comp:
+	for c in Clubes.datos().comp + Clubes.datos().cortos:
 		var bts := []
 		var estado := ""
+		var abierta: bool = c.entrada == "abierta"
 		if Clubes.es_miembro(v, c.id):
 			estado = "Miembro"
 		elif not comp.is_empty() and comp.id == c.id:
 			estado = "Comp: %d de %d horas, %d piezas" % [comp.horas, Clubes.datos().comp_horas, comp.piezas] if comp.estado == "activo" else ("No pasaste" if comp.estado == "rechazado" else "")
-		elif sem <= 4 and Clubes.comp_activo(v) == "":
+		elif abierta:
+			bts.append(ui.boton("Entrar", func():
+				Clubes.empezar_comp(v, c.id)
+				ui.titular(c.nombre, c.como)
+				clubes(), 15))
+		elif Clubes.con_piezas(c.id) and sem <= 4 and Clubes.comp_activo(v) == "":
 			bts.append(ui.boton("Hacer el comp", func():
 				Clubes.empezar_comp(v, c.id)
 				ui.titular("Empiezas el comp de " + c.nombre, "Agenda horas de \"Trabajar en tu comp\".")
 				clubes(), 15))
-		_fila(vb, [c.nombre + ("   ·   " + estado if estado != "" else ""), c.que], bts)
-	_texto(vb, "Final clubs: no se piden; te invitan en la semana 3. Las cenas son los jueves de las semanas 4, 6 y 8.", 20, Interfaz.LATON)
+		var ano: String = "   ·   %d" % int(c.anio) if int(c.anio) > 0 else ""
+		_fila(vb, [c.nombre + ano + ("   ·   " + estado if estado != "" else ""), "%s %s %s" % [c.que, c.como, c.dato]], bts)
+	_texto(vb, "Final clubs", 20, Interfaz.LATON)
+	_texto(vb, "%s En primer año no se entra: se ven desde la banqueta." % Clubes.datos().punch.que, 15, Interfaz.GRIS)
+	var hi: Dictionary = Clubes.datos().historia
+	_texto(vb, "%s %s %s" % [hi.hechos, hi.a_favor_de_sanciones, hi.en_contra], 15, Interfaz.GRIS)
 	for c in Clubes.datos().finales:
-		var pu: Dictionary = v.clubes.punch.get(c.id, {})
-		var bts := []
-		var estado := ""
-		if Clubes.es_miembro(v, c.id):
-			estado = "Miembro"
-		elif not pu.is_empty():
-			estado = {"activo": "Invitación: ronda %d de 3" % pu.ronda, "fuera": "Ya no sigues"}.get(pu.estado, "")
-			if pu.estado == "activo":
-				bts.append(ui.boton("Ir a la cena" if not pu.va else "No ir", func(): pu.va = not pu.va; clubes(), 15))
-		_fila(vb, [c.nombre + ("   ·   " + estado if estado != "" else ""), c.que], bts)
+		_fila(vb, [c.nombre + ("   ·   %d" % int(c.anio) if int(c.anio) > 0 else ""), c.dato], [])
 	if v.clubes.secreta.estado == "miembro":
 		_texto(vb, Clubes.datos().secreta.nombre + ": miembro. (Inventada para el juego.)", 17, Interfaz.LATON)
 	_volver(vb)

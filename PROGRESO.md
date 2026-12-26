@@ -7,6 +7,7 @@ Encargo recibido el 25 de diciembre de 2026. Rama `personajes`. Si la conversaci
 - No tocar, abrir ni renderizar nacimiento, vientre o bebé. No abrir imágenes de cabezas o cuerpos sueltos.
 - No tocar `main` ni `campus`. Sin compras, sin cuentas, sin cancelar procesos de GitHub.
 - Personas reales vivas: solo datos históricos. Sin escudos ni logos. Clubes reales: solo hechos con fuente.
+- Nadie aparece sin ropa: `Persona._con_ropa` lo impide. Las pruebas usan ese mismo camino.
 - Romance entre adultos, sin contenido sexual. Mateo tiene 15: es alumno, nunca romance.
 - Todo dato de Harvard con fuente. Fuera: iPhone, Safari, otro motor, otras universidades.
 - Máximo 6 líneas sin acción; 140 letras por línea; cada minijuego distinto y claro en 5 segundos; ayuda tras 2 fallos.
@@ -14,12 +15,12 @@ Encargo recibido el 25 de diciembre de 2026. Rama `personajes`. Si la conversaci
 ## Fase 1: historia, clubes y catálogo de arte
 - [x] Leer guiones y datos actuales
 - [x] `HISTORIA.md` con dos vueltas de editor
-- [ ] `clubes.json` con qué es, año, cómo se entra, dato y fuente
-- [ ] Quitar el punch de primer año (se ve desde afuera; nota bajo la puerta al final)
-- [ ] `arte/catalogo.json`, cargador con provisional y final, sin rutas en el código
-- [ ] Luces y cámaras por escena en datos
-- [ ] `ARTE.md`
-- [ ] Prueba: cambiar personaje, edificio y mueble solo con el catálogo
+- [x] `clubes.json` con qué es, año, cómo se entra, dato y fuente
+- [x] Quitar el punch de primer año (se ve desde afuera; nota bajo la puerta al final)
+- [x] `arte/catalogo.json`, cargador con provisional y final, sin rutas en el código
+- [~] Luces y cámaras por escena en datos (interiores de la historia: sí; primer día y exteriores: falta)
+- [x] `ARTE.md`
+- [x] Prueba: cambiar personaje, edificio y mueble solo con el catálogo
 - [ ] El juego corre por los dos caminos sin errores
 
 ## Fase 2: capítulos 1 a 3 reescritos

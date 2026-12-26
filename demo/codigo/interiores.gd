@@ -251,7 +251,7 @@ static func comedor(m: Mundo) -> Dictionary:
 	for i in 6:
 		var vm := ShaderMaterial.new()
 		vm.shader = load("res://demo/codigo/vitral.gdshader")
-		vm.set_shader_parameter("vidrio", load("res://demo/texturas/vitral_%d.png" % i))
+		vm.set_shader_parameter("vidrio", load(Arte.textura("vitral_%d.png" % i)))
 		vmat.append(vm)
 	var n := 0
 	for k in nar - 1:

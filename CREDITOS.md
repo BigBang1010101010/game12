@@ -80,3 +80,6 @@ Hojas de maple, pasto y vitrales: hechos para el juego.
 Tipografía: Goudy Bookletter 1911, de Barry Schwartz (dominio público).
 Ambiente de aves y viento: grabación aportada por el autor del juego. Música y demás sonidos: hechos para el juego.
 Motor: [Godot Engine](https://godotengine.org/license) (MIT).
+
+## Organizaciones
+La Llave de Bronce, la Casa de la Tarde, la Fundación Whitcomb, el club de consultoría y el club de finanzas son inventados. Los demás clubes existen; el juego solo cuenta hechos públicos con fuente (`demo/datos/clubes.json`). Los personajes y lo que hacen dentro de cualquier club son ficción.

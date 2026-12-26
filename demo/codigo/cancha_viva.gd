@@ -104,7 +104,7 @@ func _publico(duela: bool) -> void:
 	q.center_offset = Vector3(0, 0.75, 0)
 	_lejos = ShaderMaterial.new()
 	_lejos.shader = load("res://demo/codigo/publico.gdshader")
-	_lejos.set_shader_parameter("gente", load("res://demo/texturas/publico.png"))
+	_lejos.set_shader_parameter("gente", load(Arte.textura("publico.png")))
 	q.material = _lejos
 	var l := []
 	var filas := 8 if duela else 20

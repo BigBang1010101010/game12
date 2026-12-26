@@ -1,0 +1,2085 @@
+{
+ "_nota": "Cada pieza tiene un nombre fijo. Para poner una version final, copia el archivo a la ruta de 'final' o cambia la ruta. Si no existe, el juego usa 'provisional'. Opciones de final: escala, giro (grados), mover [x, y, z]. Guia: ARTE.md",
+ "carpetas": {
+  "texturas": "res://demo/texturas/",
+  "texturas_hd": "res://demo/texturas/hd/",
+  "cielos": "res://demo/texturas/cielos/",
+  "posters": "res://demo/texturas/posters/",
+  "gente": "res://demo/gente/",
+  "gente_tex": "res://demo/gente/tex/",
+  "pelo": "res://demo/pelo/"
+ },
+ "esqueletos": {
+  "persona_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/cuerpo_m.glb"
+   }
+  },
+  "persona_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/cuerpo_f.glb"
+   }
+  }
+ },
+ "escenarios": {
+  "campus": {
+   "provisional": {
+    "modelo": "res://demo/modelos/campus.glb"
+   },
+   "final": {
+    "modelo": "res://arte/final/escenarios/campus.glb"
+   }
+  },
+  "calle": {
+   "provisional": {
+    "modelo": "res://demo/modelos/objetos.glb"
+   }
+  }
+ },
+ "naturaleza": {
+  "arbol0": {
+   "provisional": {
+    "modelo": "res://demo/modelos/arbol0.res"
+   }
+  },
+  "arbol0_lejos": {
+   "provisional": {
+    "modelo": "res://demo/modelos/arbol0_lejos.res"
+   }
+  },
+  "arbol1": {
+   "provisional": {
+    "modelo": "res://demo/modelos/arbol1.res"
+   }
+  },
+  "arbol1_lejos": {
+   "provisional": {
+    "modelo": "res://demo/modelos/arbol1_lejos.res"
+   }
+  },
+  "arbol2": {
+   "provisional": {
+    "modelo": "res://demo/modelos/arbol2.res"
+   }
+  },
+  "arbol2_lejos": {
+   "provisional": {
+    "modelo": "res://demo/modelos/arbol2_lejos.res"
+   }
+  }
+ },
+ "calle": {
+  "farol": {
+   "provisional": {
+    "parte": "farol"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/farol.glb"
+   }
+  },
+  "banca": {
+   "provisional": {
+    "parte": "banca"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/banca.glb"
+   }
+  },
+  "silla0": {
+   "provisional": {
+    "parte": "silla0"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/silla0.glb"
+   }
+  },
+  "silla1": {
+   "provisional": {
+    "parte": "silla1"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/silla1.glb"
+   }
+  },
+  "silla2": {
+   "provisional": {
+    "parte": "silla2"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/silla2.glb"
+   }
+  },
+  "silla3": {
+   "provisional": {
+    "parte": "silla3"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/silla3.glb"
+   }
+  },
+  "silla4": {
+   "provisional": {
+    "parte": "silla4"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/silla4.glb"
+   }
+  },
+  "carpa0": {
+   "provisional": {
+    "parte": "carpa0"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/carpa0.glb"
+   }
+  },
+  "carpa1": {
+   "provisional": {
+    "parte": "carpa1"
+   },
+   "final": {
+    "modelo": "res://arte/final/calle/carpa1.glb"
+   }
+  }
+ },
+ "edificios": {
+  "widener": {
+   "provisional": {
+    "parte": "h_biblioteca"
+   },
+   "medidas": [
+    80,
+    21,
+    105
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/widener.glb"
+   }
+  },
+  "admisiones": {
+   "provisional": {
+    "parte": "h_oficina"
+   },
+   "medidas": [
+    27,
+    16,
+    48
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/admisiones.glb"
+   }
+  },
+  "memorial_church": {
+   "provisional": {
+    "parte": "h_capilla"
+   },
+   "medidas": [
+    67,
+    67,
+    49
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/memorial_church.glb"
+   }
+  },
+  "dormitorio": {
+   "provisional": {
+    "parte": "h_dormitorio"
+   },
+   "medidas": [
+    23,
+    18,
+    36
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/dormitorio.glb"
+   }
+  },
+  "memorial_hall": {
+   "provisional": {
+    "parte": "h_comedor"
+   },
+   "medidas": [
+    97,
+    60,
+    64
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/memorial_hall.glb"
+   }
+  },
+  "science_center": {
+   "provisional": {
+    "parte": "h_ciencias"
+   },
+   "medidas": [
+    141,
+    39,
+    95
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/science_center.glb"
+   }
+  },
+  "tribunal": {
+   "provisional": {
+    "parte": "h_tribunal"
+   },
+   "medidas": [
+    69,
+    21,
+    37
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/tribunal.glb"
+   }
+  },
+  "ingenieria": {
+   "provisional": {
+    "parte": "h_ingenieria"
+   },
+   "medidas": [
+    55,
+    22,
+    79
+   ],
+   "final": {
+    "modelo": "res://arte/final/edificios/ingenieria.glb"
+   }
+  }
+ },
+ "personajes": {
+  "camila": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/camila.glb"
+   }
+  },
+  "lucia": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/lucia.glb"
+   }
+  },
+  "jiwoo": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/jiwoo.glb"
+   }
+  },
+  "amina": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/amina.glb"
+   }
+  },
+  "nour": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/nour.glb"
+   }
+  },
+  "ines": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/ines.glb"
+   }
+  },
+  "grace": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/grace.glb"
+   }
+  },
+  "marsh": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/marsh.glb"
+   }
+  },
+  "theo": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/theo.glb"
+   }
+  },
+  "walter": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/walter.glb"
+   }
+  },
+  "ravi": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/ravi.glb"
+   }
+  },
+  "g1": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g1.glb"
+   }
+  },
+  "g2": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g2.glb"
+   }
+  },
+  "g3": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g3.glb"
+   }
+  },
+  "g4": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g4.glb"
+   }
+  },
+  "g5": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g5.glb"
+   }
+  },
+  "g11": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g11.glb"
+   }
+  },
+  "g13": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g13.glb"
+   }
+  },
+  "g15": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g15.glb"
+   }
+  },
+  "g6": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g6.glb"
+   }
+  },
+  "g7": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g7.glb"
+   }
+  },
+  "g8": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g8.glb"
+   }
+  },
+  "g9": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g9.glb"
+   }
+  },
+  "g10": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g10.glb"
+   }
+  },
+  "g12": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g12.glb"
+   }
+  },
+  "g14": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g14.glb"
+   }
+  },
+  "g16": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/g16.glb"
+   }
+  },
+  "eleanor": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/eleanor.glb"
+   }
+  },
+  "mateo": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/mateo.glb"
+   }
+  },
+  "rosario": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/rosario.glb"
+   }
+  },
+  "whitcomb": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/whitcomb.glb"
+   }
+  },
+  "zara": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/zara.glb"
+   }
+  },
+  "kai": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/kai.glb"
+   }
+  },
+  "daniel": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/daniel.glb"
+   }
+  },
+  "julian": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/julian.glb"
+   }
+  },
+  "adrian": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/adrian.glb"
+   }
+  },
+  "tu": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/tu.glb"
+   }
+  },
+  "mama": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/mama.glb"
+   }
+  },
+  "papa": {
+   "provisional": {
+    "armado": "cuerpo, cara, pelo y ropa por separado"
+   },
+   "final": {
+    "modelo": "res://arte/final/personajes/papa.glb"
+   }
+  }
+ },
+ "prendas": {
+  "ropa_acampanados_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_acampanados_f.res"
+   }
+  },
+  "ropa_altos_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_altos_f.res"
+   }
+  },
+  "ropa_altos_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_altos_m.res"
+   }
+  },
+  "ropa_aviador_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_aviador_f.res"
+   }
+  },
+  "ropa_aviador_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_aviador_m.res"
+   }
+  },
+  "ropa_banador_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_banador_m.res"
+   }
+  },
+  "ropa_blusa_cordon_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_blusa_cordon_f.res"
+   }
+  },
+  "ropa_blusa_volantes_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_blusa_volantes_f.res"
+   }
+  },
+  "ropa_boina_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_boina_f.res"
+   }
+  },
+  "ropa_boina_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_boina_m.res"
+   }
+  },
+  "ropa_botas_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_botas_m.res"
+   }
+  },
+  "ropa_botines_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_botines_f_f.res"
+   }
+  },
+  "ropa_botines_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_botines_m.res"
+   }
+  },
+  "ropa_camisa_corbata_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_camisa_corbata_m.res"
+   }
+  },
+  "ropa_camisa_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_camisa_m.res"
+   }
+  },
+  "ropa_campana_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_campana_f.res"
+   }
+  },
+  "ropa_campana_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_campana_m.res"
+   }
+  },
+  "ropa_cancha_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_cancha_f.res"
+   }
+  },
+  "ropa_cancha_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_cancha_m.res"
+   }
+  },
+  "ropa_cargo_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_cargo_f.res"
+   }
+  },
+  "ropa_cargo_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_cargo_m.res"
+   }
+  },
+  "ropa_chinos_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_chinos_f_f.res"
+   }
+  },
+  "ropa_chinos_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_chinos_m.res"
+   }
+  },
+  "ropa_correr_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_correr_f.res"
+   }
+  },
+  "ropa_correr_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_correr_m.res"
+   }
+  },
+  "ropa_corto_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_corto_f_f.res"
+   }
+  },
+  "ropa_corto_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_corto_m.res"
+   }
+  },
+  "ropa_cuello_alto_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_cuello_alto_f.res"
+   }
+  },
+  "ropa_cuello_alto_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_cuello_alto_m.res"
+   }
+  },
+  "ropa_cuello_v_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_cuello_v_f.res"
+   }
+  },
+  "ropa_esmoquin_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_esmoquin_m.res"
+   }
+  },
+  "ropa_falda_encaje_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_falda_encaje_f.res"
+   }
+  },
+  "ropa_falda_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_falda_f.res"
+   }
+  },
+  "ropa_falda_holanes_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_falda_holanes_f.res"
+   }
+  },
+  "ropa_falda_larga_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_falda_larga_f.res"
+   }
+  },
+  "ropa_fedora_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_fedora_f.res"
+   }
+  },
+  "ropa_fedora_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_fedora_m.res"
+   }
+  },
+  "ropa_flats_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_flats_f.res"
+   }
+  },
+  "ropa_gorra_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_gorra_f.res"
+   }
+  },
+  "ropa_gorra_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_gorra_m.res"
+   }
+  },
+  "ropa_gorro_navidad_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_gorro_navidad_f.res"
+   }
+  },
+  "ropa_gorro_navidad_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_gorro_navidad_m.res"
+   }
+  },
+  "ropa_hebilla_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_hebilla_f_f.res"
+   }
+  },
+  "ropa_hebilla_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_hebilla_m.res"
+   }
+  },
+  "ropa_jeans_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_jeans_f_f.res"
+   }
+  },
+  "ropa_jeans_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_jeans_m.res"
+   }
+  },
+  "ropa_lana_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lana_f.res"
+   }
+  },
+  "ropa_lentes_finos_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lentes_finos_f.res"
+   }
+  },
+  "ropa_lentes_finos_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lentes_finos_m.res"
+   }
+  },
+  "ropa_lentes_pasta_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lentes_pasta_f.res"
+   }
+  },
+  "ropa_lentes_pasta_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lentes_pasta_m.res"
+   }
+  },
+  "ropa_lentes_sol_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lentes_sol_f.res"
+   }
+  },
+  "ropa_lentes_sol_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lentes_sol_m.res"
+   }
+  },
+  "ropa_lona_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lona_f.res"
+   }
+  },
+  "ropa_lona_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_lona_m.res"
+   }
+  },
+  "ropa_nordico_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_nordico_f.res"
+   }
+  },
+  "ropa_nordico_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_nordico_m.res"
+   }
+  },
+  "ropa_oxford_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_oxford_f_f.res"
+   }
+  },
+  "ropa_oxford_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_oxford_m.res"
+   }
+  },
+  "ropa_pinzas_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_pinzas_m.res"
+   }
+  },
+  "ropa_playera_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_playera_f_f.res"
+   }
+  },
+  "ropa_playera_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_playera_m.res"
+   }
+  },
+  "ropa_polo_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_polo_m.res"
+   }
+  },
+  "ropa_rayas_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_rayas_f.res"
+   }
+  },
+  "ropa_rectos_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_rectos_f.res"
+   }
+  },
+  "ropa_sastre_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_sastre_f.res"
+   }
+  },
+  "ropa_sin_mangas_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_sin_mangas_f.res"
+   }
+  },
+  "ropa_sudadera_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_sudadera_f.res"
+   }
+  },
+  "ropa_sudadera_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_sudadera_m.res"
+   }
+  },
+  "ropa_sueter_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_sueter_m.res"
+   }
+  },
+  "ropa_sueter_ochos_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_sueter_ochos_f.res"
+   }
+  },
+  "ropa_sueter_ochos_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_sueter_ochos_m.res"
+   }
+  },
+  "ropa_tacon_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_tacon_f.res"
+   }
+  },
+  "ropa_tenis_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_tenis_f.res"
+   }
+  },
+  "ropa_tenis_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_tenis_m.res"
+   }
+  },
+  "ropa_tirantes_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_tirantes_m.res"
+   }
+  },
+  "ropa_traje_cruzado_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_traje_cruzado_m.res"
+   }
+  },
+  "ropa_traje_f_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_traje_f_f.res"
+   }
+  },
+  "ropa_traje_falda_f": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_traje_falda_f.res"
+   }
+  },
+  "ropa_traje_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_traje_m.res"
+   }
+  },
+  "ropa_vestir_m": {
+   "provisional": {
+    "modelo": "res://demo/gente/mallas/ropa_vestir_m.res"
+   }
+  }
+ },
+ "muebles": {
+  "ArmChair_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/ArmChair_01/ArmChair_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/ArmChair_01.glb"
+   }
+  },
+  "BarberShopChair_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/BarberShopChair_01/BarberShopChair_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/BarberShopChair_01.glb"
+   }
+  },
+  "Camera_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/Camera_01/Camera_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/Camera_01.glb"
+   }
+  },
+  "CashRegister_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/CashRegister_01/CashRegister_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/CashRegister_01.glb"
+   }
+  },
+  "Chandelier_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/Chandelier_01/Chandelier_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/Chandelier_01.glb"
+   }
+  },
+  "ClassicNightstand_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/ClassicNightstand_01/ClassicNightstand_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/ClassicNightstand_01.glb"
+   }
+  },
+  "CoffeeCart_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/CoffeeCart_01/CoffeeCart_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/CoffeeCart_01.glb"
+   }
+  },
+  "CoffeeTable_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/CoffeeTable_01/CoffeeTable_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/CoffeeTable_01.glb"
+   }
+  },
+  "Ottoman_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/Ottoman_01/Ottoman_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/Ottoman_01.glb"
+   }
+  },
+  "SchoolChair_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/SchoolChair_01/SchoolChair_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/SchoolChair_01.glb"
+   }
+  },
+  "SchoolDesk_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/SchoolDesk_01/SchoolDesk_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/SchoolDesk_01.glb"
+   }
+  },
+  "Shelf_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/Shelf_01/Shelf_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/Shelf_01.glb"
+   }
+  },
+  "Sofa_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/Sofa_01/Sofa_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/Sofa_01.glb"
+   }
+  },
+  "WoodenTable_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/WoodenTable_01/WoodenTable_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/WoodenTable_01.glb"
+   }
+  },
+  "alarm_clock_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/alarm_clock_01/alarm_clock_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/alarm_clock_01.glb"
+   }
+  },
+  "book_encyclopedia_set_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/book_encyclopedia_set_01/book_encyclopedia_set_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/book_encyclopedia_set_01.glb"
+   }
+  },
+  "boombox": {
+   "provisional": {
+    "modelo": "res://demo/muebles/boombox/boombox.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/boombox.glb"
+   }
+  },
+  "carved_wooden_elephant": {
+   "provisional": {
+    "modelo": "res://demo/muebles/carved_wooden_elephant/carved_wooden_elephant.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/carved_wooden_elephant.glb"
+   }
+  },
+  "cassette_player": {
+   "provisional": {
+    "modelo": "res://demo/muebles/cassette_player/cassette_player.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cassette_player.glb"
+   }
+  },
+  "chess_set": {
+   "provisional": {
+    "modelo": "res://demo/muebles/chess_set/chess_set.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/chess_set.glb"
+   }
+  },
+  "classic_laptop": {
+   "provisional": {
+    "modelo": "res://demo/muebles/classic_laptop/classic_laptop.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/classic_laptop.glb"
+   }
+  },
+  "coffee_table_round_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/coffee_table_round_01/coffee_table_round_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/coffee_table_round_01.glb"
+   }
+  },
+  "concrete_cat_statue": {
+   "provisional": {
+    "modelo": "res://demo/muebles/concrete_cat_statue/concrete_cat_statue.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/concrete_cat_statue.glb"
+   }
+  },
+  "dartboard": {
+   "provisional": {
+    "modelo": "res://demo/muebles/dartboard/dartboard.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/dartboard.glb"
+   }
+  },
+  "desk_lamp_arm_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/desk_lamp_arm_01/desk_lamp_arm_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/desk_lamp_arm_01.glb"
+   }
+  },
+  "dining_chair_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/dining_chair_02/dining_chair_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/dining_chair_02.glb"
+   }
+  },
+  "drawer_cabinet": {
+   "provisional": {
+    "modelo": "res://demo/muebles/drawer_cabinet/drawer_cabinet.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/drawer_cabinet.glb"
+   }
+  },
+  "fancy_picture_frame_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/fancy_picture_frame_01/fancy_picture_frame_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/fancy_picture_frame_01.glb"
+   }
+  },
+  "folding_wooden_stool": {
+   "provisional": {
+    "modelo": "res://demo/muebles/folding_wooden_stool/folding_wooden_stool.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/folding_wooden_stool.glb"
+   }
+  },
+  "gaming_console": {
+   "provisional": {
+    "modelo": "res://demo/muebles/gaming_console/gaming_console.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/gaming_console.glb"
+   }
+  },
+  "garden_gnome": {
+   "provisional": {
+    "modelo": "res://demo/muebles/garden_gnome/garden_gnome.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/garden_gnome.glb"
+   }
+  },
+  "hanging_picture_frame_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/hanging_picture_frame_01/hanging_picture_frame_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/hanging_picture_frame_01.glb"
+   }
+  },
+  "hanging_picture_frame_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/hanging_picture_frame_02/hanging_picture_frame_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/hanging_picture_frame_02.glb"
+   }
+  },
+  "hanging_picture_frame_03": {
+   "provisional": {
+    "modelo": "res://demo/muebles/hanging_picture_frame_03/hanging_picture_frame_03.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/hanging_picture_frame_03.glb"
+   }
+  },
+  "horse_statue_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/horse_statue_01/horse_statue_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/horse_statue_01.glb"
+   }
+  },
+  "industrial_microscope": {
+   "provisional": {
+    "modelo": "res://demo/muebles/industrial_microscope/industrial_microscope.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/industrial_microscope.glb"
+   }
+  },
+  "mantel_clock_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/mantel_clock_01/mantel_clock_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/mantel_clock_01.glb"
+   }
+  },
+  "marble_bust_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/marble_bust_01/marble_bust_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/marble_bust_01.glb"
+   }
+  },
+  "metal_office_desk": {
+   "provisional": {
+    "modelo": "res://demo/muebles/metal_office_desk/metal_office_desk.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/metal_office_desk.glb"
+   }
+  },
+  "metal_stool_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/metal_stool_02/metal_stool_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/metal_stool_02.glb"
+   }
+  },
+  "mid_century_lounge_chair": {
+   "provisional": {
+    "modelo": "res://demo/muebles/mid_century_lounge_chair/mid_century_lounge_chair.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/mid_century_lounge_chair.glb"
+   }
+  },
+  "modern_arm_chair_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/modern_arm_chair_01/modern_arm_chair_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/modern_arm_chair_01.glb"
+   }
+  },
+  "modern_coffee_table_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/modern_coffee_table_01/modern_coffee_table_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/modern_coffee_table_01.glb"
+   }
+  },
+  "modern_wooden_cabinet": {
+   "provisional": {
+    "modelo": "res://demo/muebles/modern_wooden_cabinet/modern_wooden_cabinet.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/modern_wooden_cabinet.glb"
+   }
+  },
+  "modular_street_seating": {
+   "provisional": {
+    "modelo": "res://demo/muebles/modular_street_seating/modular_street_seating.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/modular_street_seating.glb"
+   }
+  },
+  "office_notepads": {
+   "provisional": {
+    "modelo": "res://demo/muebles/office_notepads/office_notepads.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/office_notepads.glb"
+   }
+  },
+  "ornate_mirror_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/ornate_mirror_01/ornate_mirror_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/ornate_mirror_01.glb"
+   }
+  },
+  "outdoor_table_chair_set_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/outdoor_table_chair_set_01/outdoor_table_chair_set_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/outdoor_table_chair_set_01.glb"
+   }
+  },
+  "painted_wooden_bench": {
+   "provisional": {
+    "modelo": "res://demo/muebles/painted_wooden_bench/painted_wooden_bench.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/painted_wooden_bench.glb"
+   }
+  },
+  "painted_wooden_chair_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/painted_wooden_chair_01/painted_wooden_chair_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/painted_wooden_chair_01.glb"
+   }
+  },
+  "planter_box_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/planter_box_02/planter_box_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/planter_box_02.glb"
+   }
+  },
+  "potted_plant_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/potted_plant_02/potted_plant_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/potted_plant_02.glb"
+   }
+  },
+  "potted_plant_04": {
+   "provisional": {
+    "modelo": "res://demo/muebles/potted_plant_04/potted_plant_04.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/potted_plant_04.glb"
+   }
+  },
+  "projector_screen": {
+   "provisional": {
+    "modelo": "res://demo/muebles/projector_screen/projector_screen.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/projector_screen.glb"
+   }
+  },
+  "round_wooden_table_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/round_wooden_table_01/round_wooden_table_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/round_wooden_table_01.glb"
+   }
+  },
+  "rubber_duck_toy": {
+   "provisional": {
+    "modelo": "res://demo/muebles/rubber_duck_toy/rubber_duck_toy.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/rubber_duck_toy.glb"
+   }
+  },
+  "seadogs_compass": {
+   "provisional": {
+    "modelo": "res://demo/muebles/seadogs_compass/seadogs_compass.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/seadogs_compass.glb"
+   }
+  },
+  "shrub_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/shrub_02/shrub_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/shrub_02.glb"
+   }
+  },
+  "shrub_04": {
+   "provisional": {
+    "modelo": "res://demo/muebles/shrub_04/shrub_04.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/shrub_04.glb"
+   }
+  },
+  "side_table_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/side_table_01/side_table_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/side_table_01.glb"
+   }
+  },
+  "sofa_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/sofa_02/sofa_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/sofa_02.glb"
+   }
+  },
+  "sofa_03": {
+   "provisional": {
+    "modelo": "res://demo/muebles/sofa_03/sofa_03.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/sofa_03.glb"
+   }
+  },
+  "standing_chalkboard_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/standing_chalkboard_01/standing_chalkboard_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/standing_chalkboard_01.glb"
+   }
+  },
+  "stationery_supplies": {
+   "provisional": {
+    "modelo": "res://demo/muebles/stationery_supplies/stationery_supplies.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/stationery_supplies.glb"
+   }
+  },
+  "street_lamp_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/street_lamp_01/street_lamp_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/street_lamp_01.glb"
+   }
+  },
+  "tea_set_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/tea_set_01/tea_set_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/tea_set_01.glb"
+   }
+  },
+  "throw_pillows_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/throw_pillows_01/throw_pillows_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/throw_pillows_01.glb"
+   }
+  },
+  "treasure_chest": {
+   "provisional": {
+    "modelo": "res://demo/muebles/treasure_chest/treasure_chest.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/treasure_chest.glb"
+   }
+  },
+  "vintage_cabinet_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/vintage_cabinet_01/vintage_cabinet_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/vintage_cabinet_01.glb"
+   }
+  },
+  "vintage_grandfather_clock_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/vintage_grandfather_clock_01/vintage_grandfather_clock_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/vintage_grandfather_clock_01.glb"
+   }
+  },
+  "vintage_suitcase": {
+   "provisional": {
+    "modelo": "res://demo/muebles/vintage_suitcase/vintage_suitcase.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/vintage_suitcase.glb"
+   }
+  },
+  "wall_clock": {
+   "provisional": {
+    "modelo": "res://demo/muebles/wall_clock/wall_clock.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/wall_clock.glb"
+   }
+  },
+  "wicker_basket_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/wicker_basket_01/wicker_basket_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/wicker_basket_01.glb"
+   }
+  },
+  "wooden_bookshelf_worn": {
+   "provisional": {
+    "modelo": "res://demo/muebles/wooden_bookshelf_worn/wooden_bookshelf_worn.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/wooden_bookshelf_worn.glb"
+   }
+  },
+  "wooden_display_shelves_01": {
+   "provisional": {
+    "modelo": "res://demo/muebles/wooden_display_shelves_01/wooden_display_shelves_01.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/wooden_display_shelves_01.glb"
+   }
+  },
+  "wooden_table_02": {
+   "provisional": {
+    "modelo": "res://demo/muebles/wooden_table_02/wooden_table_02.gltf"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/wooden_table_02.glb"
+   }
+  },
+  "cuarto_cama": {
+   "nombre": "Tu cama",
+   "medidas": [
+    1.02,
+    2.05
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_cama.glb"
+   }
+  },
+  "cuarto_escritorio": {
+   "nombre": "Escritorio",
+   "medidas": [
+    1.3,
+    0.65
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_escritorio.glb"
+   }
+  },
+  "cuarto_armario": {
+   "nombre": "Armario",
+   "medidas": [
+    1.16,
+    0.58
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_armario.glb"
+   }
+  },
+  "cuarto_silla": {
+   "nombre": "Silla de madera",
+   "medidas": [
+    0.46,
+    0.46
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_silla.glb"
+   }
+  },
+  "cuarto_lampara": {
+   "nombre": "Lámpara de mesa",
+   "medidas": [
+    0.2,
+    0.2
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_lampara.glb"
+   }
+  },
+  "cuarto_reloj": {
+   "nombre": "Despertador",
+   "medidas": [
+    0.12,
+    0.12
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_reloj.glb"
+   }
+  },
+  "cuarto_maleta": {
+   "nombre": "La maleta con la que llegaste",
+   "medidas": [
+    0.72,
+    0.28
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_maleta.glb"
+   }
+  },
+  "cuarto_alfombra": {
+   "nombre": "Alfombra",
+   "medidas": [
+    1.6,
+    1.2
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_alfombra.glb"
+   }
+  },
+  "cuarto_laptop": {
+   "nombre": "Laptop",
+   "medidas": [
+    0.4,
+    0.3
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_laptop.glb"
+   }
+  },
+  "cuarto_planta": {
+   "nombre": "Planta",
+   "medidas": [
+    0.18,
+    0.18
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_planta.glb"
+   }
+  },
+  "cuarto_planta_g": {
+   "nombre": "Planta grande",
+   "medidas": [
+    0.62,
+    0.62
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_planta_g.glb"
+   }
+  },
+  "cuarto_buro": {
+   "nombre": "Buró",
+   "medidas": [
+    0.5,
+    0.38
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_buro.glb"
+   }
+  },
+  "cuarto_librero": {
+   "nombre": "Librero",
+   "medidas": [
+    0.9,
+    0.34
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_librero.glb"
+   }
+  },
+  "cuarto_sillon": {
+   "nombre": "Sillón de los sesenta",
+   "medidas": [
+    0.86,
+    0.98
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_sillon.glb"
+   }
+  },
+  "cuarto_sillon_v": {
+   "nombre": "Sillón de abuelo",
+   "medidas": [
+    0.78,
+    0.72
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_sillon_v.glb"
+   }
+  },
+  "cuarto_puf": {
+   "nombre": "Puf",
+   "medidas": [
+    0.6,
+    0.45
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_puf.glb"
+   }
+  },
+  "cuarto_mesita": {
+   "nombre": "Mesita",
+   "medidas": [
+    0.46,
+    0.4
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_mesita.glb"
+   }
+  },
+  "cuarto_cofre": {
+   "nombre": "Baúl",
+   "medidas": [
+    0.76,
+    0.6
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_cofre.glb"
+   }
+  },
+  "cuarto_repisa_g": {
+   "nombre": "Estante de pared a piso",
+   "medidas": [
+    0.9,
+    0.26
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_repisa_g.glb"
+   }
+  },
+  "cuarto_consola": {
+   "nombre": "Consola de juegos",
+   "medidas": [
+    0.32,
+    0.28
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_consola.glb"
+   }
+  },
+  "cuarto_radio": {
+   "nombre": "Grabadora",
+   "medidas": [
+    0.46,
+    0.16
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_radio.glb"
+   }
+  },
+  "cuarto_te": {
+   "nombre": "Tetera",
+   "medidas": [
+    0.18,
+    0.2
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_te.glb"
+   }
+  },
+  "cuarto_busto": {
+   "nombre": "Busto que nadie reclamó",
+   "medidas": [
+    0.22,
+    0.24
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_busto.glb"
+   }
+  },
+  "cuarto_ajedrez_c": {
+   "nombre": "Tablero de ajedrez",
+   "medidas": [
+    0.42,
+    0.42
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_ajedrez_c.glb"
+   }
+  },
+  "cuarto_micro": {
+   "nombre": "Microscopio",
+   "medidas": [
+    0.2,
+    0.36
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_micro.glb"
+   }
+  },
+  "cuarto_cojines": {
+   "nombre": "Cojines",
+   "medidas": [
+    0.55,
+    0.45
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_cojines.glb"
+   }
+  },
+  "cuarto_canasta": {
+   "nombre": "Canasta",
+   "medidas": [
+    0.42,
+    0.34
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_canasta.glb"
+   }
+  },
+  "cuarto_espejo_p": {
+   "nombre": "Espejo antiguo",
+   "medidas": [
+    0.5,
+    0.72
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_espejo_p.glb"
+   }
+  },
+  "cuarto_dardos": {
+   "nombre": "Diana de dardos",
+   "medidas": [
+    0.44,
+    0.44
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_dardos.glb"
+   }
+  },
+  "cuarto_relojp": {
+   "nombre": "Reloj de pared",
+   "medidas": [
+    0.32,
+    0.32
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_relojp.glb"
+   }
+  },
+  "cuarto_serie": {
+   "nombre": "Serie de luces",
+   "medidas": [
+    1.8,
+    0.3
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_serie.glb"
+   }
+  },
+  "cuarto_tira": {
+   "nombre": "Tira de luz",
+   "medidas": [
+    1.4,
+    0.05
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_tira.glb"
+   }
+  },
+  "cuarto_banderin": {
+   "nombre": "Banderín",
+   "medidas": [
+    0.8,
+    0.34
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_banderin.glb"
+   }
+  },
+  "cuarto_corcho": {
+   "nombre": "Pizarrón de corcho",
+   "medidas": [
+    0.8,
+    0.56
+   ],
+   "provisional": {
+    "armado": "MiCuarto"
+   },
+   "final": {
+    "modelo": "res://arte/final/muebles/cuarto_corcho.glb"
+   }
+  }
+ },
+ "objetos": {
+  "john_harvard": {
+   "provisional": {
+    "modelo": "res://demo/modelos/estatua.glb"
+   },
+   "final": {
+    "modelo": "res://arte/final/objetos/john_harvard.glb"
+   }
+  },
+  "escoba": {
+   "provisional": {
+    "armado": "Director"
+   },
+   "final": {
+    "modelo": "res://arte/final/objetos/escoba.glb"
+   }
+  },
+  "taza": {
+   "provisional": {
+    "armado": "Director"
+   },
+   "final": {
+    "modelo": "res://arte/final/objetos/taza.glb"
+   }
+  },
+  "carpeta": {
+   "provisional": {
+    "armado": "Director"
+   },
+   "final": {
+    "modelo": "res://arte/final/objetos/carpeta.glb"
+   }
+  },
+  "recuerdo_cohetes": {
+   "provisional": {
+    "armado": "Director"
+   },
+   "final": {
+    "modelo": "res://arte/final/objetos/recuerdo_cohetes.glb"
+   }
+  },
+  "recuerdo_medicina": {
+   "provisional": {
+    "armado": "Director"
+   },
+   "final": {
+    "modelo": "res://arte/final/objetos/recuerdo_medicina.glb"
+   }
+  },
+  "recuerdo_derecho": {
+   "provisional": {
+    "armado": "Director"
+   },
+   "final": {
+    "modelo": "res://arte/final/objetos/recuerdo_derecho.glb"
+   }
+  }
+ },
+ "texturas": {
+  "_nota": "Pon aqui solo las que cambien, con su nombre de archivo: {\"ladrillo.png\": {\"final\": \"res://arte/final/texturas/ladrillo.png\"}}"
+ }
+}

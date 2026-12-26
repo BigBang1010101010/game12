@@ -86,7 +86,7 @@ static func crear(m: Mundo, con_reflejo := true) -> Rio:
 func _agua(m: Mundo, con_reflejo: bool) -> void:
 	agua = ShaderMaterial.new()
 	agua.shader = load("res://demo/codigo/agua_rio.gdshader")
-	agua.set_shader_parameter("olas", load("res://demo/texturas/olas_rio.png"))
+	agua.set_shader_parameter("olas", load(Arte.textura("olas_rio.png")))
 	agua.set_shader_parameter("con_espejo", 1.0 if con_reflejo else 0.0)
 	agua.set_shader_parameter("primera", BoteOcho.ASIENTO0 + BoteOcho.PERNO.z - BoteOcho.PALA * sin(BoteOcho.SALE))
 	agua.set_shader_parameter("paso", BoteOcho.PASO * 2.0)

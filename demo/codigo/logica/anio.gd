@@ -162,8 +162,6 @@ static func ajustar_sueno(v: Dictionary) -> void:
 
 ## Decide como lo haría la política (para pruebas); casi siempre la opción 'auto'
 static func elegir(v: Dictionary, dec: Dictionary, nombre: String, rng: RandomNumberGenerator) -> int:
-	if dec.id.begins_with("punch_"):
-		return rng.randi() % dec.opciones.size()
 	if dec.id.begins_with("chispa_") and nombre in ["romantico", "fiestero"]:
 		return 0
 	if dec.id.begins_with("chispa_"):

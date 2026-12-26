@@ -3,7 +3,6 @@ class_name Mundo
 ## Campus exterior: carga la geometria generada por tools/campus.py, le pone
 ## materiales, colision, arboles, faroles, cielo y la luz de cada hora del dia.
 
-const TEX := "res://demo/texturas/"
 var datos: Dictionary
 var puntos: Dictionary
 var mats := {}
@@ -54,9 +53,10 @@ func _ready() -> void:
 				puntos[k] = extra[k]
 	_materiales()
 	Graficos.vineta(self)
-	var campus: Node3D = load("res://demo/modelos/campus.glb").instantiate()
+	var campus: Node3D = load(Arte.ruta("escenarios", "campus")).instantiate()
 	add_child(campus)
 	_vestir(campus)
+	_edificios_finales(campus)
 	_colision()
 	_terreno()
 	_arboles()
@@ -70,7 +70,7 @@ func punto(n: String, y := 0.0) -> Vector3:
 	return Vector3(p[0], y, p[1])
 
 func _tex(n: String) -> Texture2D:
-	return load(TEX + n + ".png")
+	return load(Arte.textura(n + ".png"))
 
 func _std(n: String, rug := 0.95) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -82,7 +82,6 @@ func _std(n: String, rug := 0.95) -> StandardMaterial3D:
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
 
-const HD := "res://demo/texturas/hd/"
 var marco := Vector4(-520, -560, 1120, 990)
 var _alt := PackedFloat32Array()
 var _tex_altura: ImageTexture
@@ -102,7 +101,7 @@ func altura(x: float, z: float) -> float:
 	return lerpf(lerpf(_alt[k], _alt[k + 1], fu), lerpf(_alt[k + an], _alt[k + an + 1], fu), fv)
 
 func _hd(n: String) -> Texture2D:
-	return load(HD + n + ".jpg")
+	return load(Arte.textura(n + ".jpg", "texturas_hd"))
 
 func _materiales() -> void:
 	var m := leer_json("res://demo/datos/altura.json") as Dictionary
@@ -159,7 +158,7 @@ func _materiales() -> void:
 		s.set_shader_parameter("pasto_a", Color(suelos.pasto[0]) * 1.45)
 		s.set_shader_parameter("pasto_b", Color(suelos.pasto[1]) * 1.45)
 		s.set_shader_parameter("oclusion", load("res://demo/datos/oclusion.png"))
-		s.set_shader_parameter("sueltas", load(HD + "hojas_sueltas.png"))
+		s.set_shader_parameter("sueltas", load(Arte.textura("hojas_sueltas.png", "texturas_hd")))
 		s.set_shader_parameter("detalle", 0.0 if k == "pizarra" or not Graficos.alto() else 1.0)
 		mats[k] = s
 	mats["_terreno"] = mats.pasto.duplicate()
@@ -175,7 +174,7 @@ func _materiales() -> void:
 	f.set_shader_parameter("color", _tex("fachadas"))
 	f.set_shader_parameter("luz", _tex("fachadas_luz"))
 	f.set_shader_parameter("relieve", _tex("fachadas_normal"))
-	f.set_shader_parameter("muro", load(HD + "fachadas_muro.png"))
+	f.set_shader_parameter("muro", load(Arte.textura("fachadas_muro.png", "texturas_hd")))
 	f.set_shader_parameter("ruido", ruido)
 	f.set_shader_parameter("oclusion", load("res://demo/datos/oclusion.png"))
 	f.set_shader_parameter("marco", marco)
@@ -189,7 +188,7 @@ func _materiales() -> void:
 	mats.reja = r
 	var h := ShaderMaterial.new()
 	h.shader = load("res://demo/codigo/hojas.gdshader")
-	h.set_shader_parameter("hojas", load(HD + "ramitas.png"))
+	h.set_shader_parameter("hojas", load(Arte.textura("ramitas.png", "texturas_hd")))
 	mats.hojas = h
 	var l := StandardMaterial3D.new()
 	l.albedo_color = Color(1, 0.93, 0.78)
@@ -262,7 +261,7 @@ func _hojas_piso() -> void:
 	m.set_shader_parameter("altura", _tex_altura)
 	m.set_shader_parameter("donde_hojas", load("res://demo/datos/hojarasca_mascara.png"))
 	m.set_shader_parameter("orilla", load("res://demo/datos/orilla.png"))
-	m.set_shader_parameter("sueltas", load(HD + "hojas_sueltas.png"))
+	m.set_shader_parameter("sueltas", load(Arte.textura("hojas_sueltas.png", "texturas_hd")))
 	m.set_shader_parameter("marco", marco)
 	var n := MultiMeshInstance3D.new()
 	n.name = "HojasPiso"
@@ -363,6 +362,50 @@ func _colision() -> void:
 	b.add_child(p)
 	add_child(b)
 
+## Farol, banca, sillas, carpas: provisional de una sola hoja; cada una se puede cambiar por su version final
+func _piezas_calle() -> Dictionary:
+	var d := _mallas(Arte.ruta("escenarios", "calle"))
+	for n in Arte.catalogo().calle:
+		if Arte.hay("calle", n):
+			var x := Arte.escena("calle", n)
+			d[n] = _una_malla(x)
+			x.free()
+	return d
+
+## Junta las partes de un modelo en una sola malla (para repetirlo muchas veces)
+func _una_malla(x: Node3D) -> Mesh:
+	var r := ArrayMesh.new()
+	for m in x.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var q: Node = m
+		while q != x:
+			t = q.transform * t
+			q = q.get_parent()
+		for i in m.mesh.get_surface_count():
+			var st := SurfaceTool.new()
+			st.append_from(m.mesh, i, t)
+			st.commit(r)
+			r.surface_set_material(r.get_surface_count() - 1, m.mesh.surface_get_material(i))
+	return r
+
+## Los edificios con version final reemplazan a su bloque del campus, en su mismo centro y sobre el piso
+func _edificios_finales(campus: Node3D) -> void:
+	for n in Arte.catalogo().edificios:
+		var f := Arte.final("edificios", n)
+		if f.is_empty():
+			continue
+		var viejo: MeshInstance3D = campus.find_child(str(Arte.catalogo().edificios[n].provisional.parte), true, false)
+		if viejo == null:
+			push_error("El campus no tiene la parte de '%s'" % n)
+			continue
+		var bb: AABB = viejo.global_transform * viejo.get_aabb()
+		viejo.visible = false
+		var x := Arte.escena("edificios", n)
+		add_child(x)
+		x.position = Vector3(bb.get_center().x, 0.0, bb.get_center().z)
+		for l in campus.find_children(str(viejo.name) + "_*", "MeshInstance3D", true, false):
+			l.visible = false
+
 func _mallas(ruta: String) -> Dictionary:
 	var d := {}
 	var e: Node = load(ruta).instantiate()
@@ -402,13 +445,13 @@ func _grupo(malla: Mesh, ts: Array, desde: float, hasta: float, sombra: bool, ex
 	add_child(n)
 
 func _arbol_hd(n: String) -> Mesh:
-	var a: Mesh = load("res://demo/modelos/%s.res" % n)
+	var a: Mesh = load(Arte.ruta("naturaleza", n))
 	for i in a.get_surface_count():
 		a.surface_set_material(i, mats[a.surface_get_name(i)])
 	return a
 
 func _arboles() -> void:
-	var m := _mallas("res://demo/modelos/objetos.glb")
+	var m := _piezas_calle()
 	for i in 3:
 		for x in ["", "_lejos"]:
 			m["arbol%d%s" % [i, x]] = _arbol_hd("arbol%d%s" % [i, x])
@@ -450,7 +493,7 @@ func _arboles() -> void:
 		_grupo(m["hoja_suelo"], h[k][0], 0.0, 70.0, false, h[k][1])
 
 func _objetos() -> void:
-	var m := _mallas("res://demo/modelos/objetos.glb")
+	var m := _piezas_calle()
 	var g := {}
 	var cuerpo := StaticBody3D.new()
 	add_child(cuerpo)
@@ -491,7 +534,7 @@ func _oficina() -> void:
 			n.visibility_range_end = 200.0
 
 func carpa(i: int, pos: Vector3, giro: float) -> void:
-	var m := _mallas("res://demo/modelos/objetos.glb")
+	var m := _piezas_calle()
 	var n := MeshInstance3D.new()
 	n.mesh = m["carpa%d" % (i % 2)]
 	n.position = pos
@@ -560,7 +603,7 @@ var _datos_cielo := {}
 
 func _foto_cielo(n: String) -> Texture2D:
 	if not _fotos_cielo.has(n):
-		_fotos_cielo[n] = load(TEX + "cielos/%s.jpg" % n)
+		_fotos_cielo[n] = load(Arte.textura("%s.jpg" % n, "cielos"))
 	return _fotos_cielo[n]
 
 var _cae: GPUParticles3D
@@ -729,7 +772,7 @@ func al_aire() -> void:
 ## Un arbol aislado para lo que se ve por las ventanas
 func arbol_de(padre: Node3D, p: Vector3, color: float, s := 1.0) -> void:
 	if not mats.has("_m"):
-		mats["_m"] = _mallas("res://demo/modelos/objetos.glb")
+		mats["_m"] = _piezas_calle()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true

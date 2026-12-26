@@ -11,7 +11,6 @@ var rng := RandomNumberGenerator.new()
 ## sillas y sillones puestos: [posicion, giro, tipo]; el Director sienta a la gente con esto
 var asientos := []
 
-const HD := "res://demo/texturas/hd/"
 ## material: [foto, escala, fuerza de la veta, relieve, brillo, pelusa]
 const FOTOS := {
 	"liso": ["liso", 0.7, 0.45, 0.35, 1.25, 0.0], "yeso": ["yeso", 1.1, 0.20, 0.45, 1.0, 0.0], "piso": ["parquet", 0.66, 0.9, 0.7, 1.75, 0.0], "tablones": ["tablones", 1.3, 0.85, 0.8, 1.5, 0.0],
@@ -24,7 +23,7 @@ static func mat(n: String) -> Material:
 		return mats[n]
 	if FOTOS.has(n):
 		if _medias.is_empty():
-			_medias = Mundo.leer_json(HD + "medias.json")
+			_medias = Mundo.leer_json(Arte.carpeta_de("texturas_hd") + "medias.json")
 		var f: Array = FOTOS[n]
 		var x := ShaderMaterial.new()
 		x.shader = load("res://demo/codigo/obra.gdshader")
@@ -32,8 +31,8 @@ static func mat(n: String) -> Material:
 			var sh := Shader.new()
 			sh.code = x.shader.code.replace("cull_back", "cull_disabled")
 			x.shader = sh
-		x.set_shader_parameter("foto", load(HD + f[0] + ".jpg"))
-		x.set_shader_parameter("nr", load(HD + f[0] + "_nr.jpg"))
+		x.set_shader_parameter("foto", load(Arte.textura(f[0] + ".jpg", "texturas_hd")))
+		x.set_shader_parameter("nr", load(Arte.textura(f[0] + "_nr.jpg", "texturas_hd")))
 		var md: Array = _medias[f[0]]
 		var c := Color(md[0], md[1], md[2]).srgb_to_linear()
 		x.set_shader_parameter("media", Vector3(c.r, c.g, c.b))
@@ -64,7 +63,7 @@ static func mat(n: String) -> Material:
 			m.roughness = 0.05
 			m.metallic_specular = 0.7
 		_:
-			m.albedo_texture = load("res://demo/texturas/%s.png" % n)
+			m.albedo_texture = load(Arte.textura(n + ".png"))
 	mats[n] = m
 	return m
 
@@ -209,7 +208,7 @@ func _tri(s: Acopio, ce: Vector3, b: Basis, p: Array, n: Array, uv: Array, col: 
 ## medida: ancho en metros si hay que ajustarlo; choca: si estorba el paso
 static var _cajas := {}
 func pieza(id: String, p: Vector3, g := 0.0, medida := 0.0, choca := false, tinte := Color.WHITE) -> Node3D:
-	var x: Node3D = load("res://demo/muebles/%s/%s.gltf" % [id, id]).instantiate()
+	var x: Node3D = Arte.escena("muebles", id)
 	if not _cajas.has(id):
 		var bb := AABB()
 		var primera := true

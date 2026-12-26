@@ -119,7 +119,7 @@ func espera(s: float) -> void:
 
 func vestir_jugador() -> void:
 	var f := ficha_jugador()
-	j.vestir(Persona.nueva(f[0], f[1]))
+	j.vestir(Persona.nueva(f[0], f[1], "tu"))
 
 ## El cuerpo y los rasgos del jugador, para vestirlo o para copiarlo (deportes)
 func ficha_jugador() -> Array:
@@ -144,7 +144,7 @@ var ocasion := ""
 func poner(id: String, p: Vector3, giro: float, an := "Quieto", cuerpo := "") -> Persona:
 	var x: Persona = actores.get(id)
 	if x == null:
-		x = Persona.nueva(id if cuerpo == "" else cuerpo, Persona.look(id, int(Partida.v.get("dia", 0)), ocasion))
+		x = Persona.nueva(id if cuerpo == "" else cuerpo, Persona.look(id, int(Partida.v.get("dia", 0)), ocasion), id)
 		if x.porte and Porte.DE.has(id):
 			x.porte.pose = Porte.DE[id]
 		var b := StaticBody3D.new()
@@ -795,6 +795,8 @@ func _clase(c: String, hora: float) -> void:
 
 ## Objetos sencillos para las manos
 static func cosa(n: String) -> Node3D:
+	if Arte.hay("objetos", n):
+		return Arte.escena("objetos", n)
 	var o := Obra.new(n, 3)
 	o.en(Vector3.ZERO)
 	match n:
@@ -814,6 +816,8 @@ static func cosa(n: String) -> Node3D:
 	return r
 
 static func objeto(h: String) -> Node3D:
+	if Arte.hay("objetos", "recuerdo_" + h):
+		return Arte.escena("objetos", "recuerdo_" + h)
 	var o := Obra.new("Objeto", 2)
 	o.en(Vector3.ZERO)
 	match h:
