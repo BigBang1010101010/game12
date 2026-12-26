@@ -119,6 +119,7 @@ static func vive(s: Semestre, id: String) -> void:
 	await h._dentro(en[0], en[1], [])
 	s.ui.objetivo("")
 	_planta(s, q)
+	Noches.gentio(s, en[0], false, 6 if en[0] == "fiesta" else 9)
 	await s.ui.fundido(0.0, 0.7)
 	if not s.auto:
 		s.ui.titular(Clubes.club(id).nombre, TITULO[id][n], 2.2)

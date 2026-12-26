@@ -12,6 +12,14 @@ const LISTA := [["halloween", "Halloween en el dormitorio", 58, 64, "dormitorio"
 static var _uso := {}
 static var _cual := ""
 
+## Un cuarto con gente: de pie en grupos, o en las bancas si es salon
+static func gentio(s: Semestre, sala: String, baila: bool, n: int) -> void:
+	if sala == "fiesta":
+		var l := [Vector3(-1.6, 0, -0.6), Vector3(-0.4, 0, 1.9), Vector3(2.6, 0, 0.3), Vector3(-2.2, 0, -2.2), Vector3(4.3, 0, -1.8), Vector3(-1.9, 0, 0.9), Vector3(0.6, 0, -2.9), Vector3(1.2, 0, 2.3), Vector3(-3.4, 0, -0.8), Vector3(3.2, 0, 2.9), Vector3(-0.9, 0, -3.0), Vector3(3.4, 0, -2.6)]
+		s.historia._multitud(l.slice(0, n), baila)
+	elif sala == "aula" and not s.d.sala.get("asientos", []).is_empty():
+		s.campus.llenar(Vida.alumnos(s.v).filter(func(a): return a.id == "").slice(0, n), s.d.sala.asientos, 0.1)
+
 static func alista() -> void:
 	if not Guion.escenas.has("n_baile_0"):
 		Guion.cargar(["noches"])
@@ -61,6 +69,8 @@ static func vive(s: Semestre, id: String) -> void:
 		h._suelta_amigo(q[0])
 	if x[5] != "":
 		await h._dentro(x[5], x[6], x[7])
+		s.ui.objetivo("")
+		gentio(s, x[5], id == "baile", 12 if id != "concierto" else 18)
 		await s.ui.fundido(0.0, 0.8)
 		await h._guion("n_%s_0" % id)
 		h._fin_platica()

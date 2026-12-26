@@ -2596,6 +2596,44 @@ func _solo_dia() -> void:
 func campus_listo() -> void:
 	s.campus.amanecer()
 
+## Prueba de todo junto: entre un dia de la historia y el siguiente, hace lo que un jugador curioso podria hacer
+func _vive_todo(hasta: int) -> void:
+	while int(v.dia) < hasta:
+		if s.campus.activo:
+			h.fin = false
+			for u in Secundarias._usos.keys().duplicate():
+				if Secundarias._usos.has(u):
+					if ":" in u:
+						await Secundarias._mira(s, u.get_slice(":", 0), int(u.get_slice(":", 1)))
+					else:
+						await Secundarias._habla(s, u)
+			for u in Secretos._usos.keys().duplicate():
+				if Secretos._usos.has(u):
+					await Secretos._ve(s, u)
+			for u in _rastros.keys().duplicate():
+				await _ve_rastro(u)
+			for id in ClubesVivos.TITULO:
+				if s.campus.activo and v.has("hoy") and not v.hoy.fin and ClubesVivos.no_puede(s, id) == "":
+					await ClubesVivos.vive(s, id)
+					break
+			if not Noches._uso.is_empty() and s.campus.activo and v.has("hoy") and not v.hoy.fin:
+				await Noches.vive(s, Noches._cual)
+			if Trabajos.puede(s) and v.has("hoy") and not v.hoy.fin:
+				await Trabajos.turno(s, Trabajos.LISTA.keys()[int(v.dia) % 4])
+			if int(v.dia) >= int(Basquet.est(v).dia) + 20 and not Basquet.est(v).has("copa"):
+				await Basquet.reta(s)
+			if CalleClubes.est(v).vistos.is_empty() and ClubesVivos.no_puede_calle(s) == "":
+				await CalleClubes.vive(s)
+			for q in Familia.quienes(v):
+				if int(v.dia) % 6 == 0 and Familia.puede(v, int(v.dia), q):
+					Familia.responder(v, int(v.dia), Familia.llamar(v, int(v.dia), q, "Elias", "discada"), 0)
+		var antes := int(v.dia)
+		await s.vivir(1)
+		if int(v.dia) == antes:
+			print("  NO AVANZA el dia ", antes)
+			break
+	print("TODO dia ", v.dia, " clubes ", v.clubes.get("vida", {}).keys().map(func(k): return "%s%d" % [k, v.clubes.vida[k].paso]), " sec ", Secundarias.hechas(v), " secretos ", Secretos.cuantos(v), " noches ", Datos.get_dict(v, "noches").size(), " premios ", Datos.get_dict(v, "premios").get("l", []).size(), " E ", int(Cuerpo.get_(v, "energia")), " $", int(Economia.dinero(v)))
+
 func piloto() -> void:
 	if OS.has_environment("LLAMADAS"):
 		for k in Familia.cfg().recuerdos:
@@ -2675,6 +2713,10 @@ func piloto() -> void:
 			var q := siguiente_dia()
 			if q < 0:
 				break
+			if OS.has_environment("TODO"):
+				await _vive_todo(q)
+				if hoy().is_empty() and siguiente_dia() == int(v.dia):
+					continue
 			await s.vivir(q - int(v.dia))
 			continue
 		# como si se guardara y se volviera a abrir
