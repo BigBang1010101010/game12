@@ -1707,6 +1707,9 @@ func _solo_dia() -> void:
 				await get_tree().process_frame
 			await s._foto("campus")
 			continue
+		if id == "cierre":
+			await _cierra(cap())
+			continue
 		if id == "comedor":
 			# Annenberg a la hora de la comida, con la gente que le toca
 			s.auto = false

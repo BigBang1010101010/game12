@@ -604,6 +604,10 @@ whitcomb: ¿Cincuenta minutos a pie? ¿De noche?
 whitcomb: Y a mí me dijeron que no querían venir.
 voz: Una de las estudiantes se levanta. Es Eleanor Ashworth. Cierra su propia lámina.
 eleanor: Se los dijimos nosotros, señor. El año pasado. Estaba mal.
+* (Buscar la mirada de Rosario.) {miro=rosario}
+    voz: Rosario ya te estaba viendo. Señala la olla con la barbilla: sirve.
+* (Buscar la mirada de Eleanor.) {miro=eleanor}
+    voz: Eleanor se sienta despacio, como quien suelta una maleta.
 whitcomb: Cinco días de camioneta. Y que alguien me arregle esa calefacción, por el amor de Dios.
 whitcomb: ¿Usted cómo se llama? <nombre>. Llámeme en marzo. Yo sí contesto.
 
