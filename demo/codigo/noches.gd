@@ -247,6 +247,8 @@ static func aplauso(s: Semestre, ay := false) -> float:
 
 static func piloto(s: Semestre) -> void:
 	for x in LISTA:
+		if not OS.get_environment("NOCHES") in ["1", x[0]]:
+			continue
 		s.v.dia = x[2]
 		s.v.erase("hoy")
 		s.campus.amanecer()
