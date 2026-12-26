@@ -77,7 +77,7 @@ Trazo del campus, edificios y árboles: datos abiertos de la ciudad de Cambridge
 Hojas de maple, pasto y vitrales: hechos para el juego.
 
 ## Lo demás
-Tipografía: Goudy Bookletter 1911, de Barry Schwartz (dominio público).
+Tipografía: Goudy Bookletter 1911, de Barry Schwartz (dominio público). En la demo "Un día": Atkinson Hyperlegible Next, de sus autores, y Patrick Hand, de Patrick Wagesreiter (ambas con SIL Open Font License 1.1; el texto está en `demo/fuentes/OFL.txt`).
 Ambiente de aves y viento: grabación aportada por el autor del juego. Música y demás sonidos: hechos para el juego.
 Motor: [Godot Engine](https://godotengine.org/license) (MIT).
 
@@ -89,3 +89,8 @@ La Llave de Bronce, la Casa de la Tarde, la Fundación Whitcomb, el club de cons
 - Petra, Basil, Dede, Marcus, Odette, Tomasz, Pris, Hana y Bram son personajes inventados. Lo que hacen y lo que les pasa no describe a miembros reales.
 - El club de consultoría y el de finanzas son inventados.
 - Las fachadas de la calle de los final clubs son inventadas y no copian las casas reales. El juego no cuenta lo que pasa adentro.
+
+## La demo "Un día"
+- Es ficción y no tiene relación con Harvard. Walter, Nora, Daniel, Kai, Theo, Nour, Zara, Eleanor, Odette, Tomasz, Adrián, Amina, Ravi, Ji-woo y la profesora Marsh son inventados.
+- Lo que pasa dentro de la cabina de radio, el escenario y la revista de humor es inventado; los datos de los lugares salen de `demo/datos/harvard.json` y `demo/datos/clubes.json`, con su fuente.
+- Los estudios en que se apoya el diseño están citados en `DEMO.md`.

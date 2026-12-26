@@ -392,7 +392,8 @@ func _linea(q: String, t: String, g: String) -> void:
 	var q3 := "walter" if q == "barre" else q
 	if q != "" and d:
 		d._camara_dialogo(q3, g)
-	_nom.visible = q != ""
+	_nom.visible = q != "" and t != ""
+	_txt.visible = t != ""
 	_nom.text = nombre(q)
 	_nom.add_theme_color_override("font_color", SOL if q != "yo" else Color("9fd4ff"))
 	_txt.text = t

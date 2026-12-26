@@ -77,9 +77,9 @@ static func carreras(u: UnDia) -> Array:
 			elif float(r.get("p", 0)) >= 0.9:
 				por = "En «%s» casi no falló." % P.nombre
 			elif r.get("gano", false):
-				por = "Ganó en «%s» y ni volteó a ver." % P.nombre
+				por = ["Ganó en «%s» y ni volteó a ver.", "Salió de «%s» caminando más derecho.", "En «%s» le salió. Se rió solo."][mejor.size() % 3] % P.nombre
 			else:
-				por = "Perdió en «%s» y se quedó pensando." % P.nombre
+				por = ["Perdió en «%s» y se quedó pensando.", "En «%s» no le salió. Volteó dos veces hacia la puerta.", "De «%s» salió hablando solo. Iba corrigiendo."][mejor.size() % 3] % P.nombre
 			mejor[f] = [s, por]
 	var l := p.keys()
 	l.sort_custom(func(a, b): return p[a] > p[b])

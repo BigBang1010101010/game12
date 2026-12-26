@@ -71,3 +71,14 @@ Encargo recibido el 25 de diciembre de 2026. Rama `personajes`. Si la conversaci
 
 ## Modos de prueba (variables de entorno, ver `historia.gd: piloto`)
 `CLUB=todos|id` `MAT=todas|id` `SEC=todas|id` `SECRETOS=1` `NOCHES=1` `TRABAJO=1` `BASQUET=1` `REGATA=regata` `LLAMADAS=1` `PANTALLAS=1` `TODO=1`
+
+## Demo "Un día" (26 de diciembre)
+El año completo quedó guardado en la rama `ano-completo`. La demo vive en `demo/codigo/hora/`; diseño, estudios y versión web en `DEMO.md`.
+- [x] De principio a fin: prólogo, siete turnos (nueve juegos posibles), río, fiesta, persecución, carta y cierre
+- [x] Corrida completa sin errores de código dentro de un navegador, y sola con tres jugadores simulados: hábil, torpe y uno que no toca nada
+- [x] Cada juego, la hoja, la libreta, la foto, la carta y el reporte probados a mano con toques de verdad en un navegador del tamaño de un teléfono (muy lento en esta máquina: sirve para los toques, no para medir fluidez)
+- [x] Acostado y parado
+- [ ] Falta: que una persona la juegue. Diversión, duración real y dificultad real no están probadas
+- [ ] Falta: cuadros por segundo, calor y memoria en el iPhone (el reporte del final los apunta)
+- [ ] El sonido no se ha oído en un teléfono
+

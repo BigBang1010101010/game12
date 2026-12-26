@@ -32,7 +32,7 @@ button:focus-visible{outline:3px solid #fdf8ec;outline-offset:3px}
 .hojita h2{margin:0;font-size:26px}
 #texto{width:100%;height:min(46vh,300px);resize:none;border:0;border-radius:12px;padding:12px 14px;background:#fdf8ec;color:#23222a;font:700 16px/1.45 Atk,system-ui,sans-serif;-webkit-user-select:text;user-select:text;touch-action:pan-y}
 #cierra{background:#2b3140;box-shadow:0 5px 0 #171b25}
-@media (orientation:landscape){#marco{grid-template-columns:auto auto;justify-content:center;column-gap:clamp(24px,6vw,70px)}#hoja{width:min(34vw,64vh,380px)}#lado{width:min(46vw,400px)}}
+@media (orientation:landscape){.hojita>div{grid-template-columns:1fr 1fr}.hojita h2,.hojita p,#texto,#retoma{grid-column:1/-1}#texto{height:min(44vh,260px)}#marco{grid-template-columns:auto auto;justify-content:center;column-gap:clamp(24px,6vw,70px)}#hoja{width:min(34vw,64vh,380px)}#lado{width:min(46vw,400px)}}
 @media (prefers-reduced-motion:reduce){#barra i{transition:none}}
 </style>
 </head>

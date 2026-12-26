@@ -286,7 +286,8 @@ func _llega_camion(b: Vector3, w: Persona) -> void:
 	w.scale = Vector3.ONE * 0.92
 	j.cuerpo.rotation.y = d.mirar_hacia(j.global_position, _camion.global_position)
 	Jugo.toca("h_puertas", -7, 1.1)
-	d.cine.look_at_from_position(b + Vector3(0.9, 1.65, 2.6), alto + Vector3(1.2, 1.72, -0.2))
+	# un paso a la izquierda: tu cabeza no lo tapa
+	d.cine.look_at_from_position(b + Vector3(0.80, 1.65, 2.85), alto + Vector3(1.2, 1.72, -0.2))
 	d.cine.fov = 33 if not ui.parado() else 40
 	# se abre la ventanilla: la luz de adentro ya no lo tapa
 	w.position.x = 1.36
