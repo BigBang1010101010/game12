@@ -727,3 +727,298 @@ voz: Se oye un cajón. Luego se oye que lo cierra.
 * Todo bien. {}
     telefono: Bueno. Cuando sea otra cosa, también contesto.
 
+# ---------------------------------------------------------------- CAPITULO 4: EL RIO
+
+== c4_jiwoo
+jiwoo: Se enfermó la timonel. No vomitó. Bueno, sí vomitó.
+jiwoo: Pesas poco. Gritas poco. Me sirves la mitad.
+* ¿La timonel es la que no rema? {regata+1}
+    jiwoo: Es la que no rema y tiene la culpa.
+* Nunca he hecho esto. {verdad+1}
+    jiwoo: Yo nunca había hablado tanto en un día. Súbete.
+nota: Head of the Charles: tres millas de río y siete puentes. Se rema contra el reloj, un bote detrás de otro.
+jiwoo: Dos reglas. Por el arco de en medio. Y el timón se mueve antes, no cuando ya te asustaste.
+
+== c4_regata_bien
+jiwoo(sonrisa): Pasamos botes. Varios. Nadie se cayó, nadie lloró.
+theo: ¡Yo lloré! ¡Desde el puente!
+jiwoo: Quédate la gorra. Huele a la otra timonel. Se quita en marzo.
+
+== c4_regata_mal
+jiwoo: Le pegaste al puente.
+* Perdón. {}
+    jiwoo: El puente no se enojó. Yo tantito.
+* El puente se me atravesó. {sabe.jiwoo.humor=1}
+    voz: Ji-woo se ríe. Dura medio segundo. Lo viste.
+jiwoo: Llegamos. El año pasado no llegamos.
+
+== c4_orilla
+voz: En la orilla alguien te señala con un vaso. No alcanzas a oír. Alcanzas a ver que se ríen.
+zara: No voltees.
+zara: Es lo del error. Ya le pusieron cuarto. El catorce.
+* ¿Tú qué crees? {verdad+1, sabe.zara.rumor=1}
+    zara: Que si fueras un error ya te hubieran mandado un correo. Aquí mandan correo por todo.
+    voz: Theo se amarra una bota que ya estaba amarrada.
+* Que hablen. {}
+    zara: Eso dije yo de mi beca. No funciona, pero se ve bonito.
+[rumor=rie] zara: En la fiesta te reíste. Me acuerdo porque yo no.
+[rumor=pregunta] zara: En la fiesta preguntaste el nombre. Hay que tener estómago.
+
+== c4_frio
+rosario: Primer frío. Llegaron ciento doce abrigos y somos ciento veinte. Haz magia.
+rosario: Una cosa nada más. Aquí nadie viene a pedir. Vienen a recoger algo que ya es suyo.
+[club=con] voz: Junto a la pila hay un muchacho de capucha. Lo has visto en el carrito del café. Él a ti también.
+[club=con] mateo: Tú eres <el|la> de los números. Soy Mateo. Yo cargo, tú repartes.
+
+== c4_frio_fin
+[abrigos_bien] rosario(sonrisa): Se fueron derechitos. ¿Viste cómo caminaban? Eso quería yo ver.
+[!abrigos_bien] rosario: Dos se fueron sin nada por no dar explicaciones. Mañana los busco. Tú vienes.
+mateo: Oye. ¿Cuánto cuesta una solicitud? De universidad. Es para un primo.
+* ¿En qué año va tu primo? {primo=1, mateo+1}
+    mateo: En... en el mío.
+    voz: Se acomoda la capucha. No dices nada. Él tampoco.
+* Hay manera de no pagarla. {primo=1, mateo+2}
+    mateo: ¿Sí? Digo. Le aviso. Al primo.
+* ¿Para qué quieres saber? {mateo-1}
+    mateo: Para nada. Ni quería.
+rosario: <nombre>. Apagas la luz de atrás cuando salgas.
+voz: Es la primera vez que dice tu nombre. Lo dice como si siempre se lo hubiera sabido.
+
+== c4_cuenta
+voz: Un cargo en tu cuenta de la escuela. Doscientos cuarenta. Vence el viernes.
+voz: El viernes también sube el boleto para ir a tu casa en diciembre.
+* Pagar el cargo. {cuenta=cargo}
+    voz: Pagas. El boleto sube noventa dólares mientras lo estás viendo.
+* Comprar el boleto. {cuenta=boleto}
+    voz: Compras el boleto. El cargo cambia de nombre. Ahora dice "saldo vencido".
+* Pedir más turnos y pagar los dos. {cuenta=turnos}
+    voz: Haces la suma de las horas. Le quitas lo único que se puede quitar. Dormir.
+
+== c4_adrian
+adrian: <nombre>, cuarto catorce. Vienes de <lugar>. Extrañas <plato>. Y el viernes se te vence algo.
+adrian(sonrisa): Perdón. Suena a que te investigué. Te investigué.
+adrian: Adrián Vale, tercer año. Hoy ceno con unos amigos y sobra una silla. No es una forma de hablar. Hay una silla.
+* ¿Qué clase de amigos? {}
+    adrian: De los que contestan.
+* ¿Por qué yo? {verdad+1}
+    adrian: Porque entraste tarde y no te has ido. Eso me interesa más que las calificaciones.
+adrian: A las siete. Ponte algo que no te dé miedo manchar.
+voz: Del llavero le cuelga una llave chica de bronce. Ya viste una igual. No te acuerdas dónde.
+
+== c4_cena
+adrian: Siéntate donde quieras. Menos ahí. Ahí tampoco. Ahí, perfecto.
+voz: Hay tres tenedores. En tu casa también hay tres, pero para tres personas.
+nota: Fíjate en la mesa. Haz lo que hace la mayoría.
+
+== c4_cena_2
+[cena_bien] adrian: Viste antes de mover la mano. Casi nadie ve.
+[!cena_bien] adrian: Te comiste el pan de Beatriz. Ella no come pan. No lo dice, para que la gente se equivoque a gusto.
+adrian: Tres preguntas. No hay respuesta correcta. Hay respuestas que me dan flojera.
+adrian: ¿De dónde vienes? No me digas la ciudad.
+* De una casa donde nadie había hecho esto. {cr1=1}
+* De ver a mi familia trabajar de noche. {cr1=2}
+* De un lugar que no sale en los folletos. {cr1=3}
+adrian: Mm. ¿Qué perdiste para llegar?
+* Tiempo con mi familia. {cr2=1}
+* El miedo a pedir. No, mentira. Ese todavía lo traigo. {cr2=2}
+* Nada que quiera contar en una cena. {cr2=3}
+adrian: Última. ¿Qué harías por no regresar?
+* Casi todo. {cr3=1}
+* Trabajar más que cualquiera de esta mesa. {cr3=2}
+* Yo sí quiero regresar. Con algo en la mano. {cr3=3}
+voz: Al fondo, una muchacha cierra una libreta. No te habías fijado que la tenía abierta.
+
+== c4_oferta
+adrian: Te debo la parte honesta. La Llave ayuda. A mí me ayudó cuando se murió mi papá. No me pidieron nada por escrito.
+yo: ¿Y sin escribirlo?
+adrian: Que me siente en esta mesa. Y que lo que se oye aquí se quede aquí.
+adrian: Puedo hacer que un rumor se acabe. O que un cargo se pague. O que alguien te conteste el teléfono. Una cosa.
+* Que se acabe el rumor. {llave=rumor, acepto=1}
+    adrian: El lunes nadie se va a acordar. Así de fácil. Eso es lo que da miedo, ¿no?
+* El cargo. {llave=dinero, acepto=1}
+    adrian: Hecho. No me des las gracias. En serio, no lo hagas.
+* Un teléfono que conteste. {llave=contacto, acepto=1}
+    adrian: Te va a hablar el martes. Contesta tú primero.
+* Nada. Gracias por la cena. {llave=nada}
+    adrian(sonrisa): La silla no se mueve.
+[acepto] voz: Junto a tu plato hay una llave chica de bronce. No viste quién la puso.
+adrian: Ah. Y el rumor no empezó lejos. Pregúntale a tu roommate.
+
+== c4_theo
+[mostro] theo: Antes de que digas algo. Fui yo.
+[mostro] theo: Lo del correo. "Inconsistencia". Lo conté en la fiesta como chiste. Era un chiste de cinco personas.
+[!mostro] voz: Theo dobla la misma camiseta por tercera vez.
+[!mostro] yo: ¿Quién más vio mi correo?
+[!mostro] theo: ¿Cuál corr...? Ah. Lo conté en la fiesta. Como chiste. No dije tu nombre. Dije "mi roommate". Tengo uno.
+* ¿Por qué no me dijiste? {theo_como=pregunta, verdad+1}
+    theo: Porque cada día que no te decía ya era otro día que no te había dicho.
+* [rumor=rie] Me reí con ellos, Theo. {theo_como=herida, verdad+1}
+    theo: Te vi. Fue lo peor que he visto en una fiesta, y vi a Daniel comerse una vela.
+* No importa. {theo_como=cierra}
+    theo: Me lo dijiste con voz de banco.
+theo(triste): El sábado es The Game. Mi abuelo quiere que me siente con él y sus amigos. Los de la llavecita.
+theo: Si no me siento ahí, no sé qué pasa. Nunca he probado.
+* Siéntate con él. Es tu abuelo. {theo_silla=abuelo}
+    theo: Sí. Claro. Es lo normal.
+* Siéntate donde quieras. {theo_silla=libre}
+    theo: Eso es dificilísimo. Gracias. Qué feo.
+* Siéntate conmigo. {theo_silla=conmigo}
+    theo(sorpresa): ¿Después de esto? ...Te llevo chocolate.
+
+== c4_llama
+telefono: <comiste>
+* En una mesa con tres tenedores. {}
+    telefono: ¿Y cuál usaste?
+    yo: El que usaron los demás.
+    telefono: Ay, <apodo>.
+* Sí. Bien. {}
+    telefono: "Bien" no es comida.
+[cuenta=boleto] telefono: ¡Ya vi lo del boleto! Limpié tu cuarto. No estaba sucio. Lo limpié igual.
+[cuenta=cargo] telefono: Si no alcanzas a venir en diciembre no pasa nada. Nada más dime con tiempo, para no servir tu plato.
+[cuenta=turnos] telefono: Se te oye el cansancio. ¿Duermes o me dices que duermes?
+* Un amigo contó algo mío. {casa_theo=1, verdad+1}
+    telefono: ¿Por malo o por bruto?
+    yo: Por bruto.
+    telefono: Los brutos se componen. Los otros se disculpan más bonito.
+* Me ofrecieron ayuda. {casa_llave=1, verdad+1}
+    telefono: ¿Qué piden?
+    yo: Nada.
+    telefono: Entonces no preguntaste bien.
+* Todo igual. {}
+    telefono: Igual que qué. Bueno. Aquí estoy.
+
+== c4_game
+nota: The Game: Harvard contra Yale. Lo juegan desde 1875.
+daniel: No entiendo el futbol americano. Pero entiendo gritar.
+[llave=rumor] voz: En toda la semana nadie ha dicho nada de un error. Nadie. Como si hubieran lavado el aire.
+[!llave=rumor] voz: Dos filas atrás alguien dice "el del catorce". Daniel grita más fuerte para taparlo.
+[theo_viene] voz: Theo sube con dos chocolates. Abajo, un señor de bastón lo mira subir y no le hace señas.
+[!theo_viene] voz: Theo está abajo, junto a su abuelo. Entre él y el pasillo hay un asiento con su chamarra encima.
+* [theo_viene] ¿Qué te dijo tu abuelo? {}
+    theo: "Está bien." Lo dijo como quien guarda una factura.
+* [theo_viene] Se te enfrió el chocolate. {}
+    theo: Es el tuyo. El mío me lo tomé de los nervios.
+* [!theo_viene] Levantarle la mano. {theo_saludo=1}
+    voz: Te ve. Señala el asiento vacío. Luego se sienta derecho, como le enseñaron.
+* [!theo_viene] Hacer como que no lo viste. {}
+    voz: Cuando vuelves a mirar, la chamarra ya no está en el asiento. La trae puesta.
+daniel: ¿Ganamos? ¿Eso fue ganar? ¡LO LOGRAMOS!
+
+== c4_cierre
+voz: De regreso, un correo de la oficina de registro. Dos líneas.
+voz: "Su cita: jueves, 9:00. Tendrá cuarenta y cinco minutos. No se permiten fotografías."
+[acepto] voz: La llave de bronce está en tu escritorio. No combina con nada de lo que trajiste.
+[!acepto] voz: En tu escritorio hay un hueco del tamaño de una llave. Antes no se veía.
+voz: Cae en finales. Claro que cae en finales.
+
+# ---------------------------------------------------------------- CAPITULO 5: EL EXPEDIENTE
+
+== c5_zara
+zara: Mi libreta. La única. Aquí está todo el semestre, hasta lo que no entendí.
+zara: Te la presto porque la tuya da pena. Me la regresas el miércoles a las siete. El examen es a las ocho.
+* A las siete. Prometido. {zara_prom=1}
+    zara: No prometas. Pon alarma.
+* ¿Y si sacamos copias? {zara_prom=1}
+    zara: La copiadora está descompuesta desde octubre. Es más fácil confiar en ti. Qué horror.
+zara(sonrisa): Si la pierdes, me debes una carrera.
+
+== c5_estudio
+lucia: Bienvenid<o|a> a la semana de lectura. Se llama así porque nadie duerme y a nadie le gusta decirlo.
+ravi: Propongo un horario. Propongo respetarlo. Propongo no llorar en la mesa, que se corre la tinta.
+
+== c5_mateo
+mateo: Hay un programa de verano. De ciencias. Seis semanas, te dan cuarto y todo. Es para mi primo.
+mateo: La entrevista es el miércoles, siete y media. Dice que si alguien puede ir con él. Para no llegar solo.
+* Voy. {mateo_prom=1, mateo+2}
+    mateo: Le digo. Se va a poner... bueno, él no se pone de nada.
+* ¿Tu primo usa capucha? {mateo_prom=1, mateo+1}
+    mateo: Cállate. ¿Vienes o no?
+    yo: Voy.
+@sonido vibra
+nota: Miércoles. 7:00, libreta de Zara. 7:30, entrevista. Están a cuarenta minutos una de la otra.
+* Si todo sale bien, sale. {agenda=nada}
+    voz: Cierras la agenda. La agenda no opina.
+* Avisarle a Zara que llegas justo. {agenda=aviso}
+    voz: Zara contesta con un pulgar. Luego con otro. No sabes si son el mismo pulgar.
+
+== c5_llama
+telefono: <comiste>
+* Sí. Dormí, que es peor. {}
+* No. Voy a comer ahorita. {verdad+1}
+[casa_miente] telefono: Todos preguntan por los clubes que te querían. Tu tío ya se sabe los nombres. No sé de dónde los sacó.
+[casa_sabe] telefono: ¿Ya te sentaste en la mesa aquella? Nada más para que les cueste.
+telefono: ¿Y esos papeles que pediste? ¿Ya te los enseñaron?
+yo: El jueves.
+telefono: Ah. ...Lo que digan, acuérdate de que no te conocen.
+* ¿Tú sabes algo? {pregunto_casa=1, verdad+1}
+    telefono: A mí me hicieron prometer que no me iba a meter.
+    yo: ¿Quién?
+    [!historia=medicina] telefono: Tu hermano. Dice que te hablo demasiado.
+    [historia=medicina] telefono: Tu mamá. Hace años. Decía que uno aprende cuando lo dejan.
+* Te oyes rara. {}
+    telefono: Estoy cocinando. Me hicieron prometer que no me iba a meter en tus cosas, y mírame.
+telefono: Abrígate.
+
+== c5_choque
+voz: Miércoles, 6:20. Nieva desde las tres. Los camiones van atrasados. Los que van.
+voz: La libreta de Zara pesa más dentro de la chamarra. El teléfono dice que Mateo ya salió, a pie.
+voz: Cuarenta minutos para un lado. Cuarenta para el otro.
+* Ir con Zara. {falla=mateo}
+* Ir con Mateo. {falla=zara}
+[falla=mateo] voz: Zara te arranca la libreta en la puerta. Ni te ve la cara. Cuenta páginas.
+[falla=mateo] voz: A las 7:50 vibra tu teléfono. "No pasa nada. Igual hacía frío."
+[falla=zara] voz: Mateo está en la puerta con la capucha abajo. Por el vidrio lo ves hablar con las manos.
+[falla=zara] voz: A las 7:58 vibra tu teléfono. Zara mandó un punto. Nada más un punto.
+
+== c5_cita
+ines: Cuarenta y cinco minutos. Sin fotos. Puede tomar notas a mano.
+ines: Son cinco hojas.
+yo: Me dijeron que seis.
+voz: Inés endereza la pluma amarrada. No contesta. Eso es contestar.
+
+== c5_hoja3
+[leyo_riesgo] voz: "RIESGO. El riesgo no es que no pueda con las clases." Ahí se acaba la hoja. La que sigue dice 5.
+[!leyo_riesgo] voz: Al cerrar la carpeta alcanzas a ver una palabra en la hoja 3, sola, en mayúsculas. "RIESGO".
+[leyo_cartas] voz: Y las cartas. Sin nombre. Nadie te dijo que había más cartas.
+yo: Falta la cuatro.
+ines: Son cartas de otras personas. Usted renunció a verlas. Lo siento. De veras.
+* Yo no pedí más cartas. {pregunto_cartas=1, verdad+1}
+    ines: Ya sé. Por eso están en la cuatro.
+* ¿Cuántas son? {pregunto_cartas=1}
+    voz: No puede decirlo. Separa dos dedos sobre el mostrador. Así de grueso.
+voz: Cartas que nadie pidió. Un lugar que alguien dejó. Una palabra en mayúsculas.
+voz: No entraste. Te hicieron el favor.
+
+== c5_despues_zara
+zara: Me acordé del sesenta por ciento. Necesitaba el ochenta.
+* Fui con Mateo. Tenía una entrevista. Escogí. {repara=verdad, verdad+1}
+    zara: Entonces hiciste algo bueno. Qué coraje. Ni enojarme bien me dejas.
+* Fue la nieve. {repara=excusa, mintio=1}
+    zara: La nieve no me prometió nada.
+* (No decir nada.) {repara=nada}
+    zara: Okay.
+[agenda=aviso] zara: Me avisaste que ibas justo. Eso sí. Avisar no es llegar.
+zara: Dicen que entraste por algo. Pues acuérdate de qué, porque desde aquí no se ve.
+
+== c5_despues_mateo
+mateo: No entré. Me quedé en la puerta. Pensé que si entraba, ibas a llegar y no me ibas a encontrar.
+* Fui con Zara. Escogí. {repara=verdad, verdad+1}
+    mateo: Okay. Por lo menos escogiste. A mí casi siempre nada más se les olvida.
+* Fue la nieve. {repara=excusa, mintio=1}
+    mateo: También nevaba donde yo estaba.
+* (No decir nada.) {repara=nada}
+    mateo: Igual era para mi primo.
+voz: Trae los tenis mojados hasta el tobillo. Se le secaron así.
+
+== c5_cierre
+voz: Theo se fue a Vermont. Dejó su cama tendida. Es la primera vez en el año.
+voz: Sacas la caja de J. A. Metes la libreta. Metes dos suéteres. Metes <tienes>.
+voz: Cabe todo. Eso es lo que te espanta.
+
+== c5_walter
+walter: Treinta y un años barriendo esta entrada. La nieve nunca ha dado las gracias.
+* ¿Le ayudo? {walter_ayudo=1}
+    walter: Hay otra pala. Está fría de un lado y del otro también.
+* ¿Alguna vez pensó en irse? {walter_pregunto=1, sabe.walter.irse=1}
+    voz: Deja de barrer. Nadie se lo había preguntado, se le nota.
+    walter: Una vez. Luego llegó octubre.

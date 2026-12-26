@@ -564,6 +564,308 @@
      "o:sillon"
     ]
    ]
+  },
+  {
+   "n": 4,
+   "titulo": "El río",
+   "lema": "Hay una silla vacía con tu nombre",
+   "dias": [
+    {
+     "d": 47,
+     "nombre": "Sábado",
+     "obj": [
+      {
+       "id": "c4_regata",
+       "t": "La timonel se enfermó",
+       "hace": "escena:c4_regata",
+       "en": "patio",
+       "uso": "Hablar con Ji-woo",
+       "obl": true
+      },
+      {
+       "id": "c4_orilla",
+       "t": "Zara te espera en la orilla",
+       "hace": "escena:c4_orilla",
+       "en": "plaza2",
+       "uso": "Sentarte con Zara",
+       "pide": [
+        "c4_regata"
+       ],
+       "obl": true
+      },
+      {
+       "id": "c4_foto",
+       "t": "Una foto del otoño",
+       "hace": "escena:c4_foto",
+       "en": "widener",
+       "uso": "Tomarte una foto"
+      }
+     ]
+    },
+    {
+     "d": 56,
+     "nombre": "Lunes",
+     "obj": [
+      {
+       "id": "c4_frio",
+       "t": "Primer frío",
+       "hace": "escena:c4_frio",
+       "en": "sever",
+       "uso": "Entrar a la Casa de la Tarde",
+       "obl": true
+      },
+      {
+       "id": "c4_cuenta",
+       "t": "Un cargo que vence",
+       "hace": "escena:c4_cuenta",
+       "en": "oficina",
+       "uso": "Revisar tu cuenta",
+       "obl": true
+      },
+      {
+       "id": "c4_estudia",
+       "t": "No sueltes tus clases",
+       "hace": "evento:practica",
+       "s": "Practica una materia."
+      },
+      {
+       "id": "c4_comer",
+       "t": "Come algo caliente",
+       "hace": "evento:comer",
+       "en": "comedor"
+      }
+     ]
+    },
+    {
+     "d": 66,
+     "nombre": "Jueves",
+     "obj": [
+      {
+       "id": "c4_adrian",
+       "t": "Alguien sabe tu nombre",
+       "hace": "escena:c4_adrian",
+       "en": "entrada",
+       "uso": "Hablar con él",
+       "obl": true
+      },
+      {
+       "id": "c4_ropa",
+       "t": "Ponte algo que no te dé miedo manchar",
+       "hace": "evento:ropa",
+       "pide": [
+        "c4_adrian"
+       ]
+      },
+      {
+       "id": "c4_cena",
+       "t": "Una silla que sobra",
+       "hace": "escena:c4_cena",
+       "en": "teatro",
+       "uso": "Entrar a la cena",
+       "h": 19,
+       "pide": [
+        "c4_adrian"
+       ],
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 68,
+     "nombre": "Sábado",
+     "obj": [
+      {
+       "id": "c4_theo",
+       "t": "Pregúntale a tu roommate",
+       "hace": "escena:c4_theo",
+       "en": "dormitorio",
+       "uso": "Hablar con Theo",
+       "obl": true
+      },
+      {
+       "id": "c4_llama",
+       "t": "Llama a tu casa",
+       "hace": "escena:c4_llama",
+       "en": "patio",
+       "uso": "Marcar a tu casa",
+       "pide": [
+        "c4_theo"
+       ],
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 75,
+     "nombre": "Sábado",
+     "obj": [
+      {
+       "id": "c4_game",
+       "t": "The Game",
+       "hace": "escena:c4_game",
+       "en": "plaza",
+       "uso": "Ir al estadio",
+       "h": 12,
+       "obl": true
+      },
+      {
+       "id": "c4_abriga",
+       "t": "Abrígate bien",
+       "hace": "evento:ropa"
+      }
+     ]
+    }
+   ],
+   "premio": [
+    [
+     "o:te"
+    ],
+    [
+     "p:octubre",
+     "o:canasta"
+    ],
+    [
+     "o:radio"
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "titulo": "El expediente",
+   "lema": "Cuarenta y cinco minutos",
+   "dias": [
+    {
+     "d": 85,
+     "nombre": "Martes",
+     "obj": [
+      {
+       "id": "c5_zara",
+       "t": "La única libreta",
+       "hace": "escena:c5_zara",
+       "en": "widener",
+       "uso": "Hablar con Zara",
+       "obl": true
+      },
+      {
+       "id": "c5_estudio",
+       "t": "Cuatro días para los finales",
+       "hace": "escena:c5_estudio",
+       "en": "ciencias",
+       "uso": "Juntarte a estudiar",
+       "pide": [
+        "c5_zara"
+       ],
+       "obl": true
+      },
+      {
+       "id": "c5_comer",
+       "t": "Come con alguien",
+       "hace": "evento:comer",
+       "en": "comedor"
+      }
+     ]
+    },
+    {
+     "d": 88,
+     "nombre": "Viernes",
+     "obj": [
+      {
+       "id": "c5_mateo",
+       "t": "Mateo pregunta por su primo",
+       "hace": "escena:c5_mateo",
+       "en": "plaza",
+       "uso": "Hablar con Mateo",
+       "obl": true
+      },
+      {
+       "id": "c5_llama",
+       "t": "Llama a tu casa",
+       "hace": "escena:c5_llama",
+       "en": "patio",
+       "uso": "Marcar a tu casa",
+       "obl": true
+      },
+      {
+       "id": "c5_practica",
+       "t": "Una última repasada",
+       "hace": "evento:practica",
+       "s": "Practica una materia."
+      }
+     ]
+    },
+    {
+     "d": 93,
+     "nombre": "Miércoles",
+     "obj": [
+      {
+       "id": "c5_choque",
+       "t": "No te alcanza la mañana",
+       "hace": "escena:c5_choque",
+       "en": "patio",
+       "uso": "Salir a la nieve",
+       "obl": true
+      },
+      {
+       "id": "c5_examen",
+       "t": "El examen de las ocho",
+       "hace": "escena:c5_examen",
+       "en": "sever",
+       "uso": "Entrar al examen",
+       "pide": [
+        "c5_choque"
+       ],
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 94,
+     "nombre": "Jueves",
+     "obj": [
+      {
+       "id": "c5_expediente",
+       "t": "Cinco hojas",
+       "hace": "escena:c5_expediente",
+       "en": "oficina",
+       "uso": "Entrar a tu cita",
+       "h": 9,
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 95,
+     "nombre": "Viernes",
+     "obj": [
+      {
+       "id": "c5_despues",
+       "t": "Ve a dar la cara",
+       "hace": "escena:c5_despues",
+       "en": "plaza2",
+       "uso": "Acercarte",
+       "obl": true
+      },
+      {
+       "id": "c5_walter",
+       "t": "Walter barre la nieve",
+       "hace": "escena:c5_walter",
+       "en": "entrada",
+       "uso": "Hablar con Walter"
+      }
+     ]
+    }
+   ],
+   "premio": [
+    [
+     "o:mesita"
+    ],
+    [
+     "p:formas"
+    ],
+    [
+     "o:sillon_v"
+    ]
+   ]
   }
  ],
  "contactos": {
@@ -665,6 +967,10 @@
      "estres": -6
     }
    ]
+  },
+  "adrian": {
+   "nombre": "Adrián Vale",
+   "que": "La Llave de Bronce"
   }
  }
 }

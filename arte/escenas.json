@@ -90,5 +90,40 @@
   "luz": "b8a488",
   "energia": 0.5,
   "lado": 0.45
+ },
+ "c4_frio": {
+  "sala": "centro",
+  "luz": "c4cbd8",
+  "energia": 0.65,
+  "hora": 16.0,
+  "lado": 0.45
+ },
+ "c4_cena": {
+  "sala": "biblioteca",
+  "luz": "8a6a4c",
+  "energia": 0.42,
+  "hora": 20.0,
+  "lado": 0.4
+ },
+ "c4_game": {
+  "sala": "estadio",
+  "luz": "dfe3e6",
+  "energia": 0.8,
+  "hora": 13.5,
+  "lado": 0.45
+ },
+ "c5_estudio": {
+  "sala": "biblioteca",
+  "luz": "a8a6b4",
+  "energia": 0.5,
+  "hora": 21.0,
+  "lado": 0.45
+ },
+ "c5_expediente": {
+  "sala": "admisiones",
+  "luz": "c9cdd6",
+  "energia": 0.6,
+  "hora": 9.0,
+  "lado": 0.45
  }
 }

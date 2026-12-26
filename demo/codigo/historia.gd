@@ -37,7 +37,7 @@ static func crear(sem: Semestre) -> Historia:
 		var tarde: bool = int(x.v.dia) > 0 or (sem.auto and not OS.has_environment("HISTORIA"))
 		x.v.hist = {"k": 0, "club": "", "hechos": {}, "q": [], "fines": {}, "contactos": {}, "fin": tarde, "abierto": 0}
 	x.h = x.v.hist
-	for n in [["eleanor", "Eleanor Ashworth"], ["rosario", "Rosario"], ["mateo", "Mateo"], ["whitcomb", "Señor Whitcomb"]]:
+	for n in [["eleanor", "Eleanor Ashworth"], ["rosario", "Rosario"], ["mateo", "Mateo"], ["whitcomb", "Señor Whitcomb"], ["adrian", "Adrián Vale"], ["julian", "Julian Ashworth"]]:
 		Interfaz.APODOS[n[0]] = n[1]
 	sem.add_child(x)
 	x._arma_panel()
@@ -311,7 +311,11 @@ const GENTE := {
 	"patin": [["kai", Vector3(0, 0, 0)]], "walter": [["walter", Vector3.ZERO]], "cajas": [["camila", Vector3.ZERO]],
 	"con_rosario": [["rosario", Vector3.ZERO]], "con_lucia": [["lucia", Vector3.ZERO]], "con_zara": [["zara", Vector3.ZERO]],
 	"theo_abuelo": [["theo", Vector3.ZERO]], "ser_kai": [["kai", Vector3.ZERO]], "ser_jiwoo": [["jiwoo", Vector3.ZERO]],
-	"ser_walter": [["walter", Vector3.ZERO]], "ser_mateo": [["mateo", Vector3.ZERO]], "ser_tutor2": [["mateo", Vector3.ZERO]]}
+	"ser_walter": [["walter", Vector3.ZERO]], "ser_mateo": [["mateo", Vector3.ZERO]], "ser_tutor2": [["mateo", Vector3.ZERO]],
+	"c4_regata": [["jiwoo", Vector3.ZERO]], "c4_orilla": [["zara", Vector3.ZERO], ["theo", Vector3(1.2, 0, 0.5)]], "c4_adrian": [["adrian", Vector3.ZERO]],
+	"c4_theo": [["theo", Vector3.ZERO]], "c5_zara": [["zara", Vector3.ZERO]], "c5_mateo": [["mateo", Vector3.ZERO]], "c5_walter": [["walter", Vector3.ZERO]]}
+## Cuerpo provisional de quienes no estan en la lista de companeros
+const CUERPOS := {"adrian": "g3", "julian": "g2"}
 
 func poner() -> void:
 	limpiar()
@@ -328,6 +332,8 @@ func poner() -> void:
 			gs = [["eleanor" if h.club == "con" else "rosario", Vector3.ZERO]]
 		elif p[1] == "practica":
 			gs = [["zara" if h.club == "con" else "lucia", Vector3.ZERO]]
+		elif p[1] == "c5_despues":
+			gs = [[str(Partida.v.get("falla", "zara")), Vector3.ZERO]]
 		for g in gs:
 			_suelta_amigo(g[0])
 			var x := d.poner(g[0], s.campus._libre(q + g[1]), d.mirar_hacia(q, d.m.punto("patio")), "Quieto", _cuerpo(g[0]))
@@ -362,6 +368,8 @@ func limpiar() -> void:
 	_cosas.clear()
 
 func _cuerpo(id: String) -> String:
+	if CUERPOS.has(id):
+		return CUERPOS[id]
 	return str(Social.p(id).cuerpo) if not Social.p(id).is_empty() and Social.p(id).has("cuerpo") else ""
 
 func _adorno(q: String, p: Vector3) -> void:
@@ -492,6 +500,8 @@ func _dentro(sala: String, luz: String, gente: Array, musica := "") -> void:
 			var t: Array = d.sala.asientos[g[1]]
 			var q := d.al_asiento(d.sala.nodo.position + t[0], t[1])
 			d.poner(g[0], q[0], q[1], an if an != "Quieto" else "Sentado", _cuerpo(g[0])).mirar_a = d.j
+		elif g[1] is Vector3:
+			d.poner(g[0], d.sala.nodo.position + g[1], PI, an, _cuerpo(g[0])).mirar_a = d.j
 		else:
 			d.poner(g[0], d.marca(g[1]), d.sala.marcas[g[1]][1], an, _cuerpo(g[0]))
 	d.ocasion = ""
@@ -1480,6 +1490,194 @@ func _final_ser() -> void:
 	Datos.suma(v, "social.red", 3.0)
 	await _fuera("sever", 2)
 
+# ------------------------------------------------------------------ capitulo 4: el rio
+
+func _e_c4_regata() -> bool:
+	await d.platica("c4_jiwoo", "jiwoo")
+	d.son.ambientes({"agua": -12.0, "murmullo": -20.0})
+	var r := await JuegosAno.intenta(s, func(ay): return await JuegosAno.regata(s, ay))
+	nota_de(r)
+	Partida.v.regata_r = r
+	d.son.ambientes({"aves_viento": -20.0})
+	d.son.toca("aplauso", -10)
+	if not d.actores.has("theo"):
+		_suelta_amigo("theo")
+		d.poner("theo", s.campus._libre(lugar("patio") + Vector3(1.4, 0, 0.6)), 0.0, "Quieto")
+		ocupa.append("theo")
+	await d.platica("c4_regata_bien" if r >= 0.55 else "c4_regata_mal", "jiwoo")
+	Social.cambia(v, int(v.dia), "jiwoo", 6.0)
+	return true
+
+func _e_c4_orilla() -> bool:
+	await d.platica("c4_orilla", "zara")
+	return true
+
+func _e_c4_foto() -> bool:
+	return await modo_foto("otono", "Una foto del otoño")
+
+func _e_c4_frio() -> bool:
+	await _dentro("centro", "c4_frio", [["rosario", "cocina"], ["mateo", 4]])
+	_multitud_sentada([0, 8, 11, 12, 14], 0.4)
+	d.j.llevar(d.marca("frente"), d.sala.marcas.frente[1])
+	await ui.fundido(0.0, 0.7)
+	await _guion("c4_frio")
+	ui.cerrar_dialogo()
+	var r := await JuegosAno.intenta(s, func(ay): return await JuegosAno.abrigos(s, ay))
+	nota_de(r)
+	Partida.v.abrigos_bien = int(r >= 0.6)
+	ui.ocupado = true
+	await _guion("c4_frio_fin")
+	_fin_platica()
+	contacto("mateo")
+	await _fuera("sever", 1)
+	return true
+
+func _e_c4_cuenta() -> bool:
+	await d.platica("c4_cuenta")
+	match str(Partida.v.get("cuenta", "")):
+		"cargo": Economia.mover(v, int(v.dia), -240.0, "cargo de la escuela")
+		"boleto": Economia.mover(v, int(v.dia), -210.0, "boleto a casa")
+		"turnos":
+			Cuerpo.cambia(v, "energia", -25.0)
+			Cuerpo.cambia(v, "estres", 14.0)
+	return true
+
+func _e_c4_adrian() -> bool:
+	await d.platica("c4_adrian", "adrian")
+	return true
+
+func _e_c4_cena() -> bool:
+	await _dentro("biblioteca", "c4_cena", [["adrian", 1]])
+	_multitud_sentada([0, 2, 3], 0.3)
+	_sienta(5)
+	await ui.fundido(0.0, 0.8)
+	await _guion("c4_cena")
+	if traje() < 0.35:
+		await _di("adrian", "Viniste como eres. O no te avisé bien. Las dos me gustan.")
+	ui.cerrar_dialogo()
+	var r := await JuegosAno.intenta(s, func(ay): return await JuegosAno.cena(s, ay))
+	nota_de(r)
+	Partida.v.cena_bien = int(r >= 0.6)
+	ui.ocupado = true
+	await _guion("c4_cena_2")
+	await _guion("c4_oferta")
+	_fin_platica()
+	match str(Partida.v.get("llave", "")):
+		"dinero": Economia.mover(v, int(v.dia), 240.0, "la Llave de Bronce")
+		"contacto": contacto("adrian")
+	await _fuera("teatro", 2)
+	return true
+
+func _e_c4_theo() -> bool:
+	await d.platica("c4_theo", "theo")
+	var como: String = str(Partida.v.get("theo_como", ""))
+	var silla: String = str(Partida.v.get("theo_silla", ""))
+	# viene contigo si lo escuchaste y no lo mandaste con su abuelo
+	Partida.v.theo_viene = int(silla == "conmigo" or (silla == "libre" and como != "cierra"))
+	Social.cambia(v, int(v.dia), "theo", -8.0 if como == "cierra" else 3.0)
+	return true
+
+func _e_c4_llama() -> bool: return await _llama("c4_llama")
+func _e_c5_llama() -> bool: return await _llama("c5_llama")
+
+func _e_c4_game() -> bool:
+	var g := [["daniel", Vector3(-1.1, 0.05, 28.2)], ["zara", Vector3(0.9, 0.05, 28.0)]]
+	if _p("theo_viene") > 0:
+		g.append(["theo", Vector3(0.0, 0.05, 27.7)])
+	await _dentro("estadio", "c4_game", g)
+	d.son.ambientes({"multitud": -10.0})
+	await ui.fundido(0.0, 0.7)
+	await _guion("c4_game")
+	_fin_platica()
+	d.son.toca("aplauso", -6)
+	Cuerpo.cambia(v, "estres", -10.0)
+	await _fuera("plaza", 3)
+	return true
+
+# ------------------------------------------------------------------ capitulo 5: el expediente
+
+func _e_c5_zara() -> bool:
+	await d.platica("c5_zara", "zara")
+	return true
+
+func _e_c5_estudio() -> bool:
+	await _dentro("biblioteca", "c5_estudio", [["ravi", 1], ["lucia", 0]])
+	_sienta(5)
+	await ui.fundido(0.0, 0.7)
+	await _guion("c5_estudio")
+	ui.cerrar_dialogo()
+	var ms := []
+	for k in Academico.actuales(v, "otono"):
+		ms.append([k, str(v.cursos[k].nombre).split(":")[0].left(14), float(v.cursos[k].dominio)])
+	var z := {}
+	for n in 3:
+		z = await JuegosAno.estudio(s, ms, n == 2)
+		if z.r >= 0.4 or s.auto or n == 2 or await s.pregunta("Así no llegas", "Con ese plan te duermes en el examen. Puedes cambiarlo.", ["Cambiar el plan", "Así me voy"]) == 1:
+			break
+	nota_de(z.r)
+	for i in ms.size():
+		v.cursos[ms[i][0]].dominio = maxf(float(v.cursos[ms[i][0]].dominio), float(z.sab[i]))
+	Partida.v.energia_final = z.e
+	Cuerpo.cambia(v, "energia", z.e - 60.0)
+	_fin_platica()
+	await _fuera("ciencias", 2)
+	return true
+
+func _e_c5_mateo() -> bool:
+	await d.platica("c5_mateo", "mateo")
+	return true
+
+func _e_c5_choque() -> bool:
+	await d.platica("c5_choque")
+	if str(Partida.v.get("falla", "")) == "zara":
+		Social.cambia(v, int(v.dia), "zara", -14.0)
+	else:
+		Partida.v.mateo = _p("mateo") - 4
+	return true
+
+## El examen de verdad: preguntas de tus materias. Si no hay final programado, se arma con la que llevas mas floja.
+func _e_c5_examen() -> bool:
+	var l: Array = Academico.actuales(v, "otono")
+	l.sort_custom(func(a, b): return float(v.cursos[a].dominio) < float(v.cursos[b].dominio))
+	var id: String = l[0]
+	var r := await Practica.jugar(s, "Examen final: %s" % str(v.cursos[id].nombre).split(":")[0], Practica.elegir(v.cursos[id], id, 6, s.rng), 20.0, false)
+	nota_de(r.aciertos)
+	Partida.v.examen_final = r.aciertos
+	await s._aviso("Entregas la hoja", "%d de %d. Afuera sigue nevando. Tienes los dedos llenos de tinta y el teléfono boca abajo." % [r.bien, r.n])
+	return true
+
+func _e_c5_expediente() -> bool:
+	limpiar()
+	s.campus.entrar()
+	_luz = Arte.luz("c5_expediente")
+	await d.entrar("admisiones", float(_luz.hora), "entra", [_luz.luz, float(_luz.energia)])
+	d.son.ambientes({"sala": -24.0})
+	d.poner_en("ines", "recepcion", "Sentado").mirar_a = d.j
+	d.j.llevar(d.marca("ante_recepcion"), d.sala.marcas.ante_recepcion[1])
+	await ui.fundido(0.0, 0.8)
+	await _guion("c5_cita")
+	ui.cerrar_dialogo()
+	var z := await JuegosAno.expediente(s)
+	nota_de(z.r)
+	for k in z.pistas:
+		Partida.v["leyo_" + k] = 1
+	ui.ocupado = true
+	await _guion("c5_hoja3")
+	_fin_platica()
+	Cuerpo.cambia(v, "estres", 20.0)
+	await _fuera("oficina", 1)
+	return true
+
+func _e_c5_despues() -> bool:
+	var q: String = str(Partida.v.get("falla", "zara"))
+	await d.platica("c5_despues_" + q, q)
+	Partida.v.repara_pts = {"verdad": 2, "excusa": 0, "nada": 0}.get(str(Partida.v.get("repara", "nada")), 0) + (1 if str(Partida.v.get("agenda", "")) == "aviso" else 0)
+	return true
+
+func _e_c5_walter() -> bool:
+	await d.platica("c5_walter", "walter")
+	return true
+
 # ------------------------------------------------------------------ dias y capitulos
 
 ## Antes de dormir. Devuelve falso si todavia no se puede
@@ -1580,7 +1778,7 @@ func _pantalla_fin(c: Dictionary, r: Array, gana: Array) -> void:
 		s._texto(vb, "Gente que te contesta: " + ", ".join(h.contactos.keys().map(func(k): return datos().contactos[k].nombre)) + ".", 18, Color("bcd3a8"))
 	if int(r[0]) < 2:
 		s._texto(vb, ["Para pasar bien: haz al menos la mitad de lo opcional.", "Para pasar con todo: todo lo opcional, y que te salga."][int(r[0])], 16, Interfaz.GRIS)
-	if int(c.n) == 3:
+	if int(c.n) == int(datos().capitulos[-1].n) and int(c.n) < 8:
 		s._texto(vb, "Hasta aquí llega la historia por ahora. El año sigue libre: clases, trabajo, amigos, amores y deportes, hasta mayo.", 17, Interfaz.GRIS)
 	var b := ui.boton("Seguir", func(): pass, 24)
 	vb.add_child(b)
