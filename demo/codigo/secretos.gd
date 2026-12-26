@@ -155,5 +155,9 @@ static func piloto(s: Semestre) -> void:
 				var f: float = INF if ca.is_empty() else Vector2(ca[-1].x - pt.x, ca[-1].z - pt.z).length()
 				if f > 2.5: print("  LEJOS ", x.id, " ", pt, " ", f)
 				s.d.j.llevar(pt + Vector3(0.8, 0.1, 0.6), 0.0)
+				if x.id in ["mono", "zapatero", "sillas", "tigre", "reja"] and OS.has_environment("FOTOS"):
+					s.d.j.cuerpo.rotation.y = s.d.mirar_hacia(s.d.j.global_position, pt)
+					await s.get_tree().create_timer(0.5).timeout
+					await s._foto("secreto_" + x.id)
 				await _ve(s, x.id)
 	print("SECRETOS FIN ", hechos(s.v).size(), " faltan ", todos().filter(func(x): return not hechos(s.v).has(x.id)).map(func(x): return x.id))

@@ -1,4 +1,9 @@
 # nombre dia objetivos club cada VAR=...   ("18*" reparte el clip entre 18 maquinas)
-6* f3regata 47 c4_regata con 40 CLIP=140 CLIPDE=regata HVAR=falla=zara,llave=nada,cr1=a,theo_viene=1,mateo=5
-6* f3cena 66 c4_cena con 4 CLIP=110 CLIPDE=l9_adrian HVAR=falla=zara,llave=nada,cr1=a,theo_viene=1,mateo=5
-6* f4julian 124 c6_julian con 4 CLIP=110 CLIPDE=l9_julian HVAR=falla=zara,llave=nada,cr1=a,theo_viene=1,mateo=5
+g_noches 47 x con 40 NOCHES=1
+g_clubes 47 x con 40 CLUB=lampoon,pudding,orquesta,iop,debate PASOS=1 CALLE=1
+g_secretos 47 x con 40 SECRETOS=1
+g_gente1 47 x con 40 SEC=zara
+g_gente2 47 x con 40 SEC=walter
+g_gente3 47 x con 40 SEC=mateo
+6* g_regata 47 x con 40 REGATA=regata CLIP=120 CLIPDE=carrera_remo_2
+6* g_club 47 x con 40 CLUB=orquesta PASOS=1 CLIP=110 CLIPDE=club_orquesta_0

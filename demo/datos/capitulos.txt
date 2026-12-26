@@ -1231,6 +1231,9 @@ adrian: Son muchachos, <nombre>. Van a tener calefacción. ¿Qué te importa lo 
 
 == c7_eleanor
 eleanor: Vi el folleto. Está mal redactado.
+[rechazo=reclama] eleanor: El de la mesa con alfombra me preguntó si te conocía. Todavía se acuerda de lo de la hoja.
+[rechazo=gracias] eleanor: El de la mesa con alfombra quiere tu correo. Ya no hay lugares llenos. Le di las gracias.
+[rechazo=dulce] eleanor: El de la mesa con alfombra quiere tu correo. Le mandé uno de menta.
 eleanor: Yo leí el mío en primero. Decía "familia". Lo mismo que el de Julian. La misma letra.
 yo: Y te quedaste.
 eleanor: Y un año después le dije que leyera el suyo. Para no ser la única.

@@ -251,7 +251,7 @@ func poner_musica() -> void:
 	if campus == null or not campus.activo or d.j.dentro:
 		return
 	var h := campus.hora()
-	var n := "musica_noche" if h >= 18.5 else ("musica_invierno" if Calendario.estacion(int(v.dia)).nieve > 0.4 else "musica_tarde" if h >= 12.0 else "musica_manana")
+	var n := "musica_noche" if h >= 18.5 else ("musica_invierno" if Calendario.estacion(int(v.dia)).nieve > 0.4 else "musica_primavera" if int(v.dia) >= 189 else "musica_otono" if int(v.dia) in range(30, 92) and h >= 12.0 else "musica_tarde" if h >= 12.0 else "musica_manana")
 	d.son.musica(n, -21.0, false, 2.5)
 
 func _hud() -> void:

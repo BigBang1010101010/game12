@@ -551,8 +551,15 @@ func _dentro(sala: String, luz: String, gente: Array, musica := "") -> void:
 			d.poner(g[0], d.marca(g[1]), d.sala.marcas[g[1]][1], an, _cuerpo(g[0]))
 	d.ocasion = ""
 	d.son.ambientes({"sala": -22.0})
-	if musica != "":
-		d.son.musica(musica, -20.0)
+	d.son.musica(musica if musica != "" else tema(sala), -20.0 if musica != "" else -25.0)
+
+## La musica de cada capitulo, por debajo de las voces. La Casa de la Tarde tiene la suya
+func tema(sala := "") -> String:
+	if sala == "centro":
+		return "musica_casa"
+	if h.get("fin", true) or cap().is_empty():
+		return ""
+	return {1: "musica_manana", 2: "musica_otono", 3: "musica_tarde", 4: "musica_otono", 5: "musica_tension", 6: "musica_invierno", 7: "musica_primavera", 8: "musica_primavera"}.get(int(cap().n), "")
 
 var _asiento := -1
 func _sienta(i: int) -> void:
