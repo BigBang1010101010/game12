@@ -130,7 +130,7 @@ Se revisan en este orden; gana el primero que se cumple.
 | Final | Condición | Última imagen |
 |---|---|---|
 | Quien durmió aquí (secreto) | Los 5 rastros de Julian, un sobre sincero y un final que no sea "Me voy un rato" | Años después, otra mano abre tu sobre |
-| Me voy un rato | Cap. 5 sin reparar, menos de 2 amistades y expediente sin cerrar | La cama tendida. Esta vez con despedida |
+| Me voy un rato | No reparaste, no le creíste a tu casa y te cerraste con Theo | La cama tendida. Esta vez con despedida |
 | Con otro nombre en la puerta | Firmaste con la Llave | La Casa llena, placa ajena. Mateo no la mira |
 | La puerta abierta | Casa salvada sin firmar y reparaste | Mateo tiene la llave con la cinta |
 | Los jueves | La Casa cerró, pero volviste con Mateo | Escalones de Widener, jueves, cuatro de la tarde |

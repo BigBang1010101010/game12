@@ -6,6 +6,13 @@ class_name JuegosAno
 static func piloto() -> String:
 	return OS.get_environment("JUEGA") if OS.has_environment("JUEGA") else "bien"
 
+## Mientras dura un reto, el personaje se queda quieto y nada mas ocupa la pantalla
+static func toma(s: Semestre, c: Control) -> void:
+	s.d.libre(false)
+	s.ui.ocupado = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	c.tree_exiting.connect(func(): s.ui.ocupado = false)
+
 ## Deja repetir si salio mal. A la tercera, con ayuda.
 static func intenta(s: Semestre, juego: Callable) -> float:
 	var r := 0.0
@@ -207,6 +214,7 @@ static func regata(s: Semestre, ayuda := false) -> float:
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.clip_contents = true
 	s.ui.raiz.add_child(c)
+	toma(s, c)
 	JuegosCap._pinta_txt(s, c, "Llévalos por el arco claro", 28, Interfaz.CREMA, Vector2(50, 24))
 	JuegosCap._pinta_txt(s, c, "Mantén el dedo a la izquierda o a la derecha para girar. Gira antes: el bote es largo.", 17, Color("ffe3a8"), Vector2(50, 62))
 	var b := s.ui.boton("¡Fuerza! (3)", func(): pass, 24)
@@ -438,6 +446,7 @@ static func cena(s: Semestre, ayuda := false) -> float:
 	var c := Mesa2.new()
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	s.ui.raiz.add_child(c)
+	toma(s, c)
 	JuegosCap._pinta_txt(s, c, "Haz lo que hace la mayoría", 28, Interfaz.CREMA, Vector2(50, 20))
 	JuegosCap._pinta_txt(s, c, "Uno de los cuatro siempre está bromeando.", 17, Color("ffe3a8"), Vector2(50, 58))
 	var hb := HBoxContainer.new()

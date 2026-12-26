@@ -106,7 +106,8 @@ static func fin_dia(v: Dictionary, d: int, rng: RandomNumberGenerator) -> Array:
 			Registro.mensaje(v, d, "Bajo tu puerta", "Un sobre grueso, sin remitente: \"Nos vemos en otoño\". Theo dice que lo guardes o lo uses de separador.")
 	# sociedad secreta: si conoces los tres lugares y tienes amigos
 	var sc: Dictionary = v.clubes.secreta
-	if sc.estado == "" and sem >= 5 and Datos.n(v, "visto.estatua") > 0 and Datos.n(v, "visto.widener") > 0 and Datos.n(v, "visto.memorial_hall") > 0 and _amistad(v) >= 30.0:
+	# en la historia, la Llave entra por Adrian: esta version solo sale en el ano libre
+	if v.get("hist", {}).get("fin", true) and sc.estado == "" and sem >= 5 and Datos.n(v, "visto.estatua") > 0 and Datos.n(v, "visto.widener") > 0 and Datos.n(v, "visto.memorial_hall") > 0 and _amistad(v) >= 30.0:
 		sc.estado = "nota"
 		Registro.mensaje(v, d, "Número desconocido", "Tres veces miraste lo que otros pisan. Medianoche. El pie que todos tocan.")
 		dec.append(Eventos.decision("secreta", "Una nota en tu almohada", "\"Tres veces miraste lo que otros pisan. A medianoche, frente al pie que todos tocan.\" (La sociedad es inventada para el juego.)", [

@@ -6,6 +6,7 @@ static func _lienzo(s: Semestre, c: Control, titulo: String, ayuda: String) -> v
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.clip_contents = true
 	s.ui.raiz.add_child(c)
+	JuegosAno.toma(s, c)
 	JuegosCap._pinta_txt(s, c, titulo, 28, Interfaz.CREMA, Vector2(50, 22))
 	JuegosCap._pinta_txt(s, c, ayuda, 17, Color("ffe3a8"), Vector2(50, 60))
 
@@ -22,6 +23,7 @@ class Trapeador extends Control:
 	var t := 0.0
 	var dura := 38.0
 	var mano := Vector2(-999, -999)
+	var fuente: Font = ThemeDB.fallback_font
 	var frases := ["\"De la pared hacia el centro. Si no, la empujas.\"", "\"Los de primero pisan donde uno acaba de pasar. Siempre.\"", "\"Mi señora decía que yo barría para no llegar temprano.\"", "\"Ya casi. Las esquinas son las que hablan mal de uno.\""]
 	signal fin
 	func _ready() -> void:
@@ -80,10 +82,11 @@ class Trapeador extends Control:
 			draw_rect(Rect2(mano - Vector2(46, 9), Vector2(92, 24)), Color("e8e2d2"))
 		draw_rect(Rect2(r.position.x, r.end.y + 16, r.size.x, 8), Color(1, 1, 1, 0.14))
 		draw_rect(Rect2(r.position.x, r.end.y + 16, r.size.x * limpio(), 8), Color("7fb069"))
-		draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.end.y + 56), "Walter: " + frases[mini(int(t / 9.5), 3)], HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 20, Color("e9dcc4"))
+		draw_string(fuente, Vector2(r.position.x, r.end.y + 56), "Walter: " + frases[mini(int(t / 9.5), 3)], HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 20, Color("e9dcc4"))
 
 static func limpiar(s: Semestre, ayuda := false) -> float:
 	var c := Trapeador.new()
+	c.fuente = s.ui.serif
 	c.dura = 55.0 if ayuda else 38.0
 	_lienzo(s, c, "Trapea el pasillo", "Pasa el dedo por las manchas. Alguien va a volver a pisar.")
 	if s.auto:
@@ -309,7 +312,7 @@ static func bloque(s: Semestre, gente: Array, ayuda := false) -> Dictionary:
 		ok.disabled = dentro.size() != 7
 	for id in gente:
 		var rel := float(Social.g(s.v, id).get("rel", 0.0))
-		var b := s.ui.boton("%s\n%s" % [Social.p(id).get("nombre", str(id).capitalize()), "Amistad" if rel >= 40 else ("Se llevan bien" if rel >= 18 else "Apenas se conocen")], func():
+		var b := s.ui.boton("%s\n%s" % [Social.p(id).get("nombre", str(id).capitalize()), "Tu roommate" if id == "theo" else "Amistad" if rel >= 40 else ("Se llevan bien" if rel >= 18 else "Apenas se conocen")], func():
 			if id in dentro: dentro.erase(id)
 			elif dentro.size() < 7: dentro.append(id)
 			pinta.call(), 18)
@@ -354,12 +357,14 @@ class Pasillo extends Control:
 		var r := RandomNumberGenerator.new()
 		r.seed = 28
 		var d := 22.0
+		var libre := 1
 		while d < LARGO - 12.0:
-			var c := r.randi() % 3
-			cosas.append([d, c, 0, false])
-			if r.randf() < 0.45: cosas.append([d, (c + 1) % 3, 0, false])
-			if r.randf() < 0.7: cosas.append([d + 5.5, r.randi() % 3, 1, false])
-			d += r.randf_range(10.0, 14.0)
+			# siempre hay un solo lado libre, y nunca es el mismo dos veces
+			libre = (libre + 1 + r.randi() % 2) % 3
+			for c in 3:
+				if c != libre: cosas.append([d, c, 0, false])
+			if r.randf() < 0.7: cosas.append([d + 6.0, libre, 1, false])
+			d += r.randf_range(13.0, 17.0)
 	func mueve(k: int) -> void:
 		carril = clampi(carril + k, 0, 2)
 	func _gui_input(ev: InputEvent) -> void:
@@ -373,10 +378,11 @@ class Pasillo extends Control:
 		t += dt
 		freno = maxf(0.0, freno - dt)
 		vel = lerpf(vel, 2.5 if freno > 0.0 else 9.0 + dist * 0.017, clampf(dt * 5.0, 0.0, 1.0))
+		var antes := dist
 		dist += vel * dt
 		x = lerpf(x, float(carril), clampf(dt * 13.0, 0.0, 1.0))
 		for c in cosas:
-			if not c[3] and absf(c[0] - dist) < 1.0 and absf(x - c[1]) < 0.55:
+			if not c[3] and c[0] > antes and c[0] <= dist and absf(x - c[1]) < 0.55:
 				c[3] = true
 				if c[2] == 0:
 					golpes += 1
@@ -453,7 +459,7 @@ static func pasillo(s: Semestre, ayuda := false) -> float:
 				if JuegosAno.piloto() == "bien":
 					var peligro := [0, 0, 0]
 					for q in c.cosas:
-						if q[2] == 0 and q[0] > c.dist - 0.5 and q[0] < c.dist + 8.0: peligro[q[1]] = 1
+						if q[2] == 0 and q[0] > c.dist - 0.5 and q[0] < c.dist + 11.0: peligro[q[1]] = 1
 					if peligro[c.carril] == 1:
 						for k in [1, 0, 2]:
 							if peligro[k] == 0: c.carril = k
@@ -472,8 +478,8 @@ static func pasillo(s: Semestre, ayuda := false) -> float:
 
 # ================================================================ una noche para pasar la revision
 
-const TAREAS := [["Calefacción", 3, "maquinas"], ["Detectores de humo", 2, "cables"], ["Salida de emergencia", 2, "fuerza"], ["Cocina", 2, "cocina"], ["Papeles y permisos", 2, "papeles"]]
-const MANOS := {"walter": ["Walter", "maquinas"], "kai": ["Kai", "cables"], "jiwoo": ["Ji-woo", "fuerza"], "camila": ["Camila", "cocina"], "zara": ["Zara", "papeles"], "theo": ["Theo", "fuerza"], "eleanor": ["Eleanor", "papeles"], "rosario": ["Rosario", "cocina"], "mateo": ["Mateo", "cables"], "ravi": ["Ravi", "papeles"], "daniel": ["Daniel", "fuerza"], "plomero": ["Un plomero", "maquinas"]}
+const TAREAS := [["Calefacción", 3, "máquinas"], ["Detectores de humo", 2, "cables"], ["Salida de emergencia", 2, "fuerza"], ["Cocina", 2, "cocina"], ["Papeles y permisos", 2, "papeles"]]
+const MANOS := {"walter": ["Walter", "máquinas"], "kai": ["Kai", "cables"], "jiwoo": ["Ji-woo", "fuerza"], "camila": ["Camila", "cocina"], "zara": ["Zara", "papeles"], "theo": ["Theo", "fuerza"], "eleanor": ["Eleanor", "papeles"], "rosario": ["Rosario", "cocina"], "mateo": ["Mateo", "cables"], "ravi": ["Ravi", "papeles"], "daniel": ["Daniel", "fuerza"], "plomero": ["Un plomero", "máquinas"]}
 
 ## gente: ids de quienes si llegaron. Cada tarea tarda lo que dice; con quien no sabe, el doble. Todos trabajan a la vez.
 static func una_noche(s: Semestre, gente: Array, ayuda := false) -> Dictionary:

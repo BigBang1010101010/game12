@@ -84,7 +84,8 @@
       "estres": 2
      }
     ]
-   ]
+   ],
+   "si": "sin_historia"
   },
   {
    "id": "head_charles",
@@ -108,7 +109,8 @@
       "flag.estudio_extra": 3
      }
     ]
-   ]
+   ],
+   "si": "sin_historia"
   },
   {
    "id": "abrigo",
@@ -167,7 +169,8 @@
       "flag.estudio_extra": 4
      }
     ]
-   ]
+   ],
+   "si": "sin_historia"
   },
   {
    "id": "vuelo",
@@ -253,7 +256,8 @@
       "flag.fin": 1
      }
     ]
-   ]
+   ],
+   "si": "sin_historia"
   }
  ],
  "azar": [

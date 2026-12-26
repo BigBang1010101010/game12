@@ -2053,7 +2053,8 @@ func cual_final() -> String:
 	var forzado := OS.get_environment("FINAL")
 	if forzado != "":
 		return forzado
-	var pausa: bool = _p("reparo") < 1 and amistades() < 3
+	# te cerraste con quien lastimaste, con Theo y con tu casa
+	var pausa: bool = _p("reparo") < 1 and _p("casa_dolida") > 0 and (_p("theo_fuera") > 0 or str(Partida.v.get("theo_como", "")) == "cierra")
 	if _p("rastros") >= 5 and _p("sobre_ok") > 0 and not pausa:
 		return "secreto"
 	if pausa:
@@ -2144,7 +2145,7 @@ func _resumen_anio() -> void:
 	s._texto(vb, "Lo que más se te dio", 22, Interfaz.LATON)
 	var cs := carreras()
 	for c in cs:
-		s._texto(vb, "%s.  Porque %s." % [c[1], ", ".join(c[2])], 17)
+		s._texto(vb, "%s.  Se nota en esto: %s." % [c[1], ", ".join(c[2])], 17)
 		s._texto(vb, "Pruébalo: " + str(c[3]), 15, Interfaz.GRIS)
 	s._texto(vb, "Se calculó con tus decisiones, tus materias arriba de 70 y cómo te salieron los retos. Es una pista, no un diagnóstico.", 14, Interfaz.GRIS)
 	var b := s.ui.boton("Seguir", func(): pass, 22)
