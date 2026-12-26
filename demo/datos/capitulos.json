@@ -866,6 +866,374 @@
      "o:sillon_v"
     ]
    ]
+  },
+  {
+   "n": 6,
+   "titulo": "Invierno",
+   "lema": "El edificio está vacío y alguien trapea",
+   "dias": [
+    {
+     "d": 112,
+     "nombre": "Lunes",
+     "obj": [
+      {
+       "id": "c6_limpia",
+       "t": "Un turno con Walter",
+       "hace": "escena:c6_limpia",
+       "en": "entrada",
+       "uso": "Ayudar a Walter",
+       "obl": true
+      },
+      {
+       "id": "c6_rastro",
+       "t": "El registro del correo",
+       "hace": "escena:c6_rastro",
+       "en": "ciencias",
+       "uso": "Hablar con Kai",
+       "pide": [
+        "c6_limpia"
+       ],
+       "obl": true
+      },
+      {
+       "id": "c6_acusa",
+       "t": "Llama a tu casa",
+       "hace": "escena:c6_acusa",
+       "en": "patio",
+       "uso": "Marcar a tu casa",
+       "pide": [
+        "c6_rastro"
+       ],
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 124,
+     "nombre": "Sábado",
+     "obj": [
+      {
+       "id": "c6_julian",
+       "t": "Dos camiones y una hora a pie",
+       "hace": "escena:c6_julian",
+       "en": "entrada",
+       "uso": "Tomar el camión",
+       "obl": true
+      },
+      {
+       "id": "c6_comer",
+       "t": "Come algo caliente",
+       "hace": "evento:comer",
+       "en": "comedor"
+      }
+     ]
+    },
+    {
+     "d": 138,
+     "nombre": "Sábado",
+     "obj": [
+      {
+       "id": "c6_ruta",
+       "t": "Algo que sí sabes hacer",
+       "hace": "escena:c6_ruta",
+       "en": "sever",
+       "uso": "Entrar a la Casa de la Tarde",
+       "obl": true
+      },
+      {
+       "id": "c6_eleanor",
+       "t": "Eleanor te encuentra a ti",
+       "hace": "escena:c6_eleanor",
+       "en": "widener",
+       "uso": "Hablar con Eleanor",
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 151,
+     "nombre": "Viernes",
+     "obj": [
+      {
+       "id": "c6_disculpa",
+       "t": "Una disculpa",
+       "hace": "escena:c6_disculpa",
+       "en": "plaza2",
+       "uso": "Acercarte",
+       "obl": true
+      },
+      {
+       "id": "c6_mesa",
+       "t": "La mesa del viernes",
+       "hace": "escena:c6_mesa",
+       "en": "ciencias",
+       "uso": "Volver con tu grupo",
+       "pide": [
+        "c6_disculpa"
+       ],
+       "obl": true
+      },
+      {
+       "id": "c6_estudia",
+       "t": "Ponte al corriente",
+       "hace": "evento:practica",
+       "s": "Practica una materia."
+      }
+     ]
+    }
+   ],
+   "premio": [
+    [
+     "o:puf"
+    ],
+    [
+     "p:mapa"
+    ],
+    [
+     "o:cofre"
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "titulo": "El bloque",
+   "lema": "Ocho camas y una puerta con nombre",
+   "dias": [
+    {
+     "d": 164,
+     "nombre": "Jueves",
+     "obj": [
+      {
+       "id": "c7_bloque",
+       "t": "Ocho camas",
+       "hace": "escena:c7_bloque",
+       "en": "dormitorio",
+       "uso": "Hacer la lista con Theo",
+       "obl": true
+      },
+      {
+       "id": "c7_folleto",
+       "t": "Página tres",
+       "hace": "escena:c7_folleto",
+       "en": "plaza",
+       "uso": "Hablar con Zara",
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 176,
+     "nombre": "Martes",
+     "obj": [
+      {
+       "id": "c7_rosario",
+       "t": "Cinco cosas para el viernes",
+       "hace": "escena:c7_rosario",
+       "en": "plaza2",
+       "uso": "Hablar con Rosario",
+       "obl": true
+      },
+      {
+       "id": "c7_oferta",
+       "t": "Adrián trae una pluma",
+       "hace": "escena:c7_oferta",
+       "en": "entrada",
+       "uso": "Hablar con Adrián",
+       "pide": [
+        "c7_rosario"
+       ],
+       "obl": true
+      },
+      {
+       "id": "c7_eleanor",
+       "t": "Lo que Eleanor leyó",
+       "hace": "escena:c7_eleanor",
+       "en": "widener",
+       "uso": "Hablar con Eleanor",
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 192,
+     "nombre": "Jueves",
+     "obj": [
+      {
+       "id": "c7_housing",
+       "t": "Housing Day",
+       "hace": "escena:c7_housing",
+       "en": "dormitorio",
+       "uso": "Correr a tu puerta",
+       "obl": true
+      },
+      {
+       "id": "c7_whitcomb",
+       "t": "Es marzo. Llama",
+       "hace": "escena:c7_whitcomb",
+       "en": "patio",
+       "uso": "Llamar a Whitcomb",
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 199,
+     "nombre": "Jueves",
+     "obj": [
+      {
+       "id": "c7_noche",
+       "t": "Una noche",
+       "hace": "escena:c7_noche",
+       "en": "sever",
+       "uso": "Entrar a la Casa de la Tarde",
+       "h": 20,
+       "obl": true
+      },
+      {
+       "id": "c7_llama",
+       "t": "Llama a tu casa",
+       "hace": "escena:c7_llama",
+       "en": "patio",
+       "uso": "Marcar a tu casa",
+       "pide": [
+        "c7_noche"
+       ],
+       "obl": true
+      }
+     ]
+    }
+   ],
+   "premio": [
+    [
+     "o:ajedrez_c"
+    ],
+    [
+     "p:sonido"
+    ],
+    [
+     "o:repisa_g"
+    ]
+   ]
+  },
+  {
+   "n": 8,
+   "titulo": "La carta",
+   "lema": "Trescientos ochenta gramos",
+   "dias": [
+    {
+     "d": 214,
+     "nombre": "Viernes",
+     "obj": [
+      {
+       "id": "c8_paquete",
+       "t": "El paquete",
+       "hace": "escena:c8_paquete",
+       "en": "dormitorio",
+       "uso": "Subir a abrirlo",
+       "obl": true
+      },
+      {
+       "id": "c8_hoja4",
+       "t": "La letra de la hoja tres",
+       "hace": "escena:c8_hoja4",
+       "en": "oficina",
+       "uso": "Hablar con Grace",
+       "pide": [
+        "c8_paquete"
+       ],
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 226,
+     "nombre": "Miércoles",
+     "obj": [
+      {
+       "id": "c8_mateo",
+       "t": "Mateo no tiene primo",
+       "hace": "escena:c8_mateo",
+       "en": "plaza",
+       "uso": "Hablar con Mateo",
+       "obl": true
+      },
+      {
+       "id": "c8_llama",
+       "t": "Llama a tu casa",
+       "hace": "escena:c8_llama",
+       "en": "patio",
+       "uso": "Marcar a tu casa",
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 235,
+     "nombre": "Viernes",
+     "obj": [
+      {
+       "id": "c8_examen",
+       "t": "El último examen",
+       "hace": "escena:c8_examen",
+       "en": "sever",
+       "uso": "Entrar al examen",
+       "obl": true
+      },
+      {
+       "id": "c8_carta",
+       "t": "La carta de Mateo",
+       "hace": "escena:c8_carta",
+       "en": "widener",
+       "uso": "Sentarte a escribir",
+       "pide": [
+        "c8_examen"
+       ],
+       "obl": true
+      }
+     ]
+    },
+    {
+     "d": 237,
+     "nombre": "Domingo",
+     "obj": [
+      {
+       "id": "c8_empaca",
+       "t": "Cuatro cajas",
+       "hace": "escena:c8_empaca",
+       "en": "dormitorio",
+       "uso": "Subir a empacar",
+       "obl": true
+      },
+      {
+       "id": "c8_vuelta",
+       "t": "La última vuelta",
+       "hace": "escena:c8_vuelta",
+       "en": "patio",
+       "uso": "Empezar a despedirte",
+       "pide": [
+        "c8_empaca"
+       ],
+       "obl": true
+      },
+      {
+       "id": "c8_sobre",
+       "t": "Para quien duerma aquí",
+       "hace": "escena:c8_sobre",
+       "en": "dormitorio",
+       "uso": "Subir una última vez",
+       "pide": [
+        "c8_vuelta"
+       ],
+       "obl": true
+      }
+     ]
+    }
+   ],
+   "premio": [
+    [],
+    [],
+    []
+   ]
   }
  ],
  "contactos": {

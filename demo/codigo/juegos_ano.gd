@@ -177,6 +177,7 @@ class Rio2 extends Control:
 			if dk > dist + 12.0:
 				var ce := Vector2((a1.x + b1.x) * 0.5, y + 8.0 * e + sin(t * 5.0) * e)
 				draw_colored_polygon(PackedVector2Array([ce + Vector2(0, -2.6 * e), ce + Vector2(-2.2 * e, 1.2 * e), ce + Vector2(2.2 * e, 1.2 * e)]), Color("ffe08a"))
+		draw_rect(Rect2(0, 0, size.x, 96), Color(0.05, 0.04, 0.03, 0.62))
 		# avance
 		draw_rect(Rect2(50, size.y - 22, size.x - 100, 6), Color(0, 0, 0, 0.45))
 		draw_rect(Rect2(50, size.y - 22, (size.x - 100) * dist / LARGO, 6), Interfaz.LATON)
@@ -399,6 +400,14 @@ class Mesa2 extends Control:
 				_icono(hacen[i], Vector2(x - 66, y - 85))
 				draw_multiline_string(f, Vector2(x - 40, y - 92), GESTOS[hacen[i]], HORIZONTAL_ALIGNMENT_LEFT, 132, 17, 2, Color("2a1d16"))
 		draw_style_box(Interfaz.caja(Color("efe6d4"), 26, Color("b9a883"), 3), Rect2(size.x * 0.05, size.y * 0.60, size.x * 0.90, size.y * 0.13))
+		for i in 4:
+			var pl := Vector2(size.x * (0.17 + 0.22 * i), size.y * 0.665)
+			for q in [[34.0, Color("ffffff")], [30.0, Color("d9d2c4")], [22.0, Color("fbf8f1")]]:
+				draw_set_transform(pl, 0.0, Vector2(1.0, 0.52))
+				draw_circle(Vector2.ZERO, q[0], q[1])
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for q in 3:
+				draw_line(pl + Vector2(-46 - q * 8, -15), pl + Vector2(-46 - q * 8, 16), Color("8d8778"), 3.0, true)
 		draw_rect(Rect2(size.x * 0.25, size.y * 0.765, size.x * 0.5, 8), Color(1, 1, 1, 0.15))
 		draw_rect(Rect2(size.x * 0.25, size.y * 0.765, size.x * 0.5 * clampf(1.0 - t / dura, 0.0, 1.0), 8), Interfaz.LATON)
 	func _icono(g: int, c: Vector2) -> void:
@@ -490,7 +499,7 @@ static func cena(s: Semestre, ayuda := false) -> float:
 
 ## 4 dias de 4 bloques. Cada bloque: una materia, dormir o comer. Se ve al momento como llegas al examen.
 static func estudio(s: Semestre, materias: Array, ayuda := false) -> Dictionary:
-	const DIAS := ["Hoy", "Mañana", "Domingo", "Lunes"]
+	const DIAS := ["Día 1", "Día 2", "Día 3", "Día 4"]
 	const BLO := ["Mañana", "Tarde", "Noche", "Madrugada"]
 	var n := materias.size()
 	var plan := []

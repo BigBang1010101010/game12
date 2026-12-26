@@ -815,17 +815,17 @@ nota: Fíjate en la mesa. Haz lo que hace la mayoría.
 [!cena_bien] adrian: Te comiste el pan de Beatriz. Ella no come pan. No lo dice, para que la gente se equivoque a gusto.
 adrian: Tres preguntas. No hay respuesta correcta. Hay respuestas que me dan flojera.
 adrian: ¿De dónde vienes? No me digas la ciudad.
-* De una casa donde nadie había hecho esto. {cr1=1}
-* De ver a mi familia trabajar de noche. {cr1=2}
-* De un lugar que no sale en los folletos. {cr1=3}
+* De una casa donde nadie había hecho esto. {cr1=a}
+* De ver a mi familia trabajar de noche. {cr1=b}
+* De un lugar que no sale en los folletos. {cr1=c}
 adrian: Mm. ¿Qué perdiste para llegar?
-* Tiempo con mi familia. {cr2=1}
-* El miedo a pedir. No, mentira. Ese todavía lo traigo. {cr2=2}
-* Nada que quiera contar en una cena. {cr2=3}
+* Tiempo con mi familia. {cr2=a}
+* El miedo a pedir. No, mentira. Ese todavía lo traigo. {cr2=b}
+* Nada que quiera contar en una cena. {cr2=c}
 adrian: Última. ¿Qué harías por no regresar?
-* Casi todo. {cr3=1}
-* Trabajar más que cualquiera de esta mesa. {cr3=2}
-* Yo sí quiero regresar. Con algo en la mano. {cr3=3}
+* Casi todo. {cr3=a}
+* Trabajar más que cualquiera de esta mesa. {cr3=b}
+* Yo sí quiero regresar. Con algo en la mano. {cr3=c}
 voz: Al fondo, una muchacha cierra una libreta. No te habías fijado que la tenía abierta.
 
 == c4_oferta
@@ -1022,3 +1022,437 @@ walter: Treinta y un años barriendo esta entrada. La nieve nunca ha dado las gr
 * ¿Alguna vez pensó en irse? {walter_pregunto=1, sabe.walter.irse=1}
     voz: Deja de barrer. Nadie se lo había preguntado, se le nota.
     walter: Una vez. Luego llegó octubre.
+
+# ---------------------------------------------------------------- CAPITULO 6: INVIERNO
+
+== c6_walter_1
+voz: El dormitorio en enero. No hay nadie. Tus pasos suenan a los de otra persona.
+walter: El pasillo del tres. Lo dejaron como lo dejaron. Agarre el otro trapeador.
+
+== c6_walter_2
+walter: Listo. Hasta que alguien pise.
+* ¿Y usted cómo está, Walter? {walter_el=1, verdad+1}
+    voz: Recarga el trapeador en la pared, derechito. Tarda.
+    walter: Mi hermana murió en un enero. En enero trabajo doble. Nadie me había preguntado.
+    walter: A Julian lo llevé yo al camión de las seis. Tres han venido a preguntar por él. Tenga. Es su dirección.
+* ¿Usted sabe dónde está Julian? {walter_julian=1}
+    walter: Sí.
+    voz: Espera. No sabes qué está esperando.
+    walter: Lo llevé yo al camión. Ese papel lo traigo desde septiembre. Tenga.
+
+== c6_kai
+kai: En invierno trabajo en paquetería. El registro del año pasado no te lo puedo enseñar.
+kai: Voy por un café. Me tardo once minutos. El registro se queda ahí porque pesa.
+
+== c6_rastro_fin
+voz: 23 de enero. <lugar>. Trescientos ochenta gramos. Sin remitente.
+voz: En la última columna firma quien lo entregó en el mostrador.
+[!historia=medicina] voz: Conoces esa firma. Está en todas tus boletas. Es la de tu mamá.
+[historia=medicina] voz: Conoces esa firma. Está en los permisos de la escuela. Es la de tu tía.
+
+== c6_acusa
+telefono: ¡<apodo>! <comiste>
+yo: Vi el registro. Tú mandaste las cartas.
+@espera 1.4
+telefono: ¿Cuáles cartas?
+* Las que tú escribiste para que me aceptaran. {acusa=firma}
+    telefono: Yo no las escribí.
+* Entré por lástima, ¿verdad? Por lo que les contaste. {acusa=lastima, verdad+1}
+    telefono: ¿Eso crees? ...Yo no las escribí.
+voz: Lo dice como se dice algo que es verdad y no alcanza.
+* No te creo. {casa_dolida=1}
+    telefono: Bueno.
+    voz: Se oye la cocina. Cuelgas tú.
+* Entonces, ¿quién? {casa_promesa=1}
+    telefono: No puedo. De veras. Prometí.
+    voz: Cuelga ella. Nunca cuelga ella.
+
+== c6_julian
+voz: Dos camiones y una hora a pie. Una bodega de muebles usados. Un muchacho lija la pata de una mesa.
+julian: Está cerrado. Bueno, no. Pero no tengo nada que esté derecho.
+yo: Duermo en el catorce.
+julian: ...Ah. ¿Todavía se golpea a la izquierda? La regadera, digo.
+* Leí mi expediente. Por tu hoja. {verdad+1}
+    julian: Perdón. No, de veras. Perdón.
+* ¿Por qué me dejaste esa hoja? {}
+    julian: Qué bueno que preguntas directo. Qué horror, pero qué bueno.
+julian: No te la dejé por buena gente. La dejé de coraje. Quería que a alguien más le doliera.
+julian: El sobre sí era de buenas. Pero tampoco era para ti. Pensé que lo iba a abrir mi hermana.
+* ¿Qué decía el tuyo? {julian_suyo=1}
+    julian: "Familia." Subrayado dos veces. Y que mi ensayo era olvidable. Lo volví a leer. Es olvidable.
+* Tú sí te fuiste. Hay que tener valor. {julian_valor=1}
+    julian: Fue lo más fácil que he hecho. Los veintitrés se quedaron sin casa igual. Yo lijo mesas.
+julian: Ella me dijo que lo leyera. "Te va a hacer bien." No sé qué pensó que decía.
+voz: Se calla tarde. Eso no te lo iba a contar.
+* Vente conmigo. {julian_invita=1}
+    julian: No. Pero gracias por no decirlo como si fuera un favor.
+* Mateo todavía deja la pelota en la entrada. {julian_mateo=1}
+    julian: Conmigo la escondía. ...No me digas más. Sí. Dime más.
+
+== c6_ruta
+[historia=cohetes] rosario: La camioneta no calienta. Llegan con los dedos morados. ¿Tú no eras de cohetes?
+[historia=medicina] rosario: La mitad no ha visto a un doctor en dos años. No me digas que no se puede. Dime cuántas mesas.
+[historia=derecho] rosario: A uno lo pararon saliendo de aquí y no supo qué decir. ¿Tú no tenías un papel para eso?
+voz: Llevas un mes sin que nadie te pida nada. Te lavas las manos antes de contestar.
+
+== c6_ruta_fin
+[ruta_bien] rosario(sonrisa): Funciona. No me lo expliques. Nada más no lo muevas.
+[!ruta_bien] rosario: Funciona a ratos. Como todos aquí. Mañana le seguimos.
+[falla=mateo] voz: Mateo te mira desde la puerta. No entra. Tampoco se va.
+[falla=zara] voz: Zara vino por unas cajas. Te ve. Se lleva las cajas.
+rosario: ¿Y esa cara? ¿Sigues buscando quién te escribió?
+* Ya no. {dejo_buscar=1}
+    rosario: Qué bueno. Pásame el trapo.
+* Necesito saber. {}
+    mateo: ¿Y si te enteras y es alguien que te cae mal? ¿Qué, te sales?
+    voz: No tienes qué contestar. Él tampoco esperaba respuesta.
+
+== c6_eleanor
+eleanor: Fuiste a verlo. Traes aserrín.
+* Dijo que tú le pediste que lo leyera. {dijo_eleanor=1, verdad+1}
+    voz: No se le mueve nada en la cara. En ella, eso es mucho movimiento.
+    eleanor: ¿Te lo dijo enojado?
+    yo: No. Se le salió.
+    eleanor: Entonces es peor.
+* Llámale tú. {eleanor_llama=1}
+    eleanor: ¿Contesta?
+    yo: Tiene las manos ocupadas. Pero contesta.
+voz: Se queda con el teléfono en la mano. Sin marcar. Pero en la mano.
+
+== c6_antes_zara
+zara: Tengo seis minutos.
+
+== c6_antes_mateo
+mateo: Rosario dice que te escuche. No dijo cuánto.
+
+== c6_bien_zara
+zara: ...Okay. Esa sí fue una disculpa. Las otras que me han dado eran discursos.
+zara(sonrisa): Viernes. Misma mesa. Trae libreta. La tuya.
+
+== c6_mal_zara
+zara: Te escuché. No sé qué me dijiste, pero te escuché.
+voz: No se va. Tampoco se sienta.
+
+== c6_bien_mateo
+mateo: ¿De verdad llamaste? ...Es el jueves. Mi primo puede. Yo creo que puede.
+voz: Te avienta la pelota. La cachas mal. Se ríe.
+
+== c6_mal_mateo
+mateo: Ajá.
+voz: Bota la pelota dos veces. A la tercera se va detrás de ella.
+
+== c6_mesa
+lucia: Se llama "la mesa del viernes" y llevamos dos meses siendo tres.
+ravi: Consta en actas que regresó. Consta que trae jugo.
+* No entiendo nada desde enero. {verdad+1, pidio=1}
+    jiwoo: Por fin. Yo tampoco. Desde octubre.
+* ¿Me ayudan? {verdad+1, pidio=1}
+    voz: Nadie dice nada. Ravi recorre su silla para hacerte lugar.
+lucia: A ver. Desde el principio. Con uno. Luego con dos.
+voz: Afuera hay medio metro de nieve. Adentro alguien ya se sentó en tu bufanda.
+
+== c6_cierre
+voz: Debajo de la puerta hay un sobre grueso. Papel caro. Huele a imprenta.
+voz: "La Llave de Bronce. Historias que abren puertas." En la portada viene una foto.
+voz: Eres tú. En la cena. Con un tenedor en la mano.
+
+# ---------------------------------------------------------------- CAPITULO 7: EL BLOQUE
+
+== c7_bloque
+theo: Ocho camas, tres años, la misma casa. Regla uno: nadie llora. Regla dos: ya lloré.
+theo(duda): Yo voy, ¿no? O sea. ¿Voy?
+* ¿Roncas menos? {}
+    theo: Ronco mejor.
+* Todavía no hago la lista. {}
+    theo: Claro. Sin presión. Estoy aquí al lado, respirando normal.
+
+== c7_bloque_fin
+[theo_fuera] theo: Ah. No, está bien. Son ocho camas. Es aritmética.
+[theo_fuera] voz: Dobla la lista en cuatro y te la devuelve por el lado bueno.
+[!theo_fuera] theo(sonrisa): Tres años más de regadera rota. Qué romántico.
+voz: En algún cuarto, alguien va a leer la lista y va a contar hasta ocho dos veces.
+
+== c7_folleto
+zara: ¿Ya lo leíste? Página tres.
+[cr1=a] voz: "Vengo de una casa donde nadie había hecho esto."
+[cr1=b] voz: "Vengo de ver a mi familia trabajar de noche."
+[cr1=c] voz: "Vengo de un lugar que no sale en los folletos." Lo pusieron en un folleto.
+[cr3=a] voz: "¿Por no regresar? Haría casi todo." Con letra grande. Tus palabras, una por una.
+[cr3=b] voz: "Trabajaría más que cualquiera de esta mesa." Con letra grande. Tus palabras, una por una.
+[cr3=c] voz: "Quiero regresar con algo en la mano." Con letra grande. Tus palabras, una por una.
+* Lo dije yo. No dije que lo imprimieran. {folleto=dueno, verdad+1}
+    zara: Entonces quítales la pluma.
+* Me da vergüenza. {folleto=pena, verdad+1}
+    zara: A mí me da coraje. Te presto.
+[acepto] zara: ¿Y sí te ayudaron o es puro cuento? No me digas. Ya vi tu cara.
+zara: Mi mamá preguntó si te conozco. Le dije que ese no eres tú. Que tú comes con las manos.
+
+== c7_rosario
+rosario: El viernes viene la revisión. Calefacción, humo, salida, cocina y papeles. Cinco cosas. Tengo una y media.
+[casa_est=cierra] rosario: Desde octubre no hay fundación. He pagado la luz vendiendo tamales.
+[casa_est=medio] rosario: Y los seis meses se acaban el mismo viernes. Qué puntual es la desgracia.
+[casa_est=sigue] rosario: La camioneta sí. El edificio es otra cosa. Tiene ochenta años y se le notan.
+* ¿Qué falta? {}
+    rosario: Cuatro mil dólares. O catorce manos. De las que saben.
+* Yo lo arreglo. {}
+    rosario: Tú no arreglas nada. Tú traes gente.
+
+== c7_oferta
+adrian: Saliste bien en la foto.
+yo: No les di permiso.
+adrian: No. Por eso vine. Necesito tu firma, con fecha de noviembre. A cambio, la Llave paga lo del viernes. Todo.
+adrian: Nada más quiere su nombre en la puerta.
+* ¿Y si digo que no? {}
+    adrian: Cierran, y yo no puedo hacer nada. No es amenaza. Así de poquito puedo.
+* ¿A ti también te hicieron folleto? {adrian_folleto=1, verdad+1}
+    voz: Adrián busca la llave con el pulgar.
+    adrian: Con una foto del funeral de mi papá. Me dijeron que era un homenaje. Yo tenía diecinueve.
+adrian: Son muchachos, <nombre>. Van a tener calefacción. ¿Qué te importa lo que diga la puerta?
+* Firmar. {firmo_llave=1}
+    voz: Firmas. La pluma es buenísima.
+    adrian: Hiciste algo bueno. Te va a costar un rato creértelo. A mí todavía.
+* No firmar. {no_firmo=1}
+    adrian: ...Qué envidia.
+    voz: No es burla. Se lleva la pluma.
+
+== c7_eleanor
+eleanor: Vi el folleto. Está mal redactado.
+eleanor: Yo leí el mío en primero. Decía "familia". Lo mismo que el de Julian. La misma letra.
+yo: Y te quedaste.
+eleanor: Y un año después le dije que leyera el suyo. Para no ser la única.
+* ¿Él ya lo sabe? {}
+    eleanor: Desde ayer. Tardó once minutos en contestar. Los conté.
+* Eso es horrible. {verdad+1}
+    eleanor: Gracias. Todos me dicen que es comprensible.
+[eleanor_llama] eleanor: Le marqué yo. Contestó con aserrín en la voz. No sabía que eso se oía.
+eleanor: El viernes estoy libre. Sé llenar formularios. No sé hacer sopa.
+
+== c7_housing
+theo: ¡YA VIENEN! ¡Ya vienen y no encuentro el otro zapato!
+voz: Por la escalera sube un ruido como de estadio. Tu puerta está al otro lado del pasillo.
+
+== c7_housing_fin
+voz: Treinta personas con la cara pintada gritan el nombre de una casa. Tardas en entender que es la tuya.
+[!theo_fuera] theo: ¡Es la nuestra! ¡No sé dónde queda! ¡ES LA NUESTRA!
+[theo_fuera] voz: Theo grita contigo. Luego se acuerda, y sigue gritando.
+
+== c7_whitcomb
+telefono_w: Le dije que llamara en marzo. Es marzo. Me cae bien la gente que lee el calendario.
+[dato=callado] telefono_w: Usted me enseñó un promedio. Alguien me mandó la lámina que faltaba. Me enteré tarde, como siempre.
+* Necesito manos para el viernes. No dinero. {whit_manos=1}
+    telefono_w: Le mando un plomero. Es mejor que un cheque. El cheque no trae llave inglesa.
+* ¿Usted es de la Llave? {whit_llave=1, whit_manos=1, verdad+1}
+    telefono_w: Fui. Me pagaron el primer puente. Nunca me dijeron de qué me estaba callando.
+    telefono_w: Un jueves dejé de ir. Nadie llamó. Le mando un plomero.
+telefono_w: Todavía cargo la llavecita. No abre nada. Ya probé.
+
+== c7_noche
+rosario: Once de la noche. Que pase el que venga.
+
+== c7_noche_bien
+voz: Ocho de la mañana. Una mujer con una tabla revisa en silencio. Palomea. Palomea. Se detiene. Palomea.
+rosario: ¿Cuánto nos dieron?
+voz: "Noventa días. Luego regreso."
+rosario(sonrisa): Noventa. Yo he hecho milagros con tres.
+mateo: ¿Alguien va a comerse esa sopa o qué?
+
+== c7_noche_mal
+voz: Ocho de la mañana. Una mujer con una tabla revisa en silencio. Palomea. No palomea. No palomea.
+rosario: Bueno. Hoy sí se cierra.
+rosario: No pongan esa cara. Ya me han cerrado dos. En ninguna había tanta gente despierta.
+mateo: ¿Y el jueves?
+* En los escalones de Widener. A las cuatro. {jueves=1}
+    mateo: Hace frío ahí.
+    yo: Llevo sopa.
+* No sé. {}
+    mateo: Ya.
+
+== c7_noche_llave
+voz: A las nueve de la noche llegan seis hombres de uniforme. A las doce ya terminaron. Nadie prueba la sopa.
+rosario: Quedó precioso. De veras. Precioso.
+voz: Lo último que ponen es una placa. Cuatro tornillos. Mateo los cuenta.
+* Preguntarle a Mateo qué piensa. {placa_pregunto=1}
+    mateo: Calienta bien.
+* Irte antes de que la terminen. {}
+    voz: Desde la calle se oye el taladro. Son cuatro.
+
+== c7_llama
+telefono: <comiste>
+* Sí. Oye. Perdón por lo del otro día. {casa_perdon=1, verdad+1}
+    telefono: Ay, ya. Yo también tengo teléfono y tampoco marqué.
+* Sí. {}
+    telefono: Bueno. Yo también.
+telefono: Ya me dejaron decirte. Bueno, decirte no. Mandarte. Esta vez sí le puse remitente.
+
+== c7_cierre
+voz: En paquetería hay una caja a tu nombre. Trescientos ochenta gramos.
+voz: Remitente: tu casa.
+
+# ---------------------------------------------------------------- CAPITULO 8: LA CARTA
+
+== c8_paquete
+voz: Copias. Alguien las guardó en una caja de galletas. Todavía huelen.
+[historia=cohetes] voz: Once hojas de cuaderno. Arriba de cada una, con plumón: "COPIA. El cohete se quema, el cuaderno no."
+[historia=medicina] voz: Catorce hojas de hospital, de las de abajo, las del calco. "Por una vez sirvió escribir todo dos veces."
+[historia=derecho] voz: Nueve hojas con fecha y firma. "Guardo copia de todo lo que firmo. Primera línea del plan."
+[historia=cohetes] @carta_ninos
+[historia=medicina] @carta_enfermeras
+[historia=derecho] @carta_jovenes
+[!historia=medicina] voz: En la tapa, un papelito de tu mamá: "Yo nada más puse las estampillas."
+[historia=medicina] voz: En la tapa, un papelito de tu tía: "Yo nada más puse las estampillas."
+
+== c8_recuerdo_fin
+voz: Nunca te habías visto de espaldas.
+[historia=cohetes] voz: Una dice que tronar también es un dato. No te acordabas de haberlo dicho.
+[historia=medicina] voz: Una se queja de ti. Dice que preguntabas demasiado y que la dejaras trabajar. Firma primero que nadie.
+[historia=derecho] voz: Una dice "no le he perdonado todo". Y luego: "déjenlo entrar". La firma es de Dani.
+
+== c8_hoja4
+grace: La hoja cuatro no se la puedo enseñar. Hay cartas de otros.
+grace: Pero el final de la tres lo escribí yo. Y mi letra sí se la puedo leer.
+yo: Usted fue quien leyó mi expediente.
+grace: "El riesgo no es que no pueda con las clases. El riesgo es que no va a pedir ayuda. Aquí hay gente que ya se dio cuenta."
+* Tenía razón. {verdad+1}
+    [pidio] grace: En diciembre. Me contaron de una mesa de los viernes.
+    [!pidio] grace: Me hubiera gustado que no.
+* ¿Y con eso votaron? {}
+    grace: Siete a seis. Yo voté al final. Una vez compré un barco. Con usted lo pensé menos.
+grace: Le pusieron "riesgo" porque la hoja no tiene un cuadrito para eso.
+
+== c8_mateo
+mateo: No tengo primo.
+* Ya sé. {}
+    mateo: ¿Desde cuándo?
+    yo: Desde "en el mío".
+* ¿En serio? {}
+    mateo: Cállate.
+mateo: Piden una carta de alguien que me conozca. La de la escuela dice "buen alumno". A todos nos puso "buen alumno".
+mateo: Te toca. Pero la leo antes.
+
+== c8_llama
+telefono: ¿Lloraste?
+* Sí. {verdad+1}
+    telefono: Yo también. Y yo ya sabía lo que decían.
+* Se me metió algo. {}
+    telefono: Sí. A mí también se me metió. En enero del año pasado.
+telefono: Vinieron todos a la casa a escribirlas. Se acabaron el pan. Me hicieron prometer con la mano levantada.
+yo: ¿Por qué no me dijiste en invierno?
+telefono: Porque ibas a decir que no contaba.
+voz: Eso habrías dicho. Exactamente eso.
+
+== c8_carta_fin
+* ¿Por qué esa? {quito=1, verdad+1}
+    mateo: Porque esa da lástima. Las otras no.
+    voz: La tacha él, con tu pluma. Queda mejor.
+* Esa se queda. Es verdad. {dejo=1}
+    mateo: ...Bueno. Pero si preguntan, la explicas tú.
+mateo: ¿Con esto entro?
+* No sé. {verdad+1}
+    mateo: Por fin alguien que no sabe.
+* Con esto te leen. {}
+    mateo: Eso no es lo que pregunté. Pero bueno.
+voz: Dobla la hoja en tres, como si pesara. Pregunta dónde se compran los sobres grandes.
+
+== c8_empaca
+voz: El cuarto catorce cabe en cuatro cajas. Llegaste con una.
+theo: Oye. La de J. A. ¿Qué hacemos con ella?
+* Mandársela. {caja=manda}
+    theo: Le pongo cinta. Mucha. Soy bueno para la cinta.
+* Dejarla y meterle algo mío. {caja=deja}
+    theo: ¿Qué cosa?
+    voz: No le dices. Se asoma. Se queda callado, que en él es mucho.
+* Que la recoja Eleanor. {caja=eleanor}
+    theo: Ya vino por ella. Está abajo. Lleva veinte minutos sin tocar el timbre.
+
+== c8_v_theo
+[theo_fuera] theo: No vamos a vivir juntos y te voy a visitar tanto que vas a preferir que sí.
+[!theo_fuera] theo: Nos vemos en agosto. Si la regadera de allá funciona, la descompongo.
+theo: Y ya no cuento chistes de correos. Cuento de vacas. Nadie se ofende. Bueno, una vaca.
+
+== c8_v_zara
+[zara_bien] zara: Tres punto cincuenta y uno. ¡Cincuenta y UNO! No me abraces, estoy sudando. Bueno, sí.
+[!zara_bien] zara: Me quedé con la beca por dos décimas. No fue gracias a ti. Pero quería contártelo.
+
+== c8_v_walter
+[walter_el] walter: Este verano no trabajo doble. Voy a ver a mi sobrina. Me preguntó cómo estaba. Se está haciendo costumbre.
+[!walter_el] walter: Que le vaya bien. La bici se queda aquí. Siempre se queda aquí.
+walter: En agosto llega otro. O otra. Yo le digo lo de la regadera.
+
+== c8_v_eleanor
+eleanor: Julian viene en agosto. Trae una mesa. Cojea.
+eleanor: La mesa. Bueno. Los dos.
+
+== c8_v_rosario
+[casa_est=abierta] rosario: <nombre>. Los noventa días se volvieron un año. La señora de la tabla regresó por sopa.
+[casa_est=placa] rosario: <nombre>. Calienta bonito. Nadie recarga la espalda en la puerta. No sé por qué.
+[casa_est=cerrada & jueves] rosario: <nombre>. Los jueves en los escalones somos catorce. Llevo la olla en la camioneta de mi cuñado.
+[casa_est=cerrada & !jueves] rosario: <nombre>. Estoy buscando otro local. Tiene goteras. Va a servir.
+
+== c8_sobre
+voz: El cuarto vacío suena distinto. Una hoja, un sobre, tu letra: "Para quien duerma aquí".
+* La regadera se arregla a la izquierda. Pregúntale a Walter cómo está. {sobre_final=util, sobre_ok=1}
+* Vas a creer que eres un error. A mí me duró hasta marzo. {sobre_final=sincero, sobre_ok=1}
+* Hasta abajo hay una hoja. No la leas en ayunas. Ni a solas. {sobre_final=hoja, sobre_ok=1}
+* Suerte. {sobre_final=corto}
+voz: Lo metes debajo de la cama. Se nota igual.
+
+== c8_cierre
+voz: Cierras. La llave la dejas en la entrada, en el gancho del catorce.
+
+# ---------------------------------------------------------------- FINALES
+
+== fin_abierta
+voz: Septiembre. La camioneta se detiene frente a la Casa. Los vidrios están empañados por dentro. Calienta.
+voz: Mateo abre con una llave que trae una cinta. J. A. Abajo, con otra pluma, tus letras.
+mateo: Llegas tarde.
+voz: Son las cuatro con un minuto.
+
+== fin_placa
+voz: Septiembre. La Casa está llena. La calefacción no hace ruido. En la puerta brilla un nombre que no es de nadie de ahí.
+voz: Adrián te guarda una silla. Este año hay alguien nuevo en la mesa. Entró tarde. Tiene hambre.
+adrian: ¿Le preguntas tú o le pregunto yo?
+voz: Sabes cuáles son las tres preguntas.
+
+== fin_jueves
+voz: Septiembre. En la puerta de la Casa hay un candado. En los escalones de Widener, a las cuatro, hay una olla.
+voz: Son catorce. Luego diecisiete. Alguien trajo cobijas. Alguien trajo un pizarrón.
+mateo: El martes también vengo. ¿Tú?
+voz: Hace frío. Nadie se ha ido.
+
+== fin_promedio
+voz: Septiembre. Tu nombre está en una lista. Es una buena lista.
+voz: Marcas un teléfono para contarlo. Luego otro.
+voz: En el tercero contesta tu casa.
+telefono: ¿Ya comiste?
+
+== fin_pausa
+voz: Septiembre. No estás ahí. Firmaste una hoja, con fecha, y esta vez te despediste de todos. Uno por uno.
+voz: La cama quedó tendida. Dejaste recado, dirección y teléfono.
+theo: ¿Bueno? ¿Cuándo regresas?
+voz: No contestas con una fecha. Pero contestas.
+
+== fin_secreto
+@espera 1.2
+nota: Años después. Cuarto catorce.
+@sonido puerta
+@espera 1.6
+nota: Una caja en el piso. Una mano que busca debajo de la cama.
+@sonido papel
+[sobre_final=util] nota: "La regadera se arregla a la izquierda. Pregúntale a Walter cómo está."
+[sobre_final=sincero] nota: "Vas a creer que eres un error. A mí me duró hasta marzo."
+[sobre_final=hoja] nota: "Hasta abajo hay una hoja. No la leas en ayunas. Ni a solas."
+@espera 1.4
+nota: En la regadera, alguien le da un golpe a la izquierda. Funciona.
+
+# ---------------------------------------------------------------- LOS RASTROS DE JULIAN
+
+== rastro_1
+nota: En el canto del escalón, con lápiz: "J. A. 9 de sep. Mateo entendió las fracciones. Yo no."
+== rastro_2
+nota: Una escoba con cinta azul en el palo. "J. A. No usar. Bueno, sí."
+== rastro_3
+nota: En el carrito del café hay una tarjeta de sellos olvidada. Nueve de diez. Atrás: "Para el que siga".
+== rastro_4
+nota: Un azulejo flojo junto a la puerta. Debajo, una lista de veintitrés nombres. Todos con acento bien puesto.
+== rastro_5
+nota: En la banca, rayado con llave: "Hoy no fui". La fecha es de un jueves.

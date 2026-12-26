@@ -125,5 +125,82 @@
   "energia": 0.6,
   "hora": 9.0,
   "lado": 0.45
+ },
+ "c6_julian": {
+  "sala": "taller",
+  "luz": "b9b4ac",
+  "energia": 0.55,
+  "hora": 15.5,
+  "lado": 0.45
+ },
+ "c6_ruta": {
+  "sala": "centro",
+  "luz": "b8c0cc",
+  "energia": 0.6,
+  "hora": 16.5,
+  "lado": 0.45
+ },
+ "c6_mesa": {
+  "sala": "biblioteca",
+  "luz": "b0a48c",
+  "energia": 0.55,
+  "hora": 19.0,
+  "lado": 0.45
+ },
+ "c7_noche": {
+  "sala": "centro",
+  "luz": "8f8468",
+  "energia": 0.5,
+  "hora": 23.0,
+  "lado": 0.45
+ },
+ "c7_manana": {
+  "sala": "centro",
+  "luz": "d8d2c0",
+  "energia": 0.75,
+  "hora": 8.0,
+  "lado": 0.45
+ },
+ "c8_paquete": {
+  "sala": "cuarto",
+  "luz": "cfc4a8",
+  "energia": 0.7,
+  "hora": 17.0,
+  "lado": 0.45
+ },
+ "c8_hoja4": {
+  "sala": "admisiones",
+  "luz": "d6cfb8",
+  "energia": 0.7,
+  "hora": 10.0,
+  "lado": 0.45
+ },
+ "c8_empaca": {
+  "sala": "cuarto",
+  "luz": "d8cfb4",
+  "energia": 0.75,
+  "hora": 11.0,
+  "lado": 0.45
+ },
+ "fin_casa": {
+  "sala": "centro",
+  "luz": "d9c08c",
+  "energia": 0.75,
+  "hora": 16.0,
+  "lado": 0.45
+ },
+ "fin_llave": {
+  "sala": "biblioteca",
+  "luz": "8a6a4c",
+  "energia": 0.42,
+  "hora": 20.0,
+  "lado": 0.4
+ },
+ "fin_cuarto": {
+  "sala": "cuarto",
+  "luz": "b8b4a4",
+  "energia": 0.5,
+  "hora": 9.0,
+  "lado": 0.45
  }
 }
