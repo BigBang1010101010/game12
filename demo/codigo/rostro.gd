@@ -102,6 +102,8 @@ static func texto_herencia(h: Dictionary) -> String:
 
 static func _campo(a: String) -> PackedFloat32Array:
 	if not _campos.has(a):
+		if OS.has_environment("RECURSOS"):
+			print("CAMPO res://", DIR.trim_prefix("res://") + a + ".campo")
 		var im := Image.create_from_data(256, 256, false, Image.FORMAT_RGBAH, FileAccess.get_file_as_bytes(DIR + a + ".campo"))
 		im.convert(Image.FORMAT_RGBAF)
 		_campos[a] = im.get_data().to_float32_array()
@@ -208,7 +210,8 @@ static func mezcla(peinado: String, h: Dictionary) -> Mesh:
 		a[Mesh.ARRAY_VERTEX] = v2
 		a[Mesh.ARRAY_NORMAL] = n
 		var bs := base.surface_get_blend_shape_arrays(s)
-		for f in bs:
+		# en la version web los gestos se guardan como diferencias (pesan la quinta parte): ahi no se les suma nada
+		for f in (bs if base.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED else []):
 			var w: PackedVector3Array = f[Mesh.ARRAY_VERTEX]
 			var wn: PackedVector3Array = f[Mesh.ARRAY_NORMAL]
 			for i in w.size():

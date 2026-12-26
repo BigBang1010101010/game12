@@ -250,7 +250,7 @@ func juega() -> Dictionary:
 			yo += vale
 		_marcador(yo, el, i)
 		# Daniel: juega parejo, nunca aplasta ni regala
-		var p: float = [0.42, 0.52, 0.62][nivel]
+		var p: float = [0.28, 0.38, 0.52][nivel]
 		p += clampf((yo - el) * 0.13, -0.26, 0.26)
 		var d_ok := u.rng.randf() < p
 		await _daniel(i, d_ok, da)
@@ -303,7 +303,7 @@ func _tira(i: int) -> bool:
 	_carga = false
 	oye = true
 	apretado = false
-	var vel: float = [0.72, 0.98, 1.35][nivel] * (1.0 + 0.03 * i)
+	var vel: float = [0.64, 0.84, 1.18][nivel] * (1.0 + 0.03 * i)
 	var esp := 0.0
 	var plan := -1.0
 	if auto:

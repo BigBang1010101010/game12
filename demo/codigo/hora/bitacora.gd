@@ -57,6 +57,15 @@ func ev(tipo: String, dt := {}) -> void:
 	e.merge(dt)
 	evs.append(e)
 
+## Cuadros por segundo de cada par de segundos: al final se sabe si el teléfono aguantó
+var fps_n := 0
+var fps_suma := 0.0
+var fps_peor := 999.0
+func cuadros(f: float) -> void:
+	fps_n += 1
+	fps_suma += f
+	fps_peor = minf(fps_peor, f)
+
 func leyo(s: String) -> void:
 	palabras += s.split(" ", false).size()
 

@@ -151,7 +151,7 @@ func juega() -> Dictionary:
 		_bs[1 - _esc].modulate.a = 0.0
 		# el silencio
 		var centro := 1.15 + str(r[_esc]).length() * 0.016 + u.rng.randf_range(-0.15, 0.45)
-		var ancho: float = [0.95, 0.62, 0.44][nivel]
+		var ancho: float = [0.80, 0.50, 0.36][nivel]
 		_a = centro - ancho * 0.5
 		_b = centro + ancho * 0.5
 		d.son.ambientes({"platica": -50.0}, 0.3)
@@ -233,9 +233,9 @@ func juega() -> Dictionary:
 	j.fijo = false
 	limpia()
 	_capa3 = null
-	var meta: int = [5, 6, 7][nivel]
-	var gano := risas >= meta
+	var meta: int = [5, 7, 9][nivel]
 	var n := lista.count(true)
+	var gano := risas >= meta or n == lista.size()
 	return {"gano": gano, "cerca": absi(risas - meta) <= 1, "p": risas / 10.0, "grande": "%d de 5 pegaron" % n, "chico": ("Aplausos. De pie, uno. Buscaba su abrigo." if gano else "Alguien aplaudió por lástima. Eso también cuenta."), "dato": {"n": n, "seg": int(roundf(seg))}}
 
 ## El público: se inclina con el silencio y brinca con la risa

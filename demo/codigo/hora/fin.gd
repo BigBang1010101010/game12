@@ -20,10 +20,16 @@ func correr(x: UnDia) -> void:
 	await Papel.hoja(ui, ls, {"tam": 34, "boton": "Seguir"})
 	var no := UnDia.PUERTAS.filter(func(id): return not g.hechas.has(id)).map(func(id): return str(u.T.puertas[id].nombre))
 	await Papel.hoja(ui, ["No le dio tiempo de abrir:", ", ".join(no) + ".", "Mañana siguen ahí."], {"tam": 36, "boton": "Seguir"})
-	# tres preguntas
+	# tres preguntas de siempre
 	var a := []
 	for q in [["¿Qué tanto te divertiste?", ["Nada", "Poco", "Más o menos", "Bastante", "Muchísimo"]], ["¿Se te hizo pesado?", ["Mucho", "A ratos", "Casi nada", "Nada"]], ["¿Volverías a jugar mañana?", ["No", "Tal vez", "Sí"]]]:
 		a.append(await ui.elige("", q[0], q[1], "", false))
+	# y dos con nombre y apellido: qué se queda y qué se va
+	var partes: Array = g.hechas.map(func(id): return str(u.T.puertas[id].nombre)) + ["El río", "La fiesta"]
+	var i1 := await ui.elige("", "¿Qué repetirías?", partes, "", false)
+	var i2 := await ui.elige("", "¿Dónde te aburriste?", ["En ninguna"] + partes, "", false)
+	a.append(partes[i1])
+	a.append("en ninguna" if i2 == 0 else partes[i2 - 1])
 	ui.cierra()
 	g.opinion = a
 	var t := texto(u, R, a)
@@ -82,7 +88,10 @@ func texto(u2: UnDia, r: Dictionary, a: Array) -> String:
 		"Puertas: " + ", ".join(g.hechas.map(func(id): return "%s (x%d%s)" % [id, int(g.veces.get(id, 1)), ", ganó" if g.res.get(id, {}).get("gano", false) else ""])),
 		"Saludó a Walter %d veces. Montones: %d. Choques: %d." % [g.saludos.values().filter(func(v): return int(v) >= 0).size(), int(g.montones), int(g.choques)],
 		"Diversión %d/5. Pesado %d/4 (4 = nada). Volvería %d/3." % [a[0] + 1, a[1] + 1, a[2] + 1],
+		"Repetiría: %s. Se aburrió: %s." % [a[3], a[4]],
 		"Rato más largo sin hacer nada: %d s, en %s." % [int(r.peor[0]), r.peor[2]]]
+	if u2.bita.fps_n > 0:
+		ls.append("Cuadros por segundo: %d en promedio, %d en el peor rato (dibujo %d)." % [int(u2.bita.fps_suma / u2.bita.fps_n), int(u2.bita.fps_peor), u2._cu_nivel])
 	return "\n".join(ls)
 
 func _ultima(t: String) -> int:

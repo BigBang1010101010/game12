@@ -54,6 +54,12 @@ static func abrir(dir: Director) -> void:
 # ================================================================ arranque
 
 func _abre() -> void:
+	# pruebas en el navegador: window.UNDIA = {AUTO: "...", ETAPA: "..."} hace lo mismo que las variables de entorno
+	if OS.has_feature("web"):
+		for k in ["AUTO", "VEL", "ETAPA", "SOLO", "PUERTA", "SINVIAJE", "VE3D"]:
+			var v := str(JavaScriptBridge.eval("(window.UNDIA||{}).%s||''" % k))
+			if v != "" and v != "<null>":
+				OS.set_environment(k, v)
 	T = Mundo.leer_json("res://demo/datos/undia.json")
 	rng.randomize()
 	j = d.j
@@ -81,6 +87,9 @@ func _abre() -> void:
 	ui.b_directo.pressed.connect(func(): _directo = true)
 	_gira_pantalla()
 	get_viewport().size_changed.connect(_gira_pantalla)
+	if OS.has_feature("web"):
+		Partida.cfg.calidad = 1
+		_dibujo(0)
 	if OS.has_environment("AUTO"):
 		robot = load("res://demo/codigo/hora/robot_hora.gd").new()
 		robot.u = self
@@ -194,9 +203,53 @@ func _usa() -> void:
 		bita.ev("toca", {"que": _acc_txt})
 		d._usado.emit(d._cerca)
 
+# ---------------------------------------------------------------- que corra parejo
+
+var _cu_t := 0.0
+var _cu_n := 0
+var _cu_malos := 0
+var _cu_nivel := 0
+
+## Si el teléfono no alcanza 40 cuadros por segundo, se dibuja un poco menos. Sube de escalón, nunca baja
+func _cuida() -> void:
+	if robot or not OS.has_feature("web"):
+		return
+	var a := Time.get_ticks_msec() * 0.001
+	if _cu_t == 0.0 or get_tree().paused:
+		_cu_t = a
+		_cu_n = 0
+		return
+	_cu_n += 1
+	if a - _cu_t < 2.5:
+		return
+	var f := _cu_n / (a - _cu_t)
+	_cu_t = a
+	_cu_n = 0
+	bita.cuadros(f)
+	_cu_malos = _cu_malos + 1 if f < 40.0 and f > 2.0 else 0
+	if _cu_malos >= 2 and _cu_nivel < 4:
+		_cu_malos = 0
+		_cu_nivel += 1
+		_dibujo(_cu_nivel)
+
+func _dibujo(n: int) -> void:
+	var e := d.m.amb.environment
+	d.m.escala_extra = [0.85, 0.72, 0.62, 0.55, 0.50][n]
+	d.m.poner_calidad()
+	if n >= 2:
+		e.glow_enabled = false
+		d.m.sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		d.m.sol.directional_shadow_max_distance = 45.0
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+	if n >= 3:
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	if n >= 4:
+		d.m.sol.shadow_enabled = false
+
 func _process(dt: float) -> void:
 	if ui == null:
 		return
+	_cuida()
 	d.ui.ocupado = ui.ocupado
 	if not mando.manda():
 		ui.accion("")
@@ -339,6 +392,13 @@ func sale(p: Vector3, giro: float, hora: float) -> void:
 	montones.visible = true
 	_barre = null
 	_barre_t = -1
+
+## Noche que se alcanza a ver: luz de luna pareja. Sin esto, en el teléfono todo salía negro
+func luna(k := 0.5) -> void:
+	var e := d.m.amb.environment
+	e.ambient_light_color = Color("7f92e0")
+	e.ambient_light_sky_contribution = 0.0
+	e.ambient_light_energy = k
 
 func abre(t := 0.5) -> void:
 	await d.ui.fundido(0.0, t)

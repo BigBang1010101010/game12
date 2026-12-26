@@ -26,6 +26,7 @@ func correr(x: UnDia) -> void:
 			c.remove_at(0)
 		cam.append_array(c)
 	await u.sale(cam[0], d.mirar_hacia(cam[0], cam[mini(3, cam.size() - 1)]), 23.9)
+	u.luna(0.46)
 	u.montones.visible = false
 	d.gente.visible = false
 	d.son.ambientes({"noche": -14.0})

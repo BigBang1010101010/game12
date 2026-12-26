@@ -18,6 +18,7 @@ func correr(x: UnDia) -> void:
 	ui.hud(false)
 	var b := u.suelo(B)
 	await u.sale(b + Vector3(1.0, 0, 6.5), 0.0, 0.05 + 24.0 if false else 23.95)
+	u.luna(0.36)
 	u.montones.visible = false
 	d.gente.visible = false
 	d.m.mats.luz.emission_energy_multiplier = 1.4

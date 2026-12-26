@@ -219,7 +219,7 @@ func juega() -> Dictionary:
 	d.son.musica("", -20, true, 0.6)
 	j.fijo = false
 	limpia()
-	var meta: int = [2, 2, 3][nivel]
+	var meta: int = [2, 3, 3][nivel]
 	var gano := listos >= meta
 	return {"gano": gano, "cerca": listos == meta, "p": listos / 3.0, "grande": "%d de 3 cafés" % listos, "chico": ("Lo corriste %d veces." % corridas) if corridas != 1 else "A la primera.", "dato": {"n": listos, "m": 3}}
 

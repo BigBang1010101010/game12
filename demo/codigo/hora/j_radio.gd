@@ -178,7 +178,7 @@ func juega() -> Dictionary:
 	var lista := []
 	var suma := 0.0
 	for k in 3:
-		var seg: float = [40.0, 32.0, 27.0][nivel]
+		var seg: float = [38.0, 27.0, 23.0][nivel]
 		_resta = 1.0
 		_junto = 0.0
 		_suelta = false
@@ -216,7 +216,7 @@ func juega() -> Dictionary:
 			_platos[0].rotation.y = -_fa * TAU / 4.0
 			_platos[1].rotation.y = -_fb * TAU / 4.0
 			var df := _desfase()
-			var cerca: bool = absf(df) < [0.095, 0.070, 0.055][nivel] and absf(_vel - 1.0) < [0.016, 0.012, 0.010][nivel]
+			var cerca: bool = absf(df) < [0.090, 0.060, 0.048][nivel] and absf(_vel - 1.0) < [0.016, 0.012, 0.010][nivel]
 			_junto = move_toward(_junto, 1.0 if cerca else 0.0, dt * ([0.95, 0.75, 0.65][nivel] if cerca else 0.9))
 			_bs[2].disabled = _junto < 1.0
 			_capa3.queue_redraw()
@@ -270,7 +270,7 @@ func juega() -> Dictionary:
 	j.visible = true
 	j.fijo = false
 	var n := lista.count(true)
-	var meta: int = [2, 2, 3][nivel]
+	var meta: int = [2, 3, 3][nivel]
 	var gano := n >= meta
 	return {"gano": gano, "cerca": n == meta, "p": suma / 3.0, "grande": "%d de 3 discos" % n, "chico": "Se oyó como una sola canción." if n == 3 else ("Casi nadie se dio cuenta." if n == 2 else "Llamó alguien. Colgó."), "dato": {"n": n}}
 

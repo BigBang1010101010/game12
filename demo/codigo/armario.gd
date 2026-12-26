@@ -139,7 +139,7 @@ func _ready() -> void:
 	for t in datos().tiendas:
 		_puesto(t)
 	for h in datos().hallazgos:
-		if h.id not in hallazgos():
+		if h.id not in hallazgos() and not UnDia.pedido():
 			_escondido(h)
 	d._usado.connect(_al_usar)
 	_u_saludo = {"n": Vector3(0, -99, 0), "r": 1.9, "t": "Saludar"}
@@ -288,7 +288,7 @@ func _puesto(t: Dictionary) -> void:
 			if Persona.prendas()[v[0]].tipo in ["arriba", "completo"]:
 				for c in v[2].slice(0, 3):
 					cuelga.append([v[0], c])
-		for i in mini(cuelga.size(), 9):
+		for i in mini(cuelga.size(), 9 if not UnDia.pedido() else 5):
 			var id: String = cuelga[i][0]
 			var g: String = Persona.prendas()[id].g
 			var x := MeshInstance3D.new()
@@ -312,7 +312,7 @@ func _puesto(t: Dictionary) -> void:
 		var k := 0
 		for v in t.vende:
 			var tp: String = Persona.prendas()[v[0]].tipo
-			if tp in ["zapatos", "gorro"] and k < 5:
+			if tp in ["zapatos", "gorro"] and k < 5 and not UnDia.pedido():
 				var g: String = Persona.prendas()[v[0]].g
 				var x := MeshInstance3D.new()
 				x.mesh = Persona._malla_de("ropa_%s_%s" % [v[0], "m" if g == "u" else g])
@@ -333,7 +333,8 @@ func _puesto(t: Dictionary) -> void:
 	q.mirar_a = d.j
 	vendedores.append(q)
 	var u := {"n": n.to_global(Vector3(-0.2, 0, -1.9)), "r": 2.6, "t": "Entrar a %s" % t.nombre}
-	d.fijos.append(u)
+	if not UnDia.pedido():   # en la demo de una hora los puestos están de adorno
+		d.fijos.append(u)
 	_u[u.n] = ["tienda", t, n]
 	# nadie camina por encima del puesto
 	for i in range(-2, 3):

@@ -35,7 +35,9 @@ func _ready() -> void:
 	Engine.time_scale = float(OS.get_environment("VEL")) if OS.has_environment("VEL") else 4.0
 	Partida.cfg.calidad = int(OS.get_environment("CAL")) if OS.has_environment("CAL") else 0
 	u.d.m.poner_calidad()
-	if not OS.has_environment("FOTOS"):
+	if OS.has_environment("VE3D"):
+		pass
+	elif not OS.has_environment("FOTOS"):
 		get_viewport().disable_3d = true
 	else:
 		Engine.time_scale = 1.0

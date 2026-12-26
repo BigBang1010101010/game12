@@ -59,7 +59,7 @@ func _nuevo(id: String, cama: int) -> void:
 	p.mirar_a = null
 	p.anim.seek(randf() * 2.0)
 	var c: Dictionary = CASOS[id]
-	_pac.append({"id": id, "p": p, "cama": cama, "t": 0.0, "lim": float(c.lim) * [1.35, 1.0, 0.84][nivel] / (1.0 if auto == null else 1.0), "vivo": true, "visto": false, "dicho": -99.0})
+	_pac.append({"id": id, "p": p, "cama": cama, "t": 0.0, "lim": float(c.lim) * [1.30, 0.92, 0.80][nivel] / (1.0 if auto == null else 1.0), "vivo": true, "visto": false, "dicho": -99.0})
 
 func juega() -> Dictionary:
 	_pac = []
@@ -111,7 +111,7 @@ func juega() -> Dictionary:
 	capa().add_child(_b2)
 	_b1.visible = false
 	_b2.visible = false
-	var SEG: float = [78.0, 64.0, 56.0][nivel]
+	var SEG: float = [74.0, 57.0, 50.0][nivel]
 	_resta = SEG
 	_cerca = -1
 	_mant = 0.0

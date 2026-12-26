@@ -150,7 +150,7 @@ func juega() -> Dictionary:
 	m.gira_solo = false
 	m.rango = [-0.75, 0.75]
 	m._pitch = -0.17
-	var seg: float = [16.0, 11.0, 8.0][nivel]
+	var seg: float = [17.0, 13.0, 9.0][nivel]
 	await m.abre(o + Vector3(0, 1.62, 1.75 if not par else 2.0), 0.0, {}, "Mira bien. Tienes %d segundos." % int(seg), false)
 	ui.espera = {}
 	d.son.musica("musica_tension", -20, true, 0.3)

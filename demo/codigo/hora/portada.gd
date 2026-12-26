@@ -36,6 +36,15 @@ func correr(x: UnDia) -> int:
 	if hay:
 		_boton_seguir(r)
 	if u.robot:
+		# RECURSOS=1: se pone todas las caras y colores, para saber qué archivos ocupa la versión web
+		if OS.has_environment("RECURSOS"):
+			for q in u.T.looks.size():
+				_k = q
+				_tinte = q % u.T.tintes.size()
+				_ponte()
+				await u.get_tree().process_frame
+			_k = int(OS.get_environment("RECURSOS")) % u.T.looks.size()
+			_ponte()
 		await u.espera(0.4 if not OS.has_environment("FOTOS") else 2.2)
 		r[0] = 0
 	while r[0] < 0:
@@ -173,7 +182,7 @@ func _pinta(r: Array) -> void:
 	var go := ui.boton("Salir. Ya es tarde.", func(): r[0] = 0, HoraUI.SABOR.cuerpo, 34)
 	go.custom_minimum_size = Vector2(w, 92)
 	a.add_child(go)
-	var pie := ui.sombra(ui.letra("Dura una hora. Se guarda solo. Juego de ficción, sin relación con Harvard." if not par else "Dura una hora. Se guarda solo.\nJuego de ficción, sin relación con Harvard.", 22, Color(1, 1, 1, 0.85), par), 7)
+	var pie := ui.sombra(ui.letra("Dura menos de una hora. Se guarda solo. Juego de ficción, sin relación con Harvard." if not par else "Dura menos de una hora. Se guarda solo.\nJuego de ficción, sin relación con Harvard.", 22, Color(1, 1, 1, 0.85), par), 7)
 	pie.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pie.custom_minimum_size.x = w
 	a.add_child(pie)
