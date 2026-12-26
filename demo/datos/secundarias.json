@@ -1,0 +1,396 @@
+{
+ "_nota": "Historias secundarias. cap: capítulo desde el que aparecen. en: [abre, juego, cierra]. extra: otras personas en la segunda parte y su cuerpo. pistas: lugar, dx, dz y lo que se lee.",
+ "historias": [
+  {
+   "id": "zara",
+   "titulo": "Lo que le conté a mi mamá",
+   "cap": 3,
+   "en": [
+    "plaza",
+    "dormitorio",
+    "dormitorio"
+   ],
+   "extra": [
+    "mama_z",
+    "p_sarah"
+   ],
+   "pistas": [
+    [
+     "capilla",
+     6,
+     6,
+     "Una torre blanca que parezca tuya. Búscala desde abajo."
+    ],
+    [
+     "sever",
+     -6,
+     5,
+     "Un arco de piedra donde quepa un cuaderno."
+    ],
+    [
+     "memorial",
+     7,
+     7,
+     "Un techo que parezca la panza de un barco."
+    ]
+   ]
+  },
+  {
+   "id": "jiwoo",
+   "titulo": "Palabras",
+   "cap": 2,
+   "en": [
+    "ciencias",
+    "patio",
+    "sever"
+   ],
+   "extra": [],
+   "pistas": [
+    [
+     "patio",
+     9,
+     -7,
+     "Un letrero en el pasto del Yard."
+    ],
+    [
+     "ciencias",
+     -7,
+     8,
+     "Una puerta de servicio, cerca de las ciencias."
+    ],
+    [
+     "estatua",
+     -6,
+     -5,
+     "Una placa chica, cerca de la estatua."
+    ]
+   ]
+  },
+  {
+   "id": "grace",
+   "titulo": "El barco",
+   "cap": 3,
+   "en": [
+    "capilla",
+    "widener",
+    "capilla"
+   ],
+   "extra": [],
+   "pistas": [
+    [
+     "estatua",
+     5,
+     4,
+     "Una palabra que las manos casi borraron. Al pie de alguien de bronce."
+    ],
+    [
+     "plaza",
+     7,
+     5,
+     "Un zapato olvidado, en la plaza."
+    ],
+    [
+     "patio",
+     -9,
+     8,
+     "Alguien la rayó en el suelo del Yard."
+    ]
+   ]
+  },
+  {
+   "id": "camila",
+   "titulo": "Un tantito",
+   "cap": 3,
+   "en": [
+    "memorial",
+    "memorial",
+    "dormitorio"
+   ],
+   "extra": [
+    "abuela_c",
+    ""
+   ],
+   "pistas": [
+    [
+     "plaza",
+     -7,
+     6,
+     "Una mesa de piedra de la plaza, manchada."
+    ],
+    [
+     "patio",
+     8,
+     9,
+     "Un árbol del Yard con un sobre."
+    ],
+    [
+     "entrada",
+     5,
+     -5,
+     "La reja, del lado de adentro."
+    ]
+   ]
+  },
+  {
+   "id": "daniel",
+   "titulo": "Nadie preguntó",
+   "cap": 4,
+   "en": [
+    "sever",
+    "dormitorio",
+    "dormitorio"
+   ],
+   "extra": [
+    "camila",
+    "",
+    "ravi",
+    "",
+    "theo",
+    ""
+   ],
+   "pistas": [
+    [
+     "ciencias",
+     7,
+     6,
+     "El tablero de avisos junto a las ciencias."
+    ],
+    [
+     "dormitorio",
+     -7,
+     6,
+     "La basura de papel, afuera de los dormitorios."
+    ],
+    [
+     "entrada",
+     6,
+     6,
+     "La pizarra de la entrada."
+    ]
+   ]
+  },
+  {
+   "id": "mateo",
+   "titulo": "Mitades",
+   "cap": 4,
+   "en": [
+    "plaza",
+    "widener",
+    "plaza"
+   ],
+   "extra": [
+    "lupita",
+    "jf2"
+   ],
+   "pistas": [
+    [
+     "plaza",
+     9,
+     8,
+     "Algo de piedra donde se juega, en la plaza."
+    ],
+    [
+     "capilla",
+     -7,
+     7,
+     "Algo que da la hora sin moverse, por la capilla."
+    ],
+    [
+     "entrada",
+     -5,
+     7,
+     "Algo que se abre en partes iguales, en la entrada."
+    ]
+   ]
+  },
+  {
+   "id": "rosario",
+   "titulo": "Cinco de la mañana",
+   "cap": 4,
+   "en": [
+    "entrada",
+    "plaza",
+    "entrada"
+   ],
+   "extra": [
+    "mateo",
+    ""
+   ],
+   "pistas": [
+    [
+     "dormitorio",
+     8,
+     -6,
+     "Por donde salen los de limpieza, junto a los dormitorios."
+    ],
+    [
+     "ciencias",
+     -9,
+     -6,
+     "Por donde salen los que no han dormido, en las ciencias."
+    ],
+    [
+     "widener",
+     10,
+     7,
+     "Por donde pasan los que corren, a un lado de Widener."
+    ]
+   ]
+  },
+  {
+   "id": "theo",
+   "titulo": "El reloj",
+   "cap": 5,
+   "en": [
+    "dormitorio",
+    "plaza",
+    "dormitorio"
+   ],
+   "extra": [],
+   "pistas": [
+    [
+     "ciencias",
+     9,
+     -5,
+     "Un tablero donde la gente compra y vende."
+    ],
+    [
+     "dormitorio",
+     -8,
+     -6,
+     "Alguien que sabe de llaves, junto a los dormitorios."
+    ],
+    [
+     "plaza",
+     -9,
+     -6,
+     "Alguien que arregla cosas en la plaza."
+    ]
+   ]
+  },
+  {
+   "id": "ines",
+   "titulo": "Cosas que nadie reclama",
+   "cap": 6,
+   "en": [
+    "widener",
+    "widener",
+    "widener"
+   ],
+   "extra": [],
+   "pistas": [
+    [
+     "patio",
+     -8,
+     -8,
+     "Un señor con pájaros, en el Yard."
+    ],
+    [
+     "widener",
+     -9,
+     5,
+     "Alguien que lee demasiado cerca, en la escalinata."
+    ],
+    [
+     "capilla",
+     8,
+     -6,
+     "Un profesor que da vueltas, por la capilla."
+    ]
+   ]
+  },
+  {
+   "id": "kai",
+   "titulo": "El juego donde no se gana",
+   "cap": 6,
+   "en": [
+    "plaza",
+    "ciencias",
+    "ciencias"
+   ],
+   "extra": [],
+   "pistas": [
+    [
+     "ciencias",
+     5,
+     10,
+     "La fuente, junto a las ciencias. Quédate a oír."
+    ],
+    [
+     "widener",
+     6,
+     -5,
+     "La escalinata de Widener. Quédate a oír."
+    ],
+    [
+     "dormitorio",
+     7,
+     7,
+     "Las bicicletas de los dormitorios. Quédate a oír."
+    ]
+   ]
+  },
+  {
+   "id": "walter",
+   "titulo": "La carta para Nora",
+   "cap": 7,
+   "en": [
+    "dormitorio",
+    "dormitorio",
+    "entrada"
+   ],
+   "extra": [],
+   "pistas": [
+    [
+     "dormitorio",
+     9,
+     4,
+     "Un barandal gastado, cerca de los dormitorios."
+    ],
+    [
+     "patio",
+     10,
+     -9,
+     "Un árbol del Yard con la rama baja."
+    ],
+    [
+     "estatua",
+     8,
+     -6,
+     "Una banca, a la vista de la estatua."
+    ]
+   ]
+  },
+  {
+   "id": "eleanor",
+   "titulo": "Sopa",
+   "cap": 7,
+   "en": [
+    "widener",
+    "memorial",
+    "widener"
+   ],
+   "extra": [],
+   "pistas": [
+    [
+     "ciencias",
+     -6,
+     -8,
+     "Un tablero de madera, junto a las ciencias."
+    ],
+    [
+     "memorial",
+     -8,
+     7,
+     "Una maceta, afuera del comedor grande."
+    ],
+    [
+     "sever",
+     7,
+     6,
+     "Una barda baja, por Sever."
+    ]
+   ]
+  }
+ ]
+}

@@ -345,7 +345,7 @@ func _al_usar(u) -> void:
 		return
 	if d.j.dentro or historia._corriendo:
 		return
-	if historia.al_usar(u) or campus.al_usar(u) or misiones.al_usar(u):
+	if historia.al_usar(u) or Secundarias.al_usar(self, u) or campus.al_usar(u) or misiones.al_usar(u):
 		return
 	if u == _usos.get("estudiar"):
 		if campus.activo:

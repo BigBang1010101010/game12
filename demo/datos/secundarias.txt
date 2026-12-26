@@ -1,0 +1,468 @@
+# LAS DOCE HISTORIAS SECUNDARIAS. s_<quien>_1 abre; _b1.. son los lugares que se buscan; _2 lleva al juego; _2f lo que paso; _3 cierra.
+# Cada una deja sec_<quien> y cambia algo de la historia principal.
+
+# ================================================================ ZARA: LO QUE LE CONTE A MI MAMA
+
+== s_zara_1
+zara: Mi mamá viene el sábado. Nunca ha venido. Tengo un problema de arquitectura.
+zara: Le dije que vivo en una torre, que tengo un escritorio frente a una ventana y que comemos bajo un barco.
+* ¿Un barco? {}
+    zara: Era tarde y me preguntó qué había en el techo. Me emocioné.
+* ¿Y por qué no le dices la verdad? {verdad+1}
+    zara: Porque trabaja doble para que yo esté en una torre.
+zara: Ayúdame a encontrar tres lugares que se parezcan a lo que le conté. Que no se note el cartón.
+
+== s_zara_b1
+nota: Desde aquí la torre blanca queda justo arriba de un dormitorio cualquiera. Si uno se agacha, parece que es el tuyo.
+== s_zara_b2
+nota: Una banca de piedra bajo un arco. Con un cuaderno encima, es un escritorio frente a una ventana sin vidrio.
+== s_zara_b3
+nota: Un salón enorme con vigas de madera al revés. Entrecierras los ojos. Es la panza de un barco.
+
+== s_zara_2
+voz: La mamá de Zara trae una bolsa del súper con seis recipientes y los zapatos de salir.
+mama_z: ¿Tú eres <el|la> del catorce? Zara dice que eres muy ordenad<o|a>.
+voz: Zara te pisa.
+zara: Tú síguele la corriente. Acuérdate de lo que dijimos. De todo.
+
+== s_zara_2f
+[jb] voz: Ni una contradicción. La mamá asiente a todo, muy seria. Mira el arco. Mira la torre. Mira a su hija.
+[!jb] voz: Dijiste que la torre daba al norte. Antes dijiste al río. La mamá asiente igual, muy seria.
+mama_z: Qué bonito todo. ¿Y dónde duermes?
+
+== s_zara_3
+voz: Zara mira la torre. La torre no ayuda.
+* Enséñale tu cuarto. El de verdad. {sec_zara=verdad, verdad+2, reparo+1}
+    voz: Un cuarto sin ventana, dos literas y una calcomanía de la radio. La mamá pone los recipientes en el escritorio de cartón.
+    mama_z: Aquí sí te veo.
+    zara: ...¿Sabías?
+    mama_z: Yo te dije que mi trabajo era sentada.
+* Le toca a ella decidirlo. {sec_zara=ella}
+    zara: Duermo... en la torre.
+    voz: La mamá le acomoda el cuello. "Abrígate, entonces. Las torres son frías."
+    voz: Ya en el camión, le manda un mensaje: "Me gustó más tu cara que la torre".
+zara: Seis recipientes. Etiquetados. En el del viernes dice: "para tu amig<o|a> ordenad<o|a>".
+
+# ================================================================ ELEANOR: SOPA
+
+== s_eleanor_1
+eleanor: Necesito aprender a hacer una cosa mal. Me dijeron que es sano.
+* ¿Quién te dijo? {}
+    eleanor: Una app. Le pagué el año completo.
+* ¿Qué cosa? {}
+    eleanor: Sopa.
+eleanor: Julian la hacía cuando éramos chicos. Con lo que hubiera. La receta la fue dejando por ahí, en recados. Yo los tiraba.
+eleanor: Se me quedaron tres sin tirar. No sé por qué. Los perdí en el campus esta semana. En orden, eso sí.
+
+== s_eleanor_b1
+nota: Un papelito doblado en la madera de un tablero: "1. Cebolla. Hasta que huela a que alguien vive aquí."
+== s_eleanor_b2
+nota: Debajo de una maceta: "2. Agua. Si preguntan cuánta, es que nunca han tenido hambre."
+== s_eleanor_b3
+nota: En una barda, con cinta: "3. Pruébala. No preguntes si está bien. Pregúntale a alguien si quiere más."
+
+== s_eleanor_2
+eleanor: Tengo una cocina prestada, un termómetro y cuatro cucharas calibradas.
+yo: Guarda el termómetro.
+eleanor: ¿Todo?
+voz: Guarda el termómetro. Se queda con una cuchara escondida en la manga. La ves. Te ve.
+
+== s_eleanor_2f
+[jb] eleanor: Sabe a... A la cocina de atrás. A los seis años. Qué raro que esto se pueda guardar en agua.
+[!jb] eleanor: Está horrible. ¿Verdad? Está horrible. Nunca me había salido algo así de mal.
+voz: Se sirve otra vez.
+
+== s_eleanor_3
+eleanor: Hice doce porciones. Somos dos. Es un error de planeación.
+* Llévasela a alguien que tenga frío. {sec_eleanor=casa, verdad+1}
+    eleanor: ¿Y si no les gusta?
+    yo: Pregunta si quieren más.
+    voz: El jueves, en la Casa de la Tarde, Eleanor sirve sopa con guantes de látex. Mateo pide más. Ella apunta la hora.
+* Guárdale una a Julian. {sec_eleanor=julian}
+    eleanor: Está a dos camiones de aquí.
+    yo: Entonces ciérrala bien.
+    voz: Le pone tres tapas y una nota. La nota dice: "Pruébala. No preguntes si está bien".
+
+# ================================================================ DANIEL: NADIE PREGUNTO
+
+== s_daniel_1
+daniel: ¡Hoy no es un día especial! Lo digo porque la gente a veces pregunta.
+yo: Nadie te preguntó.
+daniel: ¡Exacto! ¡Y está perfecto!
+voz: Se va demasiado contento. En la banca se le quedó una vela chiquita. De pastel. Mordida.
+* Averiguar qué le pasa a Daniel. {}
+    voz: Daniel deja pistas como otros dejan calcetines.
+
+== s_daniel_b1
+nota: En el tablero hay una hoja de cooperación para el elenco. Junto a "Daniel": "20 de este mes. No le digan que ya sabemos". Nadie más firmó.
+== s_daniel_b2
+nota: Un sobre de paquetería en la basura de papel. "Para Daniel, que cumple lejos." Adentro ya no hay nada. Solo confeti.
+== s_daniel_b3
+nota: En la pizarra de la entrada, con su letra: "¿Alguien quiere cenar el 20? Lo que sea. O no. También está bien no." Está medio borrado.
+
+== s_daniel_2
+theo: ¿El 20? ¿El 20 es hoy?
+camila: Tengo harina. Tengo una vela. Tengo cuarenta minutos.
+ravi: Propongo que la excusa la diga alguien que sepa mentir. Yo no puedo. Me da comezón.
+voz: Te miran a ti. Alguien tiene que traer a Daniel sin que sospeche.
+
+== s_daniel_2f
+[jb] voz: Daniel entra hablando de los árboles. Se prende la luz. Se calla. Es la primera vez que lo ven callado.
+[!jb] daniel: Me trajeron a rastras y diciendo que se quemaba algo. ¿Se quema algo?
+voz: Sí. El pastel.
+
+== s_daniel_3
+daniel: Yo dije que no era un día especial.
+* ¿Por qué no nos dijiste? {sec_daniel=dijo, verdad+1}
+    daniel: Porque si digo y no viene nadie, ya no es broma.
+    voz: Lo dice sin gritar. Camila le pone el gorro de papel, chueco, con cuidado.
+* (Prender la vela mordida.) {sec_daniel=vela, verdad+1}
+    voz: Prende. Es una vela muy fea. Todos cantan en cuatro tonos distintos.
+    daniel: ¡LO LOGRAMOS!
+daniel: Cuando entré en otoño yo me presentaba fuerte para que se acordaran de mí. ¿Se nota?
+ravi: Consta que desde Boston.
+
+# ================================================================ THEO: EL RELOJ
+
+== s_theo_1
+theo: Pregunta. ¿Tú cuánto pagas de cuarto? ¿Y cómo? ¿Con qué se paga?
+* ¿Tú no sabes cuánto cuesta? {}
+    theo: Lo paga mi abuelo. Llega un sobre. Yo pensé que era para todos.
+* ¿Qué traes, Theo? {verdad+1}
+    theo: Quiero pagar yo un mes. Uno. A ver qué se siente.
+theo: Voy a vender el reloj que me dieron por entrar. No sé dónde se venden relojes. ¿Tú sabes lo que cuestan las cosas?
+theo: Ayúdame a averiguar cuánto vale. Pregunta por ahí. A mí se me nota la cara.
+
+== s_theo_b1
+nota: En el tablero: "Compro relojes, pago bien". Abajo, otra letra: "No paga bien". Abajo, otra: "Ni compra relojes".
+== s_theo_b2
+nota: El señor de las llaves lo mira con lupa por una foto. "Es bueno. Trescientos, si trae caja. ¿Trae caja?" No trae caja.
+== s_theo_b3
+nota: Una muchacha que repara cosas en la plaza: "Doscientos cuarenta. Y pregúntele por qué lo vende antes de que lo venda".
+
+== s_theo_2
+voz: El comprador es un hombre muy amable. Demasiado. Ya trae el dinero contado.
+theo: Tú habla. Yo voy a decir que sí a lo que sea. Me conozco.
+yo: Quédate atrás y mira los pájaros.
+theo: Hecho. ¿Cuáles pájaros?
+
+== s_theo_2f
+[jb] theo: ¡Doscientos cuarenta! ¿Cómo le hiciste? Yo ya le había dicho gracias dos veces.
+[!jb] theo: Ciento cincuenta. Está bien. Es... es más de lo que yo tenía por mi cuenta. Que era cero.
+voz: Le queda una marca blanca en la muñeca. Se la mira.
+
+== s_theo_3
+theo: Pagué. Fui a la ventanilla. La señora me dio un recibo con mi nombre. MI nombre. Lo voy a enmarcar.
+theo: Mi abuelo preguntó por el reloj.
+* ¿Qué le dijiste? {sec_theo=dijo, verdad+1}
+    theo: "Lo cambié por octubre." Se quedó callado. Luego dijo: "Yo empeñé el mío en el sesenta y uno".
+    theo: ¡Nunca me lo había dicho! ¡Sesenta y un años tarde! Bueno, sesenta y cinco.
+* Dile la verdad. {sec_theo=dira}
+    theo: Mañana.
+    voz: Mañana sí le dice. Lo oyes por la pared. No oyes qué contesta. Oyes a Theo reírse.
+
+# ================================================================ CAMILA: UN TANTITO
+
+== s_camila_1
+camila: Estoy haciendo el recetario de los domingos. Once países, veintitrés recetas y una señora que no contesta.
+yo: ¿Quién?
+camila: Mi abuela. Me dictó el arroz por teléfono. Dice "un tantito". ¿Cuánto es un tantito? Le pregunté. Me dijo: "Pues lo que ocupa".
+* Mide su mano. {}
+    camila: Está a cuatro mil kilómetros de su mano.
+* Hay que probar. {}
+    camila: Llevo once arroces. Theo ya no me abre la puerta.
+camila: Otros se llevaron sus recetas y no me las devolvieron. Tres. Deben andar por ahí, manchadas.
+
+== s_camila_b1
+nota: Una hoja con mancha de curry, en una mesa de piedra: "Para seis personas o para Theo".
+== s_camila_b2
+nota: Un sobre pegado a un árbol. Adentro, pan de una casa que ya no existe. La receta sí. Está en un idioma que no lees.
+== s_camila_b3
+nota: En la reja, plastificada: "Sopa de mi papá. Primero llorar la cebolla. Luego lo demás".
+
+== s_camila_2
+camila: Domingo. Somos treinta y uno. Con el que sobre, treinta y dos. La receta es para cuatro. Tú sabes multiplicar. Yo sé gritar.
+yo: ¿Y el tantito?
+camila: El tantito también se multiplica. Eso es lo que me da miedo.
+
+== s_camila_2f
+[jb] camila(sonrisa): Alcanzó para todos y sobró uno. Siempre tiene que sobrar uno. Es para el que llegue.
+[!jb] camila: Quedó salado para treinta y uno. ¡Más agua! ¡Más gente! ¡Traigan a los de arriba!
+voz: Suena el teléfono. Es la abuela. Camila lo pone en altavoz, junto a la olla.
+
+== s_camila_3
+abuela_c: ¿A qué huele?
+camila: No puedes oler por teléfono, abuela.
+abuela_c: Tú dime.
+* Huele a que se va a pegar. {sec_camila=pega}
+    abuela_c: Entonces ya casi.
+* Huele a su casa. {sec_camila=casa, verdad+1}
+    voz: Hay un silencio con ruido de cocina de los dos lados.
+    abuela_c: Un tantito es eso, mija. Hasta que huela a la casa.
+voz: En el recetario, en la página once, Camila escribe: "Un tantito: marcarle".
+
+# ================================================================ MATEO: MITADES
+
+== s_mateo_1
+mateo: Oye. ¿Tú sabes explicar fracciones? Es para mi primo.
+yo: ¿Tu primo tiene examen?
+mateo: Mi primo le enseña a alguien. A una niña. De siete años. Que no se queda quieta.
+* ¿Y esa niña cómo se llama? {}
+    mateo: Lupita. Digo. No sé. Es de mi primo.
+* Trae a la niña. {}
+    mateo: No es una mascota.
+mateo: Le quise explicar con números y lloró. Los dos. Digo, mi primo. Necesito cosas que se partan. Búscame tres.
+
+== s_mateo_b1
+nota: Un tablero de ajedrez de piedra. Sesenta y cuatro cuadros. La mitad son oscuros. Eso no se discute.
+== s_mateo_b2
+nota: Un reloj de sol que nadie mira. Partido en doce, sin que nadie llore.
+== s_mateo_b3
+nota: Una reja con cuatro hojas. Se abren dos. Dos cuartos. Media puerta.
+
+== s_mateo_2
+voz: En la Casa de la Tarde hay una niña debajo de una mesa. Tiene los ojos de Mateo.
+mateo: Es de mi primo.
+lupita: Es mi hermano.
+mateo: Bueno. Sí.
+voz: Mateo pone una caja de pizza en el piso. Está vacía. La pizza la van a dibujar ustedes.
+
+== s_mateo_2f
+[jb] lupita: ¡O sea que cuatro octavos es LO MISMO que la mitad! ¡Me han estado engañando!
+[!jb] lupita: No entendí. Pero ya no me da coraje. ¿Otra vez?
+mateo: ¿Viste? Entendió con hambre. Julian me lo explicaba así.
+
+== s_mateo_3
+mateo: La maestra le puso estrellita. Dice que quién le enseñó. Lupita dijo: "el profe Mateo".
+voz: Lo dice mirando la pelota. La bota tres veces, muy parejo.
+* Profe Mateo. {sec_mateo=profe, mateo+2}
+    mateo: No empieces.
+    voz: Se le nota en las orejas.
+* ¿Y qué le contestaste? {sec_mateo=profe, mateo+1, verdad+1}
+    mateo: Que los profes no lloran con las fracciones.
+    yo: Sí lloran.
+    mateo: Ya sé.
+
+# ================================================================ JI-WOO: PALABRAS
+
+== s_jiwoo_1
+jiwoo: Hoy llevo cuarenta y una palabras. Contando estas.
+* ¿Las cuentas? {}
+    jiwoo: Desde los once. Ya son cincuenta y tres.
+* (Levantar el pulgar.) {}
+    voz: Ji-woo sonríe. Le ahorraste ocho.
+jiwoo: El viernes tengo que hablar cinco minutos. En clase. Son seiscientas cincuenta. Las gasté hasta enero.
+jiwoo: Hay letreros que dicen mucho con poco. Tráeme tres. Quiero ver cómo le hacen.
+
+== s_jiwoo_b1
+nota: Un letrero en el pasto: "No". Nadie lo pisa.
+== s_jiwoo_b2
+nota: En una puerta de servicio: "Jale. Más fuerte. Ya".
+== s_jiwoo_b3
+nota: En una placa de bronce, sin nombre: "Volvió".
+
+== s_jiwoo_2
+jiwoo: Practica conmigo. Tú preguntas. Yo tengo doce palabras por respuesta. Ni una más.
+yo: ¿Y si se te acaban?
+jiwoo: Señalo.
+
+== s_jiwoo_2f
+[jb] jiwoo: Sobraron palabras. Nunca me habían sobrado.
+[!jb] jiwoo: Me pasé. Hablé como Daniel. Me duele la mandíbula.
+voz: Apunta un número en la mano. No lo tacha.
+
+== s_jiwoo_3
+voz: Viernes. Ji-woo pasa al frente. Mira al salón. El salón la mira. Pasan nueve segundos.
+* Levantar el pulgar desde tu lugar. {sec_jiwoo=pulgar}
+    jiwoo: Les voy a decir una sola cosa. Pero bien.
+* Señalarle la puerta y luego la silla. Que ella escoja. {sec_jiwoo=escoge, verdad+1}
+    voz: Se ríe por la nariz. Se queda.
+    jiwoo: Iba a decir seiscientas cincuenta. Van a ser cien.
+voz: Dice noventa y ocho. Nadie se mueve. Cuando se sienta, le quedan dos.
+jiwoo: Oye. Gracias.
+
+# ================================================================ KAI: EL JUEGO DONDE NO SE GANA
+
+== s_kai_1
+kai: Hice un juego. No se puede ganar. Se lo mandé a una revista.
+* ¿Y qué dijeron? {}
+    kai: "Le falta objetivo." Le puse uno: "Le falta objetivo". Sale en la pantalla.
+* ¿De qué trata? {}
+    kai: Caminas. Llueve.
+kai: Le faltan sonidos. De aquí. De los que nadie oye. Ayúdame a oír tres. Hay que quedarse quieto, eso sí.
+
+== s_kai_b1
+nota: Te quedas quieto junto a la fuente apagada. Debajo de todo hay un zumbido. Es la luz. La luz suena.
+== s_kai_b2
+nota: En la escalinata, alguien se ríe adentro del edificio. Sale por la rendija, sin cara.
+== s_kai_b3
+nota: Junto a las bicis, una cadena floja le pega al tubo cada que hay viento. Tic. Tic. Lleva años.
+
+== s_kai_2
+kai: Ya le puse tus sonidos. Juégalo. No te voy a decir qué hacer.
+yo: ¿Hay que hacer algo?
+kai: ...No te voy a decir.
+
+== s_kai_2f
+[jb] kai: Te quedaste quieto. Nadie se queda quieto. Todos corren y me dicen que no pasa nada.
+[!jb] kai: Corriste. Está bien. Casi todos corren. A la izquierda había algo, si te quedabas.
+voz: En la pantalla, una luz se prende en una ventana. Alguien estaba esperando.
+
+== s_kai_3
+kai: Se lo hice a alguien. El del trece-B. Julian. Me pedía sellos del café. Le faltaba uno.
+kai: Se fue y me quedé con el sello en la mano. ¿Qué se hace con un sello?
+* Pónselo al juego. {sec_kai=sello}
+    kai: Al final. Cuando la luz se prende. Un sello. Diez de diez.
+    voz: Lo pone. Es la única vez que el juego dice algo. Dice: "Ya".
+* Mándaselo. {sec_kai=manda, verdad+1}
+    kai: No tengo su dirección.
+    yo: Walter sí.
+    voz: Kai mete un sello de café en un sobre. Paga más de timbre que lo que vale el café.
+
+# ================================================================ GRACE: EL BARCO
+
+== s_grace_1
+grace: Una vez compré un barco. Nadie me pregunta por el barco.
+* ¿Y el barco? {}
+    grace: Gracias. Está en una cochera. Lleva once años sin tocar agua. Como yo.
+* ¿Sabe navegar? {}
+    grace: Para nada. Por eso me gustó.
+grace: Lo quiero vender, pero no tiene nombre. No se puede vender un barco sin nombre. Es de mala suerte y además no llena el formulario.
+grace: Usted camina mucho. Tráigame palabras. Tres. De las que uno ve y se queda pensando.
+
+== s_grace_b1
+nota: En la base de una estatua, casi borrada por las manos: "Todavía".
+== s_grace_b2
+nota: En la suela de un zapato olvidado en la banca, con marcador: "Prestado".
+== s_grace_b3
+nota: Alguien rayó en la nieve, o en el polvo, según el día: "Casi".
+
+== s_grace_2
+grace: Todavía. Prestado. Casi. Qué ánimos hay en este campus.
+grace: Vinieron a verlo tres compradores. Cada uno me contó una historia. Yo leo historias para vivir. Ayúdeme. ¿A quién se lo vendo?
+
+== s_grace_2f
+[jb] grace: Sí. A esa. No tiene dinero y trae las manos llenas de barniz. Yo habría votado igual.
+[!jb] grace: Mm. Ese lo quería para la foto. No se preocupe. A mí también me ha pasado. Una vez al año.
+voz: Se queda con las llaves en la mano. Son dos. Una es del candado. La otra no sabe de qué es.
+
+== s_grace_3
+grace: No lo vendí.
+* ¿Por qué? {sec_grace=queda, verdad+1}
+    grace: La señora del barniz me preguntó cuándo lo íbamos a echar al agua. Dijo "íbamos". En once años nadie había dicho "íbamos".
+* ¿Cómo le puso? {sec_grace=queda}
+    grace: "Siete a seis." No le voy a explicar. Un día lo va a entender.
+grace: Ella pone el barniz. Yo pongo el barco. En abril vemos si flota.
+
+# ================================================================ WALTER: LA CARTA PARA NORA
+
+== s_walter_1
+voz: Walter barre un pedazo de piso que ya está limpio.
+walter: Mi hermana tenía una hija. Nora. Andará por los treinta. No le he escrito desde el entierro.
+* ¿Por qué no? {walter_el=1, verdad+1}
+    walter: Porque el primer año era pronto. Y el segundo ya era tarde.
+* ¿Quiere que le ayude? {walter_el=1}
+    walter: Tengo la pluma. Lo que no tengo es el principio.
+walter: Mi hermana vino una vez a verme aquí. Un octubre. Caminamos. No me acuerdo de lo que dijo. Me acuerdo de dónde se paraba.
+walter: Vaya usted a los tres lugares. A ver si le dicen algo. A mí ya no.
+
+== s_walter_b1
+nota: Un barandal gastado, a la altura de alguien bajito. Aquí se apoyaba. Desde aquí se ve toda la entrada, y al que la barre.
+== s_walter_b2
+nota: Un árbol con una rama baja. Hay que agacharse. Walter dijo que ella no se agachó y se rio todo el camino.
+== s_walter_b3
+nota: Una banca. Tiene dos lugares gastados. Uno más que el otro.
+
+== s_walter_2
+walter: "Estimada Nora." No. "Querida Nora." Tampoco. "Nora."
+walter: Llevo cuatro hojas. Todas dicen lo mismo: que perdone. ¿A usted le gusta que le pidan perdón de entrada?
+yo: Cuéntele otra cosa primero.
+
+== s_walter_2f
+[jb] walter: "Nora: tu mamá no se agachaba para pasar debajo de los árboles." Ahí está. Por ahí se entra.
+[!jb] walter: Quedó larga. Bueno. Llevo ocho años sin escribirle. Algo se tenía que juntar.
+voz: La dobla en tres. La mete en la bolsa de la camisa. Ahí la trae todo el día.
+
+== s_walter_3
+walter: Contestó.
+voz: Trae el sobre abierto con mucho cuidado, con navaja.
+* ¿Qué dice? {sec_walter=contesto, verdad+1}
+    walter: Que ella tampoco se agacha.
+* ¿Y usted cómo está? {sec_walter=contesto, walter_el=1, verdad+1}
+    walter: ...Mire. Ya van dos veces que me lo pregunta. Estoy bien. Hoy sí es cierto.
+walter: Pregunta si aquí en verano hace calor. Voy a decirle que venga a ver.
+
+# ================================================================ ROSARIO: CINCO DE LA MAÑANA
+
+== s_rosario_1
+rosario: ¿Tú madrugas? No me contestes. Tienes cara de que no.
+rosario: Vendo tamales a las cinco, frente al paradero. Es para la luz de la Casa. No le digas a los muchachos. Creen que la luz viene sola.
+* ¿Cuántos vende? {}
+    rosario: Ciento veinte si no llueve. Hoy llueve.
+* Voy con usted. {mateo+1}
+    rosario: Ponte dos suéteres y trae monedas.
+rosario: Necesito esquinas nuevas. Donde pase gente que no ha desayunado. Fíjate en las bolsas, en los zapatos, en la prisa.
+
+== s_rosario_b1
+nota: Aquí pasan los de limpieza, que salen cuando los demás entran. Traen termo y traen hambre. Es buena esquina.
+== s_rosario_b2
+nota: Aquí pasan los de los laboratorios. No han dormido. Comerían la servilleta. Buena esquina.
+== s_rosario_b3
+nota: Aquí pasan los que corren por gusto. Llevan una galleta que sabe a cartón. Mala esquina. Pero envidian.
+
+== s_rosario_2
+voz: Cinco de la mañana. El vapor sale de la olla como si adentro viviera alguien.
+rosario: Yo despacho. Tú das el cambio. Rápido y sin equivocarte, que el camión no espera.
+
+== s_rosario_2f
+[jb] rosario: Ni un centavo de más ni de menos. Y con guantes. Quedas contratad<o|a>. No pago.
+[!jb] rosario: Regalaste como seis tamales en cambio. No importa. El señor del termo se fue llorando de gusto.
+voz: A las siete la olla está vacía. Rosario cuenta el dinero dos veces. Lo guarda en una lata que dice LUZ.
+
+== s_rosario_3
+rosario: Faltan dieciocho dólares para la luz de este mes.
+* Decirles a los muchachos. {sec_rosario=saben, verdad+1, reparo+1}
+    rosario: No. Para eso está uno.
+    voz: Mateo está en la puerta. Lleva ahí un rato. Pone tres dólares sobre la mesa. Luego Lupita pone una estampa.
+    rosario: ...Bueno. A las cinco. El que llegue tarde no come.
+* Poner los dieciocho. {sec_rosario=pago}
+    rosario: No te los voy a pagar.
+    yo: Ya sé.
+    voz: Te guarda el último tamal en papel aluminio. Tres días seguidos.
+
+# ================================================================ INES: COSAS QUE NADIE RECLAMA
+
+== s_ines_1
+ines: Esta caja es de objetos olvidados en la oficina. A los noventa días se tiran. Es el reglamento.
+voz: La caja dice "2019".
+* ¿No era a los noventa días? {}
+    ines: No he tenido tiempo de contar los días.
+* ¿Quiere que busque a los dueños? {verdad+1}
+    ines: No le puedo pedir eso. Está fuera de mis funciones. Tenga la caja.
+ines: Hay tres que todavía andan por aquí, creo. Vienen a los mismos lugares. Uno se da cuenta de esas cosas, en la ventanilla.
+
+== s_ines_b1
+nota: Un señor da de comer a los pájaros con una sola mano. La otra la trae en la bolsa del abrigo. Hace frío. Le falta un guante.
+== s_ines_b2
+nota: Una muchacha lee con la hoja pegada a la nariz. Se sabe el libro de memoria, dice. No es cierto. No ve.
+== s_ines_b3
+nota: Un profesor da tres vueltas a la banca y se toca el cuello. Ahí traía algo colgado. Todavía busca el peso.
+
+== s_ines_2
+ines: Un guante, unos lentes, una medalla, una llave, un paraguas y un diente. No pregunte por el diente.
+ines: Tiene que entregarlos bien. Si se le da algo a quien no es, se firma una hoja. No le gustaría la hoja.
+
+== s_ines_2f
+[jb] voz: Ninguno dice gracias luego luego. Primero se lo ponen. Luego miran alrededor. Luego dicen gracias.
+[!jb] voz: Uno de los tres te lo regresa. "No es mío. Pero qué bueno que alguien anda preguntando."
+ines: Firme aquí. No es por reglamento. Es que quiero guardar la hoja.
+
+== s_ines_3
+ines: Queda uno. Es de este año. No sé si le toca a usted decidirlo.
+voz: Es un gafete de alumno. Julian Ashworth. Lo dejó en la ventanilla el día que se fue.
+* Guárdelo. Un día viene por él. {sec_ines=guarda}
+    voz: Lo mete en su cajón, no en la caja. El cajón tiene llave.
+* ¿Usted le preguntó por qué se iba? {sec_ines=pregunta, verdad+1}
+    ines: No. Le pregunté si tenía adeudos. Eso dice la hoja que hay que preguntar.
+    voz: Endereza la pluma amarrada. Luego la desamarra. Se queda viendo el cordón.
+    ines: Ya no lo voy a preguntar primero.

@@ -326,6 +326,10 @@ const GENTE := {
 const CUERPOS := {"adrian": "g3", "julian": "g2"}
 
 func poner() -> void:
+	_pon()
+	Secundarias.poner(s)
+
+func _pon() -> void:
 	limpiar()
 	if d.j.dentro or hoy().is_empty() or not s.campus.activo:
 		return
@@ -2569,6 +2573,12 @@ func campus_listo() -> void:
 	s.campus.amanecer()
 
 func piloto() -> void:
+	if OS.has_environment("SEC"):
+		v.dia = 20
+		h.fin = true
+		s.campus.amanecer()
+		await Secundarias.piloto(s)
+		return
 	if OS.has_environment("MAT"):
 		for id in Materias.NOMBRE.keys():
 			if OS.get_environment("MAT") in ["todas", id]:

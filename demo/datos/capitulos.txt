@@ -905,6 +905,7 @@ daniel: No entiendo el futbol americano. Pero entiendo gritar.
     voz: Te ve. Señala el asiento vacío. Luego se sienta derecho, como le enseñaron.
 * [!theo_viene] Hacer como que no lo viste. {}
     voz: Cuando vuelves a mirar, la chamarra ya no está en el asiento. La trae puesta.
+[sec_daniel] voz: Daniel trae puesto el gorro de papel. Dice que es de la suerte. Es de cumpleaños.
 daniel: ¿Ganamos? ¿Eso fue ganar? ¡LO LOGRAMOS!
 
 == c4_cierre
@@ -1154,7 +1155,8 @@ ravi: Consta en actas que regresó. Consta que trae jugo.
 [cl_remo=si] jiwoo: Pris ya abre botellas. Lo presume. Abre las de todos.
 [cl_remo=no] jiwoo: Operan a Pris en junio. Tú sabías. Yo también.
 * No entiendo nada desde enero. {verdad+1, pidio=1}
-    jiwoo: Por fin. Yo tampoco. Desde octubre.
+    [!sec_jiwoo] jiwoo: Por fin. Yo tampoco. Desde octubre.
+    [sec_jiwoo] jiwoo: Yo tampoco. Van cinco palabras. Me sobran.
 * ¿Me ayudan? {verdad+1, pidio=1}
     voz: Nadie dice nada. Ravi recorre su silla para hacerte lugar.
 lucia: A ver. Desde el principio. Con uno. Luego con dos.
@@ -1194,7 +1196,8 @@ zara: ¿Ya lo leíste? Página tres.
 * Me da vergüenza. {folleto=pena, verdad+1}
     zara: A mí me da coraje. Te presto.
 [acepto] zara: ¿Y sí te ayudaron o es puro cuento? No me digas. Ya vi tu cara.
-zara: Mi mamá preguntó si te conozco. Le dije que ese no eres tú. Que tú comes con las manos.
+[!sec_zara] zara: Mi mamá preguntó si te conozco. Le dije que ese no eres tú. Que tú comes con las manos.
+[sec_zara] zara: Mi mamá lo leyó. Dice que ese no eres tú. Que <el|la> que ella conoció se comió el recipiente del viernes.
 
 == c7_rosario
 rosario: El viernes viene la revisión. Calefacción, humo, salida, cocina y papeles. Cinco cosas. Tengo una y media.
@@ -1236,7 +1239,8 @@ eleanor: Y un año después le dije que leyera el suyo. Para no ser la única.
 * Eso es horrible. {verdad+1}
     eleanor: Gracias. Todos me dicen que es comprensible.
 [eleanor_llama] eleanor: Le marqué yo. Contestó con aserrín en la voz. No sabía que eso se oía.
-eleanor: El viernes estoy libre. Sé llenar formularios. No sé hacer sopa.
+[!sec_eleanor] eleanor: El viernes estoy libre. Sé llenar formularios. No sé hacer sopa.
+[sec_eleanor] eleanor: El viernes estoy libre. Sé llenar formularios. Y sé hacer sopa. Una.
 
 == c7_housing
 theo: ¡YA VIENEN! ¡Ya vienen y no encuentro el otro zapato!
@@ -1258,10 +1262,12 @@ telefono_w: Le dije que llamara en marzo. Es marzo. Me cae bien la gente que lee
 telefono_w: Todavía cargo la llavecita. No abre nada. Ya probé.
 
 == c7_noche
+[sec_camila] voz: Llega primero una olla de arroz. Detrás de la olla viene Camila. "Siempre tiene que sobrar uno", dice.
 rosario: Once de la noche. Que pase el que venga.
 
 == c7_noche_bien
 voz: Ocho de la mañana. Una mujer con una tabla revisa en silencio. Palomea. Palomea. Se detiene. Palomea.
+[sec_rosario=saben] voz: La luz está pagada tres meses. En la lata hay monedas, estampas y un botón.
 rosario: ¿Cuánto nos dieron?
 voz: "Noventa días. Luego regreso."
 [cl_pudding=si] voz: Desde la escalera Odette grita "¡NOVENTA!". Se oye hasta la calle. Antes no se oía ni en la cabina.
@@ -1329,7 +1335,10 @@ grace: "El riesgo no es que no pueda con las clases. El riesgo es que no va a pe
     [pidio] grace: En diciembre. Me contaron de una mesa de los viernes.
     [!pidio] grace: Me hubiera gustado que no.
 * ¿Y con eso votaron? {}
-    grace: Siete a seis. Yo voté al final. Una vez compré un barco. Con usted lo pensé menos.
+    [!sec_grace] grace: Siete a seis. Yo voté al final. Una vez compré un barco. Con usted lo pensé menos.
+    [sec_grace] grace: Siete a seis. Yo voté al final.
+    [sec_grace] yo: Como el barco.
+    [sec_grace] grace: Como el barco. Flota, por cierto.
 grace: Le pusieron "riesgo" porque la hoja no tiene un cuadrito para eso.
 
 == c8_mateo
@@ -1341,6 +1350,7 @@ mateo: No tengo primo.
 * ¿En serio? {}
     mateo: Cállate.
 mateo: Piden una carta de alguien que me conozca. La de la escuela dice "buen alumno". A todos nos puso "buen alumno".
+[sec_mateo] mateo: Lupita quiere que pongas que enseño. No lo pongas. Bueno, si cabe.
 mateo: Te toca. Pero la leo antes.
 
 == c8_llama
@@ -1360,6 +1370,7 @@ voz: Eso habrías dicho. Exactamente eso.
     voz: La tacha él, con tu pluma. Queda mejor.
 * Esa se queda. Es verdad. {dejo=1}
     mateo: ...Bueno. Pero si preguntan, la explicas tú.
+[sec_mateo] voz: Al final le agregas una línea. "Le enseña fracciones a su hermana. Ella ya no llora." Mateo la lee dos veces.
 mateo: ¿Con esto entro?
 * No sé. {verdad+1}
     mateo: Por fin alguien que no sabe.
@@ -1382,6 +1393,7 @@ theo: Oye. La de J. A. ¿Qué hacemos con ella?
 [serenata=theo] theo: Si me vuelven a tocar el violín a media noche, avisen. Tengo una pijama mejor.
 [theo_fuera] theo: No vamos a vivir juntos y te voy a visitar tanto que vas a preferir que sí.
 [!theo_fuera] theo: Nos vemos en agosto. Si la regadera de allá funciona, la descompongo.
+[sec_theo] theo: Mi abuelo me regaló su reloj. El que sacó del empeño. Está horrible. No me lo quito.
 theo: Y ya no cuento chistes de correos. Cuento de vacas. Nadie se ofende. Bueno, una vaca.
 
 == c8_v_zara
@@ -1389,7 +1401,8 @@ theo: Y ya no cuento chistes de correos. Cuento de vacas. Nadie se ofende. Bueno
 [!zara_bien] zara: Me quedé con la beca por dos décimas. No fue gracias a ti. Pero quería contártelo.
 
 == c8_v_walter
-[walter_el] walter: Este verano no trabajo doble. Voy a ver a mi sobrina. Me preguntó cómo estaba. Se está haciendo costumbre.
+[walter_el & !sec_walter] walter: Este verano no trabajo doble. Voy a ver a mi sobrina. Me preguntó cómo estaba. Se está haciendo costumbre.
+[sec_walter] walter: Llega Nora el sábado. Le voy a enseñar el árbol de la rama baja. Usted me encontró el principio.
 [!walter_el] walter: Que le vaya bien. La bici se queda aquí. Siempre se queda aquí.
 [serenata=walter] walter: Nadie me había tocado nada. Se me enfrió el té. Lo volvería a dejar enfriar.
 walter: En agosto llega otro. O otra. Yo le digo lo de la regadera.
@@ -1397,6 +1410,8 @@ walter: En agosto llega otro. O otra. Yo le digo lo de la regadera.
 == c8_v_eleanor
 eleanor: Julian viene en agosto. Trae una mesa. Cojea.
 eleanor: La mesa. Bueno. Los dos.
+[sec_eleanor=julian] eleanor: Contestó lo de la sopa. "¿Hay más?" Lo tengo guardado con estrellita.
+[sec_ines=guarda] eleanor: Inés le guardó su gafete. En el cajón, no en la caja. Dice que hay diferencia.
 
 == c8_v_rosario
 [casa_est=abierta] rosario: <nombre>. Los noventa días se volvieron un año. La señora de la tabla regresó por sopa.
@@ -1459,6 +1474,7 @@ nota: Una caja en el piso. Una mano que busca debajo de la cama.
 [sobre_final=hoja] nota: "Hasta abajo hay una hoja. No la leas en ayunas. Ni a solas."
 @espera 1.4
 nota: En la regadera, alguien le da un golpe a la izquierda. Funciona.
+[sec_kai] nota: En la pared, pegada con cinta vieja, hay una tarjeta de café. Diez sellos de diez.
 
 # ---------------------------------------------------------------- LOS RASTROS DE JULIAN
 

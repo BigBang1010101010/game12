@@ -229,6 +229,10 @@ func uso_sala(u) -> void:
 func panel() -> void:
 	var vb := s._velo()
 	s._texto(vb, "Misiones", 34)
+	var ha := Secundarias.hechas(v)
+	for x in Secundarias.pendientes(v):
+		s._fila(vb, x, [])
+	s._texto(vb, "Historias de la gente: %d de 12 completas." % ha, 16, Interfaz.LATON)
 	var hay := false
 	for m in todas():
 		var e := est(m.id)
