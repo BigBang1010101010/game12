@@ -27,13 +27,23 @@ var _bt: Button
 var _bb: Button
 
 func entra(hora: float) -> void:
-	await u.entra("taller", hora, "marsh", ["c5c8c8", 0.72])
+	await u.entra("taller", hora, "marsh", ["c5c8c8", 0.72], "solo")
 	d.son.ambientes({"platica": -30.0})
 	# el modelo que trae el cuarto se quita: aquí se arma uno que se puede romper
 	_raiz = Node3D.new()
 	d.sala.nodo.add_child(_raiz)
 	var o: Vector3 = d.sala.nodo.position
 	_modelo_nuevo(false)
+	# la cámara de las pláticas no debe meterse detrás del puente
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(PASO * 4 + 0.5, 0.95, 0.6)
+	cs.shape = bx
+	sb.add_child(cs)
+	d.sala.nodo.add_child(sb)
+	sb.position = Vector3(X0 + PASO * 2, Y0 + 0.35, Z)
 	j.llevar(o + Vector3(1.2, 0.05, 1.9), 0.0)
 	var m := u.pon("marsh", o + Vector3(3.1, 0.05, 1.2), 0.0)
 	m.rotation.y = d.mirar_hacia(m.position, j.global_position)

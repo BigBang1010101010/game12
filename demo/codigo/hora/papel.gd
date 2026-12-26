@@ -72,11 +72,11 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 		v.add_child(b)
 		filas.append([b, l])
 		ui.bita.leyo(l.text)
-	await ui.get_tree().process_frame
 	for x in filas:
-		x[1].reset_size()
-		x[1].size.x = w * 0.80
-		x[0].custom_minimum_size = Vector2(w * 0.80, x[1].get_combined_minimum_size().y)
+		var n := maxi(1, roundi(ui.lapiz.get_multiline_string_size(x[1].text, HORIZONTAL_ALIGNMENT_LEFT, w * 0.80, tam).y / ui.lapiz.get_height(tam)))
+		x[0].custom_minimum_size = Vector2(w * 0.80, n * ui.lapiz.get_height(tam) - (n - 1) * 5.0)
+		x[1].size = x[0].custom_minimum_size
+	await ui.get_tree().process_frame
 	var pie: Label = null
 	if op.has("montones"):
 		pie = ui.letra("Montones: %d." % int(op.montones), tam - 3, HoraUI.GRAFITO, false, ui.lapiz)
@@ -95,6 +95,8 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 	preg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preg.custom_minimum_size.x = lw
 	lado.add_child(preg)
+	if op.has("foto") and not (op.foto as Dictionary).is_empty():
+		_polaroid(ui, f, p, lado, op.foto, par)
 	# se escribe
 	await ui.get_tree().process_frame
 	if pie:
@@ -138,6 +140,7 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 					sel[0] = i)
 		var dichas := {}
+		ui.bita.modo("decide")
 		while true:
 			ui.espera = {"tipo": "encierra", "n": filas.size(), "buena": rara, "largo": lineas.reduce(func(a, x): return a + str(x).length(), 0) * 0.4, "cb": func(i): sel[0] = i}
 			while sel[0] < 0:
@@ -165,6 +168,7 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 				break
 			Jugo.toca("toque", -6, 0.7)
 			preg.text = ["Eso lo vio cualquiera.", "Eso te lo pudo contar alguien.", "Queda una que no."][mini(r.intentos - 1, 2)]
+		ui.bita.modo("mira")
 		for x in filas:
 			x[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
 	elif op.has("pide"):
@@ -182,6 +186,43 @@ static func hoja(ui: HoraUI, lineas: Array, op := {}) -> Dictionary:
 	Jugo.toca("papel", -8)
 	await quita(ui, f)
 	return r
+
+## Una foto del día, prendida junto a la hoja (o abajo, si el teléfono está parado)
+static func _polaroid(ui: HoraUI, f: Control, p: Control, lado: Control, x: Dictionary, par: bool) -> void:
+	var w := 330.0 if par else minf(lado.size.x, 372.0)
+	var q := PanelContainer.new()
+	var st := HoraUI.caja(Color("fbf7ee"), 3, Vector2(12, 12))
+	st.shadow_color = Color(0, 0, 0, 0.4)
+	st.shadow_size = 14
+	q.add_theme_stylebox_override("panel", st)
+	q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	q.add_child(v)
+	var r := TextureRect.new()
+	r.texture = x.img
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	r.custom_minimum_size = Vector2(w - 24, (w - 24) * 0.62)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(r)
+	v.add_child(ui.letra(str(x.titulo), 28, HoraUI.GRAFITO, true, ui.lapiz))
+	f.add_child(q)
+	q.reset_size()
+	q.pivot_offset = q.size * 0.5
+	q.rotation_degrees = 3.5
+	if par:
+		q.position = p.position + Vector2(p.size.x * 0.5 - q.size.x * 0.5, p.size.y - q.size.y - 40.0)
+	else:
+		q.position = Vector2(lado.position.x + 6.0, 64.0)
+		lado.position.y = 64.0 + q.size.y + 20.0
+		lado.size.y = ui.raiz.size.y - lado.position.y - 90.0
+	q.scale = Vector2(0.6, 0.6)
+	q.modulate.a = 0.0
+	var tw := q.create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(q, "modulate:a", 1.0, 0.12)
+	tw.parallel().tween_property(q, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 static func _circula(ui: HoraUI, b: Control, bien: bool) -> void:
 	var c := TextureRect.new()
@@ -280,8 +321,10 @@ static func puertas(ui: HoraUI, titulo: String, l: Array) -> int:
 		w.tween_property(b, "modulate:a", 1.0, 0.18)
 	ui.espera = {"tipo": "puertas", "n": l.size(), "largo": largo, "cb": func(i): r[0] = i}
 	ui._teclas = func(i: int): if i < l.size(): r[0] = i
+	var modo := ui.bita.modo("decide")
 	while r[0] < 0:
 		await ui.get_tree().process_frame
+	ui.bita.modo(modo)
 	ui.espera = {}
 	ui._teclas = Callable()
 	ui.bita.ev("elige", {"n": l.size(), "yo": false, "que": l[r[0]].nombre, "puerta": true})
@@ -347,6 +390,7 @@ static func libreta(ui: HoraUI, e: Dictionary, tacha := true, nuevo := "") -> in
 	b2.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(b2)
 	var n := 0
+	var modo := ui.bita.modo("decide")
 	while not ya[0]:
 		var pend := []
 		for i in e.sosp.size():
@@ -390,6 +434,7 @@ static func libreta(ui: HoraUI, e: Dictionary, tacha := true, nuevo := "") -> in
 			pie.text = "¿Con qué prueba? Te falta ver cómo escribe." if tacha else str(s.get("por", ""))
 			Jugo.toca("toque", -8, 0.7)
 	ui.espera = {}
+	ui.bita.modo(modo)
 	await quita(ui, f)
 	return n
 
@@ -537,8 +582,10 @@ static func marcador(ui: HoraUI, grande: String, chico: String, aprende: String,
 	Jugo.toca("bien" if gano else "mal", -8)
 	ui.espera = {"tipo": "otra", "n": 2, "gano": gano, "largo": (grande + chico + aprende).length(), "cb": func(i): r[0] = i}
 	ui._teclas = func(i: int): if i < 2: r[0] = i
+	var modo := ui.bita.modo("decide")
 	while r[0] < 0:
 		await ui.get_tree().process_frame
+	ui.bita.modo(modo)
 	ui.espera = {}
 	ui._teclas = Callable()
 	ui.bita.ev("otra" if r[0] == 0 else "sigue", {"gano": gano})

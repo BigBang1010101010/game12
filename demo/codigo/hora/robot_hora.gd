@@ -146,6 +146,14 @@ func _camina(dt: float) -> void:
 	if ops.has("directo") and u.ui.b_directo.visible:
 		u._directo = true
 		return
+	if not u.meta_viaje is Node3D and j.global_position.distance_to(m) > 8.0:
+		if ops.has("saluda") and u._barre and is_instance_valid(u._barre) and not u._barre_ya and u._barre.global_position.distance_to(j.global_position) < 26.0:
+			m = u._barre.global_position + (j.global_position - u._barre.global_position).normalized() * 1.7
+		elif ops.has("explora") and u.perdidas and u.perdidas.visible:
+			for x in u.perdidas.lista:
+				if x.n.global_position.distance_to(j.global_position) < 34.0:
+					m = x.n.global_position
+					break
 	if _ruta.is_empty() or _meta.distance_to(m) > 2.5:
 		_meta = m
 		_ruta = Rutas.camino(j.global_position, m)
@@ -158,7 +166,7 @@ func _camina(dt: float) -> void:
 	var v := _ruta[mini(_i, _ruta.size() - 1)] - j.global_position
 	v.y = 0.0
 	# ¿acción a la mano?
-	if u._acc_f.is_valid() and u._acc_txt != "" and rng.randf() < dt * 2.5:
+	if u._acc_f.is_valid() and u._acc_txt != "" and rng.randf() < dt * (2.5 if u._acc_txt != "Saludar" else 9.0):
 		if u._acc_txt != "Saludar" or ops.has("saluda"):
 			u.ui.accion_usada.emit()
 	if v.length() < 0.5 and _i >= _ruta.size() - 1:

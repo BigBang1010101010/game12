@@ -5,7 +5,8 @@ class_name Bitacora
 
 var t := 0.0                     # segundos jugados, sin contar pausas
 var evs := []
-var control := 0.0               # segundos en que tú mandas (te mueves o juegas)
+var control := 0.0               # segundos en que tú mandas (te mueves, juegas o escoges)
+var decide := 0.0                # de esos, los que son escoger
 var lee := 0.0                   # segundos con pura letra o puro mirar
 var palabras := 0
 var primer_control := -1.0
@@ -21,21 +22,25 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
-	if _modo == "juega":
+	if _modo != "mira":
 		control += dt
+		if _modo == "decide":
+			decide += dt
 	else:
 		lee += dt
 		_tramo += dt
 
-## "juega" cuando la persona manda; "mira" cuando no
-func modo(m: String) -> void:
+## "juega" cuando la persona manda; "decide" cuando tiene algo que escoger; "mira" cuando no puede hacer nada
+func modo(m: String) -> String:
+	var antes := _modo
 	if m == _modo:
-		return
+		return antes
 	_modo = m
-	if m == "juega":
+	if m != "mira":
 		if primer_control < 0.0:
 			primer_control = t
 		_corte()
+	return antes
 
 func _corte() -> void:
 	if _tramo > _peor:
@@ -60,7 +65,7 @@ func de(tipo: String) -> Array:
 
 func reporte() -> Dictionary:
 	_corte()
-	return {"t": snappedf(t, 0.1), "control": snappedf(control, 0.1), "lee": snappedf(lee, 0.1), "palabras": palabras, "primer_control": snappedf(primer_control, 0.1),
+	return {"t": snappedf(t, 0.1), "control": snappedf(control, 0.1), "decide": snappedf(decide, 0.1), "lee": snappedf(lee, 0.1), "palabras": palabras, "primer_control": snappedf(primer_control, 0.1),
 		"peor": [snappedf(_peor, 0.1), snappedf(_peor_en, 0.1), _peor_que], "evs": evs}
 
 func guarda(ruta: String) -> void:

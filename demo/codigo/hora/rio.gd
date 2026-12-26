@@ -168,9 +168,9 @@ func juega() -> Dictionary:
 			Jugo.toca("remo", -11, 0.95 + 0.12 * av)
 			if _racha > 2:
 				Jugo.toca("toque", -18, 0.6)
-			# si no tocaste en esta palada, el bote lo siente
-			if _toque_en < antes - 0.42 and _t > 2.0:
-				_falla("¡Despierta!")
+		# a media palada se revisa: si no tocaste en esta, el bote lo siente
+		if int(_fase + 0.5) != int(antes + 0.5) and _toque_en < _fase - 0.98 and _t > 2.0:
+			_falla("¡Despierta!")
 		if auto:
 			_robot(rob)
 		_calidad = move_toward(_calidad, 0.72, dt * 0.03)
@@ -182,7 +182,7 @@ func juega() -> Dictionary:
 				continue
 			# los demás no se dejan, pero tampoco se van solos: el final se decide en el final
 			var dif: float = _pos[1] - _pos[k]
-			_pos[k] += (_base[k] + (0.55 if av > 0.72 else 0.0) + clampf(dif * 0.05, -0.75, 0.75) + 0.12 * sin(_t * 0.6 + k * 2.0)) * dt * clampf(_t / 2.0, 0.0, 1.0)
+			_pos[k] += (_base[k] + (0.55 if av > 0.72 else 0.0) + clampf(dif * 0.085, -1.0, 1.0) + 0.12 * sin(_t * 0.6 + k * 2.0)) * dt * clampf(_t / 2.0, 0.0, 1.0)
 		for k in N:
 			cr.s.botes[k].pos = _pos[k]
 			cr.botes[k].fase = fposmod(_fase + (0.0 if k == 1 else 0.11 * k), 1.0) + 0.0

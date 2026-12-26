@@ -20,6 +20,32 @@ var _sol_y := 0.0
 var _sol_a := 0.0
 var _rayo := 0.0
 var _foco: OmniLight3D
+var _cielo: ShaderMaterial       # el telón pintado: de día y de noche
+const CIELO := """shader_type spatial;
+render_mode unshaded;
+uniform float dia = 1.0;
+uniform float rayo = 0.0;
+float az(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void fragment() {
+	// manta pintada a brochazos: cielo, nubes y estrellas
+	vec2 u = UV;
+	float br = (az(floor(u * vec2(70.0, 9.0))) - 0.5) * 0.035;
+	vec3 d = mix(vec3(0.98, 0.86, 0.66), vec3(0.36, 0.68, 0.90), smoothstep(0.95, 0.35, u.y));
+	float nu = 0.0;
+	for (int i = 0; i < 7; i++) {
+		vec2 c = vec2(0.10 + 0.135 * float(i) + 0.04 * sin(float(i) * 5.0), 0.20 + 0.11 * fract(float(i) * 0.61));
+		nu = max(nu, smoothstep(1.0, 0.86, length((u - c) * vec2(13.0, 26.0))));
+		nu = max(nu, smoothstep(1.0, 0.86, length((u - c - vec2(0.035, 0.012)) * vec2(17.0, 36.0))));
+	}
+	d = mix(d, vec3(1.0, 0.98, 0.94), nu * 0.85);
+	vec3 n = mix(vec3(0.30, 0.22, 0.50), vec3(0.06, 0.09, 0.27), smoothstep(0.95, 0.30, u.y));
+	vec2 g = u * vec2(26.0, 12.0);
+	vec2 q = fract(g) - 0.5 - (vec2(az(floor(g)), az(floor(g) + 3.7)) - 0.5) * 0.7;
+	n += vec3(1.0, 0.95, 0.75) * step(0.62, az(floor(g) + 9.1)) * smoothstep(0.075, 0.05, abs(q.x) + abs(q.y)) * step(u.y, 0.72);
+	vec3 c = mix(n, d, dia) + br;
+	c = mix(c, vec3(0.86, 0.86, 1.0), rayo);
+	ALBEDO = OUTPUT_IS_SRGB ? c : pow(c, vec3(2.2));
+}"""
 var _frio: OmniLight3D
 var _capa3: Control
 var _pal := []                   # palabras del renglón
@@ -47,8 +73,12 @@ func _teatro() -> Dictionary:
 	o.caja("laton", Vector3(0, 5.42, 0.90), Vector3(10.2, 0.16, 0.16), Color("d9b45a"))
 	for i in 17:
 		o.caja("tela", Vector3(-4.8 + i * 0.6, 4.85 - 0.12 * absf(sin(i * 1.2)), 0.72), Vector3(0.62, 0.75, 0.10), Color("a02a34").darkened(0.12 * (i % 2)), false, 2)
+	# caja negra: atrás y a los lados no hay más que tela oscura
+	o.caja("liso", Vector3(0, 0, -5.4), Vector3(18, 8.0, 0.1), Color("121016"))
+	for s in [-1, 1]:
+		o.caja("liso", Vector3(s * 6.4, 0, -2.2), Vector3(0.1, 8.0, 6.6), Color("121016"))
+	o.caja("liso", Vector3(0, 7.4, -2.2), Vector3(18, 0.1, 6.6), Color("121016"))
 	# telón de fondo: cielo, cerros y un castillo de cartón
-	o.caja("liso", Vector3(0, 0.95, -4.6), Vector3(10.6, 4.8, 0.05), Color("5b86a8"))
 	for q in [[-3.2, 3.6, 1.5, "4f7d63"], [0.4, 4.4, 1.1, "5f8f6d"], [3.4, 3.8, 1.7, "456f58"]]:
 		o.cil("liso", Vector3(q[0], 0.90, -4.2), q[1] * 0.5, 0.05, q[2], Color(q[3]), 26, Basis(Vector3.RIGHT, 0.0) * Basis.from_scale(Vector3(1, 1, 0.05)))
 	for q in [[-2.6, 0.9, 2.6], [-1.75, 0.7, 1.9], [-3.45, 0.7, 1.9]]:
@@ -86,24 +116,36 @@ func entra(hora: float) -> void:
 		n.add_child(t)
 		t.position = Vector3(s * 5.05, 0.95, 0.45)
 		_tel.append([t, s])
+	var ci := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(12.4, 5.6)
+	ci.mesh = qm
+	_cielo = ShaderMaterial.new()
+	_cielo.shader = Shader.new()
+	_cielo.shader.code = CIELO
+	ci.material_override = _cielo
+	ci.position = Vector3(0, 0.95 + 2.8, -4.6)
+	n.add_child(ci)
 	_foco = OmniLight3D.new()
 	_foco.light_color = Color("ffe0ad")
 	_foco.light_energy = 2.4
-	_foco.omni_range = 9.0
+	_foco.omni_range = 12.0
 	n.add_child(_foco)
-	_foco.position = Vector3(0, 4.6, 1.8)
+	_foco.position = Vector3(0, 4.4, 2.2)
 	_frio = OmniLight3D.new()
 	_frio.light_color = Color("9fb4ff")
 	_frio.light_energy = 0.0
 	_frio.omni_range = 14.0
 	n.add_child(_frio)
 	_frio.position = Vector3(0, 4.2, 2.6)
-	_telon = 1.0
-	_telon_a = 1.0
+	_telon = 0.0
+	_telon_a = 0.0
+	_sol_y = 1.0
+	_sol_a = 1.0
 	_pon_escena(0.0)
-	# tú y Odette, a un lado del escenario
-	j.llevar(o + Vector3(-3.6, 1.0, 0.95 - 0.35), -0.6)
-	var od := u.pon("odette", o + Vector3(-2.6, 0.95, 0.35), 0.0)
+	# tú y Odette, arriba del escenario, con el telón abierto
+	j.llevar(o + Vector3(0.7, 1.0, -0.9), -0.6)
+	var od := u.pon("odette", o + Vector3(-0.4, 0.95, -1.5), 0.0)
 	od.rotation.y = d.mirar_hacia(od.position, j.global_position)
 	od.mirar_a = j
 	j.cuerpo.rotation.y = d.mirar_hacia(j.global_position, od.position)
@@ -134,7 +176,13 @@ func _pon_escena(dt: float) -> void:
 		t[0].scale.x = lerpf(0.10, 1.0, smoothstep(0.0, 1.0, _telon))
 	_sol.position = Vector3(2.1, lerpf(0.4, 4.1, smoothstep(0, 1, _sol_y)), -4.35)
 	_luna.position = Vector3(0.6, lerpf(4.0, 0.3, smoothstep(0, 1, _sol_y)), -4.38)
-	_foco.light_energy = lerpf(1.1, 3.0, _sol_y) * lerpf(1.0, 0.45, _telon)
+	var e := d.m.amb.environment
+	var k := smoothstep(0.0, 1.0, _sol_y)
+	e.ambient_light_color = Color("7684d6").lerp(Color("ffe9cf"), k)
+	e.ambient_light_energy = lerpf(0.34, 0.60, k)
+	_cielo.set_shader_parameter("dia", k)
+	_cielo.set_shader_parameter("rayo", _rayo * (0.5 + 0.4 * sin(u.bita.t * 60.0)))
+	_foco.light_energy = lerpf(1.3, 2.9, _sol_y) * lerpf(1.0, 0.35, _telon)
 	_foco.light_color = Color("9fb0ff").lerp(Color("ffe0ad"), clampf(_sol_y + 0.25, 0, 1))
 	_frio.light_energy = 9.0 * _rayo * (0.6 + 0.4 * sin(u.bita.t * 60.0))
 
@@ -150,10 +198,10 @@ func juega() -> Dictionary:
 	od.position = o + Vector3(-4.75, 0.95, 0.15)
 	od.rotation.y = -PI / 2
 	od.mirar_a = null
-	var re := u.pon("zara", o + Vector3(-0.75, 0.95, -1.4), 0.0)
+	var re := u.pon("zara", o + Vector3(-0.8, 0.95, -0.7), 0.0)
 	re.rotation.y = PI + 0.35
 	re.mirar_a = null
-	var ry: Persona = d.poner("rey", o + Vector3(0.95, 0.95, -1.4), PI - 0.35, "Quieto", "g11")
+	var ry: Persona = d.poner("rey", o + Vector3(1.0, 0.95, -0.7), PI - 0.35, "Quieto", "g11")
 	ry.mirar_a = null
 	_corona(re, Color("ffd23c"))
 	_corona(ry, Color("e8e2d2"))
@@ -162,7 +210,7 @@ func juega() -> Dictionary:
 	_sol_y = 0.0
 	_sol_a = 0.0
 	var par := ui.parado()
-	await camara(o + (Vector3(0, 2.35, 7.4) if not par else Vector3(0, 2.5, 8.6)), o + Vector3(0, 2.35 if not par else 1.4, -2.0), 47.0 if not par else 62.0, 0.6)
+	await camara(o + (Vector3(0, 2.2, 5.9) if not par else Vector3(0, 2.4, 7.4)), o + Vector3(0, 2.1 if not par else 1.3, -2.0), 47.0 if not par else 60.0, 0.6)
 	_capa3 = Control.new()
 	_capa3.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_capa3.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -278,7 +326,7 @@ func _corona(p: Persona, c: Color) -> void:
 	p.esqueleto.add_child(b)
 	var n := pieza(o)
 	b.add_child(n)
-	n.position = Vector3(0, 0.205, 0.0)
+	n.position = Vector3(0, 0.105, 0.0)
 
 func _prep(x: Array) -> void:
 	_pal = Array(str(x[1]).split(" "))

@@ -2,7 +2,7 @@ extends RefCounted
 ## Los primeros minutos: la hoja en la puerta, la persecución y la vuelta de 360 grados en la estatua.
 ## La persona manda desde el segundo 6; nadie explica nada que se pueda jugar.
 
-const PUERTA_X := 0.95                      # del punto de la puerta al centro de sus hojas
+const PUERTA_X := -0.42                     # del punto de la puerta al centro de sus hojas
 const PIE := Vector3(-31.6, 1.92, 6.1)      # el zapato de bronce de la estatua: ahí se atora la hoja
 var u: UnDia
 var ui: HoraUI

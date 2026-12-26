@@ -31,8 +31,9 @@ var _b2: Button
 var _dibujo: Control
 
 func entra(hora: float) -> void:
-	await u.entra("practica", hora, "guia", ["cdd6d0", 0.78])
+	await u.entra("practica", hora, "guia", ["c3cdc9", 0.50])
 	d.son.ambientes({"sala": -18.0, "platica": -32.0})
+	d.m.amb.environment.tonemap_exposure = 1.04   # cuarto blanco: con la luz de los otros se quemaba
 	var o: Vector3 = d.sala.nodo.position
 	j.llevar(o + Vector3(0.6, 0.05, -0.4), 0.0)
 	var a := u.pon("amina", o + Vector3(-0.6, 0.05, -1.0), 0.0)
@@ -159,7 +160,7 @@ func _vivos() -> int:
 func _vista(seg: float) -> void:
 	var o: Vector3 = d.sala.nodo.position
 	var par := ui.parado()
-	await camara(o + (Vector3(0, 2.1, -3.7) if not par else Vector3(0, 2.6, -3.75)), o + Vector3(0, 0.95 if not par else 0.55, 2.0), 62.0 if not par else 92.0, seg)
+	await camara(o + (Vector3(0, 1.85, -3.4) if not par else Vector3(0, 2.6, -3.75)), o + Vector3(0, 0.98 if not par else 0.55, 2.0), 53.0 if not par else 92.0, seg)
 
 func _paso(dt: float) -> void:
 	# cada quien empeora a su ritmo
@@ -172,7 +173,7 @@ func _paso(dt: float) -> void:
 		var c: Dictionary = CASOS[x.id]
 		if u.bita.t - float(x.dicho) > 6.5 - 2.0 * float(x.id == "tobillo") and _cerca < 0:
 			x.dicho = u.bita.t + randf() * 2.0
-			ui.globo(x.p, c.dice[clampi(int(k * 3.0), 0, 2) if x.lim < 300 else u.rng.randi() % 3], 3.0, 1.55)
+			ui.globo(x.p, c.dice[clampi(int(k * 3.0), 0, 2) if x.lim < 300 else u.rng.randi() % 3], 3.0, 1.58 + 0.42 * float(int(x.cama) % 2))
 		if k >= 1.0:
 			x.vivo = false
 			_perd += 1
@@ -216,11 +217,12 @@ func _acerca(i: int) -> void:
 	_mant = 0.0
 	x.visto = true
 	x.p.mirar_a = null
+	ui.sin_globos()
 	Jugo.toca("toque", -8)
 	u.bita.ev("toca", {"que": "cama_" + x.id})
 	var q: Vector3 = x.p.global_position
 	var par := ui.parado()
-	await camara(q + Vector3(0.45, 1.05, -1.45), q + Vector3(-0.35 if not par else 0.0, 0.72 if not par else 0.55, 0), 44.0 if not par else 50.0, 0.28)
+	await camara(q + (Vector3(0.40, 1.22, -1.95) if not par else Vector3(0.12, 1.28, -1.9)), q + Vector3(-0.42 if not par else 0.0, 0.86 if not par else 0.42, 0), 40.0 if not par else 56.0, 0.28)
 	_b1.visible = true
 	_b2.visible = true
 

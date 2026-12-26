@@ -457,7 +457,9 @@ func elige(q: String, t: String, ops: Array, g := "", tuyo := true) -> int:
 		create_tween().tween_property(bs[i], "modulate:a", 1.0, 0.16).set_delay(i * 0.05)
 	espera = {"tipo": "opciones", "n": ops.size(), "largo": ops.reduce(func(a, x): return a + str(x).length(), 0), "cb": func(i): _elegido.emit(i)}
 	var t0 := bita.t
+	var modo := bita.modo("decide")
 	var r: int = await _elegido
+	bita.modo(modo)
 	espera = {}
 	bita.ev("elige", {"n": ops.size(), "yo": tuyo, "tardo": bita.t - t0, "que": str(ops[r]).left(40)})
 	for i in bs.size():
@@ -533,6 +535,12 @@ func globo(p: Node3D, t: String, seg := -1.0, alto := 2.12) -> void:
 	_globos.append({"l": l, "p": p, "alto": alto})
 	bita.leyo(t)
 	Jugo.toca("letra", -14, 0.9)
+
+func sin_globos() -> void:
+	for g in _globos:
+		if is_instance_valid(g.l):
+			g.l.queue_free()
+	_globos.clear()
 
 func _mueve_globos() -> void:
 	var c := get_viewport().get_camera_3d()

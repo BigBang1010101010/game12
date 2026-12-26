@@ -33,7 +33,7 @@ func _cabina() -> Dictionary:
 	# espuma en la pared, discos y calcomanías
 	for i in 12:
 		for k in 4:
-			o.caja("tela", Vector3(-2.2 + i * 0.4, 1.15 + k * 0.36, -f / 2 + 0.05), Vector3(0.36, 0.32, 0.07 if (i + k) % 2 else 0.12), Color("2c2a34") if (i + k) % 2 else Color("353240"), false, 2)
+			o.caja("tela", Vector3(-2.2 + i * 0.4, 1.15 + k * 0.36, -f / 2 + 0.05), Vector3(0.36, 0.32, 0.07 if (i + k) % 2 else 0.12), Color("4b4660") if (i + k) % 2 else Color("5d5676"), false, 2)
 	o.en(Vector3(2.55, 0, 0.3), -PI / 2)
 	o.caja("roble", Vector3.ZERO, Vector3(2.2, 1.9, 0.36), Color("6b452e"))
 	for k in 4:
@@ -44,31 +44,41 @@ func _cabina() -> Dictionary:
 	o.mesa(Vector3(0, 0, -0.75), 0, 2.5, 0.85, 0.86, Color("3a2a22"))
 	for s in [-1, 1]:
 		o.en(Vector3(s * 0.62, 0.86, -0.75))
-		o.caja("liso", Vector3.ZERO, Vector3(0.62, 0.10, 0.56), Color("23252b"))
-		o.cil("metal", Vector3(-0.05, 0.10, 0), 0.235, 0.235, 0.022, Color("8d9094"), 36)
-		o.cil("metal", Vector3(0.24, 0.10, -0.18), 0.028, 0.028, 0.07, Color("b9bcc0"), 12)
-		o.cil("metal", Vector3(0.24, 0.165, -0.18), 0.007, 0.007, 0.27, Color("d8dadd"), 8, Basis(Vector3.UP, 0.42) * Basis(Vector3.RIGHT, PI / 2))
+		o.caja("liso", Vector3.ZERO, Vector3(0.62, 0.10, 0.56), Color("5b5f6d"))
+		o.caja("liso", Vector3(0, 0.012, 0.281), Vector3(0.58, 0.012, 0.006), Color("c9ccd4"))
+		o.cil("liso", Vector3(-0.05, 0.10, 0), 0.240, 0.240, 0.022, Color("c4c7cd"), 40)
+		o.cil("liso", Vector3(0.24, 0.10, -0.18), 0.028, 0.028, 0.07, Color("d5d8dc"), 14)
+		o.caja("luz", Vector3(0.24, 0.101, 0.20), Vector3(0.05, 0.012, 0.05), Color("ff7a5c") if s < 0 else Color("6fd6e4"))
+		o.cil("liso", Vector3(0.24, 0.165, -0.18), 0.008, 0.008, 0.27, Color("eceef0"), 8, Basis(Vector3.UP, 0.42) * Basis(Vector3.RIGHT, PI / 2))
 	o.en(Vector3(0, 0.86, -0.75))
-	o.caja("liso", Vector3.ZERO, Vector3(0.44, 0.11, 0.52), Color("1b1d22"))
+	o.caja("liso", Vector3.ZERO, Vector3(0.44, 0.11, 0.52), Color("3f434f"))
+	# agujas de volumen hechas de lucecitas
+	for s in [-1, 1]:
+		for k in 8:
+			o.caja("luz", Vector3(s * 0.195, 0.111, 0.10 - k * 0.036), Vector3(0.022, 0.008, 0.022), Color("6fe08a") if k < 5 else (Color("ffd66b") if k < 7 else Color("ff5a4a")))
 	for i in 3:
 		for k in 4:
-			o.cil("metal", Vector3(-0.13 + i * 0.13, 0.11, -0.19 + k * 0.08), 0.019, 0.016, 0.028, Color("d8dadd"), 10)
+			o.cil("liso", Vector3(-0.11 + i * 0.11, 0.11, -0.19 + k * 0.08), 0.019, 0.016, 0.028, Color("e4e6ea"), 12)
 	for i in 3:
-		o.caja("metal", Vector3(-0.13 + i * 0.13, 0.11, 0.17), Vector3(0.035, 0.02, 0.05), Color("e2603f"))
+		o.caja("liso", Vector3(-0.11 + i * 0.11, 0.11, 0.17), Vector3(0.035, 0.02, 0.05), Color("ff7a5c"))
 	# micrófono de brazo
 	o.en(Vector3(-1.05, 0.86, -1.05))
-	o.cil("metal", Vector3.ZERO, 0.014, 0.014, 0.55, Color("9a9da0"), 8, Basis(Vector3.BACK, -0.35))
-	o.cil("metal", Vector3(0.19, 0.51, 0), 0.012, 0.012, 0.42, Color("9a9da0"), 8, Basis(Vector3.BACK, -1.2))
+	o.cil("liso", Vector3.ZERO, 0.014, 0.014, 0.55, Color("9a9da0"), 8, Basis(Vector3.BACK, -0.35))
+	o.cil("liso", Vector3(0.19, 0.51, 0), 0.012, 0.012, 0.42, Color("9a9da0"), 8, Basis(Vector3.BACK, -1.2))
 	o.cil("liso", Vector3(0.56, 0.54, 0.0), 0.040, 0.040, 0.13, Color("1b1d22"), 16)
 	o.pieza("potted_plant_02", Vector3(-2.3, 0, -1.6) if false else Vector3(-2.35, 0.0, -1.7), 0.4, 0.62)
 	o.en(Vector3.ZERO)
-	o.foco(Vector3(0.3, 2.3, 0.3), Color("ffd9a8"), 1.9, 5.5)
-	o.foco(Vector3(-1.8, 1.9, -1.2), Color("b08aff"), 1.2, 3.6)
+	# lámpara sobre los platos, luz morada de un lado y tira de luz detrás de la mesa
+	o.foco(Vector3(0.0, 2.2, 0.05), Color("ffdcb0"), 2.6, 5.5)
+	o.foco(Vector3(-2.0, 1.9, -1.0), Color("a888ff"), 2.6, 4.6)
+	o.foco(Vector3(2.0, 1.7, -1.5), Color("ff8a6a"), 1.6, 3.4)
+	o.caja("luz", Vector3(0, 0.80, -1.19), Vector3(2.5, 0.02, 0.02), Color("b58cff"))
+	o.caja("luz", Vector3(0, 2.18, -f / 2 + 0.12), Vector3(3.6, 0.025, 0.02), Color("ff8a6a"))
 	var n := pieza(o, true)
 	return {"nodo": n, "marcas": {"entra": [Vector3(0.2, 0.05, 0.9), 0.0]}}
 
 func entra(hora: float) -> void:
-	await u.entra_obra(_cabina(), hora, ["8f86a0", 0.55])
+	await u.entra_obra(_cabina(), hora, ["b9accf", 0.92])
 	var o: Vector3 = d.sala.nodo.position
 	d.son.ambientes({"sala": -28.0})
 	_platos = []
@@ -278,7 +288,7 @@ func _controles() -> void:
 	_sl.max_value = 1.14
 	_sl.step = 0.001
 	_sl.value = 1.0
-	var w := minf(W - 60.0, 560.0)
+	var w := minf(W - 60.0, 680.0)
 	_sl.custom_minimum_size = Vector2(w, 74)
 	_sl.size = _sl.custom_minimum_size
 	_sl.position = Vector2(W * 0.5 - w * 0.5, H - (196 if not par else 380))
@@ -309,7 +319,7 @@ func _controles() -> void:
 		capa().add_child(b)
 		_bs.append(b)
 	var s := ui.boton("¡Suéltalo!", func(): _suelta = true, HoraUI.SABOR.cuerpo, 31)
-	s.custom_minimum_size = Vector2(minf(w - 400.0, 200.0) if w > 590 else w - 396.0, 84)
+	s.custom_minimum_size = Vector2(w - 400.0, 84)
 	s.position = Vector2(W * 0.5 - s.custom_minimum_size.x * 0.5, H - (108 if not par else 270))
 	if par:
 		s.custom_minimum_size = Vector2(w, 96)

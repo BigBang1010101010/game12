@@ -70,7 +70,10 @@ func correr(x: UnDia) -> void:
 	await ui.di("walter", P.da)
 	ui.cierra()
 	u.bita.ev("carta")
-	await Papel.hoja(ui, carta(u), {"tam": 31, "lento": 1, "boton": "Guardarla"})
+	# en dos partes: la primera es lo que contaste; la segunda, lo que él vio. Con la foto que te tomó el día
+	var ct := carta(u)
+	await Papel.hoja(ui, ct[0], {"tam": 38, "lento": 1, "boton": "Voltear"})
+	await Papel.hoja(ui, ct[1], {"tam": 38, "lento": 1, "boton": "Guardarla", "foto": _la_foto()})
 	# el principio de la suya
 	var ops := []
 	var cual := []
@@ -81,6 +84,9 @@ func correr(x: UnDia) -> void:
 				txt = txt.format({"consejo": P.consejo[clampi(int(u.g.get("consejo", 2)), 0, 2)]})
 			ops.append(txt)
 			cual.append(k)
+	if u.g.has("sobre"):
+		ops.append(P.inicio_sobre)
+		cual.append(9)
 	while ops.size() > 5:
 		ops.pop_front()
 		cual.pop_front()
@@ -109,7 +115,18 @@ func correr(x: UnDia) -> void:
 	j.fijo = false
 	j.persona.mirar_a = null
 
-## La carta sale de lo que hiciste, dijiste y notaste. Ninguna es igual
+## La foto de la puerta que más repetiste; si no repetiste, la primera del día
+func _la_foto() -> Dictionary:
+	var mejor := {}
+	var n := 0
+	for x in u.fotos:
+		var v := int(u.g.veces.get(x.id, 1))
+		if v > n:
+			n = v
+			mejor = x
+	return mejor
+
+## La carta sale de lo que hiciste, dijiste y notaste. Ninguna es igual. Regresa sus dos caras
 static func carta(u: UnDia) -> Array:
 	var C: Dictionary = u.T.carta
 	var g := u.g
@@ -124,6 +141,8 @@ static func carta(u: UnDia) -> Array:
 		if g.dicho.has(k) and n < 2:
 			ls.append(UnDia.llena(str(de[k]).format({"x": g.dicho[k]}), {}))
 			n += 1
+	var uno := ls
+	ls = []
 	# lo que repitió sin que nadie se lo pidiera
 	var mas := ""
 	var nm := 1
@@ -142,11 +161,14 @@ static func carta(u: UnDia) -> Array:
 		ls.append(str(C.saludo).format({"k": UnDia.veces(s)}))
 	else:
 		ls.append(C.nosaludo)
-	if int(g.montones) > 0:
+	var hl: int = g.get("halladas", []).size()
+	if int(g.get("entregas", 0)) > 0:
+		ls.append(str(C.caja).format({"n": hl}) if hl > 1 else C.caja1)
+	elif int(g.montones) > 0:
 		ls.append(str(C.montones).format({"n": g.montones}))
 	ls.append(C.cierra)
 	ls.append(C.firma)
-	return ls
+	return [uno, ls]
 
 func _parada(b: Vector3) -> void:
 	var o := Obra.new("Parada", 8)
@@ -182,6 +204,14 @@ func _parada(b: Vector3) -> void:
 	l.omni_range = 6.5
 	_nodo.add_child(l)
 	l.position = Vector3(-0.4, 2.3, 0.2)
+	# luz suave del lado de quien llega: sin ella, la cara de Walter salía roja y dura
+	var l2 := OmniLight3D.new()
+	l2.light_color = Color("ffeedd")
+	l2.light_energy = 1.25
+	l2.omni_range = 4.2
+	l2.light_specular = 0.2
+	_nodo.add_child(l2)
+	l2.position = Vector3(-1.5, 1.55, 1.7)
 	var t := Label3D.new()
 	t.text = "12:10"
 	t.font = ui.negra

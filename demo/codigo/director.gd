@@ -100,6 +100,10 @@ func _ready() -> void:
 	if UnDia.pedido():
 		UnDia.abrir(self)
 		return
+	if OS.has_environment("MIDE"):
+		var vg: Node = load("res://demo/codigo/vigia.gd").new()
+		vg.d = self
+		add_child(vg)
 	if OS.has_environment("AUTO"):
 		var b: Node = load("res://demo/codigo/robot.gd").new()
 		b.d = self

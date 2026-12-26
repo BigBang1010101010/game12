@@ -302,7 +302,7 @@ static func calle(m: Mundo) -> Dictionary:
 static func bodega(m: Mundo) -> Dictionary:
 	return taller(m, false)
 
-static func taller(m: Mundo, clase := true) -> Dictionary:
+static func taller(m: Mundo, clase = true) -> Dictionary:
 	var o := Obra.new("Taller", 12)
 	var w := 13.0
 	var d := 10.0
@@ -313,7 +313,9 @@ static func taller(m: Mundo, clase := true) -> Dictionary:
 	# banco de pruebas con el claro que hay que cruzar
 	o.mesa(Vector3(-0.2, 0, -0.2), 0, 1.0, 1.2, 0.95, Color("b08a5e"), "roble_claro")
 	o.mesa(Vector3(3.8, 0, -0.2), 0, 1.0, 1.2, 0.95, Color("b08a5e"), "roble_claro")
-	if clase:
+	if str(clase) == "solo":
+		pass
+	elif clase:
 		o.en(Vector3(1.8, 0, -0.2))
 		for k in 6:
 			for s in [-1, 1]:
@@ -622,7 +624,7 @@ static func rio(m: Mundo) -> Dictionary:
 	return {"nodo": r, "largo": 190.0, "inicio": 40.0, "marcas": {"entra": [Vector3(-40, 1.0, 20), PI], "muelle": [Vector3(-40, 1.0, 10), PI / 2]}}
 
 ## Cancha de básquetbol con gradas a los lados, inspirada en un gimnasio universitario
-static func cancha(m: Mundo) -> Dictionary:
+static func cancha(m: Mundo, duela := Color("d8a868")) -> Dictionary:
 	var o := Obra.new("Cancha", 41)
 	var w := 30.0
 	var d := 44.0
@@ -632,7 +634,7 @@ static func cancha(m: Mundo) -> Dictionary:
 	o.cuarto(w, d, h, [], [], [[13.9, 16.1, 0.0, 2.6]], [], "yeso", Color("d9d1c3"), 1.4, Color("8b1e2d"))
 	# duela de la cancha 28 x 15 y lineas
 	o.en(Vector3.ZERO)
-	o.caja("piso", Vector3(0, 0.0, 0), Vector3(15.4, 0.04, 28.4), Color("d8a868"), false, 0.35)
+	o.caja("piso", Vector3(0, 0.0, 0), Vector3(15.4, 0.04, 28.4), duela, false, 0.35)
 	var blanco := Color("f4f1ea")
 	for s in [-1, 1]:
 		o.caja("liso", Vector3(s * 7.5, 0.041, 0), Vector3(0.06, 0.005, 28.0), blanco)

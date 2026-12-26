@@ -19,6 +19,11 @@ void vertex() {
 	VERTEX += vec3(sin(TIME * 1.1 + COLOR.r * 9.0), 0.0, cos(TIME * 0.9 + COLOR.r * 7.0)) * 0.0014 * v * v;
 	tang = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 }
+varying vec3 bs;
+// La version web calcula en sRGB (OUTPUT_IS_SRGB): aqui todo se hace en lineal y al final se regresa.
+// Sin esto, en el telefono el cuello salia naranja y el pelo, negro parejo.
+vec3 lin(vec3 c, bool s) { return s ? c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878) : c; }
+vec3 fuera(vec3 c, bool s) { return s ? pow(max(c, vec3(0.0)), vec3(0.4545)) : c; }
 void fragment() {
 	vec4 t = texture(mechones, UV, -0.6);
 	float v = COLOR.b;
@@ -43,7 +48,8 @@ void fragment() {
 	c *= (0.80 + 0.40 * COLOR.r) * mix(0.50, 1.40, t.r) * mix(0.55, 1.0, smoothstep(0.0, 0.35, v)) * mix(0.55, 1.0, t.g * 1.5);
 	c = mix(c, c * vec3(1.10, 0.99, 0.90), (t.b - 0.4) * 0.6);
 	base = c;
-	ALBEDO = c * mix(0.55, 1.0, COLOR.g);
+	bs = fuera(c, OUTPUT_IS_SRGB) * (OUTPUT_IS_SRGB ? 0.7 : 1.0);
+	ALBEDO = fuera(c * mix(0.55, 1.0, COLOR.g) * (OUTPUT_IS_SRGB ? 0.62 : 1.0), OUTPUT_IS_SRGB);   // en sRGB el brillo pesa mas
 	AO = COLOR.g * mix(0.55, 1.0, t.g);
 	AO_LIGHT_AFFECT = 0.45;
 	ROUGHNESS = 0.75;
@@ -51,8 +57,11 @@ void fragment() {
 	NORMAL = normalize(FRONT_FACING ? NORMAL : -NORMAL);
 }
 void light() {
+	// en sRGB el sol pesa el triple de lo que debe: se comprime lo que pasa de uno
+	float fz = max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) * ATTENUATION / PI;
+	vec3 lc = LIGHT_COLOR * (OUTPUT_IS_SRGB && fz > 1.0 ? pow(fz, -0.5455) : 1.0);
 	float nl = dot(NORMAL, LIGHT);
-	vec3 lz = LIGHT_COLOR * ATTENUATION / PI;
+	vec3 lz = lc * ATTENUATION / PI;
 	DIFFUSE_LIGHT += lz * clamp(nl * 0.72 + 0.28, 0.0, 1.0);
 	// dos reflejos corridos a lo largo de la hebra: uno claro y angosto, otro del color del pelo y ancho
 	vec3 h = normalize(LIGHT + VIEW);
@@ -66,7 +75,7 @@ void light() {
 	float ve = clamp(nl * 1.6 + 0.35, 0.0, 1.0) * (0.35 + 0.9 * br);
 	// el pelo muy oscuro brilla menos: si no, con luz de fiesta parece liston de metal
 	float os = clamp(0.42 + dot(base, vec3(0.3, 0.5, 0.2)) * 14.0, 0.42, 1.0);
-	SPECULAR_LIGHT += lz * ve * (vec3(0.085) * os * s1 + (base * 1.5 + vec3(0.012) * os) * s2);
+	SPECULAR_LIGHT += lz * ve * (vec3(0.085) * os * s1 + (bs * 1.5 + vec3(0.012) * os) * s2);
 	// a contraluz la orilla se enciende
-	SPECULAR_LIGHT += lz * base * pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 5.0) * 0.9;
+	SPECULAR_LIGHT += lz * bs * pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 5.0) * 0.9;
 }

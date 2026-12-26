@@ -30,8 +30,14 @@ void vertex() {
 	VERTEX += normalize(d * vec3(1.0, 0.45, 1.0)) * volumen * smoothstep(0.075, 0.16, length(d));
 }
 
+// La version web calcula en sRGB (OUTPUT_IS_SRGB): aqui todo se hace en lineal y al final se regresa.
+// Sin esto, en el telefono el cuello salia naranja y el pelo, negro parejo.
+vec3 lin(vec3 c, bool s) { return s ? c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878) : c; }
+vec3 fuera(vec3 c, bool s) { return s ? pow(max(c, vec3(0.0)), vec3(0.4545)) : c; }
+
 void fragment() {
 	vec4 c = texture(foto, UV);
+	c.rgb = lin(c.rgb, OUTPUT_IS_SRGB);
 	float a = c.a * (gorro > 0.0 ? 0.0 : 1.0);
 	// el corte no es una linea: cada mechon termina donde quiere
 	float hilo = suave(lugar.x * 26.0) * 0.6 + suave(lugar.x * 95.0) * 0.4;
@@ -47,7 +53,7 @@ void fragment() {
 	base = mix(base, color_puntas * rel, ray * mechas);
 	// la raiz y lo de adentro quedan mas oscuros
 	base *= mix(0.80, 1.06, smoothstep(alturas.y, mix(alturas.y, alturas.x, 0.5), alto));
-	ALBEDO = base * 0.88;
+	ALBEDO = fuera(base * (OUTPUT_IS_SRGB ? 0.6 : 0.88), OUTPUT_IS_SRGB);
 	ALPHA = a;
 	ROUGHNESS = 0.55;
 	SPECULAR = 0.0;   // el reflejo del cuarto en laminas planas sale como manchas grises: el brillo lo pone light()
@@ -67,15 +73,18 @@ void fragment() {
 // brillo corre a lo ancho del cabello, como en el pelo de verdad: uno blanco angosto y otro mas ancho del color del pelo.
 float brillo(vec3 t, vec3 h, float n) { float d = dot(t, h); return smoothstep(-1.0, 0.0, d) * pow(sqrt(max(1.0 - d * d, 0.0)), n); }
 void light() {
+	// en sRGB el sol pesa el triple de lo que debe: se comprime lo que pasa de uno
+	float fz = max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) * ATTENUATION / PI;
+	vec3 lc = LIGHT_COLOR * (OUTPUT_IS_SRGB && fz > 1.0 ? pow(fz, -0.5455) : 1.0);
 	float d = clamp((dot(NORMAL, LIGHT) + 0.9) / 1.9, 0.0, 1.0);
 	d = mix(0.45, d, 0.60);
-	DIFFUSE_LIGHT += d * mix(ATTENUATION, sqrt(ATTENUATION), 0.25) * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += d * mix(ATTENUATION, sqrt(ATTENUATION), 0.25) * lc / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	vec3 t1 = normalize(hebra + NORMAL * (corre + 0.10));
 	vec3 t2 = normalize(hebra + NORMAL * (corre - 0.14));
 	float mira = clamp(dot(NORMAL, LIGHT) * 0.8 + 0.4, 0.0, 1.0);
-	SPECULAR_LIGHT += (vec3(0.010) * brillo(t1, h, 90.0) + ALBEDO * 0.60 * brillo(t2, h, 22.0)) * mira * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (vec3(0.010) * brillo(t1, h, 90.0) + ALBEDO * 0.60 * brillo(t2, h, 22.0)) * mira * ATTENUATION * lc;
 	// a contraluz la orilla se enciende
 	float at = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 5.0);
-	SPECULAR_LIGHT += ALBEDO * at * 0.55 * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += ALBEDO * at * 0.55 * ATTENUATION * lc;
 }

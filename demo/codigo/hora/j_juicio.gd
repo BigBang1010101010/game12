@@ -89,11 +89,12 @@ func _arma_cuarto() -> void:
 	# maleta
 	o.pieza("vintage_suitcase", Vector3(-0.15, 0.0, -1.15) if _v.maleta == 0 else Vector3(1.85, 0.0, -2.0), 0.2, 0.62)
 	# pato
-	o.en(Vector3(0.1, 0.75, -0.9))
+	o.en(Vector3(0.16, 0.75, -0.86))
 	var cp: Color = [Color("ffd23c"), Color("4fae4a")][_v.pato]
-	o.cil("liso", Vector3(0, 0.0, 0), 0.075, 0.055, 0.075, cp, 18)
-	o.cil("liso", Vector3(0, 0.07, -0.03), 0.045, 0.035, 0.07, cp, 16)
-	o.caja("liso", Vector3(0, 0.09, -0.085), Vector3(0.035, 0.014, 0.035), Color("f07a2a"))
+	o.cil("liso", Vector3(0, 0.0, 0), 0.105, 0.080, 0.105, cp, 20)
+	o.cil("liso", Vector3(0.055, 0.095, 0.03), 0.064, 0.050, 0.10, cp, 18)
+	o.caja("liso", Vector3(0.135, 0.125, 0.05), Vector3(0.06, 0.02, 0.05), Color("f07a2a"))
+	o.cil("liso", Vector3(0.09, 0.155, 0.075), 0.010, 0.010, 0.012, Color("1b1d24"), 10)
 	# paraguas
 	if _v.paraguas == 0:
 		o.en(Vector3(-1.75, 0.42, -0.3))
@@ -112,7 +113,9 @@ func _arma_cuarto() -> void:
 	o.en(Vector3.ZERO)
 	if _v.lampara == 0:
 		o.foco(Vector3(-0.05, 1.25, -1.2), Color("ffc87a"), 1.5, 3.4)
-	o.foco(Vector3(0.0, 2.6, 0.6), Color("fff0dc"), 1.7, 7.5)
+	o.foco(Vector3(0.0, 2.6, 0.6), Color("fff0dc"), 3.4, 8.5)
+	o.foco(Vector3(-1.6, 2.2, -0.9), Color("ffe6c4"), 1.8, 4.5)
+	o.foco(Vector3(1.6, 2.2, -0.9), Color("ffe6c4"), 1.8, 4.5)
 	var n := pieza(o)
 	_cuarto.add_child(n)
 	# lo que gira se arma aparte: el cuadro y la silla tirada
@@ -143,12 +146,12 @@ func juega() -> Dictionary:
 	m.u = u
 	u.add_child(m)
 	var par := ui.parado()
-	m.fov = 60.0 if not par else 62.0
+	m.fov = 50.0 if not par else 58.0
 	m.gira_solo = false
 	m.rango = [-0.75, 0.75]
 	m._pitch = -0.17
 	var seg: float = [16.0, 11.0, 8.0][nivel]
-	await m.abre(o + Vector3(0, 1.62, 1.9 if not par else 2.0), 0.0, {}, "Mira bien. Tienes %d segundos." % int(seg), false)
+	await m.abre(o + Vector3(0, 1.62, 1.75 if not par else 2.0), 0.0, {}, "Mira bien. Tienes %d segundos." % int(seg), false)
 	ui.espera = {}
 	d.son.musica("musica_tension", -20, true, 0.3)
 	d.ui.fundido(0.0, 0.2)

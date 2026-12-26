@@ -26,7 +26,7 @@ var _mi := []
 var _su := []
 
 func entra(hora: float) -> void:
-	await u.entra("cancha", hora, "centro", ["d8d2c6", 0.75])
+	await u.entra("cancha", hora, "centro", ["cfc8bb", 0.56], Color("a8703a"))
 	d.son.ambientes({"multitud": -27.0})
 	# las dos gradas con gente (retratada, un solo dibujo por grada)
 	var gr = load("res://demo/codigo/cancha_viva.gd").new()
@@ -50,10 +50,21 @@ func entra(hora: float) -> void:
 	ob.en(Vector3.ZERO)
 	for k in 8:
 		ob.caja("liso", Vector3(0, k * 0.42, -(16.0 + k * 0.7)), Vector3(25.0, 0.42, 0.7), Color("8b1e2d") if k % 2 == 0 else Color("6d1824"))
-	ob.caja("liso", Vector3(0, 4.6, -21.7), Vector3(30.0, 8.0, 0.1), Color("3a1a22"))
-	ob.caja("liso", Vector3(0, 7.0, -21.6), Vector3(7.0, 2.6, 0.1), Color("15161b"))
-	for k in 2:
-		ob.caja("luz", Vector3(-1.9 + k * 3.8, 7.6, -21.52), Vector3(1.5, 1.4, 0.03), Color("ffb648"))
+	# pared del fondo pintada, con pendones: el balón en el aire se ve contra algo claro
+	ob.caja("yeso", Vector3(0, 3.4, -21.7), Vector3(30.0, 9.6, 0.1), Color("c7b69c"))
+	ob.caja("liso", Vector3(0, 5.0, -21.62), Vector3(30.0, 0.55, 0.06), Color("8b1e2d"))
+	for k in 9:
+		if k != 4:
+			ob.caja("tela", Vector3(-12.0 + k * 3.0, 7.0, -21.5), Vector3(1.7, 3.2, 0.05), [Color("8b1e2d"), Color("efe6d4"), Color("27405f")][k % 3], false, 2)
+			ob.caja("liso", Vector3(-12.0 + k * 3.0, 9.0, -21.46), Vector3(1.7, 0.28, 0.03), [Color("efe6d4"), Color("8b1e2d"), Color("efe6d4")][k % 3])
+	# marco blanco del tablero: el vidrio solo no se distinguía de la gente
+	for s in [-1, 1]:
+		ob.caja("liso", Vector3(s * 0.875, 2.9, -14.12), Vector3(0.05, 1.05, 0.05), Color("f6f3ec"))
+	ob.caja("liso", Vector3(0, 2.9, -14.12), Vector3(1.8, 0.05, 0.05), Color("f6f3ec"))
+	ob.caja("liso", Vector3(0, 3.90, -14.12), Vector3(1.8, 0.05, 0.05), Color("f6f3ec"))
+	ob.caja("vidrio", Vector3(0, 2.92, -14.16), Vector3(1.74, 1.0, 0.02), Color(0.93, 0.96, 1.0, 0.5))
+	for k in 3:
+		ob.foco(Vector3(-8.0 + k * 8.0, 7.5, -17.5), Color("fff1dc"), 1.5, 11.0)
 	d.sala.nodo.add_child(pieza(ob))
 	balon = _balon()
 	balon2 = _balon()

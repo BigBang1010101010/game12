@@ -148,6 +148,7 @@
   {"di": "¿Usted le escribe a alguien?", "ops": ["A mi casa. Poco.", "A nadie.", "¿Y usted?"], "re": ["Poco es más que yo.", "Está a tiempo.", "Tengo una sobrina. Nora. Le debo una carta."]},
   {"di": "Oiga. ¿Usted cómo empieza una carta?", "ops": ["Con el nombre.", "Con algo que pasó.", "No sé."], "re": ["Hasta ahí llego yo.", "¿Aunque sea chiquito?", "Ya somos dos."]}
  ],
+ "caja": {"di": ["¿Y eso? A la caja de cosas perdidas. Van {n}.", "Otra. La caja ya no cierra. Van {n}.", "Usted ve cosas que nadie ve. Van {n}."], "sobre": "...Ese es mío. No le puse nada. Gracias."},
  "confronta": {"op": "¿Usted escribe las hojas?", "re": "Yo barro."},
  "rio_barre": "Uy. Va a querer una toalla.",
  "adrian": {
@@ -194,6 +195,7 @@
    "Nora: te debo una carta desde hace ocho años.",
    "Nora: alguien me dijo que empezara con {consejo}."
   ],
+  "inicio_sobre": "Nora: este sobre ya te lo mandé vacío. Hoy va lleno.",
   "consejo": ["tu nombre", "algo que pasó", "un no sé"],
   "nada": "No sé nada de usted.",
   "nada_re": "No. Pero ya preguntó. Mañana barro a las siete.",
@@ -209,6 +211,7 @@
   "vio": "La primera persona a la que volteó a ver fui yo. Eso no me pasaba desde hace años.",
   "saludo": "Me saludó {k}. Los conté.", "nosaludo": "A mí no me vio. No se apure. Casi nadie.",
   "montones": "Tiró {n} montones. Los volví a juntar. Truenan bonito.",
+  "caja": "Me trajo {n} cosas que no eran suyas.", "caja1": "Me trajo una cosa que no era suya.",
   "cierra": "No sé qué va a ser de usted. Pero hoy estuvo.",
   "firma": "W."
  },

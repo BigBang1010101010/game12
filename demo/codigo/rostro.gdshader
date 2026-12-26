@@ -102,10 +102,16 @@ vec2 raicitas(vec2 u) {
 	return vec2(r, ve);
 }
 
+// La version web calcula en sRGB (OUTPUT_IS_SRGB): aqui todo se hace en lineal y al final se regresa.
+// Sin esto, en el telefono el cuello salia naranja y el pelo, negro parejo.
+vec3 lin(vec3 c, bool s) { return s ? c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878) : c; }
+vec3 fuera(vec3 c, bool s) { return s ? pow(max(c, vec3(0.0)), vec3(0.4545)) : c; }
+
 void fragment() {
 	// el cuello termina sobre el del cuerpo, que ya es del mismo tono: basta un corte limpio
 	if (!es_boca && vpelo < 0.5 && COLOR.g > 0.16 + 0.03 * azar(floor(FRAGCOORD.xy))) { discard; }
-	vec3 f = texture(foto, UV).rgb;
+	bool s = OUTPUT_IS_SRGB;
+	vec3 f = lin(texture(foto, UV).rgb, s);
 	vec4 d = texture(datos, UV);
 	float h = es_boca ? 0.0 : max(d.g, smoothstep(0.60, 0.95, vpelo) * tenido);   // los rayitos rubios de la foto tambien son pelo
 	if (calva > 0.5 && !es_boca) {
@@ -127,11 +133,11 @@ void fragment() {
 		float b = (1.0 - wp) * dot(z, fuerza_m) * (1.0 - clamp(textureLod(datos_m, UV, 2.0).g * 1.7, 0.0, 1.0));
 		// de cada papa se toma el dibujo (cejas, arrugas, labios) y no la luz de su foto: asi no se nota
 		// donde empieza una cara y termina la otra
-		vec3 gb = textureLod(foto, UV, 6.0).rgb / piel_d;
-		vec3 fp = texture(foto_p, UV).rgb;
-		vec3 fm = texture(foto_m, UV).rgb;
-		vec3 cpa = mix(fp / piel_p, fp / max(textureLod(foto_p, UV, 6.0).rgb, vec3(0.02)) * gb, 0.72);
-		vec3 cma = mix(fm / piel_m, fm / max(textureLod(foto_m, UV, 6.0).rgb, vec3(0.02)) * gb, 0.72);
+		vec3 gb = lin(textureLod(foto, UV, 6.0).rgb, s) / piel_d;
+		vec3 fp = lin(texture(foto_p, UV).rgb, s);
+		vec3 fm = lin(texture(foto_m, UV).rgb, s);
+		vec3 cpa = mix(fp / piel_p, fp / max(lin(textureLod(foto_p, UV, 6.0).rgb, s), vec3(0.02)) * gb, 0.72);
+		vec3 cma = mix(fm / piel_m, fm / max(lin(textureLod(foto_m, UV, 6.0).rgb, s), vec3(0.02)) * gb, 0.72);
 		// el bigote de un papa no se hereda
 		a *= 1.0 - bigote_p * smoothstep(0.352, 0.368, UV.y) * exp(-pow(abs(UV.x - 0.5) / 0.13, 6.0));
 		vec3 cm = cpa * a + cma * b + c * (1.0 - a - b);
@@ -159,7 +165,7 @@ void fragment() {
 		cp *= mix(vec3(1.0), vec3(0.62, 0.46, 0.36), m * zona * pecas);
 	}
 	if (!es_boca && barba > 0.0) {
-		vec3 rb = texture(foto_b, UV).rgb / piel_b;
+		vec3 rb = lin(texture(foto_b, UV).rgb, s) / piel_b;
 		float baja = smoothstep(0.372, 0.392, UV.y) * (1.0 - smoothstep(0.52, 0.60, UV.y)) * exp(-pow(abs(UV.x - 0.5) / 0.27, 6.0));
 		pb = (1.0 - smoothstep(0.40, 0.82, rb.r)) * baja * barba * (1.0 - h);
 		vec2 pl = pelitos(UV);
@@ -199,13 +205,13 @@ void fragment() {
 	vec3 nm = texture(relieve, UV).rgb;
 	if (gorra.a > 0.5 && !es_boca) {
 		float g = smoothstep(0.35, 0.65, vpelo);
-		col = mix(col, gorra.rgb, g);
+		col = mix(col, lin(gorra.rgb, s), g);
 		rug = mix(rug, 0.35, g);
 		esp = mix(esp, 0.4, g);
 		nm = mix(nm, vec3(0.5, 0.5, 1.0), g);
 	}
 	reves = FRONT_FACING ? 0.0 : 1.0;
-	ALBEDO = col;
+	ALBEDO = fuera(s ? col * mix(0.84, 0.64, h) : col, s);
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = rug;
@@ -220,14 +226,17 @@ void fragment() {
 // mas lejos que el azul en la orilla de la sombra, y el brillo tiene dos capas (poro y grasa).
 float ggx(float nh, float a) { float a2 = a * a; float f = (nh * a2 - nh) * nh + 1.0; return a2 / (PI * f * f); }
 void light() {
-	DIFFUSE_LIGHT += reves * LIGHT_COLOR / PI * (LIGHT_IS_DIRECTIONAL ? 0.15 : ATTENUATION * 0.24);
+	// en sRGB el sol pesa el triple de lo que debe: se comprime lo que pasa de uno
+	float fz = max(LIGHT_COLOR.r, max(LIGHT_COLOR.g, LIGHT_COLOR.b)) * ATTENUATION / PI;
+	vec3 lc = LIGHT_COLOR * (OUTPUT_IS_SRGB && fz > 1.0 ? pow(fz, -0.5455) : 1.0);
+	DIFFUSE_LIGHT += reves * lc / PI * (LIGHT_IS_DIRECTIONAL ? 0.15 : ATTENUATION * 0.24);
 	float nl = dot(NORMAL, LIGHT);
 	vec3 envuelve = mix(vec3(0.27, 0.15, 0.10), vec3(0.10), clamp(vpelo, 0.0, 1.0));
 	vec3 d = clamp((vec3(nl) + envuelve) / (vec3(1.0) + envuelve), 0.0, 1.0);
 	d = d * d * (3.0 - 2.0 * d) * 0.35 + d * 0.65;
 	vec3 at = pow(vec3(clamp(ATTENUATION, 0.0001, 1.0)), vec3(0.80, 0.97, 1.03)) * step(0.0005, ATTENUATION);
 	at = LIGHT_IS_DIRECTIONAL ? at : vec3(ATTENUATION);
-	DIFFUSE_LIGHT += (1.0 - reves) * d * at * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += (1.0 - reves) * d * at * lc / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
 	float vh = clamp(dot(VIEW, h), 0.0, 1.0);
@@ -235,6 +244,6 @@ void light() {
 	float r = ROUGHNESS;
 	float lob = mix(ggx(nh, r * r), ggx(nh, r * r * 0.42), 0.22);
 	float gv = 0.25 / max(0.18, mix(clamp(nl, 0.0, 1.0), 1.0, 0.3) * mix(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.0, 0.3));
-	SPECULAR_LIGHT += vec3(lob * f * gv * clamp(nl, 0.0, 1.0)) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT * (1.0 - reves) * mix(vec3(1.0), ALBEDO * 3.0, clamp(vpelo, 0.0, 1.0));
+	SPECULAR_LIGHT += vec3(lob * f * gv * clamp(nl, 0.0, 1.0)) * ATTENUATION * lc * SPECULAR_AMOUNT * (1.0 - reves) * mix(vec3(1.0), ALBEDO * 3.0, clamp(vpelo, 0.0, 1.0));
 }
 #endif

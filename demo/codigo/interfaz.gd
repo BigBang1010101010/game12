@@ -275,7 +275,7 @@ func fundido(a: float, t := 0.8) -> void:
 	var mio := _fund
 	var m: ShaderMaterial = tunel.material
 	var de: float = m.get_shader_parameter("fundido") if m.get_shader_parameter("fundido") != null else 0.0
-	if t <= 0.0:
+	if t <= 0.0 or (avisa.is_valid() and absf(de - a) < 0.004):
 		m.set_shader_parameter("fundido", a)
 		return
 	var w := create_tween()

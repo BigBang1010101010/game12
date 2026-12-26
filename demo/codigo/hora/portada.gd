@@ -74,8 +74,10 @@ func _camara(p: Array) -> void:
 	var af: Vector3 = p[2]
 	var t := Time.get_ticks_msec() * 0.001
 	var par := ui.parado()
-	var c: Vector3 = p[0] + af * (3.5 if not par else 3.3) + af.cross(Vector3.UP) * (0.9 if not par else 0.35) + Vector3(0, 1.45 + 0.02 * sin(t * 0.6), 0)
-	var mira: Vector3 = p[0] + Vector3(0, 1.12 if not par else 1.28, 0) + (af.cross(Vector3.UP) * (-0.75 if not par else 0.0))
+	# la cámara ve hacia la puerta: su derecha es la izquierda de quien sale
+	var der := (-af).cross(Vector3.UP)
+	var c: Vector3 = p[0] + af * (3.4 if not par else 3.3) - der * (0.55 if not par else 0.25) + Vector3(0, 1.45 + 0.02 * sin(t * 0.6), 0)
+	var mira: Vector3 = p[0] + Vector3(0, 1.08 if not par else 1.28, 0) - (der * (0.72 if not par else 0.0))
 	d.cine.look_at_from_position(c, mira)
 	d.cine.fov = 40 if not par else 34
 	d.cine.current = true

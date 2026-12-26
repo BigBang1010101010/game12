@@ -56,6 +56,15 @@ func correr(x: UnDia) -> void:
 	await u.abre(0.4)
 	ui.grande("¡Va apagando los faroles!", "Alcanza cada luz antes de que se apague.", 1.5)
 	d.j.subir_patin()
+	var faro := SpotLight3D.new()
+	faro.light_color = Color("fff1d0")
+	faro.light_energy = 5.0
+	faro.spot_range = 17.0
+	faro.spot_angle = 38.0
+	faro.spot_angle_attenuation = 0.8
+	j.cuerpo.add_child(faro)
+	faro.position = Vector3(0, 0.95, -0.55)
+	faro.rotation.x = -0.20
 	u.manda(true)
 	u.sin_patin = true
 	_i = 0
@@ -111,6 +120,7 @@ func correr(x: UnDia) -> void:
 		j.bajar_patin()
 	for f in _far:
 		f.n.queue_free()
+	faro.queue_free()
 	limpia()
 	d.son.musica("", -20, true, 1.2)
 	await d.ui.fundido(1.0, 0.5)

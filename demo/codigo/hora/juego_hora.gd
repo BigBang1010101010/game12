@@ -59,6 +59,7 @@ func limpia() -> void:
 		_capa.queue_free()
 	_capa = null
 	_cab = null
+	_cab_t = {}
 
 func _exit_tree() -> void:
 	if is_instance_valid(_capa):

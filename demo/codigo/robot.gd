@@ -23,6 +23,7 @@ var _atoros := 0
 var _org := Vector3.ZERO
 var _f := 1.0
 var _adios := false
+var _leida := ""
 var hist_tiempo := 0.0
 
 func _ready() -> void:
@@ -158,7 +159,12 @@ func _process(dt: float) -> void:
 			if ui._sigue_lbl.visible and (charla % 5 == 0 or OS.has_environment("TODAS")):
 				foto("habla_%s_%s%s" % [_esc, ui.hablante, str(_fotos.size()) if OS.has_environment("TODAS") else ""])
 				charla += 1
-			_esp = 0.12
+			# LEE=1: tarda lo que tarda una persona en leer cada linea
+			_esp = 0.12 if not OS.has_environment("LEE") else (0.02 if ui._escribiendo else 0.4 + ui._texto.get_total_character_count() / 16.0)
+			if OS.has_environment("LEE") and ui._sigue_lbl.visible:
+				if _leida != ui._texto.text:
+					_leida = ui._texto.text
+					return
 			toque.call_deferred(KEY_E)
 		return
 	if ui.capa_reto.get_child_count() > 0:

@@ -9,6 +9,8 @@ const PASOS := ["prologo", "plaza", "t0", "t1", "t2", "t3", "adrian", "t4", "t5"
 const HORAS := [9.17, 10.33, 11.5, 12.67, 13.83, 15.0, 16.17]
 const RELOJ := ["9:10", "10:20", "11:30", "12:40", "13:50", "15:00", "16:10"]
 const CUERPOS := {"kai": "jm3", "daniel": "jm4", "zara": "jf3", "odette": "g10", "tomasz": "g1", "adrian": "g3"}
+## Cada quien se reconoce por su ropa: aquí, lo que cambia respecto al armario del juego grande
+const ROPA := {"ravi": {"arriba": ["camisa", "9fb4c6"], "abajo": ["pinzas", "2a2c33"], "zapatos": ["oxford", ""]}}
 const SABORES := ["cuerpo", "cabeza", "gente"]
 const PUERTAS := ["disco", "basquet", "puente", "robot", "guardia", "juicio", "micro", "tramoya", "radio"]
 
@@ -18,6 +20,7 @@ var ui: HoraUI
 var bita: Bitacora
 var mando: Mando
 var montones: Montones
+var perdidas: Perdidas
 var g := {}                      # el día: lo que hiciste, dijiste y notaste
 var T: Dictionary                # todo el texto (demo/datos/undia.json)
 var rng := RandomNumberGenerator.new()
@@ -70,6 +73,8 @@ func _abre() -> void:
 	mando = Mando.crear(self)
 	montones = Montones.crear(self)
 	montones.visible = false
+	perdidas = Perdidas.crear(self)
+	perdidas.visible = false
 	ui.accion_usada.connect(_usa)
 	ui.b_libreta.pressed.connect(func():
 		if mando.manda(): await abre_libreta(false))
@@ -83,6 +88,9 @@ func _abre() -> void:
 	var desde := 0
 	if OS.get_environment("ETAPA") != "":
 		_inventa(OS.get_environment("ETAPA"))
+		if OS.has_environment("RETRATOS"):
+			await load("res://demo/codigo/hora/retratos.gd").tomar(self, OS.get_environment("RETRATOS"))
+			return
 		desde = PASOS.find(str(g.paso))
 	else:
 		desde = await _portada()
@@ -145,7 +153,11 @@ func _retoma() -> int:
 func pon(id: String, p: Vector3, giro := 0.0, anim := "Quieto") -> Persona:
 	if not j.dentro:
 		p.y = maxf(d.m.altura(p.x, p.z), 0.05)
-	return d.poner(id, p, giro, anim, str(CUERPOS.get(id, "")))
+	var nuevo := not d.actores.has(id)
+	var x := d.poner(id, p, giro, anim, str(CUERPOS.get(id, "")))
+	if nuevo and ROPA.has(id):
+		x.ponerse(ROPA[id].duplicate(true))
+	return x
 
 func suelo(p: Vector3) -> Vector3:
 	return Vector3(p.x, maxf(d.m.altura(p.x, p.z), 0.05), p.z)
@@ -560,6 +572,9 @@ func _turno(k: int) -> void:
 	d.m.poner_hora(h)
 	montones.junta()
 	montones.visible = true
+	perdidas.visible = true
+	if perdidas.lista.is_empty():
+		perdidas.pon()
 	ui.reloj(RELOJ[k], k)
 	ui.hud(true)
 	var ops := opciones(k)
@@ -684,6 +699,22 @@ func _saluda(k: int) -> void:
 		if k == T.barre.size() - 1:
 			g.consejo = i
 	bita.ev("saluda", {"k": k, "i": i})
+	# lo que recogiste va a su caja
+	var t: int = int(g.get("traes", 0))
+	if t > 0:
+		await espera(1.6)
+		if not is_instance_valid(w):
+			return
+		var suyo: bool = g.get("halladas", []).has("sobre") and not g.has("sobre")
+		if suyo:
+			g.sobre = 1
+			w.gesto = "triste"
+			ui.globo(w, T.caja.sobre, 4.0)
+		else:
+			ui.globo(w, llena(str(T.caja.di[mini(int(g.get("entregas", 0)), T.caja.di.size() - 1)]), {"n": g.get("halladas", []).size()}), 3.4)
+		g.entregas = int(g.get("entregas", 0)) + 1
+		g.traes = 0
+		Jugo.toca("bien", -9, 1.1)
 	Jugo.toca("bien", -14, 0.9)
 
 # ================================================================ una puerta
@@ -698,7 +729,9 @@ func puerta(id: String, k: int) -> void:
 	add_child(jg)
 	Jugo.toca("puerta", -10)
 	await jg.entra(HORAS[k])
-	d.j.cam.current = d.j.cam.current
+	# dos pasos de física para que la cámara de la plática ya sepa dónde hay paredes y muebles
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	await jg.platica()
 	var q: Array = T.puertas[id].nivel
 	var nivel := await ui.elige(q[0], q[1], q[2], "", false)
