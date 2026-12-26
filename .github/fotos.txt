@@ -1,4 +1,4 @@
-# nombre dia objetivos club cada VAR=...   ("18*" reparte el clip entre 18 maquinas). UNDIA=1: la demo de una hora
+# nombre dia objetivos club cada VAR=...   ("18*" reparte el clip entre 18 maquinas). UNDIA=1: la demo de una hora  [vuelta 2]
 h_prologo 0 x x 1.9 UNDIA=1 SOLO=1 MAXF=26
 h_plaza 0 x x 2.6 UNDIA=1 SOLO=1 ETAPA=plaza MAXF=20
 h_viaje 0 x x 1.7 UNDIA=1 SOLO=1 ETAPA=t2 PUERTA=juicio QUIEN=bien,primera,1,saluda MAXF=30
