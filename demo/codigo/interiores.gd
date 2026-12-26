@@ -296,6 +296,9 @@ static func comedor(m: Mundo) -> Dictionary:
 	return {"nodo": nodo, "asientos": asientos, "marcas": {"entra": [Vector3(2.5, 0.05, 19.6), 0.0], "sale": [Vector3(0, 0.05, 21.4), PI], "barra": [Vector3(0, 0.05, -19.8), 0.0], "camara": [Vector3(6.0, 1.7, 20.0), 0.0]}}
 
 ## La bodega donde trabaja Julian: el mismo taller, con muebles a medio lijar en lugar del puente
+static func calle(m: Mundo) -> Dictionary:
+	return CalleClubes.sala(m)
+
 static func bodega(m: Mundo) -> Dictionary:
 	return taller(m, false)
 

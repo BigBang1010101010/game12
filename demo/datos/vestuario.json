@@ -618,6 +618,154 @@
      "5a4030"
     ]
    }
+  ],
+  "petra": [
+   {
+    "arriba": [
+     "cuello_alto",
+     "2f3a4a"
+    ],
+    "abajo": [
+     "chinos_f",
+     "4a4038"
+    ],
+    "zapatos": [
+     "oxford_f",
+     ""
+    ],
+    "lentes": [
+     "lentes_pasta",
+     ""
+    ]
+   }
+  ],
+  "basil": [
+   {
+    "arriba": [
+     "tirantes",
+     "c9a24a"
+    ],
+    "abajo": [
+     "pinzas",
+     "3a3a40"
+    ],
+    "zapatos": [
+     "oxford",
+     ""
+    ]
+   }
+  ],
+  "dede": [
+   {
+    "arriba": [
+     "sudadera",
+     "2f6a5a"
+    ],
+    "abajo": [
+     "jeans_f",
+     "36445c"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ]
+   }
+  ],
+  "marcus": [
+   {
+    "arriba": [
+     "camisa_corbata",
+     "dfe4ea"
+    ],
+    "abajo": [
+     "vestir",
+     "23262e"
+    ],
+    "zapatos": [
+     "oxford",
+     ""
+    ]
+   }
+  ],
+  "odette": [
+   {
+    "arriba": [
+     "playera_f",
+     "23262e"
+    ],
+    "abajo": [
+     "jeans_f",
+     "1f2228"
+    ],
+    "zapatos": [
+     "botines_f",
+     "2a2024"
+    ]
+   }
+  ],
+  "tomasz": [
+   {
+    "arriba": [
+     "camisa",
+     "7a4a2a"
+    ],
+    "abajo": [
+     "jeans",
+     "48566b"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ]
+   }
+  ],
+  "pris": [
+   {
+    "arriba": [
+     "sudadera",
+     "8c1f2f"
+    ],
+    "abajo": [
+     "jeans_f",
+     "23262e"
+    ],
+    "zapatos": [
+     "tenis",
+     ""
+    ]
+   }
+  ],
+  "hana": [
+   {
+    "arriba": [
+     "sueter_ochos",
+     "8a7ab0"
+    ],
+    "abajo": [
+     "falda_larga",
+     ""
+    ],
+    "zapatos": [
+     "flats",
+     "2a2024"
+    ]
+   }
+  ],
+  "bram": [
+   {
+    "arriba": [
+     "sueter",
+     "3a4a6a"
+    ],
+    "abajo": [
+     "chinos",
+     "b8a070"
+    ],
+    "zapatos": [
+     "oxford",
+     ""
+    ]
+   }
   ]
  },
  "fiesta": {

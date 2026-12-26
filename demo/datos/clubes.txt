@@ -1,0 +1,762 @@
+# LOS CLUBES. <id>_0 es la prueba de entrada; _1 a _3 las actividades; f es lo que pasa despues del juego; _4 el ascenso.
+# jb = salio bien el juego. Las personas son inventadas. Los hechos de cada club tienen fuente en clubes.json.
+
+# ================================================================ THE CRIMSON: PETRA
+
+== crimson_0
+petra: ¿Comp? Siéntate. Esa silla no, esa muerde.
+petra: Aquí el comp dura un semestre. Yo soy la que lee todo antes de que se imprima. Todo.
+* ¿Todo todo? {}
+    petra: Un día leí el menú de la pizzería. Tenía un error.
+* ¿Y a qué hora duermes? {}
+    petra: Los domingos.
+petra: Te doy mis notas y lo que escribió un novato. Una línea no se sostiene. Encuéntrala.
+
+== crimson_0f
+[jb] petra: Bien. No buscaste la fea. Buscaste la que no tenía de dónde agarrarse.
+[!jb] petra: Mm. Esa sí la dijo alguien. La otra la soñó el novato. Fíjate quién habla.
+petra: Vuelve la otra semana. Trae pluma. Aquí las plumas se van y no regresan.
+
+== crimson_1
+voz: Once de la noche. Petra tiene el dedo sobre el botón de imprimir. Lleva así un rato.
+petra: Léemelo otra vez. En voz alta.
+* Ya te lo leí cuatro veces. {}
+    petra: Cinco. Una la leíste para ti.
+* ¿Qué te pasó con ese botón? {petra=1, verdad+1}
+    petra: El año pasado puse que una zapatería había cerrado. Cerraba los lunes. Fui un lunes.
+    petra: Estuvo una semana sin clientes. El señor me mandó una carta. Muy educada. Ojalá me hubiera gritado.
+petra: Otra ronda. Tacha lo que no se sostenga.
+
+== crimson_1f
+[jb] voz: Petra aprieta el botón. Cierra los ojos para hacerlo, como en las inyecciones.
+[!jb] voz: Petra encuentra el error a la una y diez. No dice que era tuyo. Lo corrige y te pasa un café.
+petra: Mañana hay una corrección en la página dos. Las leo primero. Son la única parte donde alguien dice "me equivoqué".
+
+== crimson_2
+petra: Me llegó una nota. "En primer año hay alguien que entró por error." Sin nombre. Cuarto catorce.
+voz: No levanta la vista. No sabe. Le da vuelta a la hoja, y es tu puerta la que está ahí escrita.
+* Soy yo. {petra_sabe=1, verdad+2}
+    petra: ...Okay. Entonces no la puedo escribir yo. Me caes bien. Eso ya es un conflicto.
+    petra: Pero te puedo enseñar a revisarla. Y luego la revisa otra persona.
+* ¿Y qué pruebas hay? {petra_duda=1}
+    petra: Eso. Eso es lo primero que se pregunta. Vamos a ver qué hay.
+* Eso no es noticia. {}
+    petra: Todos los que me dicen eso conocen a alguien de la nota. Vamos a ver qué hay.
+
+== crimson_2f
+petra: Un correo sin firma. Eso es todo. Con eso no se escribe ni el clima.
+[jb] petra: Oye. El correo ese dice "inconsistencia". Pregunté. Se lo mandan a cualquiera que deje un cuadrito en blanco.
+[!jb] petra: Yo pensé que tú la ibas a tachar primero. Fui y pregunté. Se lo mandan a cualquiera con un cuadrito en blanco.
+petra: Este año le llegó a cuarenta y uno.
+yo: ¿Cuarenta y uno?
+petra(sonrisa): Eso sí es noticia.
+
+== crimson_3
+petra: La nota ya está. "Cuarenta y un alumnos recibieron el mismo correo." Falta alguien que lo diga con su nombre.
+petra: No tiene que ser nadie que conozcamos.
+* Pon el mío. {nota_c=nombre, verdad+2}
+    petra: Si lo pongo, ya no se quita. Ni aunque te arrepientas. Ni aunque me ruegues.
+    yo: Ponlo.
+* Sin nombres. Que hable el número. {nota_c=numero}
+    petra: Cuarenta y uno habla bastante fuerte.
+* Yo busco a los otros. {nota_c=otros}
+    voz: Tocas doce puertas. En la séptima, una muchacha te dice: "Yo pensé que era la única".
+petra: Última lectura. Que no se nos vaya nada.
+
+== crimson_3f
+[petra] voz: Petra te mira a ti y no al botón.
+petra: Apriétalo tú.
+* Apretarlo. {cl_crimson=yo}
+    voz: Suena chiquito. Uno esperaría más de un botón así.
+* Es tuyo, Petra. {cl_crimson=ella}
+    voz: Lo aprieta. Con los ojos abiertos.
+[jb] petra: Ni un error. Voy a revisar otra vez, pero ni un error.
+[!jb] petra: Se nos fue una coma. La veo desde aquí. La voy a ver toda la vida.
+
+== crimson_4
+petra: Eligieron editores. Tú tienes la página dos.
+yo: ¿La de las correcciones?
+petra: La mejor. El señor de la zapatería la lee. Me mandó otra carta. Dice que ya abre los lunes.
+
+# ================================================================ THE LAMPOON: BASIL
+
+== lampoon_0
+voz: Un castillo chiquito con cara. En serio, tiene cara. Arriba hay un pájaro de cobre.
+basil: Es un ibis. En 1953, unos del Crimson lo tomaron y se lo regalaron a un diplomático soviético.
+basil: La embajada lo devolvió. Es lo más cerca que ha estado esta revista de una guerra.
+* ¿Y ustedes qué hicieron? {}
+    basil: Lo atornillamos mejor.
+* Eso es mentira. {}
+    basil: Todo lo que digo es mentira menos eso. Es un problema.
+basil: A ver, tú. Dos chistes. El público son esas tres personas y una planta.
+
+== lampoon_0f
+[jb] basil: La planta se movió. A mí nunca me ha hecho eso.
+[!jb] basil: Corriste. El chiste iba caminando y tú le pasaste por encima. Se arregla.
+basil: El comp es entregar cosas que den risa. Fácil. Nadie duerme.
+
+== lampoon_1
+basil: Hoy se prueba material enfrente de gente. Yo abro con lo de mi hermano.
+voz: Cuenta que su hermano reprobó el examen de manejo cinco veces. La gente se ríe. Es bueno. Es muy bueno.
+* ¿Tu hermano ya lo oyó? {basil=1, verdad+1}
+    basil: Salió en la revista. Ciento diez líneas. Le puse su nombre porque el nombre daba risa.
+    basil: Desde abril no me contesta. Ese es el remate, supongo.
+* Da mucha risa. {}
+    basil: Ya sé. Es lo malo.
+basil: Vas tú.
+
+== lampoon_1f
+[jb] voz: En el fondo alguien se ríe tarde y solo. Son las mejores risas.
+[!jb] voz: Alguien tose. Luego tose otro. Se contagia más que la risa.
+basil: ¿Sabes qué oigo yo cuando se ríen? Nada. Se me tapan los oídos.
+
+== lampoon_2
+basil: Tradición. Los del Crimson y nosotros nos hacemos bromas desde antes que tu abuela.
+basil: Reglas mías: nadie llora, nada se rompe, y a la víctima le tiene que dar risa mañana. No dentro de diez años.
+* Atrasarles el reloj cinco minutos. {broma=reloj}
+    basil: Van a llegar tarde a su propia junta. Es precioso y no cuesta nada.
+* Llenarles la oficina de patos de papel. {broma=patos}
+    basil: ¿Cuántos? Cien no da risa. Seiscientos da risa. Se dobla hoy.
+* Publicarles una corrección falsa. {broma=correccion}
+    basil: "Ayer dijimos que hacía frío. Hacía muchísimo." Es lo que más les va a doler.
+basil: Falta el discurso de entrega. Con público.
+
+== lampoon_2f
+[broma=reloj] voz: La junta empieza a las 7:05. El reloj dice 7:00. Nadie se da cuenta en tres días.
+[broma=patos] voz: Seiscientos patos. En el Crimson dejan uno sobre cada escritorio. Todavía están ahí.
+[broma=correccion] voz: Al otro día el Crimson corrige tu corrección. Tenía una falta de ortografía.
+[jb] basil: Se rieron ellos. ¿Viste? Ellos. Así se hace y yo ya no me acordaba.
+[!jb] basil: Medio se rieron. Pero mañana les va a dar risa. Esa era la regla.
+
+== lampoon_3
+basil: Última función. Mi mamá compró dos boletos. Uno es para mi hermano. No sé si viene.
+voz: Trae el chiste de las cinco veces en la mano. La hoja está muy doblada.
+* Quítalo. {basil_que=quita}
+    basil: Es mi mejor chiste.
+    yo: Ya sé.
+* Cuéntalo, pero que el que reprueba seas tú. {basil_que=voltea}
+    basil: Yo reprobé dos. Nunca se lo dije a nadie.
+    yo: Ahí está.
+* Tú sabrás. {basil_que=sabra}
+    basil: Odio esa respuesta. Es buenísima y la odio.
+basil: Abre tú. Caliéntamelos.
+
+== lampoon_3f
+[basil_que=quita] voz: Basil dobla la hoja una vez más, ya no cabe otra, y sale sin ella.
+[basil_que=voltea] voz: "Reprobé el examen de manejo dos veces." Pausa. "Mi hermano me esperó afuera las dos."
+[basil_que=sabra] voz: Basil empieza el chiste, mira la fila cuatro y lo termina de otra manera. Peor. Más corto.
+[!basil_que=sabra] ! cl_lampoon=si
+[basil_que=sabra] ! cl_lampoon=casi
+voz: En la fila cuatro alguien se tapa la cara con el programa. Se le mueven los hombros.
+basil: ¿Se ríe o qué? No oigo nada. ¿Se ríe?
+* Se ríe. {}
+    voz: Basil se tapa la boca con la hoja.
+
+== lampoon_4
+basil: Ya eres de aquí. No hay diploma. Hay esta silla, y no es buena.
+basil: Me marcó mi hermano. Pasó el examen. Me dijo: "Escribe eso, a ver".
+yo: ¿Lo vas a escribir?
+basil: No tiene chiste. Es lo mejor que me ha contado.
+
+# ================================================================ PBHA: DEDE
+
+== pbha_0
+dede: ¿Vienes a inscribirte o a preguntar por el baño? Las dos cosas son por aquí.
+dede: Phillips Brooks House. Los alumnos llevan los programas. También un albergue de invierno para gente de tu edad.
+* ¿Lo llevan alumnos? {}
+    dede: Se llama Y2Y. Abrió en 2015. Se barre, se cocina y se escucha. Lo de escuchar es lo cansado.
+* ¿Tú qué haces? {}
+    dede: Manejo. Y contesto el teléfono. Y hoy, por lo visto, también inscribo.
+dede: Esto no es competencia, aquí se entra entrando. Ten. El mapa. A ver si no me dejas a nadie en la banqueta.
+
+== pbha_0f
+[jb] dede: Llegaron todos. ¿Sabes cuántas veces pasa? Hoy.
+[!jb] dede: Uno se fue caminando. Vive cerca. Ya lo llamé. Ya llegó. Respira.
+dede: Mañana necesito a alguien a las siete. Y a las cuatro. Y a las nueve. Yo cubro las que no puedas.
+
+== pbha_1
+voz: Dede trae tres listas, dos teléfonos y un sándwich de ayer al que no le ha dado ni una mordida.
+dede: Sí. Sí, claro. Sí, yo voy. No, no es molestia. Sí.
+* ¿Quién era? {}
+    dede: No sé. Pero ya le dije que sí.
+* ¿Cuándo comiste? {dede=1}
+    dede: Estoy comiendo. Mira. Lo tengo en la mano.
+dede: Arma tú la ruta, que yo voy viendo doble. Es broma. Tantito.
+
+== pbha_1f
+[jb] dede: Nos sobraron diez minutos. No sé qué se hace con diez minutos.
+voz: Se queda dormida en el volante, estacionada, con el cinturón puesto. Diez minutos exactos.
+[!jb] dede: Tarde, pero con todos. Me gusta más que temprano y sin nadie.
+
+== pbha_2
+voz: Semáforo en rojo. Se pone verde. La camioneta no avanza.
+voz: Dede tiene los ojos cerrados. Atrás hay cinco muchachos cantando.
+* ¡Dede! {dede_que=grita}
+    voz: Abre los ojos y acelera sin decir nada. En el siguiente rojo le tiemblan las manos.
+* Poner la mano en el volante y decir su nombre bajito. {dede_que=quedo}
+    voz: Nadie atrás se da cuenta. Ella sí. Se orilla.
+dede: No le digas a nadie. No hay quién más maneje.
+* Hoy ya no manejas. {dede_llaves=1, verdad+1}
+    voz: Te da las llaves. Pesan. Tienen un llavero de pez que ya no tiene ojos.
+* No le digo a nadie. {dede_calla=1}
+    dede: Gracias.
+    voz: No se oye como gracias.
+dede: Arma la ruta corta. La más corta que haya.
+
+== pbha_2f
+[dede_llaves] voz: Un muchacho de tercero maneja lento y canta mal. Dede va atrás, dormida entre dos mochilas.
+[dede_calla] voz: Dede maneja con la ventana abierta y tres grados afuera. Llegan todos. Nadie canta.
+[jb] voz: Llegaron a tiempo.
+[!jb] voz: Llegaron tarde. Nadie se quejó. Eso es peor.
+
+== pbha_3
+dede: Llamaron de otro programa. Quieren la camioneta los sábados. Les iba a decir que sí.
+* ¿Y por qué no les has dicho? {}
+    dede: Porque estabas aquí y me ibas a ver.
+* Di que no. Practica conmigo. {dede_no=1, verdad+1}
+    dede: No... no estaría mal que... ¿Ves? No sale.
+    yo: Otra vez.
+    dede: No. ¡No! Oye, es cortito.
+dede: Y otra cosa. Enséñales la ruta a estos tres. Si un día no vengo, que nadie se quede en la banqueta.
+
+== pbha_3f
+[jb] voz: Los tres nuevos la hacen solos. Dede los ve irse desde la banqueta, con los brazos colgando, como si le hubieran quitado algo.
+[!jb] voz: Los nuevos se pierden dos veces. Llaman. Dede no contesta. Te mira. No contesta. Se arreglan.
+dede: Se fueron sin mí.
+* De eso se trataba. {cl_pbha=si}
+    dede: Ya sé. Está horrible. Está buenísimo.
+* ¿Quieres un sándwich? De hoy. {cl_pbha=si}
+    voz: Se lo come entero. No hablan. Es un muy buen sándwich.
+
+== pbha_4
+dede: Quedaste de coordinar los jueves. No aplaudas, es trabajo.
+dede: Yo tengo libres los sábados. Dormí hasta las once. Soñé que manejaba, pero iba de copiloto.
+
+# ================================================================ CONSULTORIA (club inventado): MARCUS
+
+== consultoria_0
+marcus: Yo soy Marcus. Corbata, reloj, sonrisa. En ese orden me visto.
+marcus: Cliente de prueba. Ocho datos. La mitad no sirve. El cliente te va a jurar que todos sirven.
+* ¿Y cómo se sabe? {}
+    marcus: Si lo quitas y la respuesta no cambia, era decoración.
+* ¿Y si los ocho sirven? {}
+    marcus: Entonces no entendiste la pregunta.
+marcus: Rápido. Aquí nos pagan con experiencia, y se acaba.
+
+== consultoria_0f
+[jb] marcus: Ajá. Sin suspirar. La gente suspira antes de tirar un dato, como si fuera un perrito.
+[!jb] marcus: Te quedaste con el radio de la camioneta. ¿Para qué queríamos el radio?
+marcus: Vamos a tener un cliente de verdad. Una cafetería. La del reloj parado, junto al paradero.
+
+== consultoria_1
+voz: La cafetería huele a pan tostado. Una señora con el pelo recogido les sirve agua. A Marcus le sirve primero.
+marcus: Gracias, señora.
+voz: Ella se queda parada un segundo de más. Luego se va.
+* ¿La conoces? {marcus=1}
+    marcus: No. Concéntrate.
+* Se le olvidó cobrarnos. {}
+    marcus: Sí. Qué raro. Concéntrate.
+marcus: Al dueño le gusta cerrar a las dos. Quiere saber si está bien. A ver qué sirve y qué no.
+
+== consultoria_1f
+[jb] marcus: Lo vamos a hundir con una hoja. Digo, a ayudar.
+[!jb] marcus: No importa. Yo lo arreglo en la noche. Siempre lo arreglo en la noche.
+voz: Al salir, la señora le acomoda el cuello del saco. Marcus mira al piso.
+
+== consultoria_2
+marcus: El dueño ya decidió. Quiere cerrar en las tardes y correr al turno. Nos pidió una hoja que diga que fue idea de los números.
+yo: ¿Y los números dicen eso?
+marcus: Los números dicen lo que los sientes a decir.
+* La señora trabaja en la tarde, ¿verdad? {marcus_mama=1, verdad+1}
+    marcus: Es mi mamá.
+    marcus: Aquí todos creen que mi papá tiene barcos. No sé quién lo dijo primero. Creo que yo.
+* Yo no pongo mi nombre en eso. {marcus_no=1}
+    marcus: Nadie lee los nombres. Van abajo, chiquitos.
+marcus: Vuelve a revisar los datos. Dime qué dicen de verdad. Rápido, antes de que me arrepienta.
+
+== consultoria_2f
+voz: Los datos dicen otra cosa. La gente se va porque cierran, no al revés.
+[jb] marcus: Si abren en la tarde, ganan. Está clarísimo. Qué horror.
+[!jb] marcus: Te faltaron dos, pero se ve. Si abren en la tarde, ganan. Qué horror.
+
+== consultoria_3
+marcus: En diez minutos entra el dueño. Tengo dos hojas. La que quiere y la que es.
+* La que es. {informe=honesto, verdad+1}
+    marcus: Nos va a poner una estrella. Existe un lugar donde ponen estrellas.
+* La que quiere. {informe=vendido}
+    marcus: Sí. Es lo profesional.
+    voz: Se afloja la corbata y se la vuelve a apretar, igual.
+* Que te la entregue ella. {informe=honesto, marcus_mama=1, marcus_trae=1, verdad+1}
+    voz: Marcus no contesta. Sale. Regresa con la señora del pelo recogido, que se seca las manos.
+marcus: Último repaso. Que no nos agarre dudando.
+
+== consultoria_3f
+[informe=honesto] voz: El dueño lee la hoja dos veces. "¿O sea que no le pago a nadie por no trabajar en la tarde?"
+[informe=honesto] voz: Mira el reloj parado de la pared. "Mañana cerramos a las ocho."
+[informe=honesto & marcus_trae] marcus: Señor, ella es mi mamá. Lleva once años aquí. La hoja la hizo ella, yo le puse gráficas.
+[informe=honesto] ! cl_consultoria=si
+[informe=vendido] voz: El dueño sonríe. Les da la mano. La mano está tibia. El viernes corren a cinco personas.
+[informe=vendido] voz: Marcus revisa su teléfono. No tiene mensajes. Lo revisa otra vez.
+[informe=vendido] ! cl_consultoria=no
+
+== consultoria_4
+[cl_consultoria=si] marcus: Eres <el|la> nuev<o|a> jef<e|a> de proyecto. Vas a odiarlo.
+[cl_consultoria=si] marcus: Vino mi mamá a la junta. Trajo panqué. Le pregunté a todos si querían conocerla. Así, sin barcos.
+[cl_consultoria=no] marcus: Felicidades. Jef<e|a> de proyecto. El dueño nos recomendó con dos amigos suyos.
+[cl_consultoria=no] voz: En la cafetería hay un letrero nuevo. "Abierto de 7 a 2." Nadie sirve el agua. Uno se la sirve.
+
+# ================================================================ HASTY PUDDING THEATRICALS: ODETTE
+
+== pudding_0
+odette: Cuidado con el cable. Con ese también. Soy Odette, yo muevo todo lo que no habla.
+odette: Aquí se monta una función desde 1844. Hasta 2019 en el escenario solo había hombres.
+* ¿Y luego? {}
+    odette: En 2019 el elenco fueron doce. Seis eran mujeres. Se tardaron ciento setenta y cinco años en contar hasta seis.
+* ¿Tú actúas? {odette=1}
+    odette: No. Yo muevo cosas.
+    voz: Lo dice sin mover la boca casi. Como quien ya lo ha dicho mucho.
+odette: Tres cuerdas. Luz, telón, trueno. Cada una en su palabra. Vas.
+
+== pudding_0f
+[jb] odette: No miraste las cuerdas. Miraste la obra. Quédate.
+[!jb] odette: Le echaste un trueno a la escena del beso. No quedó tan mal, fíjate.
+odette: La directora quiere ensayo el jueves. La directora siempre quiere ensayo el jueves.
+
+== pudding_1
+voz: Ensayo. En la cabina, a oscuras, Odette mueve los labios. Se sabe todos los papeles.
+* ¿Te sabes toda la obra? {odette=1}
+    odette: Hay que saber cuándo entra el trueno.
+    yo: El trueno no dice "te amo, idiota".
+    odette: ...Ese es antes del trueno.
+* (No decir nada y escuchar.) {odette=1}
+    voz: Hace mejor de duque que el duque. Lo hace bajito, para que no se note.
+odette: Ya. Manos en las cuerdas.
+
+== pudding_1f
+[jb] voz: Al final, el del trueno recibe un aplauso. El del trueno eres tú.
+[!jb] voz: El telón le cae en la peluca al duque. La peluca no regresa.
+odette: Una vez audicioné. En primer año. Me quedé en blanco y dije "gracias". Era lo único que me sabía.
+
+== pudding_2
+odette: Hay audición abierta el lunes. Lo digo por informar. Hay que poner el letrero.
+* Ponle tu nombre. {od_que=nombre}
+    odette: Ja.
+    voz: No es risa. Lo dice con letras.
+* Te quedaste en blanco una vez. Una. {od_que=una, verdad+1}
+    odette: Doce segundos. Tú quédate callad<o|a> doce segundos y me cuentas.
+    @espera 3
+    odette: Eso fueron tres.
+* Yo pongo el letrero. {od_que=letrero}
+    voz: Lo pones. En la lista de abajo ya hay un nombre borrado con goma. Se alcanza a leer la O.
+odette: Cuerdas. Ándale. Acto dos.
+
+== pudding_2f
+[jb] odette: Limpio. Tan limpio que me sobró tiempo para pensar, y eso no se le hace a nadie.
+[!jb] odette: Se te fue el telón. Nadie lo notó porque el duque gritó más fuerte.
+voz: Se escribe algo en la mano con pluma. No te enseña qué.
+
+== pudding_3
+voz: Noche de estreno. Faltan nueve minutos. El duque abre la boca y le sale aire.
+voz: "Se quedó sin voz", dice alguien. Todos voltean a buscar a alguien que se sepa el papel. Nadie voltea a la cabina.
+* Odette se lo sabe. {od_sale=1, verdad+1}
+    odette: Te voy a matar.
+    voz: Ya se está poniendo la peluca.
+* (Mirarla y no decir nada.) {od_mira=1}
+    voz: Nueve minutos son muchos. A los siete levanta la mano, como en la escuela.
+* Salgo yo. {od_yo=1}
+    odette: Tú no te sabes ni el título.
+    voz: Le apuntas las líneas desde la cabina. Ella te las dicta a ti. Es la función más rara del siglo.
+odette: ¿Y quién mueve las cuerdas?
+yo: Yo.
+
+== pudding_3f
+[!od_yo] voz: En la escena de la carta se queda callada. Un segundo. Dos. Cinco. Tú tienes la mano en el trueno.
+[!od_yo] voz: No jalas. A los seis, Odette mira a la gente y dice la línea como si se la acabara de inventar.
+[!od_yo] ! cl_pudding=si
+[od_yo] voz: Te aplauden. A ti. En la cabina, Odette junta las palmas sin hacer ruido.
+[od_yo] ! cl_pudding=no
+[jb] odette: Todas las luces en su lugar. Por si te lo preguntas, sí me fijé.
+[!jb] odette: Me echaste el trueno en el beso. Otra vez. A propósito, ¿verdad?
+
+== pudding_4
+[cl_pudding=si] odette: Te toca la cabina. Yo... es que me dieron un papel. Es chico. Muero en el acto uno.
+[cl_pudding=si] odette: Pero muero hablando.
+[cl_pudding=no] odette: Te toca la cabina. Yo me quedo aquí a un lado. Alguien tiene que saberse las líneas.
+
+# ================================================================ ROBOTICA: TOMASZ
+
+== robotica_0
+tomasz: No toques eso. Eso tampoco. Eso sí, eso ya no sirve.
+tomasz: En otoño de 2024 este club tenía cero personas. Cero. Al año pasaban de cincuenta. No sé cómo. Yo traje donas.
+* ¿Cómo entro? {}
+    tomasz: Ya entraste. Cuidado con la puerta, da toques.
+* ¿Qué hace el robot? {}
+    tomasz: Casi siempre, nada. Luego humo.
+tomasz: Pista de prueba. Le escribes la lista completa de pasos y él obedece. Ese es el problema. Que obedece.
+
+== robotica_0f
+[jb] tomasz: Llegó. Déjame ver otra vez. Llegó.
+[!jb] tomasz: Falla número treinta y ocho. La apunto. No es regaño, es literatura.
+voz: Tiene una libreta llena de fallas numeradas. La treinta y siete dice: "Yo".
+
+== robotica_1
+tomasz: Hoy lo probamos con piedras de verdad. Las traje del río. Pesan como piedras.
+* ¿Por qué apuntas las fallas? {tomasz=1}
+    tomasz: Mi papá arreglaba radios. Decía: lo que se rompe dos veces igual, lo rompiste tú.
+* ¿Cuál es la treinta y siete? {tomasz=1, verdad+1}
+    tomasz: Le grité a alguien por un cable. El cable estaba bien. No ha vuelto.
+tomasz: Dale su lista.
+
+== robotica_1f
+[jb] voz: El robot levanta una bandera del tamaño de un timbre. Tomasz aplaude solo, y luego mira si alguien lo vio.
+[!jb] voz: El robot abraza una piedra y no la suelta. Tomasz le pone "Cuarenta y uno: cariño".
+tomasz: El mes que entra vienen veinte niños a verlo. De una primaria. Les dije que caminaba.
+
+== robotica_2
+voz: Once de la noche. Una rueda no gira. Tomasz no la apunta en la libreta.
+tomasz: No es falla. Es una pausa.
+* Apúntala. {tomasz_que=apunta, verdad+1}
+    voz: Escribe "Cincuenta y dos". Se tarda en escribir lo que sigue.
+    tomasz: Vienen el viernes. Les dije que caminaba.
+* ¿Les vas a decir? {tomasz_que=decir}
+    tomasz: Son niños. Tienen seis años. Uno no le dice eso a alguien de seis años.
+* Yo no vi nada. {tomasz_que=calla}
+    tomasz: Exacto. Yo tampoco.
+tomasz: Prueba una ruta donde no se note la rueda. Que solo dé vuelta para el lado bueno. Bueno, no hay lado bueno.
+
+== robotica_2f
+[jb] tomasz: Así casi no se nota.
+yo: Casi.
+[!jb] tomasz: Se nota. Se nota desde la calle.
+tomasz: Al que le grité era el que sabía de ruedas. Se llama Ken. Ya sé. Ya sé lo que me vas a decir.
+
+== robotica_3
+voz: Viernes. Veinte niños sentados en el piso. Una levanta la mano antes de que empiece nada.
+voz: "¿Y si no funciona?"
+* Contéstales tú, Tomasz. {tom_dice=1}
+    tomasz: Entonces lo apuntamos. Tengo una libreta. ¿Quieren ver? Hay cincuenta y dos.
+    voz: Los niños quieren oírlas todas. En la del cariño piden que la repita.
+* Ken está en la puerta. {tom_ken=1, verdad+1}
+    voz: Tú le escribiste el lunes. Trae una llave en la mano y no entra.
+    tomasz: Era el cable. Estaba bien. El cable. Perdón. Pásale.
+* Sí va a funcionar. {tom_mal=1}
+    voz: La niña te mira como se mira a los adultos.
+tomasz: Escribe tú los pasos. Que ellos los griten.
+
+== robotica_3f
+[jb] voz: "¡AVANZA!" gritan veinte. Y avanza. Nunca nada había avanzado con tantas ganas.
+[!jb] voz: Choca. Un segundo de silencio. Luego la niña grita: "¡CINCUENTA Y TRES!" Y se caen de risa.
+[tom_mal] voz: La niña le deja un dibujo a Tomasz. Es el robot. Abajo dice: "no camina pero es bueno".
+[!tom_mal] ! cl_robotica=si
+[tom_mal] ! cl_robotica=casi
+
+== robotica_4
+tomasz: Te toca el banco de pruebas. Es una mesa. Pero dice "banco de pruebas".
+tomasz: Ken arregló la rueda en cuatro minutos. Traía la llave en la mochila desde octubre.
+voz: En la libreta, la treinta y siete tiene una raya encima. Es la única tachada.
+
+# ================================================================ REMO: PRIS
+
+== remo_0
+pris: ¿Primera vez en un ergómetro? No lo mires feo. Te va a ganar igual.
+pris: En 1852, Harvard y Yale remaron en un lago. Fue la primera competencia entre universidades de este país. Todo lo demás es imitación.
+* ¿Quién ganó? {}
+    pris: Harvard. Por eso lo cuento.
+* ¿Cuántos metros son? {}
+    pris: Dos mil. Los primeros quinientos son mentira. Todo mundo es bueno en los primeros quinientos.
+pris: Guarda aire. El que sale como loco termina como mueble.
+
+== remo_0f
+[jb] pris: Repartiste. ¿Quién te enseñó? Nadie enseña eso, te lo enseña el ridículo.
+[!jb] pris: Te acabaste el aire en el mil doscientos. Yo vomité en el mil cien. Vas ganando.
+voz: Trae una venda en la muñeca. Se baja la manga.
+
+== remo_1
+pris: Seis de la mañana. Si puedes hablar, puedes remar.
+voz: Al agarrar el mango hace una cara. Dura lo que dura un parpadeo.
+* ¿Qué te pasó en la mano? {pris=1}
+    pris: Dormí encima de ella.
+    yo: ¿Un mes?
+    pris: Duermo mucho.
+* (Pasarle la venda buena.) {pris=1, verdad+1}
+    voz: Se la pone sin mirarte. La pone muy bien. Lleva tiempo poniéndosela.
+pris: Dos mil. Ya.
+
+== remo_1f
+[jb] pris: Mejoraste. No sonrías, que se te va el aire.
+[!jb] pris: Te ganó la máquina. Es de noviembre, trae hambre.
+pris: Hay un lugar en el primer bote. El entrenador lo dice el lunes. Yo llevo tres años en el segundo.
+
+== remo_2
+voz: Pris no puede abrir su botella de agua. Se voltea para que no la veas intentar con los dientes.
+pris: Si digo algo, me bajan. Si me bajan, no subo. Así funciona.
+* Díselo tú. Yo te acompaño. {pris_que=acompana, verdad+1}
+    pris: Mañana.
+    yo: Hoy.
+    pris: Qué persona tan horrible eres.
+* Si no le dices tú, le digo yo. {pris_que=digo}
+    pris: No te atreves.
+    voz: Te quedas ahí. Tiene razón en tardarse. Se tarda.
+* Es tu mano. {pris_que=calla}
+    pris: Gracias.
+    voz: Abre la botella con la puerta.
+pris: Rema tú, que yo miro. Alguien tiene que mirar.
+
+== remo_2f
+[pris_que=calla] voz: El sábado, a media regata, Pris suelta el remo. No fue decisión de ella. Fue de la mano.
+[!pris_que=calla] voz: El entrenador le pone hielo y no dice nada. Luego dice: "Seis semanas". Luego: "Aquí va a seguir el lugar".
+[pris_que=calla] ! cl_remo=no
+[!pris_que=calla] ! cl_remo=si
+[jb] pris: Oye. Remaste bien. Me choca decirlo desde aquí.
+[!jb] pris: Desde afuera se ve todo lo que haces mal. Es fantástico. Te hice una lista.
+
+== remo_3
+pris: Falta quien reme en el segundo bote el sábado. Yo no puedo. Tú sí.
+* Es tu asiento. {}
+    pris: Es una tabla con ruedas. No tiene mi nombre. Ya revisé.
+* ¿Y tú dónde vas a estar? {}
+    pris: En la orilla. Gritándote. Siempre quise.
+pris: Última prueba. Haz tu tiempo y te subes.
+
+== remo_3f
+[jb] voz: Sábado. El río está plano. Desde la orilla se oye a Pris por encima de los ocho botes.
+[!jb] voz: Sábado. Llegan sextos de siete. Pris grita como si fueran primeros. Los séptimos se ofenden.
+pris: ¿Me oíste?
+yo: Te oyó Yale.
+
+== remo_4
+[cl_remo=si] pris: Me quitaron la venda. Primer bote, asiento cuatro. Tú vas atrás de mí. No me salpiques.
+[cl_remo=no] pris: Me operan en junio. El doctor dijo que si hubiera ido en octubre... Bueno. Dijo eso.
+[cl_remo=no] pris: Te toca mi asiento. Cuídalo. Rechina.
+voz: Te da una gorra. Huele a río y a bloqueador de hace tres años.
+
+# ================================================================ HARVARD-RADCLIFFE ORCHESTRA: HANA
+
+== orquesta_0
+hana: Hola. ¿Vienes a la audición? Perdón. Sí. Obvio. Traes instrumento.
+yo: Es prestado.
+hana: El mío también. Hace nueve años.
+hana: Esto empezó en 1808. Eran seis alumnos que daban serenatas en la calle. Se llamaban la Pierian Sodality.
+* ¿Y les abrían la ventana? {}
+    hana: No dice. Yo creo que sí. Uno no sigue doscientos años si nadie abre la ventana.
+* ¿Se puede entrar sin tocar muy bien? {}
+    hana: Hay que seguir. Tocar bien viene después. O no viene, pero uno siguió.
+hana: No mires tus manos. Mira la batuta.
+
+== orquesta_0f
+[jb] voz: Al final nadie dice nada. En una orquesta eso es bueno.
+[!jb] voz: Te adelantas y te atrasas y al final caes donde caen todos, por casualidad.
+hana: Tocas fuerte cuando te equivocas. Yo no toco cuando me equivoco. Es peor lo mío.
+
+== orquesta_1
+voz: Ensayo. Estás junto a Hana. Mueve el arco igual que los demás. Pones atención. No suena.
+* Hana, no estás tocando. {hana=1, verdad+1}
+    voz: Se pone roja desde el cuello.
+    hana: Desde octubre. Nadie se había dado cuenta. Somos catorce violines.
+* (Tocar más quedo, para oírla.) {hana=1}
+    voz: Nada. El arco pasa a un milímetro de la cuerda. Es dificilísimo hacer eso.
+    hana: ...Se nota, ¿verdad?
+hana: Sola me sale perfecto. Te lo juro. Ahí viene. Batuta.
+
+== orquesta_1f
+[jb] hana: Te seguí a ti. No a él. Perdón, ¿eso está mal?
+[!jb] hana: Te perdiste en el lento. Todos se pierden en el lento. El rápido te empuja.
+hana: Mi maestra decía: "si no se oye, no hay queja". Yo tenía ocho años. Se me quedó.
+
+== orquesta_2
+voz: El cuarto de ensayo del sótano. Hana toca sola del otro lado de la puerta. Es la cosa más bonita que has oído en este edificio.
+* Abrir la puerta. {hana_que=abre}
+    voz: Se detiene a media nota. La nota se queda ahí, flotando, sin dueña.
+    hana: No oíste nada.
+* Sentarte en el piso, afuera. {hana_que=afuera, verdad+1}
+    voz: Se acaba la pieza. Se abre la puerta. Hana mira para abajo.
+    hana: ¿Cuánto llevas ahí?
+    yo: Toda.
+* Tocar tu parte desde el pasillo. {hana_que=toca}
+    voz: Hay un silencio. Luego ella entra contigo, un poco más fuerte. La puerta sigue cerrada.
+hana: Falta una semana para el concierto. Otra vez. Tú y yo.
+
+== orquesta_2f
+[jb] voz: Esta vez suena. Bajito, como quien habla dormido. Pero suena.
+[!jb] voz: Se equivocan los dos en el mismo compás. Hana se ríe con la boca cerrada. Eso también suena.
+hana: ¿Y si damos una serenata? Como los de 1808. Una sola ventana. Así si sale mal nada más se entera una persona.
+
+== orquesta_3
+hana: ¿La ventana de quién?
+* Walter, el de la entrada. {serenata=walter}
+    hana: ¿Le gusta la música?
+    yo: No sé. Nadie le ha preguntado.
+* Theo. {serenata=theo}
+    hana: ¿No es tu cuarto también?
+    yo: Por eso. Va a estar en pijama.
+* Mi casa. Por teléfono. {serenata=casa}
+    hana: Eso es una ventana muy lejos.
+    voz: Pone el teléfono en el atril, con cuidado, como si fuera un vaso lleno.
+voz: Hace dos grados. Hana sopla en las cuerdas.
+
+== orquesta_3f
+[serenata=walter] voz: La ventana se abre. Walter trae una taza. No la bebe en toda la pieza.
+[serenata=theo] voz: Theo se asoma en pijama de vacas. Llora desde la segunda nota. Theo es así.
+[serenata=casa] voz: Del otro lado no se oye nada. Luego, muy quedito, alguien le baja a la estufa.
+[jb] voz: Hana toca fuerte. Se equivoca una vez, fuerte también, y sigue.
+[!jb] voz: Se pierden, se encuentran y se vuelven a perder. Se abre otra ventana. Y otra.
+hana: Se oyó.
+* Se oyó. {cl_orquesta=si}
+* Hasta la calle. {cl_orquesta=si}
+
+== orquesta_4
+hana: Hay concierto en Sanders. Somos catorce violines. Trece y yo. Digo, catorce.
+voz: Te asignan el segundo atril, junto a ella. En el lento se le ve el arco pegado a la cuerda.
+
+# ================================================================ LOS CORTOS
+
+== key_0
+daniel: Crimson Key. Damos recorridos. Hay que caminar de espaldas y sonreír. Llevo dos postes hoy.
+daniel: La fundaron en 1948 porque decían que Harvard era frío con los nuevos. Era cierto. Era enero.
+* Dame tu grupo. {}
+    daniel: Son catorce personas y un señor que lo sabe todo. Suerte con el señor.
+
+== key_0f
+[jb] voz: El señor que lo sabe todo toma nota. Es la primera vez en su vida.
+[!jb] voz: El señor que lo sabe todo te corrige dos fechas. Se va felicísimo. Es su mejor día en meses.
+voz: Una muchacha con mochila se queda al final. "¿Y tú sí te sientes de aquí?"
+* A ratos. {verdad+1}
+    voz: Asiente. Apunta eso. Solo eso.
+* Pregúntame en mayo. {}
+    voz: "Va", dice. Y te pide tu correo. Lo dice en serio.
+
+== whrb_0
+zara(sonrisa): Turno de tres a cinco de la mañana. Los que nos oyen son panaderos y gente triste.
+zara: Antes la señal viajaba por los cables de luz de los dormitorios. Nos oías en la lámpara. Casi.
+* ¿Qué hago? {}
+    zara: Que no haya silencio. El silencio en la radio es como caerte en la calle.
+
+== whrb_0f
+[jb] zara: ¡Dos horas sin un hueco! Llamó un panadero. Dice que se le quemó el pan por oírnos.
+[!jb] zara: Hubo un silencio. Llamó un panadero a preguntar si estábamos bien. Qué bonito, ¿no?
+* Mandarle un saludo a alguien que no puede dormir. {radio=1, fiesta+1}
+    voz: No dices nombre. Al rato se prende un foco en un edificio de enfrente. Luego se apaga.
+* Poner la canción más larga que haya. {}
+    zara: Once minutos. Estás aprendiendo.
+
+== iop_0
+ravi: Instituto de Política. Hoy viene un concejal. Hay turno de preguntas y la fila es de cuarenta.
+ravi: Consta que nueve de cada diez preguntas no son preguntas. Son autobiografías.
+* ¿Y la tuya? {}
+    ravi: La mía eran tres. Me quitaron el micrófono en la segunda.
+
+== iop_0f
+[jb] voz: El concejal deja de sonreír y piensa. Se ve distinto cuando piensa. "No les dije nada. Debí."
+[!jb] voz: El concejal habla cuatro minutos. Al sentarte no sabes qué contestó. Él tampoco.
+ravi: Afuera hay un señor de limpieza que sale a las dos. Se quedó oyendo desde la puerta.
+
+== hcs_0
+kai: Sociedad de Computación. Dos de la mañana. Algo está mandando correos solo.
+yo: ¿Cuántos?
+kai: Todos.
+* Déjame ver. {}
+    kai: No toques nada. Bueno, toca lo que está mal. Nada más eso.
+
+== hcs_0f
+[jb] kai: Era una letra. Siempre es una letra. Llevo aquí desde las once.
+[!jb] kai: Lo apagué. Del enchufe. También es una técnica.
+kai: Mi mamá recibió doscientos correos míos que dicen "hola". Contestó tres. "Hola." "Hola." "¿Estás bien?"
+
+== finanzas_0
+bram: Bienvenid<o|a> al fondo de alumnos. Dinero de mentira, sudor de verdad.
+bram: Hoy ganó uno que cerró los ojos y picó. Lo estamos estudiando.
+* ¿Cuál es el truco? {}
+    bram: Comprar barato y vender caro. Todos se saben el truco. Ese es el problema.
+
+== finanzas_0f
+[jb] bram: Le ganaste a no hacer nada. ¿Sabes cuántos le ganan a no hacer nada? Pocos. ¿Mañana? No sé.
+[!jb] bram: El que compró el primer día y se fue a comer quedó arriba de ti. También comió.
+voz: En la pared hay una lista de los mejores del año. El primer lugar se llama "Planta". Es una planta.
+
+== debate_0
+amina: Debate. Te toca defender algo que no crees. En siete minutos.
+amina: El torneo de aquí empezó en 1981. Lo sigue ganando gente que respira antes de hablar.
+* ¿Y si creo lo contrario? {}
+    amina: Mejor. Ya conoces a tu rival. Eres tú.
+
+== debate_0f
+[jb] amina: Contestaste lo que dijo, no lo que te dio coraje. Es rarísimo ver eso en vivo.
+[!jb] amina: Te fuiste contra él. Él es simpático. Perdimos por simpático.
+* ¿Me convenciste o te convencí? {}
+    amina: No sé. Ya no me acuerdo qué lado era el mío. Así se sabe que estuvo bien.
+
+== stahr_0
+theo: Piso diez. El club de astronomía tiene un telescopio de verdad. Se lo donaron en los sesenta.
+theo: Hoy se ve Saturno. Digo "se ve". Primero hay que encontrarlo. Yo encontré un avión.
+* ¿Dónde lo busco? {}
+    theo: Arriba. Eso lo tengo confirmado.
+
+== stahr_0f
+[jb] voz: Ahí está. Chiquito, amarillo, con su anillo. Parece calcomanía. Es de verdad.
+[!jb] voz: No aparece. Encuentras una estrella que nadie buscaba. Theo le pone "Catorce".
+theo: ¿Le dices a alguien a quién le gustaría?
+* A los de mi casa. {estrella=casa}
+    voz: Les mandas una foto del ocular. Sale un punto. Contestan: "¡Qué grande!"
+* Ven, mira tú otra vez. {estrella=theo}
+    voz: Theo se queda pegado al lente once minutos. Le sale un círculo negro en el ojo.
+
+== latina_0
+camila: ¡Llegaste! Pan de muerto, chocolate, mole. Tres ollas, dos manos y ochenta personas.
+camila: RAZA es de 1972. Mi tía estuvo aquí en los ochenta. Dice que el mole ya estaba en el fuego.
+* ¿Qué se quema primero? {}
+    camila: Todo. Pero el mole con más sentimiento.
+
+== latina_0f
+[jb] camila(sonrisa): ¡Nada quemado! Voy a llorar. Es la cebolla. No hay cebolla. Voy a llorar.
+[!jb] camila: Se quemó tantito. Se llama "ahumado". Si preguntan, es una receta de tu tierra.
+voz: En la mesa hay fotos de los que ya no están. Alguien dejó un marco vacío "para quien lo necesite".
+* Poner una foto. {ofrenda=1}
+    voz: Sacas el teléfono y buscas. La encuentras rápido. Nadie te pregunta quién es. Te pasan un pan.
+* Prender una vela en el marco vacío. {ofrenda=1}
+    voz: Prende a la segunda.
+
+== signet_0
+nour: Sociedad de letras. Cuando te aceptan te dan una rosa. La secas. Cuando publicas algo, la regresas.
+nour: Hay gente que se tardó treinta años en regresarla. Mira. Esa es de alguien que ya es abuelo.
+* ¿Y qué hay que hacer? {}
+    nour: Quitarle palabras a esto hasta que respire.
+
+== signet_0f
+[jb] nour: Así. No le pusiste nada. Le quitaste lo que estorbaba. Es más difícil y se nota menos.
+[!jb] nour: Le quitaste una buena. Se puede volver a poner. En eso somos mejores que los cirujanos.
+voz: En primer año no te aceptan. Te dejan ver las rosas. Huelen a té.
+* Guardar un pétalo que se cayó. {petalo=1}
+    nour: No vi nada. Está muy bien no haber visto nada.
+* Dejarlo donde está. {}
+    voz: Se queda en el piso, como una coma.
+
+# ================================================================ LA CALLE DE LOS FINAL CLUBS (solo por fuera)
+
+== calle_nour
+nour: Me encargaron fotos de puertas. De los final clubs. Por fuera, que es de donde los vemos.
+nour: Cinco. No te digo cuáles, te digo qué tienen. Lee las placas.
+* ¿Y qué hay adentro? {}
+    nour: No sé. Nadie que me lo haya contado había entrado. Eso también es un dato.
+* ¿Entraste a alguno? {}
+    nour: Es de segundo año. Y por invitación. Y yo a esa hora ceno.
+
+== calle_nour_fin
+nour(sonrisa): Cinco puertas. Ni una abierta. Va a quedar buenísimo.
+nour: ¿Te fijaste? Uno camina más rápido enfrente. Como si te fueran a decir algo.
+* Yo caminé igual. {}
+    nour: Mentira. Tengo fotos.
+* ¿Y qué les dirías tú? {verdad+1}
+    nour: Que tienen la luz del porche fundida. En serio, el tercero. Alguien tiene que decirles.
+
+== calle_dos
+voz: Dos alumnos discuten en la banqueta. Son amigos. Discuten así desde octubre.
+alumna_c: En 1984 la universidad cortó lazos porque no admitían mujeres. En 2016 anunció sanciones. Yo digo que hizo bien.
+alumna_c: Casas propias, puertas cerradas. Las oportunidades se repartían por género y por dinero.
+alumno_c: Y yo digo que una universidad no castiga a nadie por sus amigos de afuera. En 2020 las retiró.
+* ¿Quién tiene razón? {}
+    alumno_c: Yo.
+    alumna_c: Yo.
+    voz: Se ríen. Ninguno cambia de opinión. Se van a comer juntos.
+* ¿Por qué las retiraron? {}
+    alumna_c: Por un fallo de la Suprema Corte sobre discriminación por sexo. Ya no se sostenían en la ley.
+    alumno_c: En eso sí estamos de acuerdo. En nada más.

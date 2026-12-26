@@ -1866,6 +1866,8 @@ func _quien_llega() -> Array:
 	for id in ["kai", "jiwoo", "camila", "daniel", "ravi"]:
 		if float(Social.g(v, id).get("rel", 0.0)) >= 14.0:
 			l.append(id)
+	# en los clubes tambien se hacen amigos
+	l.append_array(ClubesVivos.ayudan(v))
 	return l
 
 func _e_c7_noche() -> bool:
@@ -2567,6 +2569,12 @@ func campus_listo() -> void:
 	s.campus.amanecer()
 
 func piloto() -> void:
+	if OS.has_environment("CLUB"):
+		v.dia = 20
+		s.campus.amanecer()
+		h.club = OS.get_environment("HISTORIA")
+		await ClubesVivos.piloto(s)
+		return
 	if OS.has_environment("HDIA"):
 		await _solo_dia()
 		return

@@ -202,5 +202,40 @@
   "energia": 0.5,
   "hora": 9.0,
   "lado": 0.45
+ },
+ "club_noche": {
+  "sala": "varias",
+  "luz": "a8957c",
+  "energia": 0.5,
+  "lado": 0.45,
+  "hora": 21.5
+ },
+ "club_tarde": {
+  "sala": "varias",
+  "luz": "d6bf98",
+  "energia": 0.72,
+  "lado": 0.45,
+  "hora": 16.0
+ },
+ "club_dia": {
+  "sala": "varias",
+  "luz": "cfc4b0",
+  "energia": 0.8,
+  "lado": 0.45,
+  "hora": 10.5
+ },
+ "club_escena": {
+  "sala": "varias",
+  "luz": "8a6a72",
+  "energia": 0.55,
+  "lado": 0.45,
+  "hora": 21.0
+ },
+ "calle_clubes": {
+  "sala": "calle",
+  "luz": "d8c8b0",
+  "energia": 0.7,
+  "lado": 0.45,
+  "hora": 16.5
  }
 }

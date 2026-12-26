@@ -479,7 +479,7 @@ static func pasillo(s: Semestre, ayuda := false) -> float:
 # ================================================================ una noche para pasar la revision
 
 const TAREAS := [["Calefacción", 3, "máquinas"], ["Detectores de humo", 2, "cables"], ["Salida de emergencia", 2, "fuerza"], ["Cocina", 2, "cocina"], ["Papeles y permisos", 2, "papeles"]]
-const MANOS := {"walter": ["Walter", "máquinas"], "kai": ["Kai", "cables"], "jiwoo": ["Ji-woo", "fuerza"], "camila": ["Camila", "cocina"], "zara": ["Zara", "papeles"], "theo": ["Theo", "fuerza"], "eleanor": ["Eleanor", "papeles"], "rosario": ["Rosario", "cocina"], "mateo": ["Mateo", "cables"], "ravi": ["Ravi", "papeles"], "daniel": ["Daniel", "fuerza"], "plomero": ["Un plomero", "máquinas"]}
+const MANOS := {"walter": ["Walter", "máquinas"], "kai": ["Kai", "cables"], "jiwoo": ["Ji-woo", "fuerza"], "camila": ["Camila", "cocina"], "zara": ["Zara", "papeles"], "theo": ["Theo", "fuerza"], "eleanor": ["Eleanor", "papeles"], "rosario": ["Rosario", "cocina"], "mateo": ["Mateo", "cables"], "ravi": ["Ravi", "papeles"], "daniel": ["Daniel", "fuerza"], "plomero": ["Un plomero", "máquinas"], "dede": ["Dede", "cocina"], "tomasz": ["Tomasz", "cables"], "odette": ["Odette", "fuerza"], "marcus": ["Marcus", "papeles"], "pris": ["Pris", "fuerza"], "petra": ["Petra", "papeles"], "basil": ["Basil", "cocina"], "hana": ["Hana", "papeles"]}
 
 ## gente: ids de quienes si llegaron. Cada tarea tarda lo que dice; con quien no sabe, el doble. Todos trabajan a la vez.
 static func una_noche(s: Semestre, gente: Array, ayuda := false) -> Dictionary:
