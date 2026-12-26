@@ -77,6 +77,7 @@ func _abre() -> void:
 	if d.recorrido:
 		d.recorrido.process_mode = Node.PROCESS_MODE_DISABLED
 	mando = Mando.crear(self)
+	Dedos.crear(self)
 	montones = Montones.crear(self)
 	montones.visible = false
 	perdidas = Perdidas.crear(self)

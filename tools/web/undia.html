@@ -86,9 +86,9 @@ async function carga() {
   const faltan = Engine.getMissingFeatures({ threads: false });
   if (faltan.length) throw new Error('este navegador no tiene ' + faltan.join(', '));
   if (!window.DecompressionStream) throw new Error('este navegador es muy viejo para abrir el juego');
-  const wasm = await abre(await baja(PARTES.motor[0]));
+  let wasm = await abre(await baja(PARTES.motor[0]));
   // el paquete se arma en su lugar, parte por parte, para no llenar la memoria del teléfono
-  const pck = new Uint8Array(PARTES.pck);
+  let pck = new Uint8Array(PARTES.pck);
   let k = 0;
   const uno = async () => { while (k < PARTES.juego.length) { const i = k++; pck.set(await abre(await baja(PARTES.juego[i])), i * PARTES.tam); } };
   await Promise.all([uno(), uno()]);
@@ -99,13 +99,14 @@ async function carga() {
   const motor = new Engine({ args: ['--main-pack', 'index.pck'], canvasResizePolicy: 2, executable: 'index', focusCanvas: true, gdextensionLibs: [], canvas: $('#canvas'), fileSizes: {} });
   await motor.init('index');
   await motor.preloadFile(pck.buffer, 'index.pck');
+  pck = null;   // el motor ya tiene su copia: no se guardan dos
   avanza(1); barra.parentElement.hidden = true; estado.textContent = '7:58.';
   const b = $('#va'); b.hidden = false;
   b.addEventListener('click', async () => {
     b.hidden = true; estado.textContent = 'Saliendo…';
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
     await new Promise(f => requestAnimationFrame(() => setTimeout(f, 30)));
-    try { await motor.start(); $('#inicio').remove(); $('#canvas').focus(); } catch (e) { falla(e); }
+    try { await motor.start(); window.fetch = red; wasm = null; $('#inicio').remove(); $('#canvas').focus(); } catch (e) { falla(e); }
   }, { once: true });
 }
 carga().catch(falla);

@@ -222,7 +222,7 @@ func _acerca(i: int) -> void:
 	u.bita.ev("toca", {"que": "cama_" + x.id})
 	var q: Vector3 = x.p.global_position
 	var par := ui.parado()
-	await camara(q + (Vector3(0.40, 1.22, -1.95) if not par else Vector3(0.12, 1.28, -1.9)), q + Vector3(-0.42 if not par else 0.0, 0.86 if not par else 0.42, 0), 40.0 if not par else 56.0, 0.28)
+	await camara(q + (Vector3(0.40, 1.22, -1.95) if not par else Vector3(0.12, 1.28, -1.9)), q + Vector3(-0.42 if not par else 0.0, 0.86 if not par else 0.98, 0), 40.0 if not par else 56.0, 0.28)
 	_b1.visible = true
 	_b2.visible = true
 

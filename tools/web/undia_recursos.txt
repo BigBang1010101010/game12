@@ -522,6 +522,7 @@ demo/muebles/CoffeeTable_01/CoffeeTable_01.gltf
 demo/muebles/CoffeeTable_01/textures/CoffeeTable_01_arm_1k.jpg
 demo/muebles/CoffeeTable_01/textures/CoffeeTable_01_diff_1k.jpg
 demo/muebles/CoffeeTable_01/textures/CoffeeTable_01_nor_gl_1k.jpg
+demo/muebles/boombox/boombox.gltf
 demo/muebles/fancy_picture_frame_01/fancy_picture_frame_01.gltf
 demo/muebles/fancy_picture_frame_01/textures/fancy_picture_frame_01_canvas_diff_1k.jpg
 demo/muebles/fancy_picture_frame_01/textures/fancy_picture_frame_01_canvas_nor_gl_1k.jpg
@@ -605,6 +606,9 @@ demo/pelo/pelo_m_texturizado_l.res
 demo/personajes/tex/piel_detalle.png
 demo/personajes/tex/pliegues.png
 demo/personajes/tex/tela_detalle.png
+demo/rostros/base_m.campo
+demo/rostros/f_adult_15.campo
+demo/rostros/m_adult_20.campo
 demo/rostros/mallas/rostro_base_m.res
 demo/rostros/mallas/rostro_business_f_01.res
 demo/rostros/mallas/rostro_business_f_02.res
@@ -813,6 +817,3 @@ scripts/registries/synergy_registry.gd
 scripts/registries/university_registry.gd
 scripts/sleep_controller.gd
 scripts/ui/activities_ui_toggle.gd
-demo/rostros/base_m.campo
-demo/rostros/f_adult_15.campo
-demo/rostros/m_adult_20.campo

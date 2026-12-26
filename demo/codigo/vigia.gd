@@ -41,5 +41,12 @@ func _process(_dt: float) -> void:
 		b.leyo(t)
 	_txt = t
 
+	_guarda_t -= _dt
+	if _guarda_t < 0.0:
+		_guarda_t = 60.0
+		b.guarda(OS.get_environment("MIDE"))
+
+var _guarda_t := 60.0
+
 func _exit_tree() -> void:
 	b.guarda(OS.get_environment("MIDE"))
