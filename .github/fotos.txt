@@ -1,9 +1,19 @@
-# nombre dia objetivos club cada VAR=...   ("18*" reparte el clip entre 18 maquinas)
-g_noches 47 x con 40 NOCHES=1
-g_clubes 47 x con 40 CLUB=lampoon,pudding,orquesta,iop,debate PASOS=1 CALLE=1
-g_secretos 47 x con 40 SECRETOS=1
-g_gente1 47 x con 40 SEC=zara
-g_gente2 47 x con 40 SEC=walter
-g_gente3 47 x con 40 SEC=mateo
-6* g_regata 47 x con 40 REGATA=regata CLIP=120 CLIPDE=carrera_remo_2
-6* g_club 47 x con 40 CLUB=orquesta PASOS=1 CLIP=110 CLIPDE=club_orquesta_0
+# nombre dia objetivos club cada VAR=...   ("18*" reparte el clip entre 18 maquinas). UNDIA=1: la demo de una hora
+h_prologo 0 x x 1.9 UNDIA=1 SOLO=1 MAXF=26
+h_plaza 0 x x 2.6 UNDIA=1 SOLO=1 ETAPA=plaza MAXF=20
+h_viaje 0 x x 1.7 UNDIA=1 SOLO=1 ETAPA=t2 PUERTA=juicio QUIEN=bien,primera,1,saluda MAXF=30
+h_disco 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=disco SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_basquet 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=basquet SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_puente 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=puente SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_robot 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=robot SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_guardia 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=guardia SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_juicio 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=juicio SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_micro 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=micro SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_tramoya 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=tramoya SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_radio 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=t0 PUERTA=radio SINVIAJE=1 QUIEN=bien,azar,3 MAXF=44
+h_adrian 0 x x 2.0 UNDIA=1 SOLO=1 ETAPA=adrian MAXF=14
+h_rio 0 x x 3.2 UNDIA=1 SOLO=1 ETAPA=rio MAXF=38
+h_fiesta 0 x x 2.4 UNDIA=1 SOLO=1 ETAPA=fiesta MAXF=44
+h_faroles 0 x x 1.6 UNDIA=1 SOLO=1 ETAPA=faroles MAXF=24
+h_parada 0 x x 2.5 UNDIA=1 SOLO=1 ETAPA=parada MAXF=44
+h_fin 0 x x 2.6 UNDIA=1 SOLO=1 ETAPA=fin MAXF=16

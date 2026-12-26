@@ -659,6 +659,9 @@ func _saludar() -> void:
 		Datos.suma(Partida.v.anio, "social.red", 0.2, 0.0, 100.0)
 
 func _globo(e: Dictionary, t: String) -> void:
+	if ui.globo.is_valid():
+		ui.globo.call(e.p, t)
+		return
 	var l := Label3D.new()
 	l.text = t
 	l.font = ui.serif

@@ -93,9 +93,13 @@ func _ready() -> void:
 	add_child(bici)
 	bici.visible = false
 	recorrido = Recorrido.crear(self)
-	Tactil.crear(self)
+	if not UnDia.pedido():
+		Tactil.crear(self)
 	c.queue_free()
 	listo = true
+	if UnDia.pedido():
+		UnDia.abrir(self)
+		return
 	if OS.has_environment("AUTO"):
 		var b: Node = load("res://demo/codigo/robot.gd").new()
 		b.d = self
@@ -226,7 +230,7 @@ func libre(si: bool) -> void:
 		for a in actores.values():
 			a.hablando = false
 			a.gesto = ""
-		if not OS.has_environment("AUTO"):
+		if not OS.has_environment("AUTO") and not Tactil.activo:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 ## Para platicar se paran a metro y cuarto, no a dos metros y medio

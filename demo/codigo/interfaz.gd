@@ -242,7 +242,15 @@ func _process(dt: float) -> void:
 			_marca.position = s
 			_marca.get_node("L").text = "%d m" % int(lejos) if lejos > 8 else ""
 
+## La demo de una hora pinta sus propios avisos
+var avisa := Callable()
+var avisa_nota := Callable()
+var globo := Callable()
+
 func mostrar_aviso(t: String) -> void:
+	if avisa.is_valid():
+		avisa.call(t)
+		return
 	_prompt.visible = t != "" and not ocupado
 	_prompt_lbl.text = "E   " + t if not t.begins_with("Haz clic") and not Tactil.activo else t
 
@@ -320,6 +328,9 @@ var _notas: Array[Control] = []
 
 ## Avisos cortos en tarjetas arriba, al centro: nunca encima de la cara de quien habla
 func nota(t: String) -> void:
+	if avisa_nota.is_valid():
+		avisa_nota.call(t)
+		return
 	_notas = _notas.filter(func(n): return is_instance_valid(n))
 	var c := PanelContainer.new()
 	var st := StyleBoxFlat.new()

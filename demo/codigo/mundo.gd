@@ -804,7 +804,7 @@ func poner_calidad() -> void:
 	var c: int = int(Partida.cfg.calidad)
 	var v := get_viewport()
 	Graficos.escala(v, c, escala_extra)
-	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c]
+	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c if not OS.has_environment("SIN_MSAA") else 0]
 	sol.shadow_enabled = c > 0
 	# el brillo alrededor de las luces cuesta varias pasadas: fuera en calidad baja
 	amb.environment.glow_enabled = c > 0

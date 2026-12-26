@@ -1,0 +1,245 @@
+{
+ "_nota": "Todo el texto de la demo 'Un día'. <o|a> escoge género, <nombre> pone el nombre, {x} se llena con lo que pasó. Cada hoja: lineas (con lo que hizo quien juega) y rara (lo que solo sabe quien limpia y arregla). Nadie habla más de 90 letras por línea.",
+ "apertura": ["7:58. Sale tarde.", "Un tenis sin amarrar."],
+ "looks": [
+  {"cuerpo": "jf1", "g": "f"}, {"cuerpo": "jm1", "g": "m"}, {"cuerpo": "jf2", "g": "f"},
+  {"cuerpo": "jm2", "g": "m"}, {"cuerpo": "jf4", "g": "f"}, {"cuerpo": "jm0", "g": "m", "raza": 1}
+ ],
+ "tintes": ["8c1f2f", "2a62b8", "2f8f5a", "e3a02a", "f2ede2", "3a3a40"],
+ "hoja1": {
+  "choques": ["No chocó con nadie. Lo anoto porque es raro.", "Chocó una vez. El poste está bien.", "Chocó {n} veces. Los postes están bien."],
+  "lineas": ["{hora}. Alcanzó un papel en {seg} segundos.", "{choque}", "Se le olvidó a dónde iba.", "<El joven|La joven> va a leer esto y va a voltear a ver quién fue."]
+ },
+ "plaza": {
+  "pide": "Voltea. Toca a quien te parezca.",
+  "gente": {
+   "theo": ["Theo, tu roommate. Fue el único que te vio salir.", "Theo te lo habría cobrado."],
+   "nour": ["Nour, del periódico. Apunta todo. Con la izquierda.", "Nour ya lo habría publicado."],
+   "kai": ["Kai. Trae un block amarillo. Igual que tu hoja.", "¿Yo? Me halaga. No."],
+   "eleanor": ["Eleanor. Está escribiendo con lápiz.", "Eleanor te lo diría en la cara. Con fuentes."],
+   "zara": ["Zara, de la radio. Zurda. Te está mirando.", "Zara lo habría dicho al aire."],
+   "walter": ["Un señor que barre. Te saluda con la escoba.", ""]
+  }
+ },
+ "kai": {
+  "antes": ["¿Te escribieron? A mí nadie me escribe."],
+  "pregunta": "¿Quién crees que fue?",
+  "patin": "Quédate el patín hoy. Tengo otro. Bueno, tengo tres.",
+  "origen": "¿Y tú a qué viniste a Harvard?",
+  "ops": ["A construir algo.", "A curar gente.", "A defender a alguien.", "Todavía no sé."],
+  "tag": ["construir algo", "curar gente", "defender a alguien", "averiguar a qué vino"],
+  "re": ["Ojalá sea un puente. El de aquí duró cuatro minutos.", "Bien. Yo me caigo mucho.", "Que sea a mí. Debo dos multas.", "Qué alivio. Pensé que era el único."],
+  "fin": "Hoy se abren las puertas. No te va a dar tiempo de todas. Nadie llega a todas."
+ },
+ "puertas": {
+  "disco": {
+   "icono": "disco", "sabor": "cuerpo", "nombre": "El disco", "quien": "Kai, en el pasto", "dice": "Él lanza, tú corres.", "campo": "deporte", "horas": [9, 17], "punto": [-46, -12],
+   "platica": [["kai", "Regla única: corre a donde va, no a donde está."]],
+   "pregunta": ["kai", "¿Tú corres?", ["Cuando hay comida.", "Nací corriendo.", "Hoy sí."], ["Respeto eso.", "Eso dicen todos. Luego se sientan.", "Hoy es lo único que hay."], "correr", ["cuando hay comida", "desde que nació", "hoy"]],
+   "nivel": ["kai", "¿Cómo te lo lanzo?", ["Suave", "Reñido", "Con mala intención"]],
+   "gana": ["kai", "Ya no te enseño nada. Me estoy perjudicando."], "pierde": ["kai", "El disco te respeta. Por eso no se acerca."],
+   "aprende": "El que corre a donde está el disco siempre llega tarde.",
+   "hoja": ["{h}. Atrapó {n} de {m} discos.", "Corre {correr}. Eso dice.", "Hoy se cayó {caidas} y se levantó igual de {veces}."],
+   "rara": "Pisaron la zona sembrada. El martes hay que volver a poner semilla.", "pista": "¿Quién sabe qué día se siembra el pasto?", "sabe": "qué día se siembra",
+   "firma": "kai"
+  },
+  "basquet": {
+   "icono": "basquet", "sabor": "cuerpo", "nombre": "Ocho tiros", "quien": "Daniel, en la reja", "dice": "Contra él. El último vale doble.", "campo": "deporte", "horas": [9, 18], "punto": [-121, -18],
+   "platica": [["daniel", "Yo no pierdo. Una vez empaté y me enfermé."], ["nour", "Lo estoy cubriendo para el periódico. Es una sección chiquita."]],
+   "pregunta": ["daniel", "¿Qué haces cuando vas perdiendo?", ["Me río.", "Me callo y aprieto.", "Le echo la culpa al balón."], ["Entonces hoy te vas a reír mucho.", "Uy. Eso da miedo.", "El balón ya está acostumbrado."], "perder", ["se ríe", "se calla y aprieta", "le echa la culpa al balón"]],
+   "nivel": ["daniel", "¿Cómo le hacemos?", ["Tranquilos", "Reñido", "A muerte"]],
+   "gana": ["daniel", "Estaba enfermo. Lo voy a estar mañana."], "pierde": ["daniel", "Nour, eso sí ponlo. Con foto."],
+   "aprende": "El tiro alto perdona más: el balón ve el aro más grande.",
+   "hoja": ["{h}. Metió {n} de 8. {ultimo}", "Cuando va perdiendo, {perder}."],
+   "rara": "Rechina la tabla junto a la línea. Le hacen falta dos clavos.", "pista": "¿Quién se fija en una tabla que rechina?", "sabe": "qué tabla rechina",
+   "firma": "nour"
+  },
+  "puente": {
+   "icono": "puente", "sabor": "cabeza", "nombre": "El puente", "quien": "Prof. Marsh, en el taller", "dice": "Se va a caer. Tienes cuatro palitos.", "campo": "ingeniería", "horas": [9, 17], "punto": [26.2, -165.2],
+   "platica": [["marsh", "Este puente aguanta ochenta kilos."], ["*", "cae"], ["marsh", "Aguantaba."]],
+   "pregunta": ["theo", "Nota de voz: no fui yo. ¿Tú qué haces cuando algo se cae?", ["Busco por dónde tronó.", "Lo armo igual y rezo.", "Volteo a ver quién fue."], ["Nota de voz: esta persona es peligrosa.", "Nota de voz: mi gente.", "Nota de voz: sigo sin ser yo."], "caer", ["busca por dónde tronó", "lo vuelve a armar y reza", "voltea a ver quién fue"]],
+   "nivel": ["marsh", "¿Cuántos palitos necesitas?", ["Cuatro", "Tres", "Dos, y sé dónde"]],
+   "gana": ["marsh", "Me caes bien. No le digas al puente."], "pierde": ["marsh", "Se cayó mejor que la primera vez. Eso es avanzar."],
+   "aprende": "El cuadro se dobla. El triángulo no.",
+   "hoja": ["{h}. El puente se cayó {k}. Luego aguantó {kg} kilos.", "Cuando algo se cae, {caer}."],
+   "rara": "Aserrín hasta en las lámparas. Se saca con la boquilla larga, nunca con trapo.", "pista": "¿Quién sabe cómo se saca el aserrín de una lámpara?", "sabe": "cómo se saca el aserrín",
+   "firma": "theo"
+  },
+  "robot": {
+   "icono": "robot", "sabor": "cabeza", "nombre": "El robot", "quien": "Tomasz, en la plaza", "dice": "Hace lo que le dices. Ese es el problema.", "campo": "computación", "horas": [10, 17], "punto": [1, -146],
+   "platica": [["tomasz", "Se llama Café. Trae café. Ayer trajo una paloma."]],
+   "pregunta": ["tomasz", "¿Tú das instrucciones o das vueltas?", ["Instrucciones. Numeradas.", "Vueltas. Pero bonitas.", "Yo señalo."], ["Por fin alguien.", "Entonces se van a entender.", "No tiene ojos. Bueno, tiene. No los usa."], "mandar", ["en lista", "dando vueltas", "señalando"]],
+   "nivel": ["tomasz", "¿Qué tan perdido lo quieres?", ["Cerquita", "Con mochilas en medio", "Con pocas órdenes"]],
+   "gana": ["kai", "Tibio y sin paloma. Lo amo."], "pierde": ["kai", "No llegó mi café. Llegó una lección."],
+   "aprende": "Una máquina hace lo que dijiste, no lo que quisiste.",
+   "hoja": ["{h}. El robot entregó {n} de {m} cafés.", "Explica las cosas {mandar}. Al robot le costó."],
+   "rara": "Café en el adoquín: agua tibia y cepillo. Con caliente se mancha para siempre.", "pista": "¿Quién sabe eso del café?", "sabe": "cómo se quita el café",
+   "firma": "kai"
+  },
+  "guardia": {
+   "icono": "guardia", "sabor": "cabeza", "nombre": "¿Quién primero?", "quien": "Amina, en Memorial Hall", "dice": "Simulacro. Ocho pacientes, un minuto.", "campo": "medicina", "horas": [9, 17], "punto": [101.1, -167.3],
+   "platica": [["amina", "Son actores. Eleanor se ofreció. Dice que sabe sufrir en silencio."]],
+   "pregunta": ["amina", "Cuando te duele algo, ¿lo dices?", ["Luego luego.", "Cuando ya no aguanto.", "Digo que estoy bien."], ["Bien. Eso salva gente.", "O sea, tarde.", "Ajá. Tú serías la cama cuatro."], "dolor", ["lo dice", "espera a no aguantar", "dice que está bien"]],
+   "nivel": ["amina", "¿Qué noche te doy?", ["Tranquila", "Normal", "Viernes"]],
+   "gana": ["amina", "Fuiste con la que no gritaba. Casi nadie va."], "pierde": ["amina", "El que grita está respirando. Búscame al que no."],
+   "aprende": "Quien más se queja no siempre es quien menos puede esperar.",
+   "hoja": ["{h}. Atendió a {n} de 8. Primero fue con {primero}.", "Cuando le duele algo, {dolor}."],
+   "rara": "El foco de la cama tres parpadea. Ya lo reporté dos veces.", "pista": "¿A quién le toca reportar un foco?", "sabe": "qué foco parpadea",
+   "firma": "eleanor"
+  },
+  "juicio": {
+   "icono": "juicio", "sabor": "cabeza", "nombre": "¡Protesto!", "quien": "Ravi, en Sever Hall", "dice": "Mira un cuarto. Luego atrapa al que miente.", "campo": "derecho", "horas": [10, 17], "punto": [101.5, 17],
+   "platica": [["ravi", "Mi testigo va a mentir. No sé dónde. Para eso estás tú."]],
+   "pregunta": ["ravi", "¿Tú mientes bien?", ["Pésimo.", "Ahorita estoy mintiendo.", "Solo por cariño."], ["Entonces te voy a creer todo.", "Eso es una paradoja y un delito.", "Esas son las que más cuestan."], "mentir", ["pésimo", "muy bien, o eso dice", "solo por cariño"]],
+   "nivel": ["ravi", "¿Qué tan rápido habla?", ["Despacio", "Normal", "Como con prisa"]],
+   "gana": ["ravi", "No has visto un cuarto. Lo has leído."], "pierde": ["ravi", "Nos ganó un señor con un paraguas."],
+   "aprende": "Hay que mirar antes de opinar.",
+   "hoja": ["{h}. Atrapó {n} de {m} mentiras.", "Dice que miente {mentir}. Hoy no mintió."],
+   "rara": "La bisagra del salón pide aceite. Se oye en todos los juicios.", "pista": "¿Quién oye una bisagra?", "sabe": "qué bisagra pide aceite",
+   "firma": "nour"
+  },
+  "micro": {
+   "icono": "micro", "sabor": "gente", "nombre": "El micrófono", "quien": "Theo, en tu dormitorio", "dice": "Cinco chistes. Tú manejas el silencio.", "campo": "escritura", "horas": [11, 18], "punto": [-68.8, -56],
+   "platica": [["theo", "Escribí cinco chistes para la revista. Me sudan las rodillas."], ["theo", "Dilos tú. Si se ríen, son míos."]],
+   "pregunta": ["theo", "¿A ti qué te da risa?", ["Que alguien se caiga. Poquito.", "Que alguien mienta mal.", "Los silencios."], ["Voy a caminar con cuidado.", "Entonces te va a gustar mi tarea.", "...", ""], "risa", ["que alguien se caiga, poquito", "que alguien mienta mal", "los silencios"]],
+   "nivel": ["theo", "¿Qué público quieres?", ["Mis amigos", "Gente normal", "Los de la revista"]],
+   "gana": ["theo", "Se rieron de mí por fuera de mí. Es hermoso."], "pierde": ["theo", "Una señora se rio. Era tos, pero se rio."],
+   "aprende": "La pausa también es parte del chiste.",
+   "hoja": ["{h}. Contó 5 chistes. Le funcionaron {n}.", "Aguantó callad<o|a> {seg} segundos frente a todos.", "Le da risa {risa}."],
+   "rara": "Chicle debajo de la tercera silla. Espátula, no cuchillo.", "pista": "¿Quién busca chicles debajo de una silla?", "sabe": "dónde hay chicles",
+   "firma": "theo"
+  },
+  "tramoya": {
+   "icono": "tramoya", "sabor": "gente", "nombre": "Detrás del telón", "quien": "Odette, frente a la capilla", "dice": "Luz, telón y trueno. Cada uno en su palabra.", "campo": "arte", "horas": [11, 18], "punto": [73, 5],
+   "platica": [["odette", "Yo muevo todo lo que no habla. Hoy me falta una mano."]],
+   "pregunta": ["odette", "¿Prefieres que te aplaudan o que te necesiten?", ["Que me aplaudan.", "Que me necesiten.", "Que me dejen dormir."], ["Honest<o|a>. Nadie lo dice.", "Aquí te vas a quedar.", "También se puede. Atrás hay un sofá."], "aplauso", ["que le aplaudan", "que l<o|a> necesiten", "que l<o|a> dejen dormir"]],
+   "nivel": ["odette", "¿Cómo está Zara hoy?", ["Con guion", "Se le olvidan cosas", "Improvisa"]],
+   "gana": ["zara", "¿Oíste ese trueno? Se me enchinó la peluca."], "pierde": ["zara", "Me echaste un trueno en el beso. Funcionó, fíjate."],
+   "aprende": "Lo que no se ve sostiene lo que sí.",
+   "hoja": ["{h}. Movió {n} de {m} cuerdas a tiempo.", "Prefiere {aplauso}."],
+   "rara": "El telón se sacude de arriba para abajo. Al revés, la nube baja en la función.", "pista": "¿Quién sabe sacudir un telón?", "sabe": "cómo se sacude un telón",
+   "firma": "zara"
+  },
+  "radio": {
+   "icono": "radio", "sabor": "gente", "nombre": "Al aire", "quien": "Zara, frente a Widener", "dice": "Dos discos. Un solo ritmo.", "campo": "música", "horas": [11, 18], "punto": [48, 56],
+   "platica": [["zara", "Se me fue el de las cuatro. Tengo dos discos y un hueco."]],
+   "pregunta": ["zara", "¿Qué oyes cuando nadie te oye?", ["Lo de mis papás.", "Una sola canción, mil veces.", "Nada. El silencio."], ["Los papás tienen razón en eso y en nada más.", "¿Cuál? No me digas. La voy a adivinar.", "Uf. Eso no lo puedo poner al aire."], "oir", ["lo de sus papás", "una sola canción", "el silencio"]],
+   "nivel": ["zara", "¿Con ayuda?", ["Con luces", "Con poquita", "De oído"]],
+   "gana": ["zara", "Llamó una señora. Quería saber quién eras."], "pierde": ["zara", "Sonó como dos trenes. Hay gente a la que le gustan los trenes."],
+   "aprende": "Dos ritmos se escuchan antes de juntarse.",
+   "hoja": ["{h}. Juntó {n} de 3 discos sin que se notara.", "Cuando nadie l<o|a> oye, pone {oir}."],
+   "rara": "Alguien riega la planta de la cabina. Es de plástico. La seco los jueves.", "pista": "¿Quién seca una planta de plástico?", "sabe": "qué planta es de plástico",
+   "firma": "zara"
+  }
+ },
+ "firmas": {
+  "theo": {"papel": 0, "lapiz": 0, "zurdo": 0, "color": "2f6b4f", "t": "Theo", "por": "Theo dicta hasta la lista del súper. No trae con qué escribir.", "dice": "¿Firmar? Nota de voz: firmo."},
+  "nour": {"papel": 0, "lapiz": 0, "zurdo": 1, "color": "7a3fb0", "t": "Nour", "zurda": true, "por": "Nour es zurda, sí. Pero solo usa pluma morada.", "dice": "Con mi pluma. Es morada. No la prestes."},
+  "kai": {"papel": 1, "lapiz": 0, "zurdo": 0, "color": "1b1d24", "t": "KAI", "por": "El papel de Kai es amarillo, pero él usa plumón y la derecha.", "dice": "Traigo plumón. Siempre traigo plumón."},
+  "eleanor": {"papel": 0, "lapiz": 1, "zurdo": 0, "color": "5a5a62", "t": "Eleanor", "por": "Eleanor usa lápiz, pero es diestra. Y no le sobra una coma.", "dice": "Con lápiz. Por si me arrepiento."},
+  "zara": {"papel": 0, "lapiz": 0, "zurdo": 1, "color": "c2334a", "t": "ZARA!", "zurda": true, "por": "Zara es zurda, pero escribe con labial y en mayúsculas.", "dice": "Traigo labial. Funciona igual."}
+ },
+ "barre": [
+  {"di": "¿Ya amarró el tenis?", "ops": ["¿Cómo supo?", "Ya. Gracias."], "re": ["Treinta y un años viendo pies.", "Doble nudo. Las hojas son traicioneras."]},
+  {"di": "¿Usted es de las hojas? Van {n}.", "ops": ["Perdón.", "Es que truenan bonito."], "re": ["No, si para eso las junto.", "Las de roble truenan mejor. Las de allá."]},
+  {"di": "Esa banca es buena. Le da el sol hasta las dos.", "ops": ["¿Se sienta un rato?", "Gracias por el dato."], "re": ["Tres minutos. Luego me toca el comedor.", "De nada. Nomás no la rayen."]},
+  {"di": "Mi hermana decía que se come mejor viendo gente.", "ops": ["¿Decía?", "Buen provecho."], "re": ["Era enfermera. De las que se sientan contigo.", "Le toca la mitad. Es de atún."]},
+  {"di": "¿Sabe cuántos pasan sin voltear? Todos.", "ops": ["Yo volteé.", "Vamos tarde."], "re": ["Sí. Lo anoté. Digo, lo noté.", "Siempre. ¿A dónde irán?"]},
+  {"di": "¿Usted le escribe a alguien?", "ops": ["A mi casa. Poco.", "A nadie.", "¿Y usted?"], "re": ["Poco es más que yo.", "Está a tiempo.", "Tengo una sobrina. Nora. Le debo una carta."]},
+  {"di": "Oiga. ¿Usted cómo empieza una carta?", "ops": ["Con el nombre.", "Con algo que pasó.", "No sé."], "re": ["Hasta ahí llego yo.", "¿Aunque sea chiquito?", "Ya somos dos."]}
+ ],
+ "confronta": {"op": "¿Usted escribe las hojas?", "re": "Yo barro."},
+ "rio_barre": "Uy. Va a querer una toalla.",
+ "adrian": {
+  "di": ["Veo que lees mis hojas.", "Es un proyecto. Observo gente. Llevo dos mil seguidores."],
+  "pide": "Pregúntame lo que quieras. Una.",
+  "ops": ["¿Qué decía la primera?", "¿Con qué las escribes?", "¿Cuántos montones llevo?"],
+  "re": ["Que ibas tarde. Todos lo vieron.", "Con pluma fuente. Obviamente.", "¿Montones de qué?"],
+  "bien": ["yo", "Están en lápiz."], "bien3": ["yo", "Exacto."], "sale": "Bueno. Valía la pena intentar.",
+  "cae": "¿Ves? Cuando salga el libro, te firmo uno.",
+  "hoja": "Un joven de saco anda diciendo que esto es suyo. Se lo regalo. Que lo barra."
+ },
+ "rio": {
+  "di": [["jiwoo", "Me falta alguien en el bote. Tú tienes brazos."]],
+  "pregunta": ["jiwoo", "¿Has remado?", ["Nunca.", "Una vez, en un lago.", "¿Qué es lo peor que puede pasar?"], ["Perfecto. No tienes malos hábitos.", "Esto es igual, pero duele.", "El agua. El agua es lo peor."], "remar", ["nunca había remado", "había remado una vez", "preguntó qué era lo peor"]],
+  "gana": ["jiwoo", "No te bajes nunca de este bote."], "pierde": ["jiwoo", "Nadie se cayó. Yo lo cuento como victoria."],
+  "hoja": ["17:50. Río. Llegó en {lugar} lugar. Mojad<o|a> hasta el alma.", "Esta se la puse en la chamarra mientras se secaba."],
+  "rara": "El casillero catorce no cierra. Se le pega con la cadera.", "pista": "¿Quién conoce los casilleros por su nombre?", "sabe": "qué casillero no cierra"
+ },
+ "fiesta": {
+  "entra": [["kai", "¡Viniste! Están todos. Nadie es."], ["theo", "Nota de voz: la libreta da miedo."]],
+  "baile": "¿Bailas?",
+  "faltan": "Te faltan firmas. Pídelas.",
+  "nadie": [["nour", "Lápiz, papel amarillo y zurdo. De aquí, nadie."], ["kai", "¿Y las fotos? Hoy te tomaste un montón."]],
+  "pide": "Alguien sale en todas. Tócalo.",
+  "ya": [["zara", "El señor que barre."], ["theo", "Está en todas. ¿Cómo no lo vimos?"]],
+  "ya_nombre": [["yo", "Se llama Walter."], ["theo", "Está en todas. ¿Cómo no lo vimos?"]],
+  "camion": [["nour", "Su camión sale de la reja a las doce y diez. Lo iba a entrevistar. Me cancelaron la nota."], ["kai", "Son once cincuenta y ocho. ¡El patín!"]]
+ },
+ "faroles": {"di": "Va apagando los faroles. Sigue la luz.", "cae": "Se fue la luz. Otra vez."},
+ "parada": {
+  "di": [["walter", "Corre raro. Pero llega."]],
+  "ops": ["¿Por qué yo?", "¿Por qué escribe?", "Se le cayó esto."],
+  "re": [["Por nadie en especial. Usted iba tarde. El que va tarde no se cuida la cara."], ["Practico. Con el que pase. Hoy pasó usted."], ["Quédesela. Ya me la sé."]],
+  "confeso": "Me preguntó a la cara y le dije que barro. Las dos cosas son ciertas.",
+  "luego": [["walter", "Le debo una carta a mi sobrina. Ocho años."], ["walter", "Tengo el lápiz. Lo que no tengo es el principio."]],
+  "da": "Esta es la suya. Léala cuando me vaya. O ya, pues.",
+  "pide": "¿Y la mía? ¿Cómo la empiezo?",
+  "inicios": [
+   "Nora: hoy vi un tenis sin amarrar y me acordé de ti.",
+   "Nora: las hojas de roble truenan mejor. Te debo un montón.",
+   "Nora: hay una banca donde da el sol hasta las dos. Te la guardo.",
+   "Nora: tu mamá decía que se come mejor viendo gente.",
+   "Nora: aquí nadie voltea. Hoy alguien volteó.",
+   "Nora: te debo una carta desde hace ocho años.",
+   "Nora: alguien me dijo que empezara con {consejo}."
+  ],
+  "consejo": ["tu nombre", "algo que pasó", "un no sé"],
+  "nada": "No sé nada de usted.",
+  "nada_re": "No. Pero ya preguntó. Mañana barro a las siete.",
+  "escribe": "Así. Con eso me alcanza.",
+  "sobre": "En la oficina hay un sobre con su nombre. Once hojas. No las leí. Las conté."
+ },
+ "carta": {
+  "abre": "<nombre>:",
+  "todo": "Hoy salió tarde y llegó a todo.", "casi": "Hoy salió tarde y llegó a casi todo.",
+  "origen": "Dijo que vino a {origen}.",
+  "repite": "Repitió {juego} {n} sin que nadie se lo pidiera. Ahí fíjese.",
+  "sinrepite": "No repitió nada. A lo mejor nada le ganó. A lo mejor le dio pena.",
+  "vio": "La primera persona a la que volteó a ver fui yo. Eso no me pasaba desde hace años.",
+  "saludo": "Me saludó {k}. Los conté.", "nosaludo": "A mí no me vio. No se apure. Casi nadie.",
+  "montones": "Tiró {n} montones. Los volví a juntar. Truenan bonito.",
+  "cierra": "No sé qué va a ser de usted. Pero hoy estuvo.",
+  "firma": "W."
+ },
+ "chistes": [
+  ["Mi cuarto es tan chico...", ["que para cambiar de opinión me tengo que salir.", "que el ratón rentó otro."]],
+  ["Mi roommate ronca en tres idiomas.", ["En alemán parece que me está despidiendo.", "Ya sé pedir perdón en los tres."]],
+  ["Mi mamá me preguntó si ya hice amigos.", ["Le mandé una foto de la cafetera.", "Le dije que uno. Me cobró."]],
+  ["Dicen que aquí no hay preguntas tontas.", ["Desde ayer hay una.", "Hice tres. Me dieron las gracias por irme."]],
+  ["Fui al gimnasio de la escuela.", ["La báscula me pidió hablar en privado.", "Muy bonito. Nos despedimos bien."]],
+  ["Mi abuelo cuenta en el pueblo que estoy en Harvard.", ["Allá creen que es una clínica.", "Preguntan si ya me van a dar de alta."]],
+  ["Hoy alguien me escribió una carta a mano.", ["Pasé diez minutos buscando dónde darle clic.", "Pensé que era una multa."]],
+  ["El profesor dijo que el examen era a libro abierto.", ["Lo abrí. Los dos nos quedamos viendo.", "No dijo que el libro tampoco iba a saber."]],
+  ["Tengo clase a las ocho de la mañana.", ["El que llega es mi abrigo.", "Mi alma entra a las once."]],
+  ["En la biblioteca me pidieron silencio.", ["Era mi estómago.", "Estaba leyendo en voz baja mis deudas."]]
+ ],
+ "careo": {
+  "lampara": [["La lámpara estaba prendida.", "La lámpara estaba apagada."]],
+  "x": []
+ },
+ "carreras": {
+  "ingeniería": "Ingeniería", "computación": "Computación", "medicina": "Medicina", "derecho": "Derecho", "escritura": "Escritura", "arte": "Teatro y producción", "música": "Música y sonido", "deporte": "Deporte"
+ },
+ "lugares": {
+  "estatua": "La base dice \"John Harvard, fundador, 1638\". Las tres cosas son mentira.",
+  "reja": "La reja costó 10,000 dólares en 1889. La gente la odió.",
+  "massachusetts": "El edificio más viejo de Harvard. En 1775 durmieron aquí soldados.",
+  "hollis": "En 1959 le encontraron cinco balas de mosquete bajo el piso.",
+  "weld": "Aquí vivió John F. Kennedy en primer año. Su cuarto hoy es un elevador.",
+  "holworthy": "Fue el primer edificio con luz de gas.",
+  "university": "Es de granito blanco. Todo lo demás era ladrillo.",
+  "harvard_hall": "La de antes se quemó en 1764. De los libros de John Harvard quedó uno.",
+  "grays": "Tuvo la primera agua de llave del Yard."
+ }
+}

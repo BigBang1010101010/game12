@@ -320,6 +320,8 @@ func fin() -> Node3D:
 			fs[i].shadow_bias = 0.05
 			fs[i].light_size = 0.12
 	for m in st:
+		if st[m].v.is_empty():
+			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = st[m].malla()
 		mi.material_override = mat(m)
