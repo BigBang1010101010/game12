@@ -817,3 +817,7 @@ scripts/registries/synergy_registry.gd
 scripts/registries/university_registry.gd
 scripts/sleep_controller.gd
 scripts/ui/activities_ui_toggle.gd
+demo/audio/paso_madera0.ogg
+demo/audio/paso_madera1.ogg
+demo/audio/paso_madera2.ogg
+demo/audio/paso_madera3.ogg
