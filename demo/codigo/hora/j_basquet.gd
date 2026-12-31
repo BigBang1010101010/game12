@@ -87,7 +87,7 @@ func entra(hora: float) -> void:
 	da.rotation.y = d.mirar_hacia(da.position, j.global_position)
 	da.mirar_a = j
 	j.cuerpo.rotation.y = d.mirar_hacia(j.global_position, da.position)
-	var no := u.pon("nour", o + Vector3(-0.8, 0.05, -9.4), 0.0)
+	var no := u.pon("nour", o + Vector3(2.2, 0.05, -9.9), 0.0)
 	no.rotation.y = d.mirar_hacia(no.position, j.global_position)
 	no.mirar_a = j
 	Barrendero.pon(u, o + Vector3(5.6, 0.05, -4.5), d.mirar_hacia(Vector3(5.6, 0, -4.5), Vector3(3.5, 0, -7)), "trapea")
@@ -322,6 +322,10 @@ func _acomoda(i: int, seg: float) -> void:
 	_calcula_zona()
 	await camara(cam, mira, 48.0 if not par else 50.0, seg)
 
+func _manos(izq, der) -> void:
+	if j.persona.porte:
+		j.persona.porte.pide = [izq, der]
+
 func _tira(i: int) -> bool:
 	_k = 0.0
 	_sube = true
@@ -350,11 +354,12 @@ func _tira(i: int) -> bool:
 				Jugo.toca("balon", -19, randf_range(0.95, 1.05))
 			balon.position = SITIOS[i] + _dir.cross(Vector3.UP) * 0.44 + _dir * 0.12 + Vector3(0, RB + 0.05 + 3.4 * f * (1.0 - f), 0)
 			balon.rotate_x(-dt * 5.0)
+			# la mano derecha baja con el balón y lo empuja
+			_manos(null, [Vector3(2.35, (maxf(balon.position.y + 0.19, 1.0) - 0.95) / 0.47, 0.20), Vector3(0.0, -0.25, 1.0), Vector3(0.0, -1.0, -0.2), 1.0])
 		if apretado and not _carga:
 			_carga = true
 			_k = 0.0
 			arco0 = _arco
-			j.persona.tocar("Saludar", 0.12, 0.6)
 			Jugo.toca("toque", -12, 0.8)
 		if _carga:
 			# subir el dedo sube el arco
@@ -369,6 +374,8 @@ func _tira(i: int) -> bool:
 			elif _k <= 0.0 and not _sube:
 				_sube = true
 			balon.position = SITIOS[i] + _dir * lerpf(0.34, 0.28, _k) + Vector3(0, lerpf(1.35, 2.05, minf(_k * 2.0, 1.0)), 0)
+			var al := (balon.position.y - 0.97) / 0.47
+			_manos([Vector3(0.62, al, 0.31), Vector3(-0.25, 0.95, 0.2), Vector3(-1.0, 0.1, 0.0), 1.0], [Vector3(0.45, al - 0.18, 0.24), Vector3(-0.1, 0.8, 0.5), Vector3(-0.3, 0.6, 1.0), 1.0])
 			if auto and auto.habil != "nada":
 				var c := 0.5
 				if not _zona.is_empty():
@@ -388,6 +395,9 @@ func _tira(i: int) -> bool:
 	oye = false
 	_carga = false
 	_bar.queue_redraw()
+	# el brazo se queda arriba un momento, como quien ya sabe que entró
+	_manos([Vector3(0.85, 1.75, 0.30), Vector3(-0.1, 1.0, 0.2), Vector3(-1.0, 0.0, 0.2), 1.0], [Vector3(0.45, 2.30, 0.30), Vector3(0.0, 0.15, 1.0), Vector3(0.0, -1.0, 0.2), 1.0])
+	get_tree().create_timer(0.75).timeout.connect(func(): if is_instance_valid(self) and not oye: _manos(null, null))
 	return await _vuela(balon, _de, _vel(_de, _ayuda(_k)), true, i)
 
 func _vuela(b: MeshInstance3D, de: Vector3, v: Vector3, mio: bool, i: int) -> bool:

@@ -11,7 +11,6 @@ const RELOJ := ["9:10", "10:20", "11:30", "12:40", "13:50", "15:00", "16:10"]
 const CUERPOS := {"kai": "jm3", "daniel": "jm4", "zara": "jf3", "odette": "g10", "tomasz": "g1", "adrian": "g3"}
 ## Cada quien se reconoce por su ropa: aquí, lo que cambia respecto al armario del juego grande
 const ROPA := {"ravi": {"arriba": ["camisa", "9fb4c6"], "abajo": ["pinzas", "2a2c33"], "zapatos": ["oxford", ""]}}
-const SABORES := ["cuerpo", "cabeza", "gente"]
 const PUERTAS := ["disco", "basquet", "puente", "robot", "guardia", "juicio", "micro", "tramoya", "radio"]
 
 var d: Director
@@ -112,6 +111,10 @@ func _abre() -> void:
 		_guarda()
 		bita.que = PASOS[i]
 		var de := bita.t
+		if robot:
+			print("PASO ", PASOS[i])
+		if i > 0:
+			await _completo()
 		if PASOS[i].begins_with("t") and PASOS[i].length() == 2:
 			await _turno(int(PASOS[i].substr(1)))
 		else:
@@ -136,6 +139,40 @@ func _gira_pantalla() -> void:
 	var par := s.y > s.x
 	for c in [j.cam, d.cine]:
 		c.keep_aspect = Camera3D.KEEP_WIDTH if par else Camera3D.KEEP_HEIGHT
+
+# ---------------------------------------------------------------- lo que llega mientras juegas
+
+var _packs := 0
+var _packs_t := 0.0
+
+## En la página, primero baja lo de la salida; los demás lugares llegan mientras juegas y se abren aquí
+func _trae(dt: float) -> void:
+	_packs_t -= dt
+	if _packs_t > 0.0 or _packs < 0:
+		return
+	_packs_t = 0.5
+	var hay := int(JavaScriptBridge.eval("(window.undiaLuego||0)|0"))
+	while _packs < hay:
+		if not ProjectSettings.load_resource_pack("/luego_%d.pck" % _packs, false):
+			push_error("no se pudo abrir /luego_%d.pck" % _packs)
+		_packs += 1
+	if _packs >= int(JavaScriptBridge.eval("(window.undiaLuegoDe||0)|0")):
+		_packs = -1
+
+func _completo() -> void:
+	if not OS.has_feature("web") or _packs < 0:
+		return
+	manda(false)
+	var f := Papel.velo(ui, 0.75)
+	var l := ui.sombra(ui.letra("", 38, HoraUI.PAPEL, true, ui.lapiz), 8)
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	f.add_child(l)
+	while _packs >= 0:
+		l.text = str(JavaScriptBridge.eval("window.undiaFalta?window.undiaFalta():''"))
+		await espera(0.3)
+	await Papel.quita(ui, f)
 
 func _nuevo() -> void:
 	g = {"corrida": "r%d" % int(Time.get_unix_time_from_system()), "sesion": 1, "paso": "prologo", "hechas": [], "dicho": {}, "sosp": [], "raras": [], "montones": 0, "choques": 0, "saludos": {}, "res": {}, "veces": {}, "primera": "", "vio": false, "adrian": "", "confronto": false, "sexta": ""}
@@ -203,6 +240,9 @@ static func llena(t: String, x: Dictionary) -> String:
 
 static func veces(n: int) -> String:
 	return ["ninguna vez", "una vez", "dos veces", "tres veces", "cuatro veces", "cinco veces", "seis veces", "siete veces", "ocho veces", "nueve veces"][n] if n < 10 else "%d veces" % n
+
+static func cuantos(n: int) -> String:
+	return ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"][clampi(n, 0, 9)]
 
 ## Suelta el control al jugador
 func manda(si := true) -> void:
@@ -285,6 +325,8 @@ func _process(dt: float) -> void:
 	if ui == null:
 		return
 	_cuida()
+	if _packs >= 0 and OS.has_feature("web"):
+		_trae(dt)
 	d.ui.ocupado = ui.ocupado
 	if not mando.manda():
 		ui.accion("")
@@ -379,6 +421,7 @@ func devuelve() -> void:
 		p.mirar_a = null
 		if p.porte:
 			p.porte.ritmo = 0.0
+			p.porte.risa = 0.0
 		p.tocar("Quieto", 0.0)
 		x[0].erase("prestado")
 	_prestados.clear()
@@ -636,7 +679,8 @@ func punto_de(id: String) -> Vector3:
 	var p: Array = T.puertas[id].punto
 	return suelo(Vector3(p[0], 0, p[1]))
 
-## Tres puertas: las que a esa hora están abiertas, una de cada sabor si se puede, y nunca una que ya hiciste
+## Tres puertas: abiertas a esa hora, nunca una que ya hiciste, y primero las que menos te han ofrecido. Así ninguna
+## sale en todos los turnos. Entre dos igual de nuevas gana la de un sabor que todavía no está en la mesa.
 func opciones(k: int) -> Array:
 	var h: float = HORAS[k]
 	var ab := PUERTAS.filter(func(id): return not g.hechas.has(id) and h >= float(T.puertas[id].horas[0]) - 0.01 and h <= float(T.puertas[id].horas[1]))
@@ -645,20 +689,36 @@ func opciones(k: int) -> Array:
 		for id in OS.get_environment("PUERTA").split(","):
 			if ab.has(id) or not g.hechas.has(id):
 				return [id]
-	for s in SABORES:
-		var l: Array = ab.filter(func(id): return T.puertas[id].sabor == s and not r.has(id))
-		if not l.is_empty():
-			# primero las que no has visto ofrecidas
-			l.sort_custom(func(a, b): return int(g.get("vistas", {}).get(a, 0)) * 10 + (hash(a + str(g.semilla)) % 10) < int(g.get("vistas", {}).get(b, 0)) * 10 + (hash(b + str(g.semilla)) % 10))
-			r.append(l[0])
-	for id in ab:
-		if r.size() < 3 and not r.has(id):
-			r.append(id)
+	# si solo queda una abierta, otra se queda abierta un rato más: siempre se escoge
+	if ab.size() < 2:
+		ab += PUERTAS.filter(func(id): return not g.hechas.has(id) and not ab.has(id)).slice(0, 2 - ab.size())
 	var v: Dictionary = g.get("vistas", {})
+	var antes: Array = g.get("antes", [])
+	var az := func(id): return hash(id + str(g.semilla) + str(k)) % 10
+	while r.size() < 3 and r.size() < ab.size():
+		var mejor := ""
+		var mp := INF
+		for id in ab:
+			if r.has(id):
+				continue
+			var x: float = int(v.get(id, 0)) * 100.0 + (60.0 if antes.has(id) else 0.0) + az.call(id)
+			if r.any(func(o): return T.puertas[o].sabor == T.puertas[id].sabor):
+				x += 45.0
+			if cierra(id, k):
+				x -= 130.0          # hoy ya no vuelve a abrir: que se alcance a ver
+			if x < mp:
+				mp = x
+				mejor = id
+		r.append(mejor)
 	for id in r:
 		v[id] = int(v.get(id, 0)) + 1
+	g.antes = r.duplicate()
 	g.vistas = v
 	return r
+
+## Es el último turno en que esa puerta abre
+func cierra(id: String, k: int) -> bool:
+	return k + 1 < HORAS.size() and float(HORAS[k + 1]) > float(T.puertas[id].horas[1])
 
 func _turno(k: int) -> void:
 	var h: float = HORAS[k]
@@ -676,7 +736,7 @@ func _turno(k: int) -> void:
 	var cartas := ops.map(func(id):
 		var p: Dictionary = T.puertas[id]
 		var m := punto_de(id).distance_to(j.global_position)
-		return {"icono": p.icono, "sabor": p.sabor, "nombre": p.nombre, "quien": p.quien, "dice": p.dice, "lejos": "%d m" % int(m)})
+		return {"icono": p.icono, "sabor": p.sabor, "nombre": p.nombre, "quien": p.quien, "dice": p.dice, "lejos": "Última vez hoy" if cierra(id, k) else "%d m" % int(m)})
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var i := 0
 	if ops.size() > 1:
@@ -774,7 +834,8 @@ func _saluda(k: int) -> void:
 	if j.en_patin:
 		j._vel = minf(j._vel, 1.0)
 	j.persona.mirar_a = w
-	ui.globo(w, llena(str(x.di), {"n": g.montones}), 7.5)
+	var mo := int(g.montones)
+	ui.globo(w, llena(str(x.di), {"van": "Se le ve en los tenis." if mo == 0 else ("Ya va un montón." if mo == 1 else "Van %d montones." % mo)}), 7.5)
 	var ops: Array = x.ops.duplicate()
 	if g.raras.size() >= 3 and not g.confronto:
 		ops[-1] = T.confronta.op
@@ -801,12 +862,13 @@ func _saluda(k: int) -> void:
 		if not is_instance_valid(w):
 			return
 		var suyo: bool = g.get("halladas", []).has("sobre") and not g.has("sobre")
+		g.entregadas = int(g.get("entregadas", 0)) + t
 		if suyo:
 			g.sobre = 1
 			w.gesto = "triste"
 			ui.globo(w, T.caja.sobre, 4.0)
 		else:
-			ui.globo(w, llena(str(T.caja.di[mini(int(g.get("entregas", 0)), T.caja.di.size() - 1)]), {"n": g.get("halladas", []).size()}), 3.4)
+			ui.globo(w, llena(str(T.caja.di[mini(int(g.get("entregas", 0)), T.caja.di.size() - 1)]), {"n": g.entregadas}), 3.4)
 		g.entregas = int(g.get("entregas", 0)) + 1
 		g.traes = 0
 		Jugo.toca("bien", -9, 1.1)

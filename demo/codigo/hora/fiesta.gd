@@ -61,9 +61,13 @@ func _ritmo(k: float) -> void:
 	for p in _pub + ["kai", "theo", "zara", "nour", "eleanor", "daniel"].filter(func(q): return d.actores.has(q)).map(func(q): return d.actores[q]):
 		if p.porte:
 			p.porte.pose = ""
-			p.porte.estilo = i % 4
+			p.porte.estilo = i % 5
 			p.porte.ritmo = k * (0.7 + 0.3 * float((i * 7) % 5) / 4.0)
 		i += 1
+	# quien hace los pasos trae los brazos sueltos: así se nota cuando los mueve
+	for p in [d.actores.get("zara"), j.persona]:
+		if p and p.porte:
+			p.porte.estilo = 2
 
 # ================================================================ bailar: ella hace, tú repites
 
@@ -164,6 +168,8 @@ func _baile() -> void:
 	await ui.di("zara", "Bailas como cartero en domingo. Me encanta." if bien >= tot * 0.6 else "Inventaste cuatro pasos. Dos eran legales.", "sonrisa")
 	ui.cierra()
 	j.persona.porte.ritmo = 0.0
+	for p in _lanz:
+		p.porte.pide = [null, null]
 	j.persona.gesto = ""
 	j.fijo = false
 	j.global_position = _base_yo
@@ -189,6 +195,10 @@ func _avanza_baile() -> void:
 		var k: float = sin(l[1] * PI)
 		var des: Vector3 = {"i": Vector3(-0.34, 0.03, 0), "d": Vector3(0.34, 0.03, 0), "a": Vector3(0, 0.30, 0)}[l[0]] * k
 		var q: Node3D = j if p == j.persona else p
+		# el brazo de ese lado se estira; al saltar, los dos arriba (los dos ven a la cámara: su derecha es tu izquierda)
+		var ar := [Vector3(1.35, 1.95, 0.10), Vector3(-0.1, 1.0, 0.1), Vector3(-0.2, 0.1, 1.0), 1.0]
+		var la := [Vector3(2.75, 0.95, 0.12), Vector3(1.0, 0.15, 0.1), Vector3(0.0, 0.2, 1.0), 1.0]
+		p.porte.pide = [null, null] if l[1] <= 0.12 else ([ar, ar] if l[0] == "a" else ([null, la] if l[0] == "i" else [la, null]))
 		q.global_position = base + des
 		(q.cuerpo if q == j else q).rotation.z = {"i": 0.20, "d": -0.20, "a": 0.0}[l[0]] * k
 	_capa3.queue_redraw()
@@ -239,10 +249,10 @@ func _pinta() -> void:
 		return
 	var W := _capa3.size.x
 	var par := ui.parado()
-	var y := 150.0 if not par else 210.0
-	var w := minf(W - 80.0, 620.0)
-	var x0 := (W - w) * 0.5
-	_capa3.draw_style_box(HoraUI.caja(Color(0, 0, 0, 0.5), 20), Rect2(x0 - 20, y - 44, w + 40, 88))
+	var y := 130.0 if not par else 200.0
+	var w := minf(W - 190.0, 620.0)
+	var x0 := (W - w) * 0.5 + 55.0
+	_capa3.draw_style_box(HoraUI.caja(Color(0, 0, 0, 0.5), 20), Rect2(x0 - 130, y - 44, w + 150, 88))
 	for g in 5:
 		_capa3.draw_line(Vector2(x0 + w * g / 4.0, y - 30), Vector2(x0 + w * g / 4.0, y + 30), Color(1, 1, 1, 0.22), 3, true)
 	var ya := _tb - _ini
@@ -260,7 +270,8 @@ func _pinta() -> void:
 	if ya >= -0.6 and ya <= 4.0:
 		var x := x0 + w * clampf(ya, 0.0, 4.0) / 4.0 + 22
 		_capa3.draw_line(Vector2(x, y - 42), Vector2(x, y + 42), HoraUI.BLANCO, 6, true)
-	_texto("Zara" if _turno == "ella" else "Tú", Vector2(W * 0.5, y + 82), 34, HoraUI.SOL if _turno == "tu" else HoraUI.BLANCO, ui.negra, _capa3)
+	# de quién es el turno: dentro de la barra, al principio
+	_texto("Zara" if _turno == "ella" else "Tú", Vector2(x0 - 72, y + 12), 34, HoraUI.SOL if _turno == "tu" else HoraUI.BLANCO, ui.negra, _capa3)
 
 # ================================================================ las firmas que faltan
 

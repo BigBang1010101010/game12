@@ -38,7 +38,7 @@ func juega() -> Dictionary: return {"gano": true, "grande": "", "chico": ""}
 func otra() -> void: pass
 func despues(r: Dictionary) -> void:
 	var x: Array = P.gana if r.gano else P.pierde
-	await ui.di(x[0], str(x[1]), "sonrisa" if r.gano else "")
+	await ui.di(x[0], str(x[1]).format(r.get("dato", {})), "sonrisa" if r.gano else "")
 	ui.cierra()
 func para_foto() -> Dictionary: return {"ids": [], "centro": j.global_position, "cam": j.global_position + Vector3(0, 1.6, 3), "barre": [j.global_position + Vector3(2, 0, -4), 0.0, "barre"]}
 func termina() -> void: pass

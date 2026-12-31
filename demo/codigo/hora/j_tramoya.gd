@@ -5,7 +5,7 @@ extends JuegoHora
 ## [quién, texto]. La palabra entre asteriscos es la entrada; l luz, c telón, t trueno
 const OBRA := [
 	["reina", "¡Que empiece la *función*!", "c"], ["reina", "Ya salió el *sol* y el rey sigue dormido.", "l"], ["rey", "No estoy dormido. Estoy *furioso*.", "t"],
-	["reina", "Miren. Ni la *luna* se quiso quedar.", "l"], ["rey", "Se fue por la cuenta de la *luz*.", "l"], ["reina", "¡Mi madre te lo *advirtió*!", "t"],
+	["reina", "Miren. Hasta la *luna* vino a ver.", "l"], ["rey", "Que se vaya. Yo no pago la *luz*.", "l"], ["reina", "¡Mi madre te lo *advirtió*!", "t"],
 	["rey", "Voy a cerrar los *ojos* un momento.", "c"], ["reina", "Eso dijiste el *día* de la boda.", "l"], ["rey", "¡Ese día *gritaste*!", "t"],
 	["reina", "¡Grité porque se cayó el *telón*!", "c"], ["rey", "Te amo como al primer *rayo* de la mañana.", "l"], ["reina", "Ay, no. Me va a dar un *infarto*.", "t"],
 	["rey", "¿Eso fue un *trueno*?", "t"], ["reina", "Fue tu *estómago*.", "t"], ["rey", "Y así se acaba el *cuento*.", "c"]]

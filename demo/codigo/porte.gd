@@ -46,6 +46,12 @@ var _s := 0.0
 ## Bailar: cuanto (0 a 1), en que segundo cayo un golpe de la cancion y a que paso va. Cada quien baila a su manera
 var ritmo := 0.0
 var estilo := 0
+## Manos puestas a propósito (botar un balón, alzar los brazos): [lugar, dedos, palma, cuánto] por mano, o null
+var pide := [null, null]
+var _pide := [0.0, 0.0]
+var _pide_q := [null, null]
+## Reírse sentado (0 a 1): sacude los hombros, echa la cabeza atrás y unos aplauden
+var risa := 0.0
 static var cero := 0.0
 static var compas := 112.0
 var _r := 0.0
@@ -113,6 +119,8 @@ func _process_modification_with_delta(dt: float) -> void:
 	if p.actual in ["Quieto", "Hablar"]:
 		_cadera(e, dt)
 	_respira(e, parado)
+	if risa > 0.01:
+		_rie(e)
 	_voltea(e)
 	_brazos(e, dt)
 
@@ -175,6 +183,15 @@ func _respira(e: Skeleton3D, parado: bool) -> void:
 	_rota(e, "clavicle_r", Basis(Vector3.BACK, deg_to_rad(-0.9 * s * k + ho)))
 	_rota(e, "neck_01", Basis(Vector3.RIGHT, deg_to_rad(1.5 * s * k)))
 
+func _rie(e: Skeleton3D) -> void:
+	var k := 0.5 + 0.5 * sin(_t * 15.0 + _s)
+	var va := sin(_t * 2.1 + _s * 3.0)
+	_rota(e, "spine_01", Basis(Vector3.RIGHT, deg_to_rad((9.0 * va + 4.0 * k) * risa)) * Basis(Vector3.BACK, deg_to_rad(5.0 * sin(_t * 1.7 + _s) * risa)))
+	_rota(e, "spine_03", Basis(Vector3.RIGHT, deg_to_rad(5.0 * k * risa)))
+	_rota(e, "clavicle_l", Basis(Vector3.BACK, deg_to_rad(9.0 * k * risa)))
+	_rota(e, "clavicle_r", Basis(Vector3.BACK, deg_to_rad(-9.0 * k * risa)))
+	_rota(e, "head", Basis(Vector3.RIGHT, deg_to_rad((-16.0 * maxf(0.0, -va) - 5.0 * k) * risa)))
+
 func _voltea(e: Skeleton3D) -> void:
 	var a := 2.3 if p.hablando else 0.9
 	_golpe = maxf(0.0, _golpe - get_process_delta_time() * 3.2)
@@ -194,13 +211,26 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 	# al hablar, una mano o las dos suben, marcan el ritmo y descansan
 	if _r > 0.05 and de_pie:
 		var f := golpe_de()
-		_g_a = [_r, _r] if estilo != 3 else [0.35 * _r, _r]
+		_g_a = [_r, _r]
 		for i in 2:
 			var o := f * PI + (PI if i == 1 else 0.0)
-			# 0 manos al pecho, 1 mas arriba, 2 sueltas a los lados, 3 una arriba
-			var al: float = [0.50, 0.72, 0.34, 0.86][estilo % 4]
-			_g_p[i] = Vector3([0.86, 0.98, 1.22, 1.02][estilo % 4] + 0.10 * sin(o + 0.6), al + 0.11 * sin(o), 0.27 + 0.05 * cos(f * TAU))
-			_g_m[i] = Vector3(-0.75, 0.15 + 0.25 * sin(o), -0.3)
+			var su := sin(o)
+			match estilo % 5:
+				0:   # puños que suben y bajan, uno y uno
+					_g_p[i] = Vector3(1.10, 0.62 + 0.30 * su, 0.26 + 0.06 * cos(o))
+					_g_m[i] = Vector3(-0.8, 0.0, -0.3)
+				1:   # brazos arriba
+					_g_p[i] = Vector3(1.25 + 0.30 * su, 1.72 + 0.12 * cos(f * TAU), 0.10)
+					_g_m[i] = Vector3(-0.3, 0.1, 1.0)
+				2:   # sueltos a los lados, como péndulo
+					_g_p[i] = Vector3(1.62, 0.16 + 0.10 * absf(su), 0.04 + 0.20 * su)
+					_g_m[i] = Vector3(-1.0, -0.2, 0.0)
+				3:   # una arriba y la otra en la cintura
+					_g_p[i] = Vector3(1.10 + 0.20 * su, 1.70 + 0.16 * cos(f * TAU), 0.12) if i == 1 else Vector3(1.05, 0.12, 0.02)
+					_g_m[i] = Vector3(-0.3, 0.1, 1.0) if i == 1 else Vector3(-1.0, -0.2, -0.2)
+				4:   # palmas en cada golpe
+					_g_p[i] = Vector3(0.14 + 0.62 * absf(sin(f * PI)), 0.92, 0.31)
+					_g_m[i] = Vector3(-1.0, 0.0, 0.0)
 	elif p.hablando and de_pie:
 		_g_t -= dt
 		if _g_t < 0.0:
@@ -214,6 +244,11 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 	else:
 		_g_a = [0.0, 0.0]
 		_g_t = 0.1
+		if risa > 0.25 and int(absf(_s)) % 2 == 0:
+			_g_a = [0.95, 0.95]
+			for i in 2:
+				_g_p[i] = Vector3(0.12 + 0.50 * absf(sin(_t * 11.0 + _s)), 0.78, 0.34)
+				_g_m[i] = Vector3(-1.0, 0.0, 0.0)
 	var S := (e.get_bone_global_pose(_h.upperarm_l).origin + e.get_bone_global_pose(_h.upperarm_r).origin) * 0.5
 	var P := e.get_bone_global_pose(_h.pelvis).origin
 	var an := absf(e.get_bone_global_pose(_h.upperarm_l).origin.x - S.x)
@@ -222,7 +257,10 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 		_g[i] = lerpf(_g[i], _g_a[i], 1.0 - exp(-dt * (5.5 if _g_a[i] > _g[i] else 3.2)))
 		var gk: float = _g[i] if libre[i] else 0.0
 		var wk := _w * _w * (3.0 - 2.0 * _w)
-		if gk < 0.01 and wk < 0.01:
+		_pide[i] = move_toward(_pide[i], float(pide[i][3]) if pide[i] != null else 0.0, dt * 7.0)
+		if pide[i] != null:
+			_pide_q[i] = pide[i]
+		if gk < 0.01 and wk < 0.01 and _pide[i] < 0.01:
 			continue
 		var l: String = ["l", "r"][i]
 		var s := 1.0 if i == 0 else -1.0
@@ -252,8 +290,15 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 			var a := Vector3(S.x + v.x * an * s, lerpf(P.y, S.y, v.y) + b, S.z + v.z + gordo + _n(1.6, 20.0 + i) * 0.015)
 			meta = meta.lerp(a, gk)
 			polo = polo.normalized().lerp(Vector3(0.45 * s, -1.0, -0.35).normalized(), gk)
-			dedos = dedos.lerp(Vector3(-0.30, 0.22 + 0.25 * sin(_t * 2.3 + i), 0.9), gk)
+			dedos = dedos.lerp(Vector3(-0.15, 1.0, 0.25) if v.y > 1.2 or risa > 0.25 or (_r > 0.05 and estilo % 5 == 4) else Vector3(-0.30, 0.22 + 0.25 * sin(_t * 2.3 + i), 0.9), gk)
 			palma = palma.lerp(_g_m[i], gk)
+		if _pide[i] > 0.01:
+			var v: Vector3 = _pide_q[i][0]
+			var a := Vector3(S.x + v.x * an * s, lerpf(P.y, S.y, v.y), S.z + v.z + gordo)
+			meta = meta.lerp(a, _pide[i])
+			polo = polo.normalized().lerp(Vector3(0.8 * s, -0.7, -0.5).normalized(), _pide[i])
+			dedos = dedos.lerp(_pide_q[i][1], _pide[i])
+			palma = palma.lerp(_pide_q[i][2], _pide[i])
 		_dos(e, _h["upperarm_" + l], _h["lowerarm_" + l], _h["hand_" + l], meta, polo)
 		if suya == "bolsillos" and wk > 0.35 and gk < 0.3:
 			# adentro de la bolsa los dedos no se ven: se recogen para que no salgan por la tela
@@ -262,7 +307,7 @@ func _brazos(e: Skeleton3D, dt: float) -> void:
 				if d1 >= 0:
 					e.set_bone_pose_scale(d1, Vector3.ONE * 0.12)
 		if dedos != Vector3.ZERO:
-			_mano(e, l, s, Vector3(dedos.x * s, dedos.y, dedos.z), Vector3(palma.x * s, palma.y, palma.z), maxf(wk, gk))
+			_mano(e, l, s, Vector3(dedos.x * s, dedos.y, dedos.z), Vector3(palma.x * s, palma.y, palma.z), maxf(maxf(wk, gk), _pide[i]))
 
 ## Acomoda la mano: hacia donde apuntan los dedos y hacia donde mira la palma. El antebrazo gira con ella, como de verdad
 func _mano(e: Skeleton3D, l: String, s: float, dedos: Vector3, palma: Vector3, w: float) -> void:

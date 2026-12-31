@@ -24,6 +24,7 @@ var _toco := -1
 var _aten := 0
 var _perd := 0
 var _primero := ""
+var _primero_id := ""
 var _resta := 0.0
 var _bip := 0.0
 var _b1: Button
@@ -59,13 +60,14 @@ func _nuevo(id: String, cama: int) -> void:
 	p.mirar_a = null
 	p.anim.seek(randf() * 2.0)
 	var c: Dictionary = CASOS[id]
-	_pac.append({"id": id, "p": p, "cama": cama, "t": 0.0, "lim": float(c.lim) * [1.30, 0.92, 0.80][nivel] / (1.0 if auto == null else 1.0), "vivo": true, "visto": false, "dicho": -99.0})
+	_pac.append({"id": id, "p": p, "cama": cama, "t": 0.0, "lim": float(c.lim) * [1.30, 0.92, 0.80][nivel] / (1.0 if auto == null else 1.0), "vivo": true, "visto": false, "dicho": -99.0, "van": 0})
 
 func juega() -> Dictionary:
 	_pac = []
 	_aten = 0
 	_perd = 0
 	_primero = ""
+	_primero_id = ""
 	u.devuelve()
 	d.quitar("walter")
 	d.actores.erase("walter")
@@ -152,7 +154,15 @@ func juega() -> Dictionary:
 	var meta: int = [6, 7, 8][nivel]
 	var gano := _aten >= meta
 	return {"gano": gano, "cerca": absi(_aten - meta) <= 1, "p": _aten / 8.0, "grande": "%d de 8" % _aten, "chico": "Todos salieron caminando." if _perd == 0 and _aten == 8 else ("Uno se puso mal esperando." if _perd == 1 else ("%d se pusieron mal esperando." % _perd if _perd > 1 else "Faltó tiempo.")),
-		"dato": {"n": _aten, "primero": _primero if _primero != "" else "nadie"}}
+		"dato": {"n": _aten, "amina": _amina(), "primero": _primero if _primero != "" else "nadie"}}
+
+## Amina felicita por lo que de verdad hiciste: a quién viste primero
+func _amina() -> String:
+	if _primero_id == "eleanor":
+		return "Fuiste con la que no gritaba. Casi nadie va."
+	if _primero_id != "" and float(CASOS[_primero_id].lim) < 120.0:
+		return "Empezaste por quien no podía esperar. Casi nadie lo ve."
+	return "Empezaste por %s. Luego te diste cuenta. Eso salva gente." % _primero
 
 func _vivos() -> int:
 	return _pac.filter(func(x): return x.vivo).size()
@@ -173,7 +183,8 @@ func _paso(dt: float) -> void:
 		var c: Dictionary = CASOS[x.id]
 		if u.bita.t - float(x.dicho) > 6.5 - 2.0 * float(x.id == "tobillo") and _cerca < 0:
 			x.dicho = u.bita.t + randf() * 2.0
-			ui.globo(x.p, c.dice[clampi(int(k * 3.0), 0, 2) if x.lim < 300 else u.rng.randi() % 3], 3.0, 1.58 + 0.42 * float(int(x.cama) % 2))
+			x.van += 1
+			ui.globo(x.p, c.dice[clampi(int(k * 3.0), 0, 2) if x.lim < 120.0 else mini(int(x.van) - 1, 2)], 3.0, 1.58 + 0.42 * float(int(x.cama) % 2))
 		if k >= 1.0:
 			x.vivo = false
 			_perd += 1
@@ -241,6 +252,7 @@ func _atiende(i: int) -> void:
 	_aten += 1
 	if _primero == "":
 		_primero = CASOS[x.id].corto
+		_primero_id = x.id
 	var grave: bool = x.lim < 120.0
 	Jugo.toca("bien", -5, 1.0)
 	Jugo.racha("vida", "toque", -8, 8, 60.0)

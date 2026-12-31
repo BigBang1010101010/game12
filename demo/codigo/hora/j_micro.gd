@@ -250,6 +250,8 @@ func _mueve(ten: float) -> void:
 		var f: float = u.bita.t * (9.0 + 3.0 * k) + k * 40.0
 		p.position = x[1] + Vector3(0, absf(sin(f)) * 0.045 * _risa * k, -0.10 * ten * k)
 		p.rotation = Vector3(-0.16 * ten * k + sin(f * 0.5) * 0.10 * _risa, x[2] + sin(f * 0.37) * 0.16 * _risa, sin(f * 0.61) * 0.06 * _risa)
+		if p.porte:
+			p.porte.risa = clampf(_risa * (0.75 + 0.35 * k), 0.0, 1.0)
 		p.gesto = "sonrisa" if _risa > 0.15 else ("sorpresa" if ten > 0.7 else "")
 
 func _pinta() -> void:
@@ -267,7 +269,7 @@ func _pinta() -> void:
 		for i in l.size():
 			_texto(l[i], Vector2(W * 0.5, y - (l.size() - 1 - i) * 46), 40, HoraUI.BLANCO, ui.negra, _capa3)
 	if _esc >= 0 and _t > 0.0:
-		var c := Vector2(W * 0.5, H * 0.20)
+		var c := Vector2(W * 0.5 + (210.0 if not par else 0.0), H * (0.24 if not par else 0.16))
 		var r := 58.0
 		_capa3.draw_arc(c, r, 0, TAU, 48, Color(0, 0, 0, 0.45), 18, true)
 		var tot := _b * 1.45

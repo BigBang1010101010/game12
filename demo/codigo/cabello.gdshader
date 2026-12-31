@@ -48,8 +48,9 @@ void fragment() {
 	c *= (0.80 + 0.40 * COLOR.r) * mix(0.50, 1.40, t.r) * mix(0.55, 1.0, smoothstep(0.0, 0.35, v)) * mix(0.55, 1.0, t.g * 1.5);
 	c = mix(c, c * vec3(1.10, 0.99, 0.90), (t.b - 0.4) * 0.6);
 	base = c;
-	bs = fuera(c, OUTPUT_IS_SRGB) * (OUTPUT_IS_SRGB ? 0.7 : 1.0);
-	ALBEDO = fuera(c * mix(0.55, 1.0, COLOR.g) * (OUTPUT_IS_SRGB ? 0.62 : 1.0), OUTPUT_IS_SRGB);   // en sRGB el brillo pesa mas
+	bs = fuera(c, OUTPUT_IS_SRGB) * (OUTPUT_IS_SRGB ? 0.34 : 1.0);   // el reflejo del color del pelo: mas fuerte, la nuca salia rubia y de frente negra
+	ALBEDO = fuera(c * mix(0.55, 1.0, COLOR.g) * (OUTPUT_IS_SRGB ? 0.80 : 1.0), OUTPUT_IS_SRGB);
+	EMISSION = OUTPUT_IS_SRGB ? ALBEDO * 0.40 : vec3(0.0);   // piso de luz: en cuartos con muchas lamparas el pelo se quedaba sin ninguna
 	AO = COLOR.g * mix(0.55, 1.0, t.g);
 	AO_LIGHT_AFFECT = 0.45;
 	ROUGHNESS = 0.75;
@@ -62,7 +63,8 @@ void light() {
 	vec3 lc = LIGHT_COLOR * (OUTPUT_IS_SRGB && fz > 1.0 ? pow(fz, -0.5455) : 1.0);
 	float nl = dot(NORMAL, LIGHT);
 	vec3 lz = lc * ATTENUATION / PI;
-	DIFFUSE_LIGHT += lz * clamp(nl * 0.72 + 0.28, 0.0, 1.0);
+	// en la web la luz directa aclaraba tanto la coronilla que parecia piel: entra mas pareja y mas baja
+	DIFFUSE_LIGHT += lz * (OUTPUT_IS_SRGB ? 0.50 * clamp(nl * 0.45 + 0.55, 0.0, 1.0) : clamp(nl * 0.72 + 0.28, 0.0, 1.0));
 	// dos reflejos corridos a lo largo de la hebra: uno claro y angosto, otro del color del pelo y ancho
 	vec3 h = normalize(LIGHT + VIEW);
 	float sh = (br - 0.5) * 0.22;
@@ -75,7 +77,7 @@ void light() {
 	float ve = clamp(nl * 1.6 + 0.35, 0.0, 1.0) * (0.35 + 0.9 * br);
 	// el pelo muy oscuro brilla menos: si no, con luz de fiesta parece liston de metal
 	float os = clamp(0.42 + dot(base, vec3(0.3, 0.5, 0.2)) * 14.0, 0.42, 1.0);
-	SPECULAR_LIGHT += lz * ve * (vec3(0.085) * os * s1 + (bs * 1.5 + vec3(0.012) * os) * s2);
+	SPECULAR_LIGHT += lz * ve * (vec3(OUTPUT_IS_SRGB ? 0.045 : 0.085) * os * s1 + (bs * 1.5 + vec3(0.012) * os) * s2);
 	// a contraluz la orilla se enciende
 	SPECULAR_LIGHT += lz * bs * pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 5.0) * 0.9;
 }

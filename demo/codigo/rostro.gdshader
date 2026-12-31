@@ -193,7 +193,7 @@ void fragment() {
 	ch = mix(ch, color_puntas * rel, smoothstep(0.70, 0.86, suave(giro * 52.0)) * smoothstep(alturas.y, mix(alturas.y, alturas.x, 0.35), alto) * mechas);
 	if (calva > 0.5) {
 		// cuero cabelludo: la piel se asoma apenas entre raices del color del pelo
-		ch = mix(cp * vec3(0.80, 0.74, 0.70), pelo * (0.35 + 0.9 * min(dot(f, vec3(0.33)), 0.125) / 0.095 * 0.35), 0.86);
+		ch = mix(cp * vec3(0.80, 0.74, 0.70), pelo * (0.35 + 0.9 * min(dot(f, vec3(0.33)), 0.125) / 0.095 * 0.35), s ? 0.97 : 0.86);   // en la web la piel de abajo se notaba de mas
 	}
 	float cav = mix(1.0, smoothstep(0.30, 0.52, d.b), 0.45);
 	vec3 col = mix(cp * 0.88, ch * 0.85, h);

@@ -31,8 +31,14 @@ button:focus-visible{outline:3px solid #fdf8ec;outline-offset:3px}
 .hojita>div{display:grid;gap:12px;width:min(92vw,620px)}
 .hojita h2{margin:0;font-size:26px}
 #texto{width:100%;height:min(46vh,300px);resize:none;border:0;border-radius:12px;padding:12px 14px;background:#fdf8ec;color:#23222a;font:700 16px/1.45 Atk,system-ui,sans-serif;-webkit-user-select:text;user-select:text;touch-action:pan-y}
-#cierra{background:#2b3140;box-shadow:0 5px 0 #171b25}
-@media (orientation:landscape){.hojita>div{grid-template-columns:1fr 1fr}.hojita h2,.hojita p,#texto,#retoma{grid-column:1/-1}#texto{height:min(44vh,260px)}#marco{grid-template-columns:auto auto;justify-content:center;column-gap:clamp(24px,6vw,70px)}#hoja{width:min(34vw,64vh,380px)}#lado{width:min(46vw,400px)}}
+#cierra,#va2,#cierrac{background:#2b3140;box-shadow:0 5px 0 #171b25}
+#va2{font-size:17px;min-height:50px}
+#pide{display:grid;gap:12px;width:100%}
+#pide p{font-size:15px;color:#e9e2d3}
+#vercred{all:unset;cursor:pointer;font-size:15px;color:#ffd66b;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+#vercred:focus-visible{outline:3px solid #fdf8ec}
+#listacred{white-space:pre-wrap;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;height:min(70vh,560px);background:#fdf8ec;color:#23222a;border-radius:12px;padding:14px 16px;font-size:15px;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+@media (orientation:landscape){.hojita>div{grid-template-columns:1fr 1fr}.hojita h2,.hojita p,#texto,#retoma,#listacred,#cierrac{grid-column:1/-1}#listacred{height:min(56vh,420px)}#texto{height:min(44vh,260px)}#marco{grid-template-columns:auto auto;justify-content:center;column-gap:clamp(24px,6vw,70px)}#hoja{width:min(34vw,64vh,380px)}#lado{width:min(46vw,400px)}}
 @media (prefers-reduced-motion:reduce){#barra i{transition:none}}
 </style>
 </head>
@@ -45,8 +51,13 @@ button:focus-visible{outline:3px solid #fdf8ec;outline-offset:3px}
    <h1>Un día</h1>
    <p id="estado" role="status">Bajando el campus… 0%</p>
    <div id="barra"><i></i></div>
-   <button id="va" hidden>Despertar</button>
-   <p id="nota">Menos de una hora, con un dedo. Se juega parado o acostado; mejor acostado y con sonido. Guarda en esta página un reporte de cómo jugaste. Ficción, sin relación con Harvard.</p>
+   <div id="pide" hidden>
+    <p>¿Guardo un reporte para mejorar el juego? Lleva qué hiciste, cuánto tardaste, lo que contestes al final y tu tipo de teléfono. No lleva tu nombre.</p>
+    <button id="va">Despertar y guardar reporte</button>
+    <button id="va2">Despertar sin guardar reporte</button>
+   </div>
+   <p id="nota">Menos de una hora, con un dedo. Se juega parado o acostado; mejor acostado y con sonido. Ficción, sin relación con Harvard.</p>
+   <button id="vercred">Créditos</button>
   </div>
  </div>
 </div>
@@ -65,11 +76,18 @@ button:focus-visible{outline:3px solid #fdf8ec;outline-offset:3px}
   <button id="cierra">Volver</button>
  </div>
 </div>
+<div id="creditos" class="hojita" hidden role="dialog" aria-labelledby="tcr">
+ <div>
+  <h2 id="tcr">Créditos</h2>
+  <div id="listacred" tabindex="0"><!--CREDITOS--></div>
+  <button id="cierrac">Volver</button>
+ </div>
+</div>
 <script src="index.js"></script>
 <script>
 {
 // El juego llega en partes comprimidas (las llena tools/web_undia.py)
-const PARTES = /*PARTES*/{motor:['motor.zip'],juego:['juego_0.zip'],bytes:1,pck:1,wasm:1,tam:20000000,sellos:{}}/*FIN*/;
+const PARTES = /*PARTES*/{motor:['motor.zip'],juego:['juego_0.zip'],luego:[],pesoluego:0,bytes:1,pck:1,wasm:1,tam:20000000,sellos:{}}/*FIN*/;
 const $ = s => document.querySelector(s), estado = $('#estado'), barra = $('#barra i'), ol = $('#renglones');
 // el iPhone tiene 3 puntos por punto: con 2 se ve igual de nítido y dibuja menos de la mitad
 const real = window.devicePixelRatio || 1;
@@ -88,9 +106,10 @@ const falla = e => { estado.textContent = 'No se pudo cargar: ' + (e && e.messag
 // lo que ya se bajó una vez se queda guardado en este teléfono: la segunda vez abre sin gastar datos
 const bodega = new Promise(ok => { try { const r = indexedDB.open('undia-partes', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); setTimeout(() => ok(null), 2500); } catch (e) { ok(null); } });
 const pide = (modo, f) => bodega.then(d => d && new Promise(ok => { try { const t = d.transaction('p', modo), r = f(t.objectStore('p')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); setTimeout(() => ok(null), 6000); } catch (e) { ok(null); } }));
+let atras = false, luegoMb = 0;   // atras: lo que baja mientras ya se juega no mueve la barra
 const clave = n => n + '|' + PARTES.sellos[n], buenas = Object.keys(PARTES.sellos).map(clave);
 pide('readonly', o => o.getAllKeys()).then(l => (l || []).filter(k => !buenas.includes(k)).forEach(k => pide('readwrite', o => o.delete(k))));
-function cuenta(b) { bajado += b; const p = Math.min(1, bajado / PARTES.bytes); avanza(p); estado.textContent = 'Bajando el campus… ' + Math.floor(p * 100) + '%'; }
+function cuenta(b) { if (atras) { luegoMb += b; return; } bajado += b; const p = Math.min(1, bajado / PARTES.bytes); avanza(p); estado.textContent = 'Bajando el campus… ' + Math.floor(p * 100) + '%'; }
 async function baja(n, intento = 0) {
   let mio = 0;
   if (!intento) { const b = await pide('readonly', o => o.get(clave(n))); if (b && b.size > 0) { cuenta(b.size); return b; } }
@@ -101,7 +120,7 @@ async function baja(n, intento = 0) {
     const b = new Blob(t);
     pide('readwrite', o => o.put(b, clave(n)));
     return b;
-  } catch (e) { bajado -= mio; if (intento >= 3) throw e; await new Promise(f => setTimeout(f, 900 * (intento + 1))); return baja(n, intento + 1); }
+  } catch (e) { if (atras) luegoMb -= mio; else bajado -= mio; if (intento >= (atras ? 60 : 3)) throw e; await new Promise(f => setTimeout(f, Math.min(6000, 900 * (intento + 1)))); return baja(n, intento + 1); }
 }
 // cada .zip trae un solo archivo: se salta su encabezado y se descomprime
 async function abre(b) {
@@ -130,20 +149,35 @@ async function carga() {
   await motor.preloadFile(pck.buffer, 'index.pck');
   pck = null;   // el motor ya tiene su copia: no se guardan dos
   avanza(1); barra.parentElement.hidden = true; estado.textContent = '7:58.';
-  const b = $('#va'); b.hidden = false;
-  b.addEventListener('click', async () => {
-    b.hidden = true; estado.textContent = 'Saliendo…';
+  $('#pide').hidden = false; $('#nota').hidden = true;
+  // los demás lugares bajan mientras ya se juega; el juego los abre conforme llegan
+  window.undiaLuegoDe = PARTES.luego.length; window.undiaLuego = 0;
+  let mal = false;
+  window.undiaFalta = () => mal ? 'Se fue la señal. Revisa tu conexión; sigo intentando.' : 'Todavía están abriendo el campus… ' + Math.min(99, Math.floor(100 * luegoMb / (PARTES.pesoluego || 1))) + '%';
+  atras = true;
+  (async () => {
+    for (let i = 0; i < PARTES.luego.length;) {
+      try { motor.copyToFS('/luego_' + i + '.pck', (await abre(await baja(PARTES.luego[i]))).buffer); window.undiaLuego = ++i; mal = false; }
+      catch (e) { mal = true; console.warn('parte', e); await new Promise(f => setTimeout(f, 4000)); }
+    }
+  })();
+  let ya = false;
+  const sale = async si => {
+    if (ya) return; ya = true; permiso = si;
+    $('#pide').hidden = true; $('#vercred').hidden = true; estado.textContent = 'Saliendo…';
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
     await new Promise(f => requestAnimationFrame(() => setTimeout(f, 30)));
     try { await motor.start(); window.fetch = red; wasm = null; $('#inicio').remove(); $('#canvas').focus(); } catch (e) { falla(e); }
-  }, { once: true });
+  };
+  $('#va').addEventListener('click', () => sale(true)); $('#va2').addEventListener('click', () => sale(false));
 }
+let permiso = false;   // solo se guarda el reporte de quien dijo que sí
 carga().catch(falla);
 // cuánto duró, qué puertas abriste y dónde te quedaste: se guarda en la base de datos de esta misma página
 let libro = null, falta = null, escribe = Promise.resolve();
-const anota = () => { if (!libro || !falta) return; const o = falta; falta = null; escribe = escribe.then(() => libro.doc('reportes/' + o.corrida).set(o)).catch(e => console.warn('reporte', e)); };
+const anota = () => { if (!libro || !falta) return; const o = falta; falta = null; escribe = escribe.then(() => libro.doc('reportes/' + o.corrida).set(o)).then(() => { window.undiaGuardado = 1; }).catch(e => console.warn('reporte', e)); };
 (async () => { try { if (window.claude && claude.use) { libro = await claude.use('db'); anota(); } } catch (e) {} })();
-window.undiaApunta = t => { try { falta = JSON.parse(t); falta.fecha = new Date().toISOString(); falta.aparato = navigator.userAgent.slice(0, 160); anota(); } catch (e) {} };
+window.undiaApunta = t => { if (!permiso) return; try { falta = JSON.parse(t); falta.fecha = new Date().toISOString(); const ua = navigator.userAgent; falta.aparato = (/iPhone|iPad|Android/.exec(ua) || ['computadora'])[0] + ' ' + ((/(?:OS|Android) ([\d_.]+)/.exec(ua) || [])[1] || '').replace(/_/g, '.'); anota(); } catch (e) {} };
 // si el teléfono le quita la memoria al juego, se dice y se retoma: el avance ya está guardado
 const caido = () => { if (window.undiaCaido) return; window.undiaCaido = 1; const c = $('#caido'); c.hidden = false; $('#retoma').focus(); };
 $('#canvas').addEventListener('webglcontextlost', e => { e.preventDefault(); caido(); });
@@ -156,6 +190,10 @@ window.undiaReporte = t => { texto.value = t; hojita.hidden = false; copia.textC
 copia.addEventListener('click', () => { const viejo = () => { texto.focus(); texto.select(); texto.setSelectionRange(0, 9999); try { if (document.execCommand('copy')) listo(); } catch (e) {} };
   try { navigator.clipboard.writeText(texto.value).then(listo, viejo); } catch (e) { viejo(); } });
 $('#cierra').addEventListener('click', () => { hojita.hidden = true; $('#canvas').focus(); });
+const cred = $('#creditos');
+window.undiaCreditos = () => { cred.hidden = false; $('#listacred').scrollTop = 0; $('#listacred').focus(); };
+$('#vercred').addEventListener('click', window.undiaCreditos);
+$('#cierrac').addEventListener('click', () => { cred.hidden = true; if (!$('#inicio')) $('#canvas').focus(); });
 for (const t of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.target.id === 'canvas') e.preventDefault(); }, { passive: false });
 }

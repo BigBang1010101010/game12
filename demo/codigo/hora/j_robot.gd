@@ -248,7 +248,7 @@ func juega() -> Dictionary:
 	limpia()
 	var meta: int = [2, 3, 3][nivel]
 	var gano := listos >= meta
-	return {"gano": gano, "cerca": listos == meta, "p": listos / 3.0, "grande": "%d de 3 cafés" % listos, "chico": ("Lo corriste %d veces." % corridas) if corridas != 1 else "A la primera.", "dato": {"n": listos, "m": 3}}
+	return {"gano": gano, "cerca": listos == meta, "p": listos / 3.0, "grande": "%d de 3 cafés" % listos, "chico": ("Lo corriste %d veces." % corridas) if corridas != 1 else "A la primera.", "dato": {"n": listos, "m": 3, "robot": "El robot le entendió." if listos == 3 else "Al robot le costó."}}
 
 func _monta(k: int) -> void:
 	for x in _cosas:

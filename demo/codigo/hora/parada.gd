@@ -61,10 +61,21 @@ func correr(x: UnDia) -> void:
 	j.persona.mirar_a = w
 	w.mirar_a = j
 	w.gesto = "sonrisa"
+	j.visible = false   # de cerca, tu manga tapaba la orilla del cuadro
 	await u.platica(P.di)
-	var i := await ui.elige("walter", "", P.ops)
+	# si traes su sobre y nunca se lo diste, se lo puedes dar aquí
+	var ops0: Array = P.ops.duplicate()
+	var trae: bool = u.g.get("halladas", []).has("sobre") and not u.g.has("sobre")
+	if trae:
+		ops0[-1] = P.trae_sobre
+	var i := await ui.elige("walter", "", ops0)
 	u.g.pregunto = i
-	await ui.di("walter", str(P.re[i][0]))
+	if trae and i == ops0.size() - 1:
+		u.g.sobre = 1
+		u.g.entregadas = int(u.g.get("entregadas", 0)) + 1
+		await ui.di("walter", u.T.caja.sobre, "triste")
+	else:
+		await ui.di("walter", str(P.re[i][0]))
 	if u.g.confronto:
 		await ui.di("walter", P.confeso, "sonrisa")
 	await u.platica(P.luego)
@@ -106,6 +117,7 @@ func correr(x: UnDia) -> void:
 		await ui.di("walter", P.escribe)
 	ui.cierra()
 	u.bita.ev("inicio", {"i": cual[i], "de": ops.size() - 1})
+	j.visible = true
 	await _llega_camion(b, w)
 	await _negro()
 	u.g.fin = 1
@@ -132,11 +144,11 @@ static func carta(u: UnDia) -> Array:
 	var C: Dictionary = u.T.carta
 	var g := u.g
 	var ls := [C.abre]
-	ls.append(C.todo if g.hechas.size() >= UnDia.HORAS.size() else C.casi)
+	ls.append(str(C.todo).format({"n": UnDia.cuantos(g.hechas.size())}))
 	if g.dicho.has("origen"):
 		ls.append(str(C.origen).format({"origen": g.dicho.origen}))
 	# dos cosas que contaste de ti
-	var de := {"perder": "Cuando va perdiendo, {x}.", "dolor": "Cuando le duele algo, {x}.", "caer": "Cuando algo se cae, {x}.", "aplauso": "Prefiere {x}.", "oir": "Cuando nadie lo oye, pone {x}." if Partida.v.get("genero", "m") == "m" else "Cuando nadie la oye, pone {x}.", "risa": "Le da risa {x}.", "mentir": "Dice que miente {x}.", "mandar": "Explica las cosas {x}.", "correr": "Corre {x}."}
+	var de := {"perder": "Cuando va perdiendo, {x}.", "dolor": "Cuando le duele algo, {x}.", "caer": "Cuando algo se cae, {x}.", "aplauso": "Prefiere {x}.", "oir": "Cuando nadie lo oye, pone {x}." if Partida.v.get("genero", "m") == "m" else "Cuando nadie la oye, pone {x}.", "risa": "Lo que le da risa: {x}.", "mentir": "Dice que miente {x}.", "mandar": "Explica las cosas {x}.", "correr": "Corre {x}."}
 	var n := 0
 	for k in ["dolor", "aplauso", "perder", "caer", "oir", "risa", "mentir", "mandar", "correr"]:
 		if g.dicho.has(k) and n < 2:
@@ -162,11 +174,11 @@ static func carta(u: UnDia) -> Array:
 		ls.append(str(C.saludo).format({"k": UnDia.veces(s)}))
 	else:
 		ls.append(C.nosaludo)
-	var hl: int = g.get("halladas", []).size()
-	if int(g.get("entregas", 0)) > 0:
+	var hl := int(g.get("entregadas", 0))
+	if hl > 0:
 		ls.append(str(C.caja).format({"n": hl}) if hl > 1 else C.caja1)
 	elif int(g.montones) > 0:
-		ls.append(str(C.montones).format({"n": g.montones}))
+		ls.append((str(C.montones).format({"n": g.montones}) if int(g.montones) > 1 else str(C.montones1)))
 	ls.append(C.cierra)
 	ls.append(C.firma)
 	return [uno, ls]

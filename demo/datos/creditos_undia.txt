@@ -1,0 +1,89 @@
+UN DÍA. CRÉDITOS
+
+Juego de ficción. No está afiliado a la Universidad de Harvard ni aprobado por ella. Los nombres de lugares y clubes reales se usan solo como referencia. Los personajes, y todo lo que hacen dentro de cualquier club, son inventados.
+
+Los juegos de medicina y derecho son ejercicios de un juego, no consejos.
+
+IDEA Y DIRECCIÓN
+Elias. Programado con Claude, de Anthropic.
+
+ROPA CON LICENCIA CREATIVE COMMONS ATRIBUCIÓN (CC BY)
+De la comunidad de MakeHuman (static.makehumancommunity.org). Se ajustaron a los cuerpos del juego, se simplificaron y se les cambió el color. Licencias: creativecommons.org/licenses/by/4.0 y, algunas de punkduck, creativecommons.org/licenses/by/3.0
+Suéter tejido: "mindfront_knitted_sweater_01", de Mindfront
+Cuello alto: "mindfront_knitted_sweater_02", de Mindfront
+Camisa Oxford: "elvs_male_shirt_untucked_bd1", de Elvaerwyn
+Camisa con corbata: "elvs_male_shirt_tie_tucked1", de Elvaerwyn
+Sudadera con capucha: "elvs_hooded_sweat_jacket1", de Elvaerwyn
+Cárdigan nórdico: "mindfront_lusekofta", de Mindfront
+Blusa de rayas: "ews_striped_shirt", de EWS
+Blusa sin mangas: "punkduck_sleeveless_shirt", de punkduck
+Blusa estampada: "elvs_ruffle_sleeve_peasant_blouse_1", de Elvaerwyn
+Playera de entrenar: "elvs_male_athletic_tank1", de Elvaerwyn
+Jeans clásicos: "punkduck_male_classic_jeans", de punkduck
+Jeans ajustados: "punkduck_female_tight_jeans", de punkduck
+Pantalón chino: "mindfront_male_trousers_1", de Mindfront
+Pantalón casual: "mindfront_female_trousers_1", de Mindfront
+Pantalón de vestir: "elvs_male_trouser", de Elvaerwyn
+Bermudas: "elvs_male_trouser_short_2", de Elvaerwyn
+Shorts de mezclilla: "punkduck_female_short_jeans", de punkduck
+Traje de baño: "mindfront_male_swimming_trunks_01", de Mindfront
+Tenis cómodos: "punkduck_comfortable_sneakers", de punkduck
+Tenis de correr: "punkduck_running_shoes_01", de punkduck
+Botines de lona: "elvs_zombie_killer_sneakers", de Elvaerwyn
+Tenis altos: "culturalibre_sneakers", de culturalibre
+Tenis blancos: "punkduck_tennis_shoes", de punkduck
+Zapatos Oxford: "mindfront_shoes_oxford_male", de Mindfront
+Zapatos Oxford: "mindfront_shoes_oxford_female", de Mindfront
+Zapatos bajos: "elvs_flatshoe_bow1", de Elvaerwyn
+Lentes de aviador: "elvs_ladies_sunglass1", de Elvaerwyn
+
+ROPA Y CUERPOS DE USO LIBRE (CC0)
+Playera básica: "elvs_crude_t-shirt_male", de Elvaerwyn
+Playera básica: "joepal_crude_t-shirt_female", de Joel Palmius
+Polo de piqué: "namuhekam_male_polo_shirt", de namuhekam
+Suéter de pescador: "toigo_fisherman_sweater", de MargaretToigo
+Pantalón cargo: "cortu_cargo_pants", de Cortu
+Pantalón de lana: "toigo_wool_pants", de MargaretToigo
+Falda escocesa: "frankyaye_mini_skirt_02", de frankyaye
+Falda larga: "toigo_long_full_skirt", de MargaretToigo
+Traje con corbata: "toigo_male_suit_3", de MargaretToigo
+Traje cruzado: "toigo_male_double-breasted_suit", de MargaretToigo
+Esmoquin blanco: "toigo_suit_with_dinner_jacket", de MargaretToigo
+Traje sastre: "toigo_female_double-breasted_suit", de MargaretToigo
+Traje con falda: "toigo_female_suit", de MargaretToigo
+Botines de piel: "toigo_ankle_boots_male", de MargaretToigo
+Botines de piel: "toigo_ankle_boots_female", de MargaretToigo
+Botas de invierno: "culturalibre_male_boots", de culturalibre
+Lentes de pasta: "spamrakuen_tbm_glasses_frames_01", de spamrakuen
+Lentes de lectura: "frankyaye_glasses_library_male", de frankyaye
+Gorra carmesí: "toigo_maga_hat", de MargaretToigo
+Boina de lana: "jujube_newsboy_cap", de jujube
+Gorro navideño: "joepal_xmas_cap", de Joel Palmius
+Cuerpos y pieles: MakeHuman. Piel clara: MargaretToigo. Relieve de piel: Mindfront. Hebras de pelo: Tomáš Klecer, para MPFB.
+
+ROSTROS, CABELLO Y GESTOS
+Microsoft Rocketbox Avatar Library, adaptada y mezclada para este juego. No representan a nadie de Harvard.
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+ANIMACIONES
+Universal Animation Library, de Quaternius (CC0).
+
+MUNDO
+Muebles, texturas y cielos: Poly Haven (CC0). Trazo del campus: datos abiertos de la ciudad de Cambridge, Massachusetts.
+
+LETRAS
+Atkinson Hyperlegible Next, Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors. Patrick Hand, Copyright 2012 Patrick Wagesreiter. Las dos con SIL Open Font License 1.1 (openfontlicense.org). Goudy Bookletter 1911, de Barry Schwartz (dominio público).
+
+SONIDO
+Aves y viento: grabación de Elias. Música y demás sonidos: hechos para este juego.
+
+MOTOR
+Godot Engine, Copyright 2014 a hoy, sus autores; Copyright 2007-2014 Juan Linietsky, Ariel Manzur. Licencia MIT, con el mismo texto de permiso que aparece arriba (godotengine.org/license).

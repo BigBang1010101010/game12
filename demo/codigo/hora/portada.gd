@@ -53,6 +53,7 @@ func correr(x: UnDia) -> int:
 	_v.queue_free()
 	u.bita.set_process(true)
 	if r[0] == 1:
+		await u._completo()   # para seguir donde iba hacen falta los demás lugares
 		await d.ui.fundido(1.0, 0.3)
 		Partida.cargar()
 		var i := u._retoma()

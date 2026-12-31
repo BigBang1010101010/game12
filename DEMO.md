@@ -105,3 +105,11 @@ Palabras que lees antes de tu primera respuesta en una plática: 18 en promedio 
 ## 9. Estado
 
 Ver el final de `PROGRESO.md`.
+
+## 10. Cambios del 31 de diciembre
+
+- **Historia:** la carta cuenta los lugares de verdad, Amina felicita por a quién viste primero, la caja cuenta lo entregado y el sobre se puede dar en la parada.
+- **Lugares:** cada turno ofrece primero lo que menos ha salido; ninguno sale más de 4 veces. Básquet, puente y juicio cierran antes y su tarjeta dice "Última vez hoy".
+- **Créditos:** `demo/datos/creditos_undia.txt`, en la página de inicio y al final.
+- **Reporte:** solo se guarda con permiso, sin nombre.
+- **Descarga:** 120 MB para empezar y 50 MB que llegan mientras se juega (antes, 191 MB de golpe). Lo que va primero está en `tools/web/undia_inicio.txt`; `UnDia._trae` abre lo demás y `_completo` espera antes de la plaza.

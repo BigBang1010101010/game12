@@ -16,10 +16,10 @@ func correr(x: UnDia) -> void:
 	var c := carreras(u)
 	var ls := ["De lo que vio, le quedan tres caminos:"]
 	for k in c:
-		ls.append("%s. %s" % [k[0], k[1]])
+		ls.append(UnDia.llena("%s. %s" % [k[0], k[1]], {}))
 	await Papel.hoja(ui, ls, {"tam": 34, "boton": "Seguir"})
 	var no := UnDia.PUERTAS.filter(func(id): return not g.hechas.has(id)).map(func(id): return str(u.T.puertas[id].nombre))
-	await Papel.hoja(ui, ["No le dio tiempo de abrir:", ", ".join(no) + ".", "Mañana siguen ahí."], {"tam": 36, "boton": "Seguir"})
+	await Papel.hoja(ui, ["No le dio tiempo de abrir:", (", ".join(no) + ".").replace("!.", "!"), "Mañana siguen ahí."], {"tam": 36, "boton": "Seguir"})
 	# tres preguntas de siempre
 	var a := []
 	for q in [["¿Qué tanto te divertiste?", ["Nada", "Poco", "Más o menos", "Bastante", "Muchísimo"]], ["¿Se te hizo pesado?", ["Mucho", "A ratos", "Casi nada", "Nada"]], ["¿Volverías a jugar mañana?", ["No", "Tal vez", "Sí"]]]:
@@ -50,6 +50,13 @@ func correr(x: UnDia) -> void:
 			await u.espera(0.6)
 			if u.robot:
 				return
+		elif i == 1:
+			if OS.has_feature("web"):
+				JavaScriptBridge.eval("window.undiaCreditos&&window.undiaCreditos()")
+			else:
+				await _creditos()
+			if u.robot:
+				return
 		else:
 			if u.robot:
 				return
@@ -77,9 +84,9 @@ static func carreras(u: UnDia) -> Array:
 			elif float(r.get("p", 0)) >= 0.9:
 				por = "En «%s» casi no falló." % P.nombre
 			elif r.get("gano", false):
-				por = ["Ganó en «%s» y ni volteó a ver.", "Salió de «%s» caminando más derecho.", "En «%s» le salió. Se rió solo."][mejor.size() % 3] % P.nombre
+				por = ["Ganó en «%s» y ni volteó a ver.", "Salió de «%s» caminando más derecho.", "En «%s» le salió. Se rio sol<o|a>."][mejor.size() % 3] % P.nombre
 			else:
-				por = ["Perdió en «%s» y se quedó pensando.", "En «%s» no le salió. Volteó dos veces hacia la puerta.", "De «%s» salió hablando solo. Iba corrigiendo."][mejor.size() % 3] % P.nombre
+				por = ["Perdió en «%s» y se quedó pensando.", "En «%s» no le salió. Volteó dos veces hacia la puerta.", "De «%s» salió hablando sol<o|a>. Iba corrigiendo."][mejor.size() % 3] % P.nombre
 			mejor[f] = [s, por]
 	var l := p.keys()
 	l.sort_custom(func(a, b): return p[a] > p[b])
@@ -95,7 +102,32 @@ func texto(u2: UnDia, r: Dictionary, a: Array) -> String:
 		"Rato más largo sin hacer nada: %d s, en %s." % [int(r.peor[0]), r.peor[2]]]
 	if u2.bita.fps_n > 0:
 		ls.append("Cuadros por segundo: %d en promedio, %d en el peor rato (dibujo %d)." % [int(u2.bita.fps_suma / u2.bita.fps_n), int(u2.bita.fps_peor), u2._cu_nivel])
-	return "\n".join(ls)
+	return "\n".join(ls).replace("!.", "!")
+
+## Fuera de la página, los créditos se leen aquí mismo
+func _creditos() -> void:
+	var f := FileAccess.open("res://demo/datos/creditos_undia.txt", FileAccess.READ)
+	if f == null:
+		return
+	var v := Papel.velo(ui, 0.92)
+	var s := ScrollContainer.new()
+	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	s.offset_bottom = -130
+	v.add_child(s)
+	var l := ui.letra(f.get_as_text(), 24, HoraUI.HUESO)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.add_child(l)
+	var ya := [false]
+	var b := ui.boton("Volver", func(): ya[0] = true, HoraUI.SABOR.cuerpo)
+	v.add_child(b)
+	b.position = Vector2(ui.raiz.size.x * 0.5 - 110, ui.raiz.size.y - 110)
+	b.custom_minimum_size.x = 220
+	ui.espera = {"tipo": "seguir", "n": 1, "cb": func(_i): ya[0] = true}
+	while not ya[0]:
+		await ui.get_tree().process_frame
+	ui.espera = {}
+	await Papel.quita(ui, v)
 
 func _ultima(t: String) -> int:
 	var f := Papel.velo(ui, 0.0)
@@ -105,7 +137,7 @@ func _ultima(t: String) -> int:
 	v.add_theme_constant_override("separation", 16)
 	f.add_child(v)
 	v.add_child(ui.sombra(ui.letra("Un día", 92, HoraUI.BLANCO, true, ui.negra), 12))
-	var s := ui.letra("Si quieres que mejore, cópialo y pégaselo a Claude:" if not OS.has_feature("web") else "Tu reporte se guardó en esta página. También lo puedes copiar:", 27, HoraUI.BLANCO, true)
+	var s := ui.letra("Si quieres que mejore, cópialo y pégaselo a Claude:" if not OS.has_feature("web") else ("Tu reporte se guardó en esta página. También lo puedes copiar:" if int(JavaScriptBridge.eval("window.undiaGuardado?1:0")) else "Tu reporte no se guardó. Si quieres, cópialo y mándalo:"), 27, HoraUI.BLANCO, true)
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s.custom_minimum_size.x = ui.ancho(900)
 	s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -120,13 +152,13 @@ func _ultima(t: String) -> int:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 16)
 	v.add_child(h)
-	for x in [["Copiar mi reporte", HoraUI.BLANCO], ["Otro día, otras puertas", HoraUI.SABOR.cuerpo]]:
+	for x in [["Copiar mi reporte", HoraUI.BLANCO], ["Créditos", HoraUI.BLANCO], ["Otro día, otras puertas", HoraUI.SABOR.cuerpo]]:
 		var i := h.get_child_count()
 		var b := ui.boton(x[0], func(): r[0] = i, x[1])
-		b.custom_minimum_size.x = 380
+		b.custom_minimum_size.x = 380 if x[0] != "Créditos" else 220
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		h.add_child(b)
-	ui.espera = {"tipo": "opciones", "n": 2, "largo": 60, "cb": func(i): r[0] = i}
+	ui.espera = {"tipo": "opciones", "n": 3, "largo": 60, "cb": func(i): r[0] = i}
 	while r[0] < 0:
 		await ui.get_tree().process_frame
 	ui.espera = {}
